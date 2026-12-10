@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>3D-тренажер MARCH</title>
 <meta name="claude:search" content="Навчальний 3D-симулятор для студентів-медиків: аптечка лежить поруч із пораненим, засоби беруть і перетягують мишею чи пальцем, турнікет закручують коловим рухом, рану тампонують і тримають тиск. Курс: інструктаж, навички з демонстрацією, сценарії в місті та бойових умовах за алгоритмом MARCH; кровотеча може відновитися, є звуки й оцінка.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Unbounded:wght@600;700&display=swap">
@@ -12,7 +12,7 @@
    TYPE: Unbounded заголовки, Golos Text текст; LAYOUT: сцена на весь екран, тонкий HUD угорі, мінімум кнопок */
 :root{color-scheme:dark;--bg:#10140E;--pan:rgba(22,28,19,.95);--pan2:#1E271A;--ink:#E3E9DC;--mut:#9BA693;--line:#33402C;--ol:#A4CB80;--sig:#F0C445;--red:#E5533F;--ok:#86D06E}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 "Golos Text",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{touch-action:none;margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 "Golos Text",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 button{font:inherit;color:inherit;cursor:pointer}
 input{font:16px "Golos Text",system-ui,sans-serif;-webkit-user-select:text;user-select:text}
 .disp{font-family:"Unbounded","Golos Text",sans-serif;letter-spacing:-.01em}
@@ -52,12 +52,13 @@ input{font:16px "Golos Text",system-ui,sans-serif;-webkit-user-select:text;user-
  background:conic-gradient(var(--sig) calc(var(--p)*1%),rgba(255,255,255,.12) 0);-webkit-mask:radial-gradient(circle,transparent 33px,#000 34px);mask:radial-gradient(circle,transparent 33px,#000 34px)}
 #ringL{position:fixed;z-index:6;transform:translate(-50%,52px);font-size:12px;font-weight:700;color:#fff2c0;background:rgba(10,12,8,.8);padding:2px 8px;border-radius:99px;display:none;pointer-events:none;white-space:nowrap}
 #banner{position:fixed;z-index:12;left:50%;top:40%;transform:translate(-50%,-50%);background:#5a1a12;border:2px solid var(--red);color:#fff;border-radius:16px;padding:14px 20px;font-weight:700;font-size:18px;text-align:center;display:none;max-width:calc(100% - 30px);box-shadow:0 0 60px rgba(229,83,63,.5)}
+#pauseOv{position:fixed;inset:0;z-index:11;background:rgba(8,10,7,.78);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;text-align:center}#pauseOv.show{display:flex}
 #banner.show{display:block;animation:ovin .2s}
 #toast{position:fixed;z-index:7;right:max(8px,env(safe-area-inset-right));top:118px;width:min(320px,calc(100% - 16px));display:flex;flex-direction:column;gap:6px;pointer-events:none}
 .tm{background:var(--pan);border-left:4px solid var(--ol);border-radius:8px;padding:7px 10px;font-size:13.5px;animation:fade 5s forwards}
 .tm.err{border-color:var(--red)}.tm.warn{border-color:var(--sig)}
 @keyframes fade{0%{opacity:0;transform:translateY(-6px)}6%,85%{opacity:1;transform:none}100%{opacity:0}}
-.ov{position:fixed;inset:0;z-index:20;background:radial-gradient(1200px 600px at 20% 0%,#1d2a17,#0c0f0a 70%);overflow-y:auto;display:none;padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left));-webkit-user-select:text;user-select:text}
+.ov{touch-action:pan-y;position:fixed;inset:0;z-index:20;background:radial-gradient(1200px 600px at 20% 0%,#1d2a17,#0c0f0a 70%);overflow-y:auto;display:none;padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left));-webkit-user-select:text;user-select:text}
 .ov.show{display:block;animation:ovin .35s ease}
 @keyframes ovin{from{opacity:0}}
 .box{max-width:1020px;margin:0 auto}
@@ -127,12 +128,12 @@ h2 .n{color:var(--sig);font-size:14px}
 <div id="scene"></div>
 <div class="vign" id="vign"></div>
 <div class="hud" id="hud" hidden>
-  <div class="r1"><div class="sc-t" id="scT"></div><button class="xb" id="sndBtn">Звук: увімк.</button><button class="xb" id="menuBtn">Меню</button></div>
+  <div class="r1"><div class="sc-t" id="scT"></div><button class="xb" id="pauseBtn">Пауза</button><button class="xb" id="sndBtn">Звук: увімк.</button><button class="xb" id="menuBtn">Меню</button></div>
   <div class="r2"><div id="rail"></div><span class="chip" id="zone"></span><span class="chip" id="clock">00:00</span><div class="vit" id="vit"></div></div>
   <div id="acts"></div>
 </div>
 <div id="ring"></div><div id="ringL"></div>
-<div id="banner"></div>
+<div id="banner"></div><div id="pauseOv"><div><div class="disp" style="font-size:34px">Пауза</div><div class="mut" style="margin:8px 0 16px">Час зупинено: кров не тече, показники не змінюються.</div><button class="big" id="resumeBtn">Продовжити</button></div></div>
 <div id="dock"><div id="hold"></div><div id="hint"></div></div>
 <div id="toast"></div>
 <div id="sub"><div class="t"><span class="lb">ДЕМОНСТРАЦІЯ</span><span id="subT"></span></div><button class="ghost" id="subSkip">Пропустити</button></div>
@@ -510,6 +511,12 @@ function step(dt,dr){
  if(S.sc.goal&&!S.goalHit&&!S.demo&&S.sc.goal()){S.goalHit=true;toast('Завдання виконано!');SND.ok();setTimeout(()=>{if(S.run&&!S.demo)finish()},1500)}
 }
 
+/* ===================== ПАУЗА І ВАРТІСТЬ ДІЙ ===================== */
+// час іде лише тоді, коли гравець може діяти; діалог чи пояснення — пауза, а сама дія «коштує» реальних секунд
+function paused(){if(!S.run)return true;if(S.demo)return false;return !!(S.pause||$('#dlg').classList.contains('show')||(COACH&&COACH.cur&&!COACH.cur.live)||document.hidden)}
+function cost(sec){if(!S.run||S.demo)return;let t=sec;while(t>0&&S.run){const d=Math.min(.5,t);step(d,d/GAME_SPEED);t-=d}}
+function setPause(v){if(!S.run||S.demo)return;S.pause=v;if(v){ev('Пауза');G.mode&&endGesture()}hud()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.run&&!S.demo)setPause(true)});
 /* ===================== ПРАВИЛА ДІЙ ===================== */
 const CAT={tq:'M',press:'M',hemo:'M',gauze:'M',bandage:'M',seal:'R',needle:'R',pulse:'C',blanket:'H',airway:'A'};
 const knownMassive=()=>S.w.some(w=>w.seen&&w.bleed>=3&&rate(w)>1);
@@ -634,13 +641,13 @@ function pulseAt(part){const v=vit(),ch=chainOf(part);SND.beep();
 /* ===================== КНОПКИ (мінімум) ===================== */
 function actList(){
  const h=S.sc.hz,city=S.sc.set==='city',a=[];
- if(h.fix!=='—'){a.push(['safety',S.f.safety?'Безпеку оцінено':'Оцінити безпеку',()=>{if(S.f.safety)return;S.f.safety=true;ev('Оцінено безпеку: '+h.text);toast('Небезпека: '+h.text,'warn')},S.f.safety]);
-  if(S.f.safety&&!S.f.hz)a.push(['hz',h.fix,()=>{S.f.hz=true;ev(h.fix);if(h.fire){S.zone='cover';world.getObjectByName('cover').visible=true;toast('Поранений в укритті. Зона непрямої загрози — повний огляд і MARCH.')}else toast('Загрозу усунено')},false,'hz'])}
- if(!S.sc.pre&&S.sc.kind!=='tut')a.push(['call',S.f.call?(city?'103 викликано':'Евакуацію запитано'):(city?'Викликати 103':'Запит евакуації'),()=>{if(S.f.call)return;if(S.zone==='fire'){toast('Під вогнем — спочатку в укриття','warn');return}S.f.call=true;ev(city?'Викликано ЕМД 103':'Запит на евакуацію передано');toast(city?'Диспетчер 103 прийняв виклик':'Запит на евакуацію прийнято')},S.f.call]);
+ if(h.fix!=='—'){a.push(['safety',S.f.safety?'Безпеку оцінено':'Оцінити безпеку',()=>{if(S.f.safety)return;S.f.safety=true;ev('Оцінено безпеку: '+h.text);cost(3);toast('Небезпека: '+h.text,'warn')},S.f.safety]);
+  if(S.f.safety&&!S.f.hz)a.push(['hz',h.fix,()=>{S.f.hz=true;ev(h.fix);cost(h.fire?12:8);if(h.fire){S.zone='cover';world.getObjectByName('cover').visible=true;toast('Поранений в укритті. Зона непрямої загрози — повний огляд і MARCH.')}else toast('Загрозу усунено')},false,'hz'])}
+ if(!S.sc.pre&&S.sc.kind!=='tut')a.push(['call',S.f.call?(city?'103 викликано':'Евакуацію запитано'):(city?'Викликати 103':'Запит евакуації'),()=>{if(S.f.call)return;if(S.zone==='fire'){toast('Під вогнем — спочатку в укриття','warn');return}S.f.call=true;ev(city?'Викликано ЕМД 103':'Запит на евакуацію передано');cost(city?15:10);toast(city?'Диспетчер 103 прийняв виклик':'Запит на евакуацію прийнято')},S.f.call]);
  a.push(['exam','Огляд',exam]);
- a.push(['roll',S.rollTo?'Повернути на спину':'Перевернути',()=>{S.rollTo=S.rollTo?0:1;if(S.rollTo){ev('Перевернуто на живіт для огляду спини');S.f.back=true;
+ a.push(['roll',S.rollTo?'Повернути на спину':'Перевернути',()=>{S.rollTo=S.rollTo?0:1;cost(4);if(S.rollTo){ev('Перевернуто на живіт для огляду спини');S.f.back=true;
    for(const w of S.w)if(w.packed>0&&!w.band&&w.type!=='chest'){w.packed=Math.min(w.packed,.5);w.holdDone=false;w.ctrl=false;w.held=0;toast('Під час перевертання незафіксований тампон змістився — кровотеча відновилась!','err')}}}]);
- if(S.sc.kind==='sc')a.push(['air',S.f.airway?'ДШ оцінено':'Дихальні шляхи',()=>{seqCheck('A');if(!touch('airway'))return;const v=vit();S.f.airway=true;
+ if(S.sc.kind==='sc')a.push(['air',S.f.airway?'ДШ оцінено':'Дихальні шляхи',()=>{seqCheck('A');if(!touch('airway'))return;cost(5);const v=vit();S.f.airway=true;
   if(v.av==='A'){ev('Оцінено ДШ: притомний, говорить — прохідні');toast('Притомний, говорить — дихальні шляхи прохідні')}else{ev('Забезпечено прохідність ДШ, стабільне положення');toast('Голову відхилено, стабільне положення — ДШ прохідні')}},S.f.airway]);
  if(S.w.some(w=>w.sealed&&w.tension))a.push(['burp',S.role==='med'?'Відкрити край наліпки':'Зняти оклюзійну пов\'язку',()=>{const w=S.w.find(w=>w.sealed&&w.tension);
   if(S.role==='med'){S.tension=Math.max(0,S.tension-.5);ev('Відкрито край наліпки (вихід повітря)');SND.hiss();toast('Вийшло повітря, тимчасово легше')}
@@ -650,12 +657,12 @@ function actList(){
 }
 function doAct(k){for(const a of actList())if(a[0]===k){a[2]();renderAll();return true}return false}
 function talk(){const v=vit();SND.groan();ask('Що сказати пораненому?',[
- ['«Ви мене чуєте?»',()=>{S.f.consc=true;ev('Перевірка свідомості');toast(v.av==='A'?'«Так... чую»':v.av==='V'?'Стогне, відповідає невиразно':'Не реагує на голос')}],
- ['«Що сталося? Де болить?»',()=>{S.f.asked=true;ev('Розпитано про травму');toast(v.av==='A'?'«'+S.sc.talk+'»':'Не може відповісти')}],
- ['«Я допоможу, не рухайтесь»',()=>{S.f.calm=true;ev('Заспокоєно, пояснено дії');toast('Поранений трохи заспокоївся')}],
+ ['«Ви мене чуєте?»',()=>{S.f.consc=true;cost(3);ev('Перевірка свідомості');toast(v.av==='A'?'«Так... чую»':v.av==='V'?'Стогне, відповідає невиразно':'Не реагує на голос')}],
+ ['«Що сталося? Де болить?»',()=>{S.f.asked=true;cost(5);ev('Розпитано про травму');toast(v.av==='A'?'«'+S.sc.talk+'»':'Не може відповісти')}],
+ ['«Я допоможу, не рухайтесь»',()=>{S.f.calm=true;cost(3);ev('Заспокоєно, пояснено дії');toast('Поранений трохи заспокоївся')}],
  ['«Зробіть максимальний видих»',()=>{if(v.av==='A'||v.av==='V'){S.exhale=performance.now()+4000;toast('Видихає… у тебе 4 секунди, щоб наклеїти')}else toast('Не виконує команду')}],
  ['Нічого',()=>{}]])}
-function exam(){S.f.exam=true;const v=vit(),out=[];
+function exam(){S.f.exam=true;cost(8);const v=vit(),out=[];
  for(const w of S.w){if(w.seen)out.push('• '+w.name+(w.cur>.05?' — кровоточить':' — кровотеча зупинена'));
   else if(w.stain&&cloth[w.cloth]&&cloth[w.cloth].visible&&(w.dir!=='back'||S.rollTo))out.push('• одяг просяк кров\'ю: '+PN[w.cloth])}
  for(const q of S.tqs)out.push('• турнікет на '+PN[q.chain]+': '+(q.fixed?'зафіксовано':'не зафіксовано')+(q.time?', час '+q.time:', час не записано'));
@@ -787,7 +794,7 @@ function renderActs(){
 }
 function renderAll(){if(!S.sc)return;renderActs();hud()}
 function hud(){
- const v=vit();$('#clock').textContent=clock()+(S.hold?' ×20':'');$('#clock').style.color=S.hold?'var(--sig)':'';
+ const v=vit();$('#clock').textContent=clock()+(paused()?' · пауза':S.hold?' ×20':'');$('#clock').style.color=S.hold?'var(--sig)':'';
  $('#zone').textContent=S.zone==='fire'?'ПІД ВОГНЕМ':S.zone==='cover'?'Укриття':'Місце події';$('#zone').className='chip'+(S.zone==='fire'?' fire':'');
  $('#vign').classList.toggle('fire',S.zone==='fire'&&S.run);
  const c=(lab,val,u,bad,warn)=>'<span class="v'+(bad?' bad':warn?' warn':'')+'">'+lab+' <b>'+val+'</b>'+u+'</span>';
@@ -867,6 +874,11 @@ function onUp(e){
 function returnItem(it){it.g.position.copy(it.slot)}
 function consume(it){it.n--;if(it.n<=0){it.used=true;world.remove(it.g)}else{it.g.remove(it.lb);const lb=label(SHORT[it.k]+(it.n>1?' ×'+it.n:''));lb.position.copy(it.lb.position);it.g.add(lb);it.lb=lb;returnItem(it)}}
 $('#scene').addEventListener('pointerdown',onDown,{capture:true});
+// щипок на тачпаді/телефоні = зум камери, а не масштаб сторінки
+addEventListener('wheel',e=>{const inOv=e.target.closest&&e.target.closest('.ov,#dlg,#coach');
+ if(e.ctrlKey)e.preventDefault();if(inOv)return;
+ if(e.ctrlKey||e.target!==renderer.domElement){e.preventDefault();e.stopPropagation();if(world){const off=camera.position.clone().sub(controls.target);off.setLength(THREE.MathUtils.clamp(off.length()*Math.exp(e.deltaY*(e.ctrlKey?.01:.0015)),controls.minDistance,controls.maxDistance));camera.position.copy(controls.target).add(off)}}},{passive:false,capture:true});
+['gesturestart','gesturechange','gestureend'].forEach(t=>addEventListener(t,e=>e.preventDefault(),{passive:false}));
 addEventListener('pointermove',onMove);addEventListener('pointerup',onUp);addEventListener('pointercancel',onUp);
 
 /* ===================== ІНСТРУКТАЖ ===================== */
@@ -891,7 +903,7 @@ const COACH_STEPS=()=>[
  {t:'Унизу — жовта підказка: якщо не знаєш, що далі, читай її. У режимі «Контроль» її не буде.',el:'#hint',next:1},
  {t:'Натисни «Передати», щоб побачити оцінку й розбір.',el:'[data-k=end]',done:()=>!S.run}
 ];
-function startCoach(){COACH={steps:COACH_STEPS(),i:-1};nextCoach()}
+function startCoach(){const st=COACH_STEPS();st.forEach((x,i)=>{if(i>=5&&!x.next)x.live=1});COACH={steps:st,i:-1};nextCoach()}
 function nextCoach(){if(!COACH)return;COACH.i++;const st=COACH.steps[COACH.i];if(!st){closeCoach();return}COACH.cur=st;COACH.az=controls.getAzimuthalAngle();COACH.pol=controls.getPolarAngle();COACH.dist=camera.position.distanceTo(controls.target);
  if(st.cam==='head')camTo(bodyG.localToWorld(new THREE.Vector3(0,1.6,0)));else if(st.cam){const w=S.w.find(w=>w.id===st.cam);if(w)camTo(wWorld(w))}
  if(st.cam3)camTo(new THREE.Vector3(...st.cam3));
@@ -996,6 +1008,7 @@ function startSc(sc,o={}){
  $('#start').classList.remove('show');$('#hud').hidden=false;$('#scT').textContent=sc.title;$('#toast').innerHTML='';
  renderAll();
 }
+$('#pauseBtn').onclick=()=>setPause(!S.pause);$('#resumeBtn').onclick=()=>setPause(false);
 $('#menuBtn').onclick=()=>{if(S.demo){showMenu();return}ask('Вийти в меню? Спроба не буде зарахована.',[['Так, у меню',showMenu],['Ні',()=>{}]])};
 const sndLab=()=>{$('#sndBtn').textContent='Звук: '+(muted?'вимк.':'увімк.')};sndLab();
 $('#sndBtn').onclick=()=>{muted=!muted;try{localStorage.setItem('march_mute',muted?'1':'0')}catch(e){}sndLab();if(!muted){ac();SND.ok()}};
@@ -1004,7 +1017,9 @@ $('#sndBtn').onclick=()=>{muted=!muted;try{localStorage.setItem('march_mute',mut
 let last=performance.now(),dripT=0,beatT=0;
 function frame(now){
  requestAnimationFrame(frame);const dr=Math.min(.1,(now-last)/1000);last=now;
- if(S.run&&S.sc){step(dr*(S.hold?HOLD_SPEED*(S.boost||1):GAME_SPEED),dr);S.hudT=(S.hudT||0)+dr;if(S.hudT>.15){S.hudT=0;hud();placeCoach()}
+ const pz=paused();$('#pauseOv').classList.toggle('show',!!(S.run&&S.pause));
+ if(S.run&&S.sc&&pz){S.hudT=(S.hudT||0)+dr;if(S.hudT>.3){S.hudT=0;hud();placeCoach()}}
+ if(S.run&&S.sc&&!pz){step(dr*(S.hold?HOLD_SPEED*(S.boost||1):GAME_SPEED),dr);S.hudT=(S.hudT||0)+dr;if(S.hudT>.15){S.hudT=0;hud();placeCoach()}
   const v=vit();beatT+=dr;if(beatT>60/v.hr){beatT=0;if(v.hr>115&&!muted)SND.beep()}
   if(G.mode==='hold'&&G.w&&!G.w.holdDone)showRing(wWorld(G.w),G.w.held/need(G.w)*100,'Тиск '+mmss(G.w.held)+' / '+need(G.w)/60+':00');
   else if(G.mode==='press'&&G.w)showRing(wWorld(G.w),100,'Прямий тиск');
