@@ -129,7 +129,16 @@ h2 .n{color:var(--sig);font-size:14px}
 #cprI{font-variant-numeric:tabular-nums}
 #proc{position:fixed;z-index:12;left:8px;right:8px;bottom:max(10px,env(safe-area-inset-bottom));max-width:560px;margin:0 auto;background:rgba(10,13,9,.94);border:1px solid #f0c445;border-radius:18px;padding:10px 12px;display:none}
 #proc.on{display:block}#proc .ph{font-size:12px;color:#f0c445;font-weight:700;letter-spacing:.04em}#proc .pt{font-size:15.5px;margin:4px 0 8px;line-height:1.35}#proc .bl{height:8px;border-radius:5px;background:#2a2f27;overflow:hidden;margin:2px 0 8px}#proc .bl i{display:block;height:100%;background:linear-gradient(90deg,#e5533f,#ff8a6a);transition:width .3s}#proc .row{display:flex;gap:8px;flex-wrap:wrap}#proc button{flex:1;min-height:44px;border-radius:12px;font-weight:700}#proc .pri{background:#f0c445;color:#1a1608;border:0}
+body.demo #proc{display:none!important}
 body.proc #hint,body.proc #camBar,body.proc #actBtn,body.proc #acts,body.proc #plan,body.proc #phoneBtn{display:none!important}
+.course{display:grid;gap:12px;margin:10px 0 6px}.lesson{border:1px solid var(--line);border-radius:18px;padding:14px;background:linear-gradient(160deg,rgba(240,196,69,.08),rgba(0,0,0,0))}
+.lesson b{font-size:18px}.lv{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}@media(max-width:560px){.lv{grid-template-columns:1fr 1fr}}
+.lvb{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:11px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);text-align:left;min-height:74px}
+.lvb .k{font-size:11px;color:var(--mut)}.lvb .t{font-weight:800;font-size:15px}.lvb.done{border-color:#5fbf5f}.lvb.cur{border-color:#f0c445;box-shadow:0 0 0 3px rgba(240,196,69,.18)}.lvb.lock{opacity:.45}
+#quiz{position:fixed;z-index:12;left:8px;right:8px;bottom:max(10px,env(safe-area-inset-bottom));max-width:560px;margin:0 auto;background:rgba(10,13,9,.95);border:1px solid #f0c445;border-radius:18px;padding:12px;display:none}
+#quiz.on{display:block}#quiz .ph{font-size:12px;color:#f0c445;font-weight:700}#quiz .q{font-size:16px;margin:6px 0 10px;line-height:1.35}#quiz .op{display:grid;gap:8px}#quiz .op button{min-height:46px;border-radius:12px;text-align:left;padding:8px 12px}
+#quiz .fb{margin:8px 0;padding:8px 10px;border-radius:10px;font-size:14px;line-height:1.35}#quiz .fb.ok{background:rgba(95,191,95,.15);border:1px solid #5fbf5f}#quiz .fb.no{background:rgba(229,83,63,.15);border:1px solid #e5533f}
+#quiz .tapc{font-size:13px;color:#f0c445}body.quiz #hud,body.quiz #camBar,body.quiz #actBtn,body.quiz #hint,body.quiz #plan,body.quiz #phoneBtn{display:none!important}
 #plan{position:fixed;z-index:6;left:max(8px,env(safe-area-inset-left));top:120px;max-width:min(340px,calc(100% - 90px));background:rgba(12,16,10,.9);border:1px solid var(--line);border-radius:14px;padding:7px 11px;font-size:13px;display:none;cursor:pointer}
 #plan.on{display:block}#plan .pt{font-weight:700;color:#f0c445}#plan ol{margin:6px 0 0;padding-left:20px;display:none}#plan.open ol{display:block}#plan li{margin:3px 0;color:#cfd6c8}#plan li.d{color:#7fae6a;text-decoration:line-through}#plan li.c{color:#fff;font-weight:700}
 #gf{position:fixed;z-index:29;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(255,255,255,.28);border:3px solid #fff;box-shadow:0 0 0 4px rgba(240,196,69,.55),0 4px 18px rgba(0,0,0,.5);pointer-events:none;display:none;font-size:26px;line-height:48px;text-align:center}
@@ -215,7 +224,7 @@ body.proc #hint,body.proc #camBar,body.proc #actBtn,body.proc #acts,body.proc #p
 <div id="banner"></div><div id="qte"></div><button id="phoneBtn" aria-label="Телефон"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/></svg></button><div id="spkI"></div><div id="phone"><div class="ph" id="phB"></div></div><div id="mentor"></div><div id="bub"></div><div id="aedP"><div class="scr" id="aedS">АЗД</div><button id="shockB" hidden>⚡ РОЗРЯД</button></div><div id="pauseOv"><div><div class="disp" style="font-size:34px">Пауза</div><div class="mut" style="margin:8px 0 16px">Час зупинено: кров не тече, показники не змінюються.</div><button class="big" id="resumeBtn">Продовжити</button></div></div>
 <div id="dock"><div id="hold"></div><div id="hint"></div></div>
 <div id="toast"></div>
-<div id="proc"><div style="display:flex;justify-content:space-between;align-items:center"><div class="ph">ТУРНІКЕТ</div><button id="procX" class="ghost" style="flex:none;min-height:30px;padding:2px 10px;font-size:12px">✕ вийти</button></div><div class="pt" id="procT"></div><div class="mut" style="font-size:12px">Кровотеча</div><div class="bl"><i id="procB"></i></div><div class="row"><button id="procTag" class="ghost">✍ Записати час</button><button id="procOk" class="pri">Готово</button></div></div><div id="plan"></div><div id="gf">👆</div><div id="flash"></div><div id="ails"></div>
+<div id="proc"><div style="display:flex;justify-content:space-between;align-items:center"><div class="ph">ТУРНІКЕТ</div><button id="procX" class="ghost" style="flex:none;min-height:30px;padding:2px 10px;font-size:12px">✕ вийти</button></div><div class="pt" id="procT"></div><div class="mut" style="font-size:12px">Кровотеча</div><div class="bl"><i id="procB"></i></div><div class="row"><button id="procTag" class="ghost">✍ Записати час</button><button id="procOk" class="pri">Готово</button></div></div><div id="quiz"></div><div id="plan"></div><div id="gf">👆</div><div id="flash"></div><div id="ails"></div>
 <div id="sub"><div class="t"><span class="lb">ДЕМОНСТРАЦІЯ</span><span id="subT"></span></div><button class="ghost" id="subSkip">Пропустити</button></div>
 <div id="coach"></div>
 <div id="dlg"><div class="box" id="dlgBox"></div></div>
@@ -550,8 +559,8 @@ function enterTqProc(ch){if(PROC)return;if(S.rollTo){toast('Спершу пов�
   PROC.labs.push(aiLabel(hi?'Зона: максимально високо':'Зона 5–7 см вище рани',()=>bodyG.localToWorld(pointAtS(ch,hi?.05:Math.max(.03,w.s-.065)).p.clone()).add(n.clone().multiplyScalar(.05))));
   if(accessible(w))PROC.labs.push(aiLabel('Рана',()=>bodyG.localToWorld(w.p.clone())))}
  procUI()}
-function exitTqProc(){if(!PROC)return;PROC.objs.forEach(o=>bodyG.remove(o));PROC.labs.forEach(o=>{o.d.remove()});AIL=AIL.filter(o=>!PROC.labs.includes(o));tqPrevOff();
- camera.up.set(0,1,0);controls.enabled=true;document.body.classList.remove('proc');$('#proc').classList.remove('on');PROC=null;camHomeSmooth();renderAll()}
+function exitTqProc(){if(!PROC)return;const lessonEnd=S.lessonP&&S.run&&!S.demo&&!QZ;PROC.objs.forEach(o=>bodyG.remove(o));PROC.labs.forEach(o=>{o.d.remove()});AIL=AIL.filter(o=>!PROC.labs.includes(o));tqPrevOff();
+ camera.up.set(0,1,0);controls.enabled=true;document.body.classList.remove('proc');$('#proc').classList.remove('on');PROC=null;camHomeSmooth();renderAll();if(lessonEnd)setTimeout(finish,300)}
 function catParts(q){const L=[['Стрічка',()=>q.mesh.localToWorld(new THREE.Vector3(-q.R0,0,0))],['Червоний кінчик — тягни',()=>q.tipObj.getWorldPosition(new THREE.Vector3())],['Закрутка',()=>q.wl.getWorldPosition(new THREE.Vector3())],['Кліпса',()=>q.mesh.localToWorld(new THREE.Vector3(.06,q.R0+.03,0))],['Часова стрічка',()=>q.timeStrap.getWorldPosition(new THREE.Vector3())]];
  const ls=L.map(([t,f])=>aiLabel(t,f));PROC.labs.push(...ls);setTimeout(()=>{ls.forEach(o=>{o.d.remove()});AIL=AIL.filter(o=>!ls.includes(o));if(PROC)PROC.labs=PROC.labs.filter(o=>!ls.includes(o))},4500)}
 function procQ(){return PROC&&S.tqs.filter(q=>q.chain===PROC.ch).slice(-1)[0]}
@@ -628,7 +637,12 @@ function buildPatient(sc){PAT=null;if(!HUM)return;const g=SkelU.clone(HUM.scene)
   for(let i=0;i<n;i++){let bi=0,bw=-1;for(let k=0;k<4;k++){const w=sw.getComponent(i,k);if(w>bw){bw=w;bi=si.getComponent(i,k)}}seg[i]=boneSeg(m.skeleton.bones[bi].name)}
   geo.setAttribute('segId',new THREE.BufferAttribute(seg,1));
   const body=/Superhero/i.test(m.material.name);m.castShadow=true;
-  if(body){const mt=m.material.clone();mt.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);
+  if(body){m.material=patMat(m.material,U,'pat')}
+  m.frustumCulled=false}
+ const bind={};for(const k in B)bind[k]=B[k].quaternion.clone();
+ PAT={g,B,meshes,U,bind,mix:new THREE.AnimationMixer(g),sc0};
+}
+function patMat(src,U,key){const mt=src.clone();mt.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);
    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float segId;flat varying float vSeg;varying float vRY;').replace('#include <begin_vertex>','#include <begin_vertex>\nvSeg=segId;vRY=position.y;');
    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float cov[12];uniform vec3 ctop;uniform vec3 clow;uniform vec3 cboot;uniform float ampSeg;uniform float ampFoot;uniform float ampY;flat varying float vSeg;varying float vRY;')
     .replace('#include <map_fragment>',`#include <map_fragment>
@@ -637,11 +651,7 @@ function buildPatient(sc){PAT=null;if(!HUM)return;const g=SkelU.clone(HUM.scene)
      if(sg>=-.5){int si=int(sg);float cv=0.;for(int k=0;k<12;k++){if(k==si)cv=cov[k];}
       if(cv>.5){float lum=dot(diffuseColor.rgb,vec3(.33));vec3 cc=sg>9.5?cboot:(sg<.5||(sg>1.5&&sg<5.5)?ctop:clow);diffuseColor.rgb=cc*(.62+.55*lum);}}`)
     .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nif(floor(vSeg+.5)>=-.5)roughnessFactor=max(roughnessFactor,.85);')};
-   mt.customProgramCacheKey=()=>'pat';m.material=mt}
-  m.frustumCulled=false}
- const bind={};for(const k in B)bind[k]=B[k].quaternion.clone();
- PAT={g,B,meshes,U,bind,mix:new THREE.AnimationMixer(g),sc0};
-}
+   mt.customProgramCacheKey=()=>key;return mt}
 function patRestore(){if(!PAT)return;PAT.mix.stopAllAction();for(const k in PAT.bind)PAT.B[k].quaternion.copy(PAT.bind[k])}
 function patSync(){if(!PAT)return;const c=PAT.U.cov.value;for(const k in SEGI)c[SEGI[k]]=cloth[k]&&cloth[k].visible?1:0;c[10]=c[11]=1}
 function patSkinHit(p,n){if(!PAT)return null;const rc=new THREE.Raycaster();const o=bodyG.localToWorld(p.clone().addScaledVector(n,.14)),e=bodyG.localToWorld(p.clone().addScaledVector(n,-.1));
@@ -907,7 +917,7 @@ async function runOcr(){$('#tagMsg').textContent='Розпізнаю напис�
   const r=await Promise.race([TES.recognize($('#tagC')),new Promise((_,no)=>setTimeout(()=>no('t'),9000))]);const m=(r.data.text||'').replace(/\s/g,'').match(/(\d{1,2})[:.]?(\d{2})/);
   if(m&&TAG){const v=m[1].padStart(2,'0')+':'+m[2];$('#tagT').value=v;$('#tagMsg').textContent='Розпізнано: '+v+'. Перевір і виправ, якщо треба.'}else $('#tagMsg').textContent='Не вдалося розпізнати — введи час вручну.'}
  catch(e){$('#tagMsg').textContent='Розпізнавання недоступне — введи час вручну.'}}
-function tagSprite(q){const cc=document.createElement('canvas');cc.width=640;cc.height=300;cc.getContext('2d').drawImage($('#tagC'),0,0);const tex=new THREE.CanvasTexture(cc);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,depthTest:false}));sp.scale.set(.16,.075,1);sp.position.copy(q.mesh.position).add(new THREE.Vector3(0,0,.1));sp.renderOrder=6;bodyG.add(sp)}
+function tagSprite(q){const cc=document.createElement('canvas');cc.width=640;cc.height=300;cc.getContext('2d').drawImage($('#tagC'),0,0);const tex=new THREE.CanvasTexture(cc);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,depthTest:false}));sp.scale.set(.08,.038,1);sp.position.copy(q.mesh.position).add(new THREE.Vector3(0,0,.08));sp.renderOrder=6;bodyG.add(sp)}
 function saveTag(){if(!TAG)return;const v=$('#tagT').value.trim().replace('.',':');const m=v.match(/^(\d{1,2}):?(\d{2})$/);if(!m&&!v&&TAG.dirty){if(!TAG.warned){TAG.warned=1;$('#tagMsg').textContent='Не можу прочитати написане. Впиши час цифрами нижче — або натисни «Готово» ще раз, щоб залишити як є.';return}
   const q=TAG.q;q.time='?';q.timeOk=null;ev('На бирці щось написано, але час не розібрати');pen('tqtimeunread',3,'Час на бирці нерозбірливий — медики можуть його не прочитати',R.limb);tagSprite(q);TAG=null;$('#tag').classList.remove('show');renderAll();return}
  if(!m){$('#tagMsg').textContent='Введи час у форматі ГГ:ХХ — так його прочитають медики.';return}
@@ -1452,7 +1462,7 @@ function outcomes(){const out=[];const lvl=(ch,s)=>{const [a]=chainSegs(ch);retu
    else out.push(['w',why+' Турнікет на '+d+' см вище рани: більше тканин без кровотоку і сильніший біль. До лікарні ~'+isch+' хв — кінцівку, ймовірно, збережуть.'])}
   if(!q.time)out.push(['b','Час не записано — у лікарні не знатимуть, скільки кінцівка без кровотоку; можуть зняти турнікет неправильно.']);else if(q.timeOk===false)out.push(['w','На бирці неправильний час ('+q.time+') — хірурги неправильно оцінять тривалість ішемії.']);else if(q.time==='?')out.push(['w','Бирку заповнено нерозбірливо — медики можуть не прочитати час. Пиши великими цифрами, напр. 14:20.'])}
  if(!out.length)return'';return'<h2>Наслідки для пораненого</h2><ul class="el">'+out.map(o=>'<li class="'+(o[0]==='g'?'g':o[0]==='w'?'w':'')+'">'+esc(o[1])+'</li>').join('')+'</ul>'}
-function nextId(id){const i=ORDER.indexOf(id);return ORDER[i+1]||null}
+function nextId(id){const i=ORDER.indexOf(id);return i<0?null:ORDER[i+1]||null}
 function report(){
  const {sc,g,st}=result();const id=S.sc.id,tut=S.sc.kind==='tut';hideRing();
  const p=PROG[id]||{};if(tut)p.st=3;else if(p.st==null||st>p.st)p.st=st;if(!tut){p.best=Math.max(p.best||0,sc);p.err=S.crit?[S.crit.text,...S.pens.map(x=>x.text)]:S.pens.map(x=>x.text);p.last=sc}if(S.mode==='exam')p.ex=Math.max(p.ex||0,g);p.n=(p.n||0)+1;PROG[id]=p;saveProg();
@@ -1475,6 +1485,7 @@ function report(){
  const cur=byId(S.sc.id)||S.sc,mode=S.mode;
  if(nxs)$('#rNext').onclick=()=>{$('#rep').classList.remove('show');openBrief(nxs,'train')};
  $('#rAgain').onclick=()=>{$('#rep').classList.remove('show');openBrief(cur,mode)};
+ if(S.sc.lesson&&/p$/.test(S.sc.id)){const L=LESSONS.find(l=>l.id===S.sc.lesson);$('#rAgain').onclick=()=>{$('#rep').classList.remove('show');practiceL1(L)};const bd=$('#rDemo');if(bd)bd.style.display='none';if(st>=1){const b=document.createElement('button');b.className='big';b.textContent='Далі: Виріши ▶';b.onclick=()=>{$('#rep').classList.remove('show');decideL1(L)};$('#rAgain').parentNode.prepend(b)}}
  if($('#rDemo'))$('#rDemo').onclick=()=>{$('#rep').classList.remove('show');runDemo(cur)};
  $('#rMenu').onclick=()=>{$('#rep').classList.remove('show');showMenu()};
 }
@@ -1524,8 +1535,10 @@ function hitGround(x,y){const rc=rayAt(x,y);const p=new THREE.Vector3();return r
 function endGesture(){tqPrevOff();if(['wrap','press','hold','stuff','bcheck','body','twist','cpr'].includes(G.mode))camBack(1100);if(G.pulseT)clearTimeout(G.pulseT);if(G.pulseS)clearTimeout(G.pulseS);if(PL)pulseEnd();if(BR&&G.mode!=='bcheck')breathEnd();if(G.hT)clearTimeout(G.hT);if(G.mode==='press'||G.mode==='stuff'||G.mode==='hold'){S.press=null;if(S.hold&&G.w&&!G.w.holdDone){S.hold=null;G.w.held=0;toast('Тиск перервано — відлік почнеться заново','warn')}S.hold=null}
  G={mode:null};controls.enabled=true;$('#scene').classList.remove('grab');hideRing()}
 function onDown(e){
+ if(QZ&&world){const x=e.clientX,y=e.clientY;if(e.target.closest&&e.target.closest('#quiz'))return;e.stopPropagation();quizTap(x,y);return}
  if(!S.run||S.demo||!world)return;ac();if(S.anim>0){e.stopPropagation();return}
  const x=e.clientX,y=e.clientY;
+ if(QZ){e.stopPropagation();quizTap(x,y);return}
  if(PROC&&procDown(x,y,e))return;
  if(world.userData.glass&&!S.f.hz&&world.userData.glass.visible){const gh=rayAt(x,y).intersectObjects(world.userData.glass.children,false)[0];if(gh){e.stopPropagation();if(!S.f.safety)doAct('safety');doAct('hz');renderAll();return}}
  const it=hitKit(x,y);
@@ -1635,7 +1648,7 @@ function nextCoach(){if(!COACH)return;COACH.i++;const st=COACH.steps[COACH.i];if
  $('#cSkip').onclick=()=>{closeCoach();PROG.t0={st:3,n:1};saveProg();S.run=false;showMenu()};
  if(COACH.i>0)SND.ok();renderAll();placeCoach()}
 
-function ghostDraw(now){const gf=$('#gf');const st=COACH&&COACH.cur;const g=(PROC&&PROC.g)||(st&&st.g);
+function ghostDraw(now){const gf=$('#gf');if(S.demo){gf.classList.remove('on');return}const st=COACH&&COACH.cur;const g=(PROC&&PROC.g)||(st&&st.g);
  if(!g||G.mode||S.anim>0||$('#dlg').classList.contains('show')||$('#tag').classList.contains('show')||$('#mentor').classList.contains('show')||(g.type!=='swipe'&&camGoal)){gf.classList.remove('on');return}
  const T=2200,k=(now%T)/T;const sp=f=>{const p=f&&f();return p?toScreen(p):null};let x,y,pr=false,op=1;
  if(g.type==='tap'){const p=sp(g.at);if(!p){gf.classList.remove('on');return}x=p.x;y=p.y;pr=k>.35&&k<.55}
@@ -1712,7 +1725,7 @@ async function runDemo(sc){
   await wait(600);if(st.fn)await st.fn();await wait(st.w||1500);
  }
  $('#sub').classList.remove('show');document.body.classList.remove('demo');hideRing();
- if(!S.demo)return;S.run=false;S.demo=false;
+ if(!S.demo)return;S.run=false;S.demo=false;if(sc.onDemoEnd){sc.onDemoEnd(stop);return}
  ask('Демонстрацію завершено',[['Спробувати самому',()=>openBrief(sc,'train')],['Подивитись ще раз',()=>runDemo(sc)],['До меню',showMenu]],'Тепер повтори те саме сам. У режимі тренування буде підказка.');
 }
 
@@ -1783,7 +1796,7 @@ function trainDone(){return ORDER.filter(id=>starsOf(id)>=1).length}
 function examOpen(){return trainDone()===ORDER.length||PROG._unlock}
 function showMenu(){
  S.run=false;S.demo=false;closeCoach();endGesture();$('#mentor').classList.remove('show');QTE=null;$('#qte').classList.remove('show');$('#aedP').classList.remove('show');$('#bub').classList.remove('show');document.body.classList.remove('demo');$('#sub').classList.remove('show');hideRing();
- if(PROC)exitTqProc();$('#hud').hidden=true;$('#plan').classList.remove('on');document.body.classList.remove('ingame');$('#camBar').classList.remove('on');$('#acts').classList.remove('open');$('#phoneBtn').classList.remove('on');$('#phone').classList.remove('show');$('#spkI').style.display='none';$('#brief').classList.remove('show');$('#rep').classList.remove('show');$('#start').classList.add('show');$('#hint').style.display='none';$('#hold').style.display='none';
+ if(QZ)quizClose();removeRescuer();if(PROC)exitTqProc();$('#hud').hidden=true;$('#plan').classList.remove('on');document.body.classList.remove('ingame');$('#camBar').classList.remove('on');$('#acts').classList.remove('open');$('#phoneBtn').classList.remove('on');$('#phone').classList.remove('show');$('#spkI').style.display='none';$('#brief').classList.remove('show');$('#rep').classList.remove('show');$('#start').classList.add('show');$('#hint').style.display='none';$('#hold').style.display='none';
  const done=trainDone(),rec=ORDER.find(id=>starsOf(id)<1);let nm='',gr='';try{nm=localStorage.getItem('march_nm')||'';gr=localStorage.getItem('march_gr')||''}catch(e){}
  const card=(s,btns)=>'<div class="card'+(s.id===rec?' rec':'')+'">'+(s.id===rec?'<span class="rb">Рекомендовано зараз</span>':'')+
   '<div class="tags"><span class="tg '+s.set+'">'+(s.set==='city'?'Місто':'Бойові умови')+'</span><span class="tg">'+(s.role==='med'?'Медик':'Домедична')+'</span>'+(starsOf(s.id)>=0?starHtml(starsOf(s.id)):'')+'</div>'+
@@ -1792,7 +1805,7 @@ function showMenu(){
  $('#menuBox').innerHTML='<p class="mut" style="margin:0">Військово-медична підготовка · практичні навички · домедична допомога та парамедик</p><h1 class="disp">3D-тренажер MARCH</h1>'+
   '<p class="mut" style="max-width:740px">Тренування без оцінки: проходь у будь-якому порядку скільки завгодно разів, з підказками. Коли пройдеш усе — надішли звіт викладачу, і відкриється іспит без підказок.</p>'+
   '<div class="row"><div class="prog" style="flex:1"><div style="width:'+Math.round(done/ORDER.length*100)+'%"></div></div><span class="mut">Пройдено '+done+' з '+ORDER.length+'</span></div>'+
-  '<h2><span class="n">1</span>Інструктаж</h2><div class="hero-tut'+(rec==='t0'?' rec':'')+'"><div class="ic">?</div><div><b style="font-size:17px">'+esc(TUT.title)+'</b> '+(starsOf('t0')>=1?'<span class="tg">пройдено</span>':'')+'<div class="mut">'+esc(TUT.brief)+'</div></div><button class="big" data-go="t0">'+(starsOf('t0')>=1?'Пройти ще раз':'Почати інструктаж')+'</button></div>'+
+  courseHtml()+'<h2><span class="n">1</span>Інструктаж</h2><div class="hero-tut'+(rec==='t0'?' rec':'')+'"><div class="ic">?</div><div><b style="font-size:17px">'+esc(TUT.title)+'</b> '+(starsOf('t0')>=1?'<span class="tg">пройдено</span>':'')+'<div class="mut">'+esc(TUT.brief)+'</div></div><button class="big" data-go="t0">'+(starsOf('t0')>=1?'Пройти ще раз':'Почати інструктаж')+'</button></div>'+
   '<h2><span class="n">2</span>Навички: дивись → роби</h2><div class="cards">'+DRILLS.map(s=>card(s,'<button class="sm" data-demo="'+s.id+'">▶ Демонстрація</button><button class="ghost" data-go="'+s.id+'">Тренуватися</button>')).join('')+'</div>'+
   '<h2><span class="n">3</span>Сценарії: місто й бойові умови</h2><p class="mut" style="margin-top:-4px">Поранений поводиться як жива людина: панікує, не відповідає, просить пити. Будуть несподівані події — рішення за кілька секунд.</p><div class="cards">'+SCN.map(s=>card(s,'<button class="sm" data-go="'+s.id+'">Тренуватися</button>')).join('')+'</div>'+
   '<h2><span class="n">4</span>Звіт викладачу</h2><div class="rep"><table class="rtab">'+rows+'</table>'+
@@ -1803,7 +1816,7 @@ function showMenu(){
   (examOpen()?'<button class="big" id="exGo">Почати іспит</button>':'<div class="row"><input id="pin" placeholder="Код викладача" style="background:#0B0F09;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:10px;width:150px"><button class="ghost" id="pinB">Відкрити</button></div>')+'</div>'+
   '<h2><span class="n">?</span>Керування</h2><div class="ctl">'+CONTROLS.map(c=>'<div><b>'+esc(c[0])+'</b>'+esc(c[1])+'</div>').join('')+'</div>'+
   '<p class="mut" style="font-size:13px;margin-top:24px">Клінічні правила: наказ МОЗ України від 09.03.2022 № 441 (домедична допомога, зупинка кровообігу); для ролі «медик» — TCCC та робоча програма дисципліни. Час у грі прискорено ×3 (СЛР — у реальному часі), утримання тиску — ×20. Графіка тимчасова.</p>';
- $('#menuBox').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>openBrief(byId(b.dataset.go),'train'));
+ bindCourse();$('#menuBox').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>openBrief(byId(b.dataset.go),'train'));
  $('#menuBox').querySelectorAll('[data-demo]').forEach(b=>b.onclick=()=>{$('#start').classList.remove('show');runDemo(byId(b.dataset.demo))});
  $('#rSend').onclick=sendReport;
  if($('#exGo'))$('#exGo').onclick=()=>openBrief(rnd(SCN),'exam');
@@ -1838,6 +1851,69 @@ function openBrief(sc,mode='train'){
  $('#bBack').onclick=()=>{$('#brief').classList.remove('show');showMenu()};
 }
 async function startScA(sc,o={}){await HUMP;startSc(sc,o)}
+
+/* ===================== КУРС: УРОКИ ===================== */
+const LESSONS=[{id:'L1',title:'Масивна кровотеча з кінцівки',sub:'Турнікет CAT · наказ МОЗ № 441, п. 4.4',ch:'L_arm'}];
+const LV=[['w','Подивись','30 с відео'],['p','Повтори','турнікет крок за кроком'],['d','Виріши','6 ситуацій'],['s','Ситуація','повна сцена']];
+function lvState(L){const P=PROG[L.id]||{};const st={w:P.w?3:-1,p:starsOf(L.id+'p'),d:P.d??-1,s:starsOf('d1')};return st}
+function lvUnlocked(L,k){const st=lvState(L);const i=LV.findIndex(x=>x[0]===k);return i===0||LV.slice(0,i).every(([kk])=>st[kk]>=1)}
+function courseHtml(){return '<h2><span class="n">★</span>Курс: вчимося крок за кроком</h2><div class="course">'+LESSONS.map((L,li)=>{const st=lvState(L);const cur=LV.find(([k])=>st[k]<1);
+  return '<div class="lesson"><span class="mut" style="font-size:12px">УРОК '+(li+1)+'</span><br><b>'+esc(L.title)+'</b><div class="mut" style="font-size:13px">'+esc(L.sub)+'</div><div class="lv">'+
+  LV.map(([k,t,d],i)=>{const ok=lvUnlocked(L,k),dn=st[k]>=1;return '<button class="lvb'+(dn?' done':'')+(cur&&cur[0]===k?' cur':'')+(ok?'':' lock')+'" data-lv="'+L.id+':'+k+'"><span class="k">'+(i+1)+' · '+(dn?(k==='w'?'переглянуто ✓':starHtml(st[k])):ok?d:'🔒 спершу попередній')+'</span><span class="t">'+t+'</span></button>'}).join('')+'</div></div>'}).join('')+'</div>'}
+function bindCourse(){$('#menuBox').querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{const [id,k]=b.dataset.lv.split(':');const L=LESSONS.find(l=>l.id===id);if(!lvUnlocked(L,k)){toast('Спершу пройди попередній рівень','warn');return}ac();startLevel(L,k)})}
+function lessonSc(L,mode){const sc=byId('d1').gen(true);sc.lesson=L.id;return sc}
+function startLevel(L,k){$('#start').classList.remove('show');if(k==='w')watchL1(L);else if(k==='p')practiceL1(L);else if(k==='d')decideL1(L);else openBrief(byId('d1'),'train')}
+/* --- 1. Подивись --- */
+function watchL1(L){const sc=lessonSc(L);const ch=L.ch;let R=null;
+ sc.demo=()=>{const w=()=>S.w[0];const q=()=>S.tqs[0];return[
+  {s:'Кров б\'є з рани передпліччя пульсуючим струменем. Це масивна кровотеча — без допомоги вона вбиває за кілька хвилин.',fn:async()=>{R=addRescuer();camFrame([L0(0,1.6,0),L0(.3,.9,0)])},w:3800},
+  {s:'Спершу — власна безпека: роззирнись і вдягни рукавички.',fn:async()=>{camHomeSmooth();S.f.safety=S.f.ppe=true;await animGloves()},w:1200},
+  {s:'Поки дістаєш турнікет — сильно тисни на рану.',fn:async()=>{if(R)R.visible=false;const H=hands();camClose(wWorld(w()),.7);await handGo(H.R,wWorld(w()).add(dirW(0,0,1).multiplyScalar(.035)),dirW(0,1,0),dirW(0,0,1),500);w().pressTried=true;S.press=w().id;await wait(1800);S.press=null;await handsAway()},w:600},
+  {s:'Турнікет — на 5–7 см вище рани (зелена зона). Не на суглоб: там артерію не перетиснути.',fn:async()=>{if(R)R.visible=false;enterTqProc(ch);await wait(1500);const s0=w().s-.06;const {p}=pointAtS(ch,s0);const part=ch[0]+'_'+(s0<chainSegs(ch)[0].len?'upperarm':'forearm');
+     const it=kitItems.find(i=>i.k==='tq'&&!i.used);applyItem('tq',{object:bodyMeshOf(part),point:bodyG.localToWorld(p.clone())});if(it)consume(it);PROC.stage='tighten';const qq=q();qq.strap=0;qq.anim=1;qq.mesh.scale.set(1.9,1.9,1);await twn(600,k=>{const sc=1.9-.6*k;qq.mesh.scale.set(sc,sc,1)});qq.anim=0},w:2200},
+  {s:'Затягни стрічку: потягни червоний кінчик, щоб турнікет щільно обхопив руку.',fn:async()=>{const qq=q();await twn(1400,k=>{qq.strap=k});qq.strap=1;SND.click()},w:900},
+  {s:'Крути закрутку, доки кров не зупиниться. Буде боляче — це нормально.',fn:async()=>{const qq=q();for(let i=0;i<qq.need;i++){tqTurn(qq,1);await wait(380)}},w:1600},
+  {s:'Заведи закрутку в кліпсу — так вона не розкрутиться.',fn:async()=>{tqFix(q())},w:1800},
+  {s:'Перевір пульс нижче турнікета — на зап\'ясті його бути не повинно.',fn:async()=>{const part=ch[0]+'_forearm';await pulseStart(part);await wait(2200);await pulseEnd();q().pulse=true;S.f.reassess=true},w:600},
+  {s:'Запиши час накладання — медики мають знати, скільки рука без кровотоку.',fn:async()=>{const qq=q();openTag(qq);await wait(2600)},w:900},
+  {s:'Турнікет не знімають і не послаблюють. Заспокой пораненого і передай бригаді.',fn:async()=>{exitTqProc();if(R)R.visible=true},w:3200}]};
+ sc.onDemoEnd=(skipped)=>{if(!skipped){PROG[L.id]=Object.assign(PROG[L.id]||{},{w:1});saveProg()}removeRescuer();
+  ask(skipped?'Відео пропущено':'Ти побачив, як правильно',[['Далі: Повтори сам ▶',()=>practiceL1(L)],['Подивитись ще раз',()=>watchL1(L)],['До курсу',showMenu]],skipped?'Щоб відкрити наступний рівень, перегляньте відео до кінця.':'Тепер зроби те саме своїми руками — крок за кроком.')};
+ runDemo(sc)}
+const L0=(x,y,z)=>bodyG.localToWorld(new THREE.Vector3(x,y,z));
+let RESC=null;
+function addRescuer(){removeRescuer();if(!HUM)return null;const g=SkelU.clone(HUM.scene);const U={cov:{value:new Array(12).fill(1)},ctop:{value:new THREE.Color(0x2f4a6b)},clow:{value:new THREE.Color(0x2a2f38)},cboot:{value:new THREE.Color(0x1a1a1a)},ampSeg:{value:-9},ampFoot:{value:-9},ampY:{value:-9}};
+ g.traverse(o=>{if(o.isSkinnedMesh&&o.geometry.attributes.segId&&/Superhero/i.test(o.material.name)){o.material=patMat(o.material,U,'resc')}if(o.isMesh)o.castShadow=true;o.frustumCulled=false});
+ g.scale.setScalar(PAT?PAT.sc0*.98:1);g.position.copy(L0(0,1.1,0));g.position.x+=1.0;g.position.y=0;g.rotation.y=-Math.PI/2;world.add(g);const mix=new THREE.AnimationMixer(g);const c=HUM.clips.find(c=>c.name==='Fixing_Kneeling');if(c)mix.clipAction(c).play();RESC={g,mix};return g}
+function removeRescuer(){if(RESC){world&&world.remove(RESC.g);RESC=null}}
+/* --- 2. Повтори --- */
+function practiceL1(L){const sc=lessonSc(L);sc.id=L.id+'p';sc.title='Урок 1 · Повтори: турнікет CAT';sc.lesson=L.id;sc.plan=null;sc.story=false;
+ if(!byId(sc.id))ALL.push(Object.assign({},sc,{gen:()=>lessonSc(L)}));
+ S.mode='train';(async()=>{await HUMP;startSc(sc);S.run=true;S.f.safety=S.f.ppe=S.f.hz=true;S.w[0].pressTried=true;S.lessonP=1;ev('Початок');renderAll();await wait(400);enterTqProc(L.ch)})()}
+/* --- 3. Виріши --- */
+let QZ=null;
+const QS=[
+ {t:'tap',q:'Рану видно. Тапни на руці, де накласти турнікет.',ok:sn=>{const w=S.w[0];const d=(w.s-sn.s)*100;return sn.ch===w.chain&&!sn.joint&&d>=3.5&&d<=9.5},why:'Правильно — 5–7 см вище рани, не на суглобі. Так перетиснуто артерію над раною й мінімум тканин без кровотоку.',bad:sn=>{const w=S.w[0];if(sn.ch!==w.chain)return'Тут рани немає — турнікет на здорову кінцівку тільки шкодить.';if(sn.joint)return'Це суглоб: кістки не дадуть перетиснути артерію.';const d=(w.s-sn.s)*100;if(d<=0)return'Нижче рани — кров іде згори, з артерії, і не зупиниться.';if(d<3.5)return'Надто близько до рани — турнікет може зісковзнути в рану.';return'Можна й так, але зайві '+Math.round(d-6)+' см кінцівки лишаться без кровотоку. Краще 5–7 см вище рани.'}},
+ {t:'tap',hide:1,q:'Рукав просяк кров\'ю, рани не видно, а часу мало. Тапни, де накласти турнікет.',ok:sn=>sn.ch===S.w[0].chain&&sn.s<.1,why:'Так: коли рани не видно — максимально високо на кінцівку (біля пахви), поверх одягу.',bad:sn=>sn.ch!==S.w[0].chain?'Кров на лівому рукаві — турнікет на ліву руку.':'Рани не видно — точне місце невідоме. Накладай максимально високо, біля пахви.'},
+ {t:'mc',q:'Обстріл. Побратим поранений у ногу, кров б\'є. Що перш за все?',o:['Турнікет максимально високо й туго поверх одягу — і в укриття','Розрізати штанину й оглянути рану','Викликати 103 і чекати'],a:0,why:'Під вогнем — лише турнікет високо й туго поверх одягу та переміщення в укриття. Огляд — уже в безпеці (наказ МОЗ № 441, бойові дії, п. 3).'},
+ {t:'mc',q:'Турнікет накладено й затягнуто, але кров ще тече. Що робиш?',o:['Докручую закрутку; якщо не допомагає — другий турнікет вище першого','Знімаю турнікет і тисну рукою','Залишаю як є — кров скоро зупиниться'],a:0,why:'Кров тече — турнікет недотягнутий. Докрути; не допомагає — другий турнікет поруч, вище першого.'},
+ {t:'mc',q:'Рана — одразу під ліктем. Де турнікет?',o:['Вище ліктя, на плечі','Просто на ліктьовий суглоб','На передпліччя нижче рани'],a:0,why:'На суглоб не накладають — артерію не перетиснути. Нижче рани — марно. Отже, на плече над ліктем.'},
+ {t:'mc',q:'Минуло 40 хвилин. Поранений просить послабити турнікет — дуже болить.',o:['Не послаблюю, пояснюю й заспокоюю; передаю бригаді','Трохи послаблю, щоб рука «подихала»','Зніму на 5 хвилин і накладу знову'],a:0,why:'Ефективний турнікет не знімають і не послаблюють до передачі медикам: повторна кровотеча й шок можуть убити.'}];
+function decideL1(L){const sc=lessonSc(L);(async()=>{await HUMP;startSc(sc);S.run=false;S.mode='train';document.body.classList.add('quiz');QZ={L,i:0,ok:0};quizShow()})()}
+function quizShow(){const q=QS[QZ.i];const z=$('#quiz');z.classList.add('on');QZ.ans=false;
+ if(q.t==='tap'){cloth[S.w[0].cloth]&&(cloth[S.w[0].cloth].visible=!!q.hide);S.w[0].mk.visible=!q.hide;S.w[0].glow.visible=!q.hide;if(!PROC){const m=S.mode;S.mode='exam';enterTqProc(QZ.L.ch);S.mode=m;$('#proc').classList.remove('on');document.body.classList.remove('proc')}}
+ else if(PROC){exitTqProc();document.body.classList.add('quiz')}
+ z.innerHTML='<div class="ph">ВИРІШИ · '+(QZ.i+1)+' З '+QS.length+'</div><div class="q">'+esc(q.q)+'</div>'+(q.t==='mc'?'<div class="op">'+q.o.map((o,i)=>'<button class="ghost" data-o="'+i+'">'+esc(o)+'</button>').join('')+'</div>':'<div class="tapc">👆 Тапни на кінцівці</div>')+'<div id="qfb"></div>';
+ z.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(QZ.ans)return;quizAns(+b.dataset.o===q.a,+b.dataset.o===q.a?q.why:'Ні. '+q.why);b.style.borderColor=+b.dataset.o===q.a?'#5fbf5f':'#e5533f';if(+b.dataset.o!==q.a)z.querySelector('[data-o="'+q.a+'"]').style.borderColor='#5fbf5f'})}
+function quizTap(x,y){const q=QS[QZ.i];if(!q||q.t!=='tap'||QZ.ans)return;const sn=snapTq(x,y);if(!sn){toast('Тапни на руці чи нозі','warn');return}
+ const v=toScreen(bodyG.localToWorld(sn.p.clone()));tqPreview(v.x,v.y);const ok=q.ok(sn);quizAns(ok,ok?q.why:q.bad(sn));if(TQP)TQP.material.color.setHex(ok?0x5fbf5f:0xe5533f);if(TQL){TQL.d.remove();AIL=AIL.filter(o=>o!==TQL);TQL=null}}
+function quizAns(ok,txt){QZ.ans=true;if(ok){QZ.ok++;SND.ok();try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}}else{SND.bad();try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}}
+ $('#qfb').innerHTML='<div class="fb '+(ok?'ok':'no')+'"><b>'+(ok?'Правильно! ':'')+'</b>'+esc(txt)+'</div><button class="big" id="qNext" style="width:100%">'+(QZ.i<QS.length-1?'Далі':'Результат')+'</button>';
+ $('#qNext').onclick=()=>{ac();tqPrevOff();QZ.i++;if(QZ.i<QS.length)quizShow();else quizEnd()}}
+function quizEnd(){const st=QZ.ok>=6?3:QZ.ok>=5?2:QZ.ok>=4?1:0;const L=QZ.L;PROG[L.id]=Object.assign(PROG[L.id]||{},{d:Math.max(PROG[L.id]?.d??-1,st)});saveProg();
+ $('#quiz').innerHTML='<div class="ph">РЕЗУЛЬТАТ</div><div class="q" style="font-size:20px">'+QZ.ok+' з '+QS.length+' '+starHtml(st)+'</div><div class="mut">'+(st>=1?'Рівень пройдено! Далі — повна ситуація.':'Потрібно щонайменше 4 правильні відповіді. Спробуй ще раз.')+'</div><div class="op" style="margin-top:10px">'+(st>=1?'<button class="big" id="qGo">Далі: Ситуація ▶</button>':'<button class="big" id="qRe">Ще раз</button>')+'<button class="ghost" id="qMenu">До курсу</button></div>';
+ if($('#qGo'))$('#qGo').onclick=()=>{quizClose();openBrief(byId('d1'),'train')};if($('#qRe'))$('#qRe').onclick=()=>{quizClose();decideL1(L)};$('#qMenu').onclick=()=>{quizClose();showMenu()}}
+function quizClose(){QZ=null;$('#quiz').classList.remove('on');document.body.classList.remove('quiz');tqPrevOff();if(PROC)exitTqProc()}
 function startSc(sc,o={}){
  const keep={mode:o.demo?'train':S.mode||'train',name:S.name,group:S.group};
  closeCoach();QTE=null;$('#qte').classList.remove('show');$('#aedP').classList.remove('show');$('#shockB').hidden=true;$('#bub').classList.remove('show');S=Object.assign(newState(sc),keep);G={mode:null};
@@ -1871,7 +1947,7 @@ function frame(now){
   const v=vit();if(now>S.exhale)bph=(bph+dr*v.rr/60)%1;else bph=.7;
   if(chestMesh&&(S.arrest||S.rosc)){S.squash=Math.max(0,(S.squash||0)-dr*8);S.chestUp=Math.max(0,(S.chestUp||0)-dr*1.5);const k=1-.12*S.squash+.08*S.chestUp+(S.rosc?.02*Math.sin(now/900):0);chestMesh.scale.z=.68*k;if(cloth.torso)cloth.torso.scale.z=.68*1.05*k}
   patSync();if(PAT&&PAT.B.spine_03&&!PAT.mix._actions.some(a=>a.isRunning())){const kb=(S.arrest||S.rosc)?1-.12*(S.squash||0)+.08*(S.chestUp||0):1+.05*Math.sin(bph<.4?bph/.4*Math.PI/2:(1-(bph-.4)/.6)*Math.PI/2);PAT.B.spine_03.scale.set(1,1,1).multiplyScalar(1);PAT.B.spine_03.scale.z=kb;PAT.B.spine_03.scale.y=1;for(const c of PAT.B.spine_03.children)if(c.isBone)c.scale.z=1/kb}
-  if(PAT&&PAT.mix)PAT.mix.update(dr);
+  if(PAT&&PAT.mix)PAT.mix.update(dr);if(RESC)RESC.mix.update(dr);
   else if(chestMesh){const k=1+.035*Math.sin(bph<.4?bph/.4*Math.PI/2:(1-(bph-.4)/.6)*Math.PI/2);chestMesh.scale.z=.68*k;if(cloth.torso)cloth.torso.scale.z=.68*1.05*k}
   rollG.rotation.z+=((S.rollTo?Math.PI:0)-rollG.rotation.z)*Math.min(1,dr*4);
   dripT+=dr;
