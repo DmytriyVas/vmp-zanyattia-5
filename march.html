@@ -127,6 +127,8 @@ h2 .n{color:var(--sig);font-size:14px}
 #aedP.show{display:block}#aedP .scr{background:#0c1a0b;color:#9fe870;font:600 13px/1.3 "Golos Text";border-radius:8px;padding:8px;min-height:54px}
 #aedP button{margin-top:8px;width:100%;min-height:52px;border-radius:12px;border:0;background:#e08a12;color:#1a0d00;font-weight:800;font-size:18px;animation:pulse .5s infinite alternate}
 #cprI{font-variant-numeric:tabular-nums}
+#plan{position:fixed;z-index:6;left:max(8px,env(safe-area-inset-left));top:120px;max-width:min(340px,calc(100% - 90px));background:rgba(12,16,10,.9);border:1px solid var(--line);border-radius:14px;padding:7px 11px;font-size:13px;display:none;cursor:pointer}
+#plan.on{display:block}#plan .pt{font-weight:700;color:#f0c445}#plan ol{margin:6px 0 0;padding-left:20px;display:none}#plan.open ol{display:block}#plan li{margin:3px 0;color:#cfd6c8}#plan li.d{color:#7fae6a;text-decoration:line-through}#plan li.c{color:#fff;font-weight:700}
 #gf{position:fixed;z-index:29;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(255,255,255,.28);border:3px solid #fff;box-shadow:0 0 0 4px rgba(240,196,69,.55),0 4px 18px rgba(0,0,0,.5);pointer-events:none;display:none;font-size:26px;line-height:48px;text-align:center}
 #gf.on{display:block}#gf.press{transform:scale(.8);background:rgba(240,196,69,.55)}
 .ail{position:fixed;z-index:28;transform:translate(-50%,-120%);background:rgba(10,14,9,.92);border:1px solid #f0c445;color:#fff;border-radius:12px;padding:6px 10px;font-size:13.5px;font-weight:600;pointer-events:none;white-space:nowrap;opacity:0;transition:opacity .35s}
@@ -210,7 +212,7 @@ h2 .n{color:var(--sig);font-size:14px}
 <div id="banner"></div><div id="qte"></div><button id="phoneBtn" aria-label="Телефон"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/></svg></button><div id="spkI"></div><div id="phone"><div class="ph" id="phB"></div></div><div id="mentor"></div><div id="bub"></div><div id="aedP"><div class="scr" id="aedS">АЗД</div><button id="shockB" hidden>⚡ РОЗРЯД</button></div><div id="pauseOv"><div><div class="disp" style="font-size:34px">Пауза</div><div class="mut" style="margin:8px 0 16px">Час зупинено: кров не тече, показники не змінюються.</div><button class="big" id="resumeBtn">Продовжити</button></div></div>
 <div id="dock"><div id="hold"></div><div id="hint"></div></div>
 <div id="toast"></div>
-<div id="gf">👆</div><div id="flash"></div><div id="ails"></div>
+<div id="plan"></div><div id="gf">👆</div><div id="flash"></div><div id="ails"></div>
 <div id="sub"><div class="t"><span class="lb">ДЕМОНСТРАЦІЯ</span><span id="subT"></span></div><button class="ghost" id="subSkip">Пропустити</button></div>
 <div id="coach"></div>
 <div id="dlg"><div class="box" id="dlgBox"></div></div>
@@ -313,7 +315,7 @@ const DRILLS=[
  rules:['Пах, пахва, основа шиї — вузлові ділянки: турнікет тут не накласти','Притисни рану, потім перетягни бинт на рану','Заштовхуй бинт пальцем — водь по рані, доки не заповниш до 100%','Не відпускаючи — тримай тиск: гемостатик 3 хв, марлевий бинт 10 хв','Перетягни пов\'язку на рану й обмотай коловим рухом'],
  kit:{tq:1,hemo:1,gauze:1,bandage:1},talk:'У паху... тече!',cloth:{top:'#7d848c',low:'#34425e'},
  wounds:[{id:'groin',name:'рана правої пахвинної ділянки',type:'junct',x:-.085,y:.86,dir:'front',bleed:6,torn:true,seen:true}],
- goal:()=>S.w[0].ctrl&&S.w[0].band,
+ plan:[['Тампонувати рану бинтом до дна',()=>S.w[0].packed>=1],['Тиснути на тампон 3 хв (гемостатик) / 10 хв (марля)',()=>S.w[0].holdDone],['Тиснуча пов\'язка',()=>S.w[0].band],['Передати пораненого',()=>false]],goal:()=>S.w[0].ctrl&&S.w[0].band,
  demo:()=>[
   {s:'Пахвинна рана — вузлова ділянка. Турнікет тут не допоможе.',cam:'groin',w:1800},
   {s:'Одразу тиснемо на рану.',fn:()=>dPress('groin',1800),w:300},
@@ -327,7 +329,7 @@ const DRILLS=[
  rules:['Турнікет на шию — ніколи','Тиск пальцями, гемостатичний бинт у рану, тиск 3 хв','Пов\'язку ведуть від рани до протилежної пахви (підняту руку) — не коловим рухом навколо шиї'],
  kit:{tq:1,hemo:1,gauze:1,bandage:1},talk:'Шия... кров!',cloth:{top:'#6b4f7a',low:'#3a3a3a'},
  wounds:[{id:'neck',name:'рана основи шиї зліва',type:'neck',x:.05,y:1.465,dir:'front',bleed:5,seen:true}],
- goal:()=>S.w[0].ctrl&&S.w[0].band,
+ plan:[['Тампонувати рану бинтом до дна',()=>S.w[0].packed>=1],['Тиснути на тампон 3 хв (гемостатик) / 10 хв (марля)',()=>S.w[0].holdDone],['Тиснуча пов\'язка',()=>S.w[0].band],['Передати пораненого',()=>false]],goal:()=>S.w[0].ctrl&&S.w[0].band,
  demo:()=>[
   {s:'Рана основи шиї. Турнікет на шию накладати не можна.',cam:'neck',w:1800},
   {s:'Притискаємо рану пальцями.',fn:()=>dPress('neck',1600),w:300},
@@ -341,7 +343,7 @@ const DRILLS=[
  kit:{scissors:1,seal:2,gauze:1},talk:'Важко дихати... праворуч у грудях.',cloth:{top:'#5d6a3e',low:'#55613a'},
  wounds:[{id:'chest',name:'проникне поранення правої половини грудей',type:'chest',x:-.085,y:1.31,dir:'front',bleed:.2,seen:false},
   {id:'exit',name:'вихідний отвір на спині справа',type:'chest',x:-.075,y:1.27,dir:'back',bleed:.2,seen:false}],
- goal:()=>S.w.every(w=>w.sealed),
+ plan:[['Знайти рану: розрізати одяг',()=>S.w.every(w=>w.seen)],['Попросити максимально видихнути',()=>S.exhale>0],['Наліпка на кожну рану — на видиху',()=>S.w.every(w=>w.sealed)],['Перевернути й оглянути спину',()=>S.f.back],['Передати пораненого',()=>false]],goal:()=>S.w.every(w=>w.sealed),
  demo:()=>[
   {s:'Поранений скаржиться на груди, куртка просякла кров\'ю. Розрізаємо одяг ножицями.',fn:()=>dCut('torso'),w:1200},
   {s:'Ось проникна рана. Просимо максимально видихнути…',cam:'chest',fn:()=>{S.exhale=performance.now()+5000;toast('«Зробіть максимальний видих»')},w:900},
@@ -354,7 +356,7 @@ const DRILLS=[
  rules:['Ознаки напруженого пневмотораксу: задишка, падіння SpO₂, набухлі вени шиї','Візьми голку — на грудях з\'являться ребра','На боці поранення: 2-й міжреберний проміжок по середньоключичній лінії (або 4–5-й по передній пахвовій)','Над верхнім краєм нижнього ребра, не медіальніше середньоключичної лінії'],
  kit:{needle:1,seal:1},talk:'Не можу... дихати...',cloth:{top:'#5d6a3e',low:'#55613a'},bare:['torso'],
  wounds:[{id:'chest',name:'проникне поранення правої половини грудей',type:'chest',x:-.085,y:1.31,dir:'front',bleed:.15,tension:true,sealed:true,seen:true}],
- goal:()=>S.f.decomp,
+ plan:[['Розпізнати напружений пневмоторакс (дихання, SpO₂)',()=>S.f.decomp||S.t>20],['Голка: 2-й міжребер\'я по середньоключичній або 4–5-й по передній пахвовій',()=>S.f.decomp],['Стежити за диханням',()=>S.f.decomp&&S.t>60],['Передати пораненого',()=>false]],goal:()=>S.f.decomp,
  demo:()=>[
   {s:'Наліпку накладено, але задишка наростає, SpO₂ падає — це напружений пневмоторакс.',cam:'chest',w:2200},
   {s:'Беремо голку 14G 8 см. На грудях видно ребра.',w:800},
@@ -364,20 +366,22 @@ const DRILLS=[
 (()=>{const d1=DRILLS.find(d=>d.id==='d1');d1.brief='Щоразу новий випадок: рука чи нога, в одязі чи без, безпечне місце чи обстріл. Різні джгути: CAT, гумовий Есмарха, ремінь із палицею.';
  d1.gen=demo=>{const L=[{x:.285,y:1.0,seg:'L_forearm',nm:'лівого передпліччя'},{x:-.11,y:.72,seg:'R_thigh',nm:'правого стегна'},{x:.11,y:.3,seg:'L_shin',nm:'лівої гомілки'},{x:-.24,y:1.25,seg:'R_upperarm',nm:'правого плеча'}];
   const l=demo?L[0]:rnd(L),clothed=!demo&&Math.random()<.6,fire=!demo&&Math.random()<.4,set=fire?'combat':'city',ty=demo?'cat':pickTq(set);
-  const sc={...d1,set,zone:fire?'fire':'scene',tqType:ty,cloth:fire?{top:'#5d6a3e',low:'#55613a'}:{top:'#8a5a3a',low:'#2f3a4f'},bare:clothed?[]:[l.seg],
+  const sc={...d1,set,zone:fire?'fire':'scene',tqType:ty,cloth:fire?{top:'#5d6a3e',low:'#55613a'}:{top:'#3e5f8a',low:'#2f3a4f'},bare:clothed?[]:[l.seg],
    pre:fire?{ppe:1,consc:1,asked:1,calm:1,safety:1}:PRE,hz:fire?{text:'Ви під обстрілом.',fix:'Перемістити пораненого в укриття',fire:true}:SAFE_HZ,
    wounds:[{id:'farm',name:'рана '+l.nm+(clothed?' (під одягом)':''),type:'limb',x:l.x,y:l.y,dir:'front',bleed:7,puls:true,torn:!clothed,seen:!clothed}],
-   kit:{tq:1,scissors:1,marker:1,bandage:1},
+   kit:{tq:2,scissors:1,marker:1,bandage:1},
    brief:(fire?'Обстріл! Побратим поранений: '+(clothed?'штани/рукав просякли кров\'ю':'кров б\'є з '+l.nm)+'. Треба швидко зупинити кровотечу й тягнути в укриття.':'Місце безпечне. '+(clothed?'Одяг на кінцівці просяк кров\'ю — рани не видно.':'Пульсуюча кровотеча з '+l.nm+'.'))+' У тебе: '+TQT[ty].name+'.',
    rules:fire?['Під вогнем: турнікет максимально високо на кінцівку, поверх одягу, туго','Затягнути до зупинки кровотечі й зафіксувати','Перемістити в укриття (кнопка «Дії»)','Уже в укритті — записати час маркером на бирці']:
     [clothed?'Знайди рану: ножицями розріж одяг там, де пляма':'Спершу — тиск на рану',clothed?'Або, якщо не знайдеш, — турнікет максимально високо':'Не зупиняється — турнікет на 5–7 см вище рани, не на суглоб','Затягни до зупинки кровотечі, зафіксуй','Перевір пульс нижче й запиши час на бирці'],
-   goal:fire?()=>{const q=S.tqs[0];return q&&q.fixed&&tqEff(q)===1&&S.zone==='cover'&&q.time}:()=>{const q=S.tqs.find(q=>tqEff(q)===1);return q&&q.fixed&&q.time&&rate(S.w[0])===0},gen:null};
+   plan:fire?[['Турнікет максимально високо на кінцівку, поверх одягу',()=>S.tqs.some(q=>q.chain===S.w[0].chain&&q.s<.1)],['Затягнути до зупинки кровотечі',()=>S.tqs.some(q=>tqEff(q)===1)],['Зафіксувати закрутку',()=>S.tqs.some(q=>tqEff(q)===1&&q.fixed)],['Перемістити пораненого в укриття',()=>S.zone==='cover'],['В укритті записати час на бирці',()=>S.tqs.some(q=>q.time)],['Передати пораненого (кнопка «Передати»)',()=>false]]:
+    [...(clothed?[['Знайти рану: розрізати одяг над плямою',()=>S.w[0].seen]]:[]),['Прямий тиск на рану',()=>S.w[0].pressTried||S.tqs.length>0],['Турнікет на 5–7 см вище рани, не на суглоб',()=>S.tqs.some(q=>q.chain===S.w[0].chain&&q.s<S.w[0].s&&!q.joint)],['Затягнути до зупинки кровотечі',()=>S.tqs.some(q=>tqEff(q)===1)],['Зафіксувати закрутку',()=>S.tqs.some(q=>tqEff(q)===1&&q.fixed)],['Перевірити пульс нижче турнікета',()=>S.tqs.some(q=>tqEff(q)===1&&q.pulse)],['Записати час на бирці',()=>S.tqs.some(q=>q.time)],['Передати пораненого (кнопка «Передати»)',()=>false]],
+   goal:fire?()=>{const q=S.tqs.find(q=>tqEff(q)===1&&q.fixed);return q&&S.zone==='cover'&&q.time}:()=>{const q=S.tqs.find(q=>tqEff(q)===1);return q&&q.fixed&&q.time&&rate(S.w[0])===0},gen:null};
   return sc}})();
 DRILLS.push({id:'d6',kind:'drill',title:'СЛР: компресії й вдихи',set:'city',role:'dom',zone:'scene',pre:{...PRE,pain:1,breathChk:1},hz:SAFE_HZ,check:['cpr'],arrest:true,npc:'none',
  brief:'Чоловік без свідомості, не дихає. Безпеку забезпечено, 103 викликано, реакцію й дихання перевірено. Твоє завдання — якісна СЛР 30:2.',
  rules:['Натискай на нижню половину грудини в центрі грудей — це компресія','Темп 100–120 за хвилину (у тренуванні звучить метроном), глибина 5–6 см','Після 30 компресій — маска на обличчя (один раз) і 2 вдихи: торкнись голови двічі','Без маски чи бар\'єра — лише компресії','Перерви в компресіях — не довше 10 с','Зроби 2 повні цикли 30:2 з якістю від 70%'],
  kit:{mask:1},talk:'',cloth:{top:'#4a5560',low:'#2f3a4f'},bare:['torso'],wounds:[],
- goal:()=>S.cpr.cyc>=2,
+ plan:[['Компресії: центр грудей, 5–6 см, 100–120/хв — 30 натискань',()=>S.cpr.tot>=30],['2 вдихи через маску (без маски — лише компресії)',()=>S.cpr.cyc>=1],['Другий цикл 30:2 без зайвих пауз',()=>S.cpr.cyc>=2],['Передати бригаді',()=>false]],goal:()=>S.cpr.cyc>=2,
  demo:()=>[
   {s:'Руки — на нижню половину грудини, в центр грудей. Лікті прямі, тиснемо вагою тіла.',fn:()=>camTo(bodyG.localToWorld(new THREE.Vector3(0,1.2,.1))),w:2000},
   {s:'30 компресій у темпі 100–120 за хвилину, глибина 5–6 см. Рахуємо вголос.',fn:()=>dCompress(30),w:400},
@@ -946,10 +950,10 @@ const DROP={
   S.tqs.push(q);SND.rip();
   const ws=S.w.filter(x=>x.chain===ch);const dist=ws.length?Math.round((Math.min(...ws.map(x=>x.s))-s)*100):null;
   ev('Турнікет на '+PN[ch]+(dist>0?' ('+dist+' см вище рани)':''));
-  if(!ws.length){pen('tqnone_'+ch,10,'Турнікет на кінцівку без кровотечі',R.limb);return true}
-  if(joint){pen('tqjoint',10,'Турнікет на суглоб — неефективний. Не накладати на ліктьовий/колінний суглоб',R.limb);toast('Турнікет на суглобі не перетисне артерію','err');return true}
+  if(!ws.length){pen('tqnone_'+ch,10,'Турнікет на кінцівку без кровотечі',R.limb);tqAdvise(q,'На цій кінцівці немає рани: турнікет лише завдасть болю й ішемії. Кровотеча триває.');return true}
+  if(joint){pen('tqjoint',10,'Турнікет на суглоб — неефективний. Не накладати на ліктьовий/колінний суглоб',R.limb);tqAdvise(q,'Турнікет на суглобі: кістки не дають перетиснути артерію. Зміщуй вище суглоба.');return true}
   const tw=ws.reduce((u,v)=>u.s<v.s?u:v);
-  if(s>=tw.s){pen('tqdist',10,'Турнікет нижче рани — кровотечу не зупинить',R.limb);return true}
+  if(s>=tw.s){pen('tqdist',10,'Турнікет нижче рани — кровотечу не зупинить',R.limb);tqAdvise(q,'Турнікет нижче рани: кров іде з артерії вище — вона не перетиснута. Потрібно вище рани.');return true}
   if(S.zone==='fire'||!accessible(tw)){if(s>.1)pen('tqhigh',10,S.zone==='fire'?'Під вогнем турнікет накладають максимально високо':'Рану не видно — турнікет максимально високо на кінцівку',S.zone==='fire'?R.cmb3:R.hid)}
   else{if(S.sc.set==='city'&&!tw.pressTried&&!tw.band)pen('nopress',3,'Не спробували прямий тиск перед джгутом',R.limb);
    if(dist<4)pen('tqclose',5,'Турнікет надто близько до рани (треба 5–7 см вище)',R.limb);else if(dist>10&&S.sc.set==='city')pen('tqfar',3,'Турнікет значно вище за 5–7 см від видимої рани',R.limb)}
@@ -1034,10 +1038,12 @@ function tqTurn(q,half){q.tw=Math.min(q.need+3,q.tw+half);if(q.type!=='esm')q.wl
 }
 function tqFix(q){if(q.fixed)return;q.fixed=true;q.clip.visible=false;q.unwarn=0;q.lastTouch=performance.now();q.effAt=q.effAt??S.t;ev(TQT[q.type].fixDone);SND.click();SND.click();
  toast(TQT[q.type].fixDone+(S.zone==='fire'?'. Тепер — в укриття, час запишеш там.':'. Перевір пульс нижче й запиши час маркером.'));renderAll()}
+function tqAdvise(q,why){if(S.mode!=='train'||S.demo)return;setTimeout(()=>{$('#mentor').classList.remove('show');const more=kitItems.some(i=>i.k==='tq'&&!i.used);
+ ask('Турнікет накладено неправильно',[['Зняти й накласти правильно',()=>tqRemove(q)],...(more?[['Накласти другий турнікет вище рани',()=>{toast('Візьми другий турнікет з аптечки й перетягни на 5–7 см вище рани');camFrame([kitPos('tq'),wWorld(S.w.find(w=>w.chain)||S.w[0])])}]]:[]),['Залишити як є',()=>{}]],why)},80)}
 function tqRemove(q){const eff=tqEff(q)===1;const lower=S.tqs.find(o=>o!==q&&o.chain===q.chain&&tqEff(o)===1&&o.fixed&&o.s>q.s);
  if(eff&&lower&&S.zone!=='fire'&&!S.w.some(w=>w.chain===q.chain&&w.s<=lower.s)){S.reloc=1;ev('Турнікет перенесено нижче: '+Math.round((S.w.filter(w=>w.chain===q.chain).reduce((a,w)=>Math.min(a,w.s),9)-lower.s)*100)+' см над раною');toast('Турнікет перенесено — менше тканин без кровотоку');SND.ok();bodyG.remove(q.mesh);S.tqs=S.tqs.filter(x=>x!==q);renderAll();return}
  if(eff)pen('tqremove',20,'Знято ефективний турнікет — не знімати й не послаблювати до приїзду бригади',R.hid);
- bodyG.remove(q.mesh);S.tqs=S.tqs.filter(x=>x!==q);ev('Турнікет знято');renderAll()}
+ bodyG.remove(q.mesh);S.tqs=S.tqs.filter(x=>x!==q);ev('Турнікет знято');if(!eff||S.mode==='train'){addKit('tq');toast('Турнікет знято й повернуто в аптечку — накладай знову')}renderAll()}
 const lastTq=()=>S.tqs[S.tqs.length-1];
 function pulseAsk(part,tr){if(/^(torso|pelvis|head|upperarm|thigh)/.test(part)||!/hand|forearm|foot|shin|neck/.test(part)){pulseAt(part);return}
  const fin=()=>pulseAt(part);if(S.demo){fin();return}
@@ -1068,7 +1074,10 @@ function actList(){
  if(S.w.some(w=>w.sealed&&w.tension))a.push(['burp',S.role==='med'?'Відкрити край наліпки':'Зняти оклюзійну пов\'язку',()=>{const w=S.w.find(w=>w.sealed&&w.tension);
   if(S.role==='med'){S.tension=Math.max(0,S.tension-.5);ev('Відкрито край наліпки (вихід повітря)');SND.hiss();toast('Вийшло повітря, тимчасово легше')}
   else{w.sealed=false;if(w.sealMesh)bodyG.remove(w.sealMesh);S.tension=Math.max(0,S.tension-.6);ev('Знято оклюзійну пов\'язку при різкому погіршенні');toast('Пов\'язку знято')}}]);
- a.push(['end','Передати',()=>{ask('Завершити допомогу й передати пораненого?',[['Так, передати',finish],['Ні, продовжити',()=>{}]])}]);
+ a.push(['end','Передати',()=>{const miss=[];for(const w of S.w){if(w.seen&&w.bleed>=3&&rate(w)>1)miss.push('Масивна кровотеча не зупинена: '+w.name)}
+  if(S.sc.plan){for(const [t,f] of S.sc.plan.slice(0,-1))if(!f())miss.push(t)}else if(S.sc.goal&&!S.sc.goal())miss.push('Завдання не виконано. Далі: '+hint());
+  if(S.mode==='train'&&miss.length&&S.sc.kind!=='tut'){ask('Ще рано передавати',[['Повернутися до допомоги',()=>{}],['Все одно передати (буде невдача)',finish]],'Не виконано:<br>• '+miss.slice(0,5).map(esc).join('<br>• '));return}
+  ask('Завершити допомогу й передати пораненого?',[['Так, передати',finish],['Ні, продовжити',()=>{}]])}]);
  return a;
 }
 function doAct(k){for(const a of actList())if(a[0]===k){a[2]();renderAll();return true}return false}
@@ -1119,7 +1128,8 @@ function renderRail(){
 }
 
 /* ===================== ПІДКАЗКИ ===================== */
-function hint(){
+function planDone(){const pl=S.sc&&S.sc.plan;if(!pl)return false;return pl.slice(0,-1).every(([t,f])=>{try{return f()}catch(e){return false}})}
+function hint(){if(S.sc.kind==='drill'&&planDone())return'Усе зроблено за алгоритмом — натисни «Передати».';
  const h=S.sc.hz,v=vit();
  if(G.item)return USE[G.item.k];
  if(QTE)return'Швидке рішення! Обери варіант (клавіші 1–3).';
@@ -1177,7 +1187,7 @@ function hintCPR(){const c=S.cpr,A=S.aed;
 const kitPos=k=>{const it=kitItems.find(i=>i.k===k&&!i.used);return it?it.g.position.clone():null};
 const L=(x,y,z)=>bodyG.localToWorld(new THREE.Vector3(x,y,z));
 function guideTarget(){
- if(S.mode!=='train'||S.demo||!S.run||QTE)return null;const h=S.sc.hz,v=vit();
+ if(S.mode!=='train'||S.demo||!S.run||QTE)return null;if(S.sc.kind==='drill'&&planDone()&&!G.item)return{btn:'end'};const h=S.sc.hz,v=vit();
  if(G.item){const k=G.item.k;const mw=S.w.filter(w=>w.seen&&!w.ctrl&&rate(w)>.3).sort((a,b)=>b.bleed-a.bleed)[0];
   if(k==='tq'&&mw&&mw.chain){const hi=S.zone==='fire'||!accessible(mw);return{w:bodyG.localToWorld(pointAtS(mw.chain,hi?.06:Math.max(.04,mw.s-.06)).p)}}
   if((k==='hemo'||k==='gauze'||k==='bandage')){const w=S.w.find(w=>w.seen&&accessible(w)&&w.type!=='chest'&&!w.band&&(k==='bandage'?(w.holdDone||w.type==='minor'||(w.type==='limb'&&!w.puls)):!w.mat&&w.bleed>=3&&w.type!=='limb'));if(w)return{w:wWorld(w)}}
@@ -1253,7 +1263,7 @@ const anim=async f=>{S.anim=(S.anim||0)+1;try{await f()}catch(e){console.warn(e)
 let AIL=[];
 function aiLabel(t,wf){const d=document.createElement('div');d.className='ail';d.textContent=t;$('#ails').appendChild(d);const o={d,wf};AIL.push(o);requestAnimationFrame(()=>d.classList.add('on'));return o}
 function aiClear(){AIL.forEach(o=>o.d.remove());AIL=[]}
-function aiDraw(){for(const o of AIL){const p=typeof o.wf==='function'?o.wf():o.wf;if(!p){o.d.style.display='none';continue}const v=toScreen(p);o.d.style.display=v.z<1?'block':'none';o.d.style.left=v.x+'px';o.d.style.top=v.y+'px'}}
+function aiDraw(){for(const o of AIL){const p=typeof o.wf==='function'?o.wf():o.wf;if(!p){o.d.style.display='none';continue}const v=toScreen(p);o.d.style.display=v.z<1?'block':'none';const hw=(o.d.offsetWidth||120)/2;o.d.style.left=Math.max(hw+6,Math.min(innerWidth-hw-6,v.x))+'px';o.d.style.top=Math.max(40,v.y)+'px'}}
 const wait2=ms=>new Promise(r=>setTimeout(r,ms));
 function say(t){toast('Ви: '+t);speak(t.replace(/[«»]/g,''),1.05)}
 /* --- рукавички --- */
@@ -1398,7 +1408,19 @@ function renderActs(){
  $('#acts').querySelectorAll('.ab').forEach(b=>b.onclick=()=>{if(!S.run||S.demo)return;ac();$('#acts').classList.remove('open');const x=a.find(x=>x[0]===b.dataset.k);x[2]();renderAll()});
 }
 function renderAll(){if(!S.sc)return;renderActs();hud()}
-function hud(){{const h=$('#hud');if(h&&!h.hidden){const b=h.getBoundingClientRect().bottom;if(b>0)$('#toast').style.top=(b+6)+'px'}}
+
+
+function autoPlan(sc){if(sc.plan||sc.kind!=='sc')return;const h=sc.hz||{};
+ if(sc.arrest){sc.plan=[['Безпека',()=>S.f.safety&&(S.f.hz||h.fix==='—')],['Реакція: голос і біль',()=>S.f.consc&&S.f.pain],['Викликати 103',()=>S.f.call],['Попросити принести АЗД',()=>S.f.aedAsk||S.aed&&S.aed.st!=='none'],['Дихання ≤10 с: бачу-чую-відчуваю',()=>S.f.breathChk],['СЛР 30:2',()=>S.cpr.cyc>=1],['Електроди АЗД на оголені груди',()=>S.aed&&S.aed.pads>=2],['Виконувати вказівки АЗД, не зупиняти СЛР',()=>S.rosc],['Передати бригаді',()=>false]];return}
+ const massive=()=>!S.w.some(w=>w.bleed>=3&&rate(w)>1);
+ sc.plan=[['Безпека: оцінити й усунути загрозу',()=>S.f.safety&&(S.f.hz||h.fix==='—'||(h.fire&&S.zone==='cover'))],['Рукавички',()=>S.f.ppe],...(sc.set==='city'?[['Викликати 103 (телефон)',()=>S.f.call]]:[]),['Свідомість: торкнись голови',()=>S.f.consc],
+  ['M — зупинити масивну кровотечу',()=>massive()&&S.w.filter(w=>w.bleed>=3).every(w=>w.seen)],['A — дихальні шляхи',()=>S.f.airway],['R — дихання, рани грудей',()=>S.w.filter(w=>w.type==='chest').every(w=>w.sealed)&&S.tension<.35],['C — пульс і огляд спини',()=>S.f.back&&S.f.reassess],['H — термопокривало',()=>S.f.blanket],['Передати пораненого',()=>false]]}
+function renderPlan(){const el=$('#plan');if(S.sc)autoPlan(S.sc);const pl=S.sc&&S.sc.plan;if(!pl||!S.run||S.demo||S.mode==='exam'){el.classList.remove('on');return}
+ const st=pl.map(([t,f])=>{try{return!!f()}catch(e){return false}});const cur=st.findIndex(x=>!x);const key=st.join()+'|'+el.classList.contains('open');if(el.dataset.k===key&&el.classList.contains('on'))return;el.dataset.k=key;
+ el.innerHTML='<div class="pt">📋 Крок '+(cur<0?pl.length:cur+1)+' з '+pl.length+': '+esc(pl[cur<0?pl.length-1:cur][0])+'</div><ol>'+pl.map(([t],i)=>'<li class="'+(st[i]?'d':i===cur?'c':'')+'">'+esc(t)+'</li>').join('')+'</ol>';el.classList.add('on');
+ const h=$('#hud');if(h){el.style.top=(h.getBoundingClientRect().bottom+6)+'px';requestAnimationFrame(()=>{$('#toast').style.top=(el.getBoundingClientRect().bottom+6)+'px'})}}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#plan')){$('#plan').classList.toggle('open');$('#plan').dataset.k=''}});
+function hud(){renderPlan();{const h=$('#hud');if(h&&!h.hidden){const b=h.getBoundingClientRect().bottom;if(b>0&&!$('#plan').classList.contains('on'))$('#toast').style.top=(b+6)+'px'}}
  try{if(world&&guideM)applyGuide()}catch(e){}
  const v=vit();$('#clock').textContent=clock()+(paused()?' · пауза':S.hold?' ×20':'');$('#clock').style.color=S.hold?'var(--sig)':'';
  $('#zone').textContent=S.zone==='fire'?'ПІД ВОГНЕМ':S.zone==='cover'?'Укриття':'Місце події';$('#zone').className='chip'+(S.zone==='fire'?' fire':'');
@@ -1421,7 +1443,7 @@ function hitKit(x,y){const rc=rayAt(x,y);const h=rc.intersectObjects(kitItems.fi
 function hitTq(x,y){const rc=rayAt(x,y);const cl=rc.intersectObjects(S.tqs.filter(q=>q.clip.visible).map(q=>q.clip),true)[0];if(cl)return{clip:cl.object.userData.clip};const h=rc.intersectObjects(S.tqs.map(q=>q.wl),true)[0];return h?{wl:h.object.userData.wl}:null}
 function hitBody(x,y){const rc=rayAt(x,y);return rc.intersectObjects(pick.filter(o=>o.visible),false)[0]||null}
 function hitGround(x,y){const rc=rayAt(x,y);const p=new THREE.Vector3();return rc.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-.02),p)?p:null}
-function endGesture(){if(['wrap','press','hold','stuff','bcheck','body','twist','cpr'].includes(G.mode))camBack(1100);if(G.pulseT)clearTimeout(G.pulseT);if(G.pulseS)clearTimeout(G.pulseS);if(PL)pulseEnd();if(BR&&G.mode!=='bcheck')breathEnd();if(G.hT)clearTimeout(G.hT);if(G.mode==='press'||G.mode==='stuff'||G.mode==='hold'){S.press=null;if(S.hold&&G.w&&!G.w.holdDone){S.hold=null;G.w.held=0;toast('Тиск перервано — відлік почнеться заново','warn')}S.hold=null}
+function endGesture(){tqPrevOff();if(['wrap','press','hold','stuff','bcheck','body','twist','cpr'].includes(G.mode))camBack(1100);if(G.pulseT)clearTimeout(G.pulseT);if(G.pulseS)clearTimeout(G.pulseS);if(PL)pulseEnd();if(BR&&G.mode!=='bcheck')breathEnd();if(G.hT)clearTimeout(G.hT);if(G.mode==='press'||G.mode==='stuff'||G.mode==='hold'){S.press=null;if(S.hold&&G.w&&!G.w.holdDone){S.hold=null;G.w.held=0;toast('Тиск перервано — відлік почнеться заново','warn')}S.hold=null}
  G={mode:null};controls.enabled=true;$('#scene').classList.remove('grab');hideRing()}
 function onDown(e){
  if(!S.run||S.demo||!world)return;ac();if(S.anim>0){e.stopPropagation();return}
@@ -1456,6 +1478,7 @@ function onDown(e){
 }
 function onMove(e){
  if(!G.mode)return;const x=e.clientX,y=e.clientY;G.lx=x;G.ly=y;
+ if(G.mode==='item'&&G.item.k==='tq'){const sn=tqPreview(x,y);if(sn){G.item.g.position.copy(bodyG.localToWorld(sn.p.clone())).add(new THREE.Vector3(0,.06,0));return}}
  if(G.mode==='item'){const it=G.item,h=hitBody(x,y);
   if(h){it.g.position.copy(h.point).add(h.face.normal.clone().transformDirection(h.object.matrixWorld).multiplyScalar(.05));
    if(it.k==='scissors'){const k=h.object.userData.cloth;if(k&&cloth[k].visible){const lp=h.point.clone();if(G.lastCloth===k&&G.lastP){G.cut[k]=(G.cut[k]||0)+lp.distanceTo(G.lastP);if(Math.random()<.25)SND.snip()}G.lastCloth=k;G.lastP=lp;
@@ -1477,9 +1500,11 @@ function onUp(e){
  if(G.mode==='item'){const it=G.item;world.userData.ribs.visible=false;let used=false;
   if(it.k==='gloves'){used=applyItem('gloves',{object:pick[0],point:new THREE.Vector3()})}
   else if(it.k==='marker'&&(MK_Q=S.tqs.find(q=>[q.wl,q.mesh].filter(Boolean).some(o=>{const v=toScreen(o.getWorldPosition(new THREE.Vector3()));return Math.hypot(v.x-x,v.y-y)<60})))){used=applyItem('marker',{object:pick[0],point:MK_Q.mesh.getWorldPosition(new THREE.Vector3())});MK_Q=null}
+  else if(it.k==='tq'&&snapTq(x,y)){const sn=snapTq(x,y);tqPrevOff();used=applyItem('tq',{object:bodyMeshOf(sn.part),point:bodyG.localToWorld(sn.p.clone()),sx:x,sy:y})}
   else if(it.k!=='scissors'){const h=hitBody(x,y);if(h){h.sx=x;h.sy=y;used=applyItem(it.k,h)}}
   if(used)consume(it);else{returnItem(it);if(it.k!=='scissors'&&!hitBody(x,y))SND.drop()}
   endGesture();renderAll();return}
+ if(G.mode==='twist'&&(G.moved||0)<6&&Math.hypot(x-G.x,y-G.y)<10&&performance.now()-G.t<380){clearTimeout(G.lp);const q=G.q;endGesture();ask('Турнікет: що зробити?',[['Затягувати: веди пальцем по колу навколо закрутки',()=>toast('Затисни закрутку й веди пальцем по колу')],['Зняти й перекласти',()=>tqRemove(q)],['Нічого',()=>{}]]);renderAll();return}
  if(G.mode==='twist'){clearTimeout(G.lp);const q=G.q;q.lastTouch=performance.now();const c=toScreen(q.clip.getWorldPosition(new THREE.Vector3()));if(q.clip.visible&&Math.hypot(x-c.x,y-c.y)<40)tqFix(q);endGesture();renderAll();return}
  if(G.mode==='wrap'){const w=G.w;wrapHandOff();if(w.type!=='neck'&&!w.band){const t=Math.abs(w.wrapAcc||0)/(2*Math.PI);if(t<3)toast('Ще '+Math.ceil(3-t)+' '+(3-t>1?'тури':'тур')+': веди пальцем по колу навколо рани, не відпускаючи','warn')}if(w.type==='neck'){const t=toScreen(bodyG.localToWorld(axTarget.position.clone()));if(Math.hypot(x-t.x,y-t.y)<70){applyBand(w,' (через протилежну пахву)')}else toast('Веди бинт до протилежної пахви (на іншому боці грудей)','warn')}endGesture();renderAll();return}
  if(G.mode==='body'){const moved=Math.hypot(x-G.x,y-G.y);if(G.bc){endGesture();return}if(moved<8&&performance.now()-G.t<450&&G.part==='head')talk();endGesture();return}
@@ -1552,6 +1577,20 @@ function placeCoach(){
 
 /* ===================== ДЕМОНСТРАЦІЯ ===================== */
 function ghostAt(wp){ghost.position.copy(wp);ghost.lookAt(camera.position);ghost.visible=true;ghost.userData.t=performance.now()}
+
+function snapTq(x,y){let best=null,bd=46;for(const ch of['L_arm','R_arm','L_leg','R_leg']){const [a,b]=chainSegs(ch);const L=a.len+b.len*.96;
+  for(let s=.02;s<=L;s+=.01){const p=pointAtS(ch,s).p;const v=toScreen(bodyG.localToWorld(p.clone()));if(v.z>1)continue;const d=Math.hypot(v.x-x,v.y-y);if(d<bd){bd=d;best={ch,s,p}}}}
+ if(!best)return null;const [a]=chainSegs(best.ch);const S0=best.ch[0],arm=best.ch.endsWith('arm');best.part=S0+'_'+(best.s<a.len?(arm?'upperarm':'thigh'):(arm?'forearm':'shin'));best.joint=Math.abs(best.s-a.len)<.035;return best}
+let TQP=null,TQL=null;
+function tqPreview(x,y){const sn=snapTq(x,y);if(!TQP){TQP=new THREE.Mesh(new THREE.TorusGeometry(1,.14,8,28),new THREE.MeshBasicMaterial({color:0xf0c445,transparent:true,opacity:.85,depthTest:false}));TQP.renderOrder=9}
+ if(TQP.parent!==bodyG)bodyG.add(TQP);if(!sn){TQP.visible=false;if(TQL){TQL.d.style.display='none'}return null}
+ const {p,sg}=pointAtS(sn.ch,sn.s);const z=sg.b.clone().sub(sg.a).normalize();TQP.position.copy(p);TQP.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),z);TQP.scale.setScalar(sg.r*1.25+.012);TQP.visible=true;
+ let txt='',col=0xf0c445;if(S.mode==='train'){const ws=S.w.filter(w=>w.chain===sn.ch);const hidden=ws.length&&!accessible(ws[0]);
+  if(!ws.length){txt='Тут рани немає';col=0xe5533f}else if(sn.joint){txt='Суглоб — не можна';col=0xe5533f}else{const w=ws.reduce((u,v)=>u.s<v.s?u:v);const d=Math.round((w.s-sn.s)*100);
+   if(d<=0){txt='Нижче рани — не зупинить';col=0xe5533f}else if(S.zone==='fire'||hidden){txt=sn.s<.1?'Максимально високо ✓':'Вище, ближче до пахви/паху';col=sn.s<.1?0x5fbf5f:0xf0c445}else if(d<4){txt=d+' см — надто близько';col=0xf0c445}else if(d<=9){txt=d+' см вище рани ✓';col=0x5fbf5f}else{txt=d+' см — можна ближче до рани';col=0xf0c445}}}
+ TQP.material.color.setHex(col);if(txt){if(!TQL)TQL=aiLabel('',()=>TQP&&TQP.visible?bodyG.localToWorld(TQP.position.clone()).add(new THREE.Vector3(0,.07,0)):null);TQL.d.textContent=txt;TQL.d.style.borderColor='#'+col.toString(16).padStart(6,'0')}
+ return sn}
+function tqPrevOff(){if(TQP)TQP.visible=false;if(TQL){TQL.d.remove();AIL=AIL.filter(o=>o!==TQL);TQL=null}}
 const bodyMeshOf=part=>pick.find(m=>m.userData.part===part&&!m.userData.cloth)||pick[0];
 async function tween(obj,to,ms){const from=obj.position.clone(),t0=performance.now();while(true){const k=Math.min(1,(performance.now()-t0)/ms);const e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;obj.position.lerpVectors(from,to,e);obj.position.y+=Math.sin(k*Math.PI)*.12;if(k>=1)break;await wait(16)}}
 async function dDragItemTo(k,part,wp){const it=kitItems.find(i=>i.k===k&&!i.used);if(!it)return;camTo(wp);await wait(500);SND.pick();
@@ -1661,7 +1700,7 @@ function trainDone(){return ORDER.filter(id=>starsOf(id)>=1).length}
 function examOpen(){return trainDone()===ORDER.length||PROG._unlock}
 function showMenu(){
  S.run=false;S.demo=false;closeCoach();endGesture();$('#mentor').classList.remove('show');QTE=null;$('#qte').classList.remove('show');$('#aedP').classList.remove('show');$('#bub').classList.remove('show');document.body.classList.remove('demo');$('#sub').classList.remove('show');hideRing();
- $('#hud').hidden=true;document.body.classList.remove('ingame');$('#camBar').classList.remove('on');$('#acts').classList.remove('open');$('#phoneBtn').classList.remove('on');$('#phone').classList.remove('show');$('#spkI').style.display='none';$('#brief').classList.remove('show');$('#rep').classList.remove('show');$('#start').classList.add('show');$('#hint').style.display='none';$('#hold').style.display='none';
+ $('#hud').hidden=true;$('#plan').classList.remove('on');document.body.classList.remove('ingame');$('#camBar').classList.remove('on');$('#acts').classList.remove('open');$('#phoneBtn').classList.remove('on');$('#phone').classList.remove('show');$('#spkI').style.display='none';$('#brief').classList.remove('show');$('#rep').classList.remove('show');$('#start').classList.add('show');$('#hint').style.display='none';$('#hold').style.display='none';
  const done=trainDone(),rec=ORDER.find(id=>starsOf(id)<1);let nm='',gr='';try{nm=localStorage.getItem('march_nm')||'';gr=localStorage.getItem('march_gr')||''}catch(e){}
  const card=(s,btns)=>'<div class="card'+(s.id===rec?' rec':'')+'">'+(s.id===rec?'<span class="rb">Рекомендовано зараз</span>':'')+
   '<div class="tags"><span class="tg '+s.set+'">'+(s.set==='city'?'Місто':'Бойові умови')+'</span><span class="tg">'+(s.role==='med'?'Медик':'Домедична')+'</span>'+(starsOf(s.id)>=0?starHtml(starsOf(s.id)):'')+'</div>'+
