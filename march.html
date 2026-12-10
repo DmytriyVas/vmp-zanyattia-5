@@ -127,6 +127,16 @@ h2 .n{color:var(--sig);font-size:14px}
 #aedP.show{display:block}#aedP .scr{background:#0c1a0b;color:#9fe870;font:600 13px/1.3 "Golos Text";border-radius:8px;padding:8px;min-height:54px}
 #aedP button{margin-top:8px;width:100%;min-height:52px;border-radius:12px;border:0;background:#e08a12;color:#1a0d00;font-weight:800;font-size:18px;animation:pulse .5s infinite alternate}
 #cprI{font-variant-numeric:tabular-nums}
+#gf{position:fixed;z-index:29;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(255,255,255,.28);border:3px solid #fff;box-shadow:0 0 0 4px rgba(240,196,69,.55),0 4px 18px rgba(0,0,0,.5);pointer-events:none;display:none;font-size:26px;line-height:48px;text-align:center}
+#gf.on{display:block}#gf.press{transform:scale(.8);background:rgba(240,196,69,.55)}
+.ail{position:fixed;z-index:28;transform:translate(-50%,-120%);background:rgba(10,14,9,.92);border:1px solid #f0c445;color:#fff;border-radius:12px;padding:6px 10px;font-size:13.5px;font-weight:600;pointer-events:none;white-space:nowrap;opacity:0;transition:opacity .35s}
+.ail.on{opacity:1}
+#coach .cbtn{display:block;width:100%;margin:10px 0 2px;padding:13px 14px;font-size:16px;font-weight:700;border-radius:14px;background:#f0c445;color:#1a1608;border:0;animation:cb 1s infinite alternate}
+@keyframes cb{from{box-shadow:0 0 0 0 rgba(240,196,69,.6)}to{box-shadow:0 0 0 8px rgba(240,196,69,0)}}
+#hint .hb{display:inline-block;margin-left:8px;padding:6px 12px;border-radius:10px;background:#f0c445;color:#1a1608;font-weight:700;border:0;font-size:13.5px;pointer-events:auto}
+#hint{pointer-events:auto}
+#flash{position:fixed;inset:0;z-index:8;background:#fff;opacity:0;pointer-events:none;transition:opacity .5s}
+#sub.story .lb{color:#e9b949}
 #acts::before{content:'Дії:';align-self:center;font-size:12px;color:var(--mut,#9aa);margin-right:2px}
 #camBar{position:fixed;z-index:6;right:max(10px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);display:none;flex-direction:column;gap:6px}#camBar.on{display:flex}
 .cb{background:rgba(22,28,19,.85);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:12.5px;min-width:44px;min-height:40px}
@@ -200,6 +210,7 @@ h2 .n{color:var(--sig);font-size:14px}
 <div id="banner"></div><div id="qte"></div><button id="phoneBtn" aria-label="Телефон"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/></svg></button><div id="spkI"></div><div id="phone"><div class="ph" id="phB"></div></div><div id="mentor"></div><div id="bub"></div><div id="aedP"><div class="scr" id="aedS">АЗД</div><button id="shockB" hidden>⚡ РОЗРЯД</button></div><div id="pauseOv"><div><div class="disp" style="font-size:34px">Пауза</div><div class="mut" style="margin:8px 0 16px">Час зупинено: кров не тече, показники не змінюються.</div><button class="big" id="resumeBtn">Продовжити</button></div></div>
 <div id="dock"><div id="hold"></div><div id="hint"></div></div>
 <div id="toast"></div>
+<div id="gf">👆</div><div id="flash"></div><div id="ails"></div>
 <div id="sub"><div class="t"><span class="lb">ДЕМОНСТРАЦІЯ</span><span id="subT"></span></div><button class="ghost" id="subSkip">Пропустити</button></div>
 <div id="coach"></div>
 <div id="dlg"><div class="box" id="dlgBox"></div></div>
@@ -555,7 +566,7 @@ function buildWorld(sc){
  dripPool=[];for(let i=0;i<40;i++){const d=new THREE.Mesh(new THREE.SphereGeometry(.007,6,4),new THREE.MeshBasicMaterial({color:0xa00d0d}));d.visible=false;world.add(d);dripPool.push({m:d,v:0})}
  guideM=new THREE.Group();const gc=new THREE.Mesh(new THREE.ConeGeometry(.03,.07,16),new THREE.MeshBasicMaterial({color:0xf0c445,depthTest:false}));gc.rotation.x=Math.PI;gc.position.y=.05;gc.renderOrder=10;guideM.add(gc);const gr=new THREE.Mesh(new THREE.RingGeometry(.035,.05,32),new THREE.MeshBasicMaterial({color:0xf0c445,transparent:true,opacity:.8,depthTest:false,side:THREE.DoubleSide}));gr.rotation.x=-Math.PI/2;gr.renderOrder=10;guideM.add(gr);guideM.visible=false;world.add(guideM);
  ghost=new THREE.Mesh(new THREE.RingGeometry(.03,.042,32),new THREE.MeshBasicMaterial({color:0xf0c445,transparent:true,depthTest:false}));ghost.visible=false;ghost.renderOrder=9;world.add(ghost);
- buildKit(sc);
+ buildKit(sc);HANDS=null;world.userData.glass=null;if(/скло/i.test((sc.hz&&sc.hz.text)||'')||sc.id==='t0')buildGlass(sc);
 }
 const ribY=k=>1.47-.04*k;
 function clothKey(part){if(!part)return null;if(segs[part])return part;if(part==='torso'||part==='pelvis')return part;return null}
@@ -812,7 +823,7 @@ function FUN(id,name){const L=FUNL[id]||[['Алло… хто це? Чого м�
 $('#phoneBtn').onclick=()=>{ac();openPhone()};
 /* ===================== ПАУЗА І ВАРТІСТЬ ДІЙ ===================== */
 // час іде лише тоді, коли гравець може діяти; діалог чи пояснення — пауза, а сама дія «коштує» реальних секунд
-function paused(){if(!S.run)return true;if(S.demo)return false;return !!(S.pause||$('#dlg').classList.contains('show')||$('#tag').classList.contains('show')||$('#mentor').classList.contains('show')||$('#phone').classList.contains('show')||!!QTE||$('#banner').classList.contains('show')||(COACH&&COACH.cur&&!COACH.cur.live)||document.hidden)}
+function paused(){if(!S.run)return true;if(S.demo)return false;return !!(S.anim>0||S.pause||$('#dlg').classList.contains('show')||$('#tag').classList.contains('show')||$('#mentor').classList.contains('show')||$('#phone').classList.contains('show')||!!QTE||$('#banner').classList.contains('show')||(COACH&&COACH.cur&&!COACH.cur.live)||document.hidden)}
 function cost(sec){if(!S.run||S.demo)return;let t=sec;while(t>0&&S.run){const d=Math.min(.5,t);step(d,d/GAME_SPEED);t-=d}}
 function setPause(v){if(!S.run||S.demo)return;S.pause=v;if(v){ev('Пауза');G.mode&&endGesture()}hud()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.run&&!S.demo)setPause(true)});
@@ -844,7 +855,7 @@ function applyItem(k,hit){
 }
 let MK_Q=null;
 const DROP={
- gloves(){S.f.ppe=true;ev('Вдягнуто рукавички');toast('Рукавички вдягнено');SND.rip();return true},
+ gloves(){S.f.ppe=true;ev('Вдягнуто рукавички');if(!S.demo)animGloves();toast('Рукавички вдягнено');return true},
  tq({part,lp}){
   if(part==='neck'||part==='head'){crit('Турнікет на шию/голову — асфіксія. Кровотечу з шиї зупиняють тампонуванням.',R.jun);return false}
   const ch=chainOf(part);
@@ -874,7 +885,7 @@ const DROP={
  bandage({w}){if(!w){toast('Поклади пов\'язку на рану');return false}if(!accessible(w)){toast('Рану не видно під одягом — розріж одяг','warn');return false}
   if(w.type==='chest'){pen('bandchest',10,'На проникну рану грудей — оклюзійна, а не тиснуча пов\'язка',R.chest);return false}
   if(w.band||w.bandStart){toast('Пов\'язка вже тут');return false}
-  w.bandStart=true;w.wrap=0;const b=new THREE.Mesh(new THREE.BoxGeometry(.07,.07,.012),M(0xffffff));b.position.copy(w.p).addScaledVector(w.n,.012);b.lookAt(b.position.clone().add(w.n));bodyG.add(b);w.bandMesh=b;SND.rip();
+  w.bandStart=true;w.wrap=0;if(!S.demo&&w.type!=='neck')setTimeout(()=>camClose(wWorld(w),.55),50);const b=new THREE.Mesh(new THREE.BoxGeometry(.07,.07,.012),M(0xffffff));b.position.copy(w.p).addScaledVector(w.n,.012);b.lookAt(b.position.clone().add(w.n));bodyG.add(b);w.bandMesh=b;SND.rip();
   if(w.type==='neck'){toast('Тепер веди бинт від рани до протилежної пахви');if(S.mode==='train')axTarget.visible=true}else toast('Обмотай: веди пальцем по колу навколо рани');return true},
  seal({w}){if(!w||w.type!=='chest'){pen('sealwrong',5,'Оклюзійну наліпку накладають на проникні рани грудної клітки',R.chest);return false}
   if(!accessible(w)){toast('Рану не видно під одягом — розріж одяг','warn');return false}if(w.sealed){toast('Наліпка вже є');return false}
@@ -917,6 +928,12 @@ function packDrop({w},m){
  toast('Бинт на рані. Заштовхуй його: натисни на рану й води пальцем по ній.');return true}
 function stuffBy(w,px){if(w.packed>=1)return;const k=w.mat==='hemo'?520:720;w.packed=Math.min(1,w.packed+px/k);w.gz.scale.set(.5+.7*w.packed,.5+.7*w.packed,.2+.2*w.packed);
  if(Math.random()<.3)SND.pack();if(w.packed>=1){toast('Рану щільно затамповано. Не відпускай — тримай тиск '+need(w)/60+' хв!');SND.ok();S.hold=w.id}}
+
+function limbFrame(w){const sg=segs[w.part];if(!sg)return null;const ax=sg.b.clone().sub(sg.a).normalize();const c=sg.a.clone().add(ax.clone().multiplyScalar(w.p.clone().sub(sg.a).dot(ax)));const n=w.p.clone().sub(c);n.sub(ax.clone().multiplyScalar(n.dot(ax)));n.normalize();const m=new THREE.Vector3().crossVectors(ax,n);return{ax,c,n,m,r:sg.r*1.2}}
+function wrapVis(w,acc){const f=limbFrame(w);if(!f)return;const H=hands();const th=acc;const lp=f.c.clone().addScaledVector(f.n,Math.cos(th)*(f.r+.05)).addScaledVector(f.m,Math.sin(th)*(f.r+.05));
+ const p=bodyG.localToWorld(lp.clone()),out=bodyG.localToWorld(lp.clone().add(lp.clone().sub(f.c))).sub(p).normalize();H.R.visible=true;H.R.position.copy(p);H.R.quaternion.copy(poseQ(p,new THREE.Vector3().copy(f.ax).transformDirection(bodyG.matrixWorld),out));
+ const n=Math.floor(Math.abs(acc)/(2*Math.PI));w.rings=w.rings||[];while(w.rings.length<n&&w.rings.length<3){const k=w.rings.length;const t=new THREE.Mesh(new THREE.TorusGeometry(f.r+.004+k*.002,.013,8,28),M(0xf4f1ea));t.position.copy(f.c).addScaledVector(f.ax,(k-1)*.022);t.lookAt(t.position.clone().add(f.ax));bodyG.add(t);w.rings.push(t);SND.rip()}}
+function wrapHandOff(){if(HANDS&&HANDS.R.visible&&!S.anim)handsAway()}
 function applyBand(w,how=''){
  if((w.type==='junct'||w.type==='neck')&&!w.holdDone)pen('bandnopack'+w.id,5,'Пов\'язку накладено без тампонування й утримання тиску',R.jun);
  w.band=true;w.bandStart=false;axTarget.visible=false;ev('Тиснуча пов\'язка: '+w.name+how);
@@ -937,6 +954,10 @@ function tqRemove(q){const eff=tqEff(q)===1;const lower=S.tqs.find(o=>o!==q&&o.c
  if(eff)pen('tqremove',20,'Знято ефективний турнікет — не знімати й не послаблювати до приїзду бригади',R.hid);
  bodyG.remove(q.mesh);S.tqs=S.tqs.filter(x=>x!==q);ev('Турнікет знято');renderAll()}
 const lastTq=()=>S.tqs[S.tqs.length-1];
+function pulseAsk(part,tr){if(/^(torso|pelvis|head|upperarm|thigh)/.test(part)||!/hand|forearm|foot|shin|neck/.test(part)){pulseAt(part);return}
+ const fin=()=>pulseAt(part);if(S.demo){fin();return}
+ const ch=(ans)=>{const ok=ans===tr;const nm={ok:'чіткий',weak:'слабкий, частий',none:'відсутній'};if(!ok){if(S.mode==='exam')pen('pulsewrong',3,'Неправильно оцінено пульс ('+nm[ans]+' замість '+nm[tr]+')',R.march);else toast('Насправді пульс '+nm[tr]+'. Порахуй удари уважніше: кожен «стук» і вібрація — це удар.','warn')}else SND.ok();fin()};
+ ask('Що відчуваєш під пальцями?',[['Пульс є, чіткий',()=>ch('ok')],['Пульс слабкий, частий',()=>ch('weak')],['Пульсу немає',()=>ch('none')]])}
 function pulseAt(part){const v=vit(),ch=chainOf(part);SND.beep();
  if(part==='neck'){toast('Пульс на сонній артерії: '+v.hr+' уд/хв');S.f.reassess=true;ev('Пульс на сонній');return}
  if(!/hand|forearm|foot|shin/.test(part)){toast('Пульс мацають на зап\'ясті, стопі або шиї');return}
@@ -947,8 +968,8 @@ function pulseAt(part){const v=vit(),ch=chainOf(part);SND.beep();
 /* ===================== КНОПКИ (мінімум) ===================== */
 function actList(){
  const h=S.sc.hz,city=S.sc.set==='city',a=[];
- if(h.fix!=='—'){a.push(['safety',S.f.safety?'Безпеку оцінено':'Оцінити безпеку',()=>{if(S.f.safety)return;S.f.safety=true;ev('Оцінено безпеку: '+h.text);cost(3);toast('Небезпека: '+h.text,'warn')},S.f.safety]);
-  if(S.f.safety&&!S.f.hz)a.push(['hz',h.fix,()=>{S.f.hz=true;ev(h.fix);cost(h.fire?12:8);if(h.fire){S.zone='cover';world.getObjectByName('cover').visible=true;toast('Поранений в укритті. Зона непрямої загрози — повний огляд і MARCH.')}else toast('Загрозу усунено')},false,'hz'])}
+ if(h.fix!=='—'){a.push(['safety',S.f.safety?'Безпеку оцінено':'Оцінити безпеку',()=>{if(S.f.safety)return;S.f.safety=true;ev('Оцінено безпеку: '+h.text);cost(3);toast('Небезпека: '+h.text,'warn');const gp=glassPos();if(gp)camFrame([gp,L(0,.9,0)])},S.f.safety]);
+  if(S.f.safety&&!S.f.hz)a.push(['hz',h.fix,()=>{S.f.hz=true;ev(h.fix);cost(h.fire?12:8);sweepGlass();if(h.fire){S.zone='cover';world.getObjectByName('cover').visible=true;toast('Поранений в укритті. Зона непрямої загрози — повний огляд і MARCH.')}else toast('Загрозу усунено')},false,'hz'])}
  if(false)a.push(['call',S.f.call?(city?'103 викликано':'Евакуацію запитано'):(city?'Викликати 103':'Запит евакуації'),()=>{if(S.f.call)return;if(S.zone==='fire'){toast('Під вогнем — спочатку в укриття','warn');return}S.f.call=true;ev(city?'Викликано ЕМД 103':'Запит на евакуацію передано');cost(city?15:10);toast(city?'Диспетчер 103 прийняв виклик':'Запит на евакуацію прийнято')},S.f.call]);
  if(S.sc.id==='c4'){a.push(['dCall',S.f.call?'103 на зв\'язку':'«Ви, в червоній куртці, — дзвоніть 103!»',()=>{if(S.f.call)return;S.f.call=true;S.f.deleg=1;cost(2);ev('Доручено конкретній людині викликати 103');bark2('Перехожий: «Дзвоню! Що сказати?»')},S.f.call]);
   a.push(['dAed',S.aed.st!=='none'?'АЗД: '+(S.aed.st==='coming'?'несуть…':'на місці'):'«Ви — принесіть АЗД з аптеки!»',()=>{if(S.aed.st!=='none')return;S.aed={st:'coming',eta:S.t+40};S.f.aedAsk=1;cost(2);ev('Доручено принести АЗД');bark2('Перехожа: «Біжу!»')},S.aed.st!=='none'])}
@@ -969,7 +990,7 @@ function doAct(k){for(const a of actList())if(a[0]===k){a[2]();renderAll();retur
 function rnd(a){return a[Math.floor(Math.random()*a.length)]}
 function talk(){const v=vit(),np=NPC[S.npcType]||NPC.calm;SND.groan();
  ask('Що робити з пораненим?',[
- ['Струсити за плече й гучно: «Ви мене чуєте? Відкрийте очі!»',()=>{S.f.consc=true;S.f.voiceAv=v.av;cost(3);ev('Перевірка реакції на голос');
+ ['Струсити за плечі й гучно: «Ви мене чуєте? Відкрийте очі!»',async()=>{S.f.consc=true;S.f.voiceAv=v.av;cost(3);ev('Перевірка реакції на голос');if(!S.demo)await animShake();
    if(v.av==='A')bark(rnd(np.hear));else if(v.av==='V')bark(rnd(V_LINES));else{bark('(не реагує)');toast('На голос не реагує — перевір реакцію на біль','warn')}}],
  ['Больовий подразник — стиснути трапецієподібний м\'яз',()=>{S.f.pain=true;cost(3);ev('Перевірка реакції на біль');
    if(v.av==='A'||v.av==='V'){bark('Ай! Ви що робите?!');if(S.f.voiceAv==='A')pen('painA',2,'Больовий подразник притомному — зайве',R.march)}else if(v.av==='P'){bark('(стогне, відсмикує плече)')}else{bark('(жодної реакції)');toast('Не реагує на біль: відкрий дихальні шляхи й перевір дихання — натисни й тримай на голові','warn')}}],
@@ -1113,6 +1134,84 @@ let gtCache=null,gtKey='';
 function applyGuide(){const t=guideTarget();gtCache=t;const key=t?(t.btn||t.el||'w'):'';if(key!==gtKey||!document.querySelector('.glow-g')){gtKey=key;document.querySelectorAll('.glow-g').forEach(e=>e.classList.remove('glow','glow-g'))}
  if(t&&t.w){guideM.visible=true;guideM.position.copy(t.w)}else guideM.visible=false;
  if(t&&(t.btn||t.el)){let e=t.btn?document.querySelector('#acts [data-k='+t.btn+']'):document.querySelector(t.el);if(e&&mobile()&&e.closest('#acts')&&!$('#acts').classList.contains('open'))e=$('#actBtn');if(e&&!e.classList.contains('glow'))e.classList.add('glow','glow-g')}}
+
+/* ===================== АНІМАЦІЇ: РУКИ, КАМЕРА, ПІДПИСИ ===================== */
+function twn(ms,fn){return new Promise(r=>{const t0=performance.now();const st=()=>{const k=Math.min(1,(performance.now()-t0)/ms);fn(k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,k);if(k<1)requestAnimationFrame(st);else r()};requestAnimationFrame(st)})}
+const dirW=(x,y,z)=>new THREE.Vector3(x,y,z).transformDirection(bodyG.matrixWorld);
+function camClose(p,d=.65){const off=camera.position.clone().sub(controls.target).normalize();if(off.y<.6){off.y=.6;off.normalize()}camGoal={t:p.clone(),p:p.clone().addScaledVector(off,d)}}
+function camFrame(pts){pts=pts.filter(Boolean);if(!pts.length)return;const c=new THREE.Vector3();pts.forEach(p=>c.add(p));c.divideScalar(pts.length);let r=0;pts.forEach(p=>r=Math.max(r,p.distanceTo(c)));
+ const th=Math.tan(camera.fov*Math.PI/360),d=Math.max(.7,(r+.18)/(th*Math.min(1,camera.aspect)));const off=camera.position.clone().sub(controls.target).normalize();if(off.y<.6){off.y=.6;off.normalize()}camGoal={t:c,p:c.clone().addScaledVector(off,d)}}
+function onScreen(p,m=50){const v=toScreen(p);return v.z<1&&v.x>m&&v.x<innerWidth-m&&v.y>m+60&&v.y<innerHeight-m-80}
+function camHomeSmooth(){const p=camera.position.clone(),t=controls.target.clone();camHome();const hp=camera.position.clone(),ht=controls.target.clone();camera.position.copy(p);controls.target.copy(t);camGoal={t:ht,p:hp}}
+const GLOVE=0x3d6fe0,SKINH=0xd2a27f;
+function mkHand(side){const g=new THREE.Group(),m=new THREE.MeshStandardMaterial({color:SKINH,roughness:.65});
+ const palm=new THREE.Mesh(new THREE.BoxGeometry(.075,.024,.08),m);g.add(palm);
+ for(let i=0;i<4;i++){const f=new THREE.Mesh(new THREE.CapsuleGeometry(.0085,.045+(i==1||i==2?.008:0),3,6),m);f.rotation.x=Math.PI/2;f.position.set(-.027+i*.018,-.002,.07);g.add(f)}
+ const th=new THREE.Mesh(new THREE.CapsuleGeometry(.0095,.035,3,6),m);th.rotation.x=Math.PI/2;th.rotation.y=-side*.7;th.position.set(-side*.048,-.004,.025);g.add(th);
+ const cuff=new THREE.Mesh(new THREE.CylinderGeometry(.03,.034,.05,12),m);cuff.rotation.x=Math.PI/2;cuff.position.z=-.06;g.add(cuff);
+ const sl=new THREE.Mesh(new THREE.CylinderGeometry(.036,.042,.3,12),new THREE.MeshStandardMaterial({color:0x31402f,roughness:.9}));sl.rotation.x=Math.PI/2;sl.position.z=-.23;g.add(sl);
+ g.userData.m=m;g.visible=false;g.traverse(o=>{o.renderOrder=3});return g}
+function hands(){if(!HANDS||HANDS.L.parent!==world){HANDS={L:mkHand(1),R:mkHand(-1)};world.add(HANDS.L,HANDS.R)}const c=S.f.ppe?GLOVE:SKINH;HANDS.L.userData.m.color.setHex(c);HANDS.R.userData.m.color.setHex(c);return HANDS}
+let HANDS=null;
+function poseQ(pos,dir,up){const o=new THREE.Object3D();o.position.copy(pos);o.up.copy(up);o.lookAt(pos.clone().add(dir));return o.quaternion.clone()}
+async function handGo(h,pos,dir,up,ms=450){const q1=poseQ(pos,dir,up);let p0=h.position.clone(),q0=h.quaternion.clone();
+ if(!h.visible){h.visible=true;p0=pos.clone().addScaledVector(up,.3).addScaledVector(dir,-.15);q0=q1.clone();h.position.copy(p0);h.quaternion.copy(q0)}
+ await twn(ms,k=>{h.position.lerpVectors(p0,pos,k);h.quaternion.slerpQuaternions(q0,q1,k)})}
+async function handsAway(ms=350){if(!HANDS)return;const hs=[HANDS.L,HANDS.R].filter(h=>h.visible);const p0=hs.map(h=>h.position.clone()),up=new THREE.Vector3(0,1,0);
+ await twn(ms,k=>hs.forEach((h,i)=>h.position.copy(p0[i]).addScaledVector(up,.35*k)));hs.forEach(h=>h.visible=false)}
+const anim=async f=>{S.anim=(S.anim||0)+1;try{await f()}catch(e){console.warn(e)}S.anim=Math.max(0,S.anim-1);renderAll()};
+let AIL=[];
+function aiLabel(t,wf){const d=document.createElement('div');d.className='ail';d.textContent=t;$('#ails').appendChild(d);const o={d,wf};AIL.push(o);requestAnimationFrame(()=>d.classList.add('on'));return o}
+function aiClear(){AIL.forEach(o=>o.d.remove());AIL=[]}
+function aiDraw(){for(const o of AIL){const p=typeof o.wf==='function'?o.wf():o.wf;if(!p){o.d.style.display='none';continue}const v=toScreen(p);o.d.style.display=v.z<1?'block':'none';o.d.style.left=v.x+'px';o.d.style.top=v.y+'px'}}
+const wait2=ms=>new Promise(r=>setTimeout(r,ms));
+function say(t){toast('Ви: '+t);speak(t.replace(/[«»]/g,''),1.05)}
+/* --- рукавички --- */
+function animGloves(){return anim(async()=>{const H=hands();const fw=new THREE.Vector3();camera.getWorldDirection(fw);const rt=new THREE.Vector3().crossVectors(fw,camera.up).normalize(),dn=camera.up.clone().negate();
+ const base=camera.position.clone().addScaledVector(fw,.5).addScaledVector(dn,.1),up=camera.up.clone().add(fw.clone().multiplyScalar(-.6)).normalize();
+ H.L.userData.m.color.setHex(SKINH);H.R.userData.m.color.setHex(SKINH);
+ await Promise.all([handGo(H.L,base.clone().addScaledVector(rt,-.08),fw,up,400),handGo(H.R,base.clone().addScaledVector(rt,.08),fw,up,400)]);
+ const lb=aiLabel('Вдягаю рукавички',()=>base);
+ for(const h of[H.L,H.R]){SND.rip();const c0=new THREE.Color(SKINH),c1=new THREE.Color(GLOVE);await twn(550,k=>{h.userData.m.color.copy(c0).lerp(c1,k);h.position.addScaledVector(fw,(k<.5?.002:-.002))});SND.click()}
+ await wait2(350);aiClear();await handsAway()})}
+/* --- струсити за плечі --- */
+function animShake(){return anim(async()=>{const H=hands();camFrame([L(0,1.62,.1),L(0,1.25,.1)]);await wait2(300);
+ const up=dirW(0,0,1),dir=dirW(0,-1,0);const pl=L(.17,1.42,.11),pr=L(-.17,1.42,.11);
+ await Promise.all([handGo(H.L,pl,dir,up),handGo(H.R,pr,dir,up)]);say('«Ви мене чуєте? Відкрийте очі!»');
+ const side=dirW(1,0,0);await twn(1100,(k,lin)=>{const o=Math.sin(lin*Math.PI*8)*.018;H.L.position.copy(pl).addScaledVector(side,o);H.R.position.copy(pr).addScaledVector(side,o);rollG.rotation.z=(S.rollTo?Math.PI:0)+o*1.4});
+ rollG.rotation.z=S.rollTo?Math.PI:0;await wait2(250);await handsAway()})}
+/* --- бачу-чую-відчуваю --- */
+let BR=null;
+async function breathStart(){if(BR)return;BR={};const H=hands();BR.cam={t:controls.target.clone(),p:camera.position.clone()};
+ camGoal={t:L(0,1.25,.12),p:L(-.12,1.95,.48)};
+ await Promise.all([handGo(H.L,L(0,1.74,.1),dirW(0,-1,.2),dirW(0,0,1),400),handGo(H.R,L(0,1.55,.07),dirW(0,1,0),dirW(0,0,1),400)]);
+ if(!BR)return;BR.l=[aiLabel('Голову закинуто, підборіддя піднято',()=>L(0,1.8,.12))];
+ setTimeout(()=>{if(BR)BR.l.push(aiLabel('👁 Бачу: чи рухається грудна клітка',()=>L(0,1.2,.16)))},900);
+ setTimeout(()=>{if(BR)BR.l.push(aiLabel('👂 Чую: звук дихання біля рота',()=>L(.08,1.62,.14)))},2000);
+ setTimeout(()=>{if(BR)BR.l.push(aiLabel('🫲 Відчуваю: видих щокою',()=>L(-.09,1.56,.14)))},3100)}
+async function breathEnd(){if(!BR)return;BR=null;aiClear();await handsAway()}
+/* --- пульс --- */
+let PL=null;
+function pulseSite(part){const s=part[0];if(/hand|forearm/.test(part)){const sg=segs[s+'_forearm'];return{p:bodyG.localToWorld(sg.b.clone().add(new THREE.Vector3(0,.01,.04))),dir:dirW(0,1,0),nm:'променевій артерії'}}
+ if(/foot|shin/.test(part)){return{p:bodyG.localToWorld(new THREE.Vector3(J[s+'ank'][0],.1,.07)),dir:dirW(0,-1,0),nm:'тильній артерії стопи'}}
+ if(part==='neck')return{p:L(s==='L'?.04:-.04,1.5,.06),dir:dirW(0,1,0),nm:'сонній артерії'};return null}
+function pulseTruth(part){const v=vit();if(S.arrest)return'none';const ch=/neck/.test(part)?null:chainOf(part);const q=ch&&S.tqs.find(q=>q.chain===ch);
+ if(q&&tqEff(q)===1&&!S.w.some(w=>w.chain===ch&&q.s>=w.s))return'none';return v.sbp<80?'weak':'ok'}
+async function pulseStart(part){const st=pulseSite(part);if(!st||PL)return;PL={part,st,t:performance.now(),beat:0,tr:pulseTruth(part)};const H=hands();camClose(st.p,.85);
+ await handGo(H.R,st.p.clone().addScaledVector(dirW(0,0,1),.03).addScaledVector(st.dir,-.1),st.dir,dirW(0,0,1),380);if(PL)PL.l=aiLabel('Два пальці на '+st.nm,()=>st.p)}
+async function pulseEnd(){if(!PL)return;PL=null;aiClear();await handsAway()}
+function pulseBeat(dr){if(!PL||PL.tr==='none')return;const hr=vit().hr;PL.beat+=dr;if(PL.beat>60/hr){PL.beat=0;try{navigator.vibrate&&navigator.vibrate(PL.tr==='weak'?15:45)}catch(e){}if(!muted)tone(PL.tr==='weak'?90:70,.07,'sine',PL.tr==='weak'?.05:.12);const r=$('#ring');r.style.transform='translate(-50%,-50%) scale('+(PL.tr==='weak'?1.05:1.15)+')';setTimeout(()=>r.style.transform='translate(-50%,-50%)',120)}}
+/* --- скло --- */
+function buildGlass(sc){const g=new THREE.Group();g.name='glass';const mt=new THREE.MeshStandardMaterial({color:0xbfe6ff,transparent:true,opacity:.75,metalness:.6,roughness:.1,side:THREE.DoubleSide,emissive:0x335566});
+ for(let i=0;i<11;i++){const sh=new THREE.Shape();const a=.03+Math.random()*.05;sh.moveTo(0,0);sh.lineTo(a,Math.random()*.02);sh.lineTo(Math.random()*.03,a*1.2);const m=new THREE.Mesh(new THREE.ShapeGeometry(sh),mt);m.rotation.x=-Math.PI/2;m.rotation.z=Math.random()*6;m.position.set((Math.random()-.5)*.35,.008+Math.random()*.004,(Math.random()-.5)*.3);g.add(m)}
+ const hit=new THREE.Mesh(new THREE.CircleGeometry(.24,16),new THREE.MeshBasicMaterial({visible:false}));hit.rotation.x=-Math.PI/2;hit.position.y=.01;g.add(hit);
+ g.position.set(-.45,0,.5);world.add(g);world.userData.glass=g}
+const glassPos=()=>world&&world.userData.glass&&world.userData.glass.visible?world.userData.glass.position.clone():null;
+function sweepGlass(){const g=world&&world.userData.glass;if(!g||!g.visible)return;anim(async()=>{const H=hands(),p=g.position.clone();
+ await handGo(H.R,p.clone().add(new THREE.Vector3(.12,.05,0)),new THREE.Vector3(-1,0,0),new THREE.Vector3(0,1,0),350);SND.pack();
+ const p0=g.position.clone();await twn(650,k=>{g.position.copy(p0).add(new THREE.Vector3(-.7*k,0,.15*k));H.R.position.copy(p).add(new THREE.Vector3(.12-.75*k,.05,.15*k))});
+ g.visible=false;await handsAway()})}
+function ghostPos(){/* placeholder */}
 /* ===================== НАСТАВНИК: РОЗБІР ПОМИЛОК ===================== */
 const WHY={nosafe:'Рятувальник, який сам постраждав, — це вже двоє поранених і нуль допомоги.',tqjoint:'Кістки суглоба не дають перетиснути артерію — кров іде далі.',tqdist:'Нижче рани джгут не перекриває приплив крові до неї.',
  tqhigh:'Під вогнем чи коли рани не видно, немає часу шукати місце: «максимально високо» перекриває все нижче.',tqtorso:'Джгут працює лише на кінцівці, де артерію можна притиснути до кістки.',seqR:'Масивна кровотеча вбиває за 3–5 хвилин — раніше за проблеми з диханням.',seqA:'Масивна кровотеча вбиває за 3–5 хвилин — раніше за проблеми з дихальними шляхами.',seqC:'Спершу зупинити масивну кровотечу — потім оцінювати кровообіг.',seqH:'Покривало не зупинить кровотечу — спершу M.',
@@ -1209,7 +1308,7 @@ function renderActs(){
  $('#acts').querySelectorAll('.ab').forEach(b=>b.onclick=()=>{if(!S.run||S.demo)return;ac();$('#acts').classList.remove('open');const x=a.find(x=>x[0]===b.dataset.k);x[2]();renderAll()});
 }
 function renderAll(){if(!S.sc)return;renderActs();hud()}
-function hud(){
+function hud(){{const h=$('#hud');if(h&&!h.hidden){const b=h.getBoundingClientRect().bottom;if(b>0)$('#toast').style.top=(b+6)+'px'}}
  try{if(world&&guideM)applyGuide()}catch(e){}
  const v=vit();$('#clock').textContent=clock()+(paused()?' · пауза':S.hold?' ×20':'');$('#clock').style.color=S.hold?'var(--sig)':'';
  $('#zone').textContent=S.zone==='fire'?'ПІД ВОГНЕМ':S.zone==='cover'?'Укриття':'Місце події';$('#zone').className='chip'+(S.zone==='fire'?' fire':'');
@@ -1217,7 +1316,7 @@ function hud(){
  const c=(lab,val,u,bad,warn)=>'<span class="v'+(bad?' bad':warn?' warn':'')+'">'+lab+' <b>'+val+'</b>'+u+'</span>';
  const dsh=v.arrest;$('#vit').innerHTML=(dsh?c('Пульс','—','',1,0)+c('Дихання',S.agonal&&S.t<70?'агональне':'немає','',1,0)+c('Свідомість','U','',1,0)+'<span class="v" id="cprI">'+cprInfo()+'</span>':'')+(dsh?'':c('ЧСС',v.hr,'',v.hr>130,v.hr>100)+c('ЧД',v.rr,'',v.rr>30,v.rr>22)+c('SpO₂',v.spo,'%',v.spo<88,v.spo<94)+c('АТ',v.sbp,'',v.sbp<80,v.sbp<100)+c('Свідомість',v.av,'',v.av==='P'||v.av==='U',v.av==='V')+c('Втрата',Math.round(S.lost),' мл',S.lost>1500,S.lost>750)+'<span class="v">Дихання <b>'+(performance.now()<S.exhale?'видих':breathPhase())+'</b></span>');
  const hn=$('#hint'),showH=S.mode==='train'&&S.run&&!S.demo&&(S.sc.kind!=='tut'||(COACH&&COACH.cur&&COACH.cur.el==='#hint'));
- hn.style.display=showH?'block':'none';if(showH)hn.textContent=hint();
+ hn.style.display=showH?'block':'none';if(showH){const ht=hint(),gt=gtCache||guideTarget(),ab=gt&&gt.btn?actList().find(a=>a[0]===gt.btn):null,key=ht+'|'+(ab?ab[0]+ab[1]:'');if(hn.dataset.k!==key){hn.dataset.k=key;hn.innerHTML=esc(ht)+(ab?'<button class="hb" data-hb="'+ab[0]+'">▶ '+esc(ab[1])+'</button>':'');const b=hn.querySelector('.hb');if(b)b.onclick=e=>{e.stopPropagation();ac();doAct(b.dataset.hb);renderAll()}}}
  const hd=$('#hold');if(G.item&&!S.demo){hd.style.display='block';hd.textContent='У руці: '+TOOLS[G.item.k]+' — '+USE[G.item.k]}else hd.style.display='none';
  renderRail();
 }
@@ -1232,14 +1331,16 @@ function hitKit(x,y){const rc=rayAt(x,y);const h=rc.intersectObjects(kitItems.fi
 function hitTq(x,y){const rc=rayAt(x,y);const cl=rc.intersectObjects(S.tqs.filter(q=>q.clip.visible).map(q=>q.clip),true)[0];if(cl)return{clip:cl.object.userData.clip};const h=rc.intersectObjects(S.tqs.map(q=>q.wl),true)[0];return h?{wl:h.object.userData.wl}:null}
 function hitBody(x,y){const rc=rayAt(x,y);return rc.intersectObjects(pick.filter(o=>o.visible),false)[0]||null}
 function hitGround(x,y){const rc=rayAt(x,y);const p=new THREE.Vector3();return rc.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-.02),p)?p:null}
-function endGesture(){if(G.pulseT)clearTimeout(G.pulseT);if(G.hT)clearTimeout(G.hT);if(G.mode==='press'||G.mode==='stuff'||G.mode==='hold'){S.press=null;if(S.hold&&G.w&&!G.w.holdDone){S.hold=null;G.w.held=0;toast('Тиск перервано — відлік почнеться заново','warn')}S.hold=null}
+function endGesture(){if(G.pulseT)clearTimeout(G.pulseT);if(G.pulseS)clearTimeout(G.pulseS);if(PL)pulseEnd();if(BR&&G.mode!=='bcheck')breathEnd();if(G.hT)clearTimeout(G.hT);if(G.mode==='press'||G.mode==='stuff'||G.mode==='hold'){S.press=null;if(S.hold&&G.w&&!G.w.holdDone){S.hold=null;G.w.held=0;toast('Тиск перервано — відлік почнеться заново','warn')}S.hold=null}
  G={mode:null};controls.enabled=true;$('#scene').classList.remove('grab');hideRing()}
 function onDown(e){
- if(!S.run||S.demo||!world)return;ac();
+ if(!S.run||S.demo||!world)return;ac();if(S.anim>0){e.stopPropagation();return}
  const x=e.clientX,y=e.clientY;
+ if(world.userData.glass&&!S.f.hz&&world.userData.glass.visible){const gh=rayAt(x,y).intersectObjects(world.userData.glass.children,false)[0];if(gh){e.stopPropagation();if(!S.f.safety)doAct('safety');doAct('hz');renderAll();return}}
  const it=hitKit(x,y);
  if(it){e.stopPropagation();controls.enabled=false;G={mode:'item',item:it,x,y,cut:{},lastCloth:null};$('#scene').classList.add('grab');SND.pick();
-  if(it.k==='needle')world.userData.ribs.visible=true;if(it.k==='bandage'||it.k==='hemo'||it.k==='gauze'){}hud();return}
+  if(it.k==='needle')world.userData.ribs.visible=true;
+  setTimeout(()=>{if(G.mode!=='item')return;const t=S.mode==='train'?guideTarget():null;const dst=t&&t.w?t.w:L(0,1,0);if(!onScreen(dst,60)||!onScreen(it.g.position,40))camFrame([it.g.position.clone(),dst])},60);hud();return}
  const tq=hitTq(x,y);
  if(tq){e.stopPropagation();controls.enabled=false;
   if(tq.clip){if(!touch('tq'))return;tqFix(tq.clip);G={mode:null};controls.enabled=true;return}
@@ -1248,7 +1349,7 @@ function onDown(e){
  const h=hitBody(x,y);
  if(h){const part=h.object.userData.part,lp=bodyG.worldToLocal(h.point.clone()),w=woundNear(lp,.055)||woundScreen(x,y,26);
   if(w&&accessible(w)){e.stopPropagation();controls.enabled=false;
-   if(w.bandStart&&!w.band){const c=toScreen(wWorld(w));G={mode:'wrap',w,cx:c.x,cy:c.y,a:Math.atan2(y-c.y,x-c.x),acc:0,x,y};return}
+   if(w.bandStart&&!w.band){const c=toScreen(wWorld(w));G={mode:'wrap',w,cx:c.x,cy:c.y,a:Math.atan2(y-c.y,x-c.x),acc:w.wrapAcc||0,x,y};return}
    if(!touch('press'))return;seqCheck('M');
    if(!w.pressTried)ev('Прямий тиск: '+w.name);w.pressTried=true;S.press=w.id;
    if(w.mat&&w.packed<1)G={mode:'stuff',w,x,y};
@@ -1259,8 +1360,8 @@ function onDown(e){
   if(part==='head'&&S.arrest&&S.cpr.start!=null){e.stopPropagation();breathGive();renderAll();return}
   if(w&&!accessible(w)){toast('Рана під одягом — візьми ножиці й розріж','warn')}
   G={mode:'body',part,x,y,t:performance.now(),wp:h.point.clone()};
-  if(part==='head'){G.hT=setTimeout(()=>{if(G.mode==='body'&&Math.hypot((G.lx||G.x)-G.x,(G.ly||G.y)-G.y)<12){controls.enabled=false;G.mode='bcheck';G.t0=S.t;G.bc=1}},550)}
-  if(/hand|forearm|foot|shin|neck/.test(part)&&!(w&&accessible(w))){G.pulseT=setTimeout(()=>{if(G.mode==='body'&&Math.hypot(G.lx-G.x||0,G.ly-G.y||0)<10){if(touch('pulse')){seqCheck('C');pulseAt(part)};G.mode=null;renderAll()}},850)}
+  if(part==='head'){G.hT=setTimeout(()=>{if(G.mode==='body'&&Math.hypot((G.lx||G.x)-G.x,(G.ly||G.y)-G.y)<12){controls.enabled=false;G.mode='bcheck';G.t0=S.t;G.bc=1;breathStart()}},550)}
+  if(/hand|forearm|foot|shin|neck/.test(part)&&!(w&&accessible(w))){G.pulseS=setTimeout(()=>{if(G.mode==='body'&&Math.hypot((G.lx??G.x)-G.x,(G.ly??G.y)-G.y)<12){controls.enabled=false;pulseStart(part)}},300);G.pulseT=setTimeout(()=>{if(G.mode==='body'&&Math.hypot((G.lx??G.x)-G.x,(G.ly??G.y)-G.y)<12){const tr=PL?PL.tr:pulseTruth(part);pulseEnd();hideRing();G.mode=null;controls.enabled=true;if(touch('pulse')){seqCheck('C');pulseAsk(part,tr)};renderAll()}},2600)}
  }
 }
 function onMove(e){
@@ -1273,8 +1374,10 @@ function onMove(e){
   return}
  if(G.mode==='twist'){const a=Math.atan2(y-G.cy,x-G.cx);let d=a-G.a;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;G.a=a;G.moved+=Math.abs(d)*30;
   tqTurn(G.q,Math.abs(d)/Math.PI);showRing(G.q.wl.getWorldPosition(new THREE.Vector3()),G.q.tw/G.q.need*100,G.q.type==='esm'?'Тури: '+Math.floor(G.q.tw/2)+'/3':(G.q.type==='imp'?'Палиця: ':'Закрутка: ')+(G.q.tw/2).toFixed(1)+' об.');return}
- if(G.mode==='wrap'){const a=Math.atan2(y-G.cy,x-G.cx);let d=a-G.a;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;G.a=a;G.acc+=Math.abs(d);
-  if(Math.random()<.1)SND.pack();showRing(wWorld(G.w),G.acc/(2*Math.PI)*100,G.w.type==='neck'?'Бинт':'Обмотка');
+ if(G.mode==='wrap'){const a=Math.atan2(y-G.cy,x-G.cx),rr=Math.hypot(x-G.cx,y-G.cy);let d=a-G.a;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;G.a=a;if(rr<28)return;
+  if(G.w.type!=='neck'){G.acc+=d;const tours=Math.abs(G.acc)/(2*Math.PI);G.w.wrapAcc=G.acc;wrapVis(G.w,G.acc);if(Math.random()<.12)SND.pack();showRing(wWorld(G.w),Math.min(100,tours/3*100),'Тур '+Math.min(3,Math.floor(tours)+1)+' з 3');
+   if(tours>=3){wrapHandOff();applyBand(G.w);endGesture()}return}
+  G.acc+=Math.abs(d);if(Math.random()<.1)SND.pack();showRing(wWorld(G.w),G.acc/(2*Math.PI)*100,'Бинт');
   if(G.acc>=2*Math.PI){const w=G.w;if(w.type==='neck'){crit('Колова тиснуча пов\'язка на шиї перетискає дихальні шляхи та вени.',R.jun);endGesture();return}applyBand(w);endGesture()}return}
  if(G.mode==='stuff'){const d=Math.hypot(x-G.x,y-G.y);G.x=x;G.y=y;stuffBy(G.w,d);showRing(wWorld(G.w),G.w.packed*100,'Тампонування');if(G.w.packed>=1)G.mode='hold';return}
  if(G.mode==='hold'||G.mode==='press'){if(Math.hypot(x-G.x,y-G.y)>70){endGesture();renderAll()}return}
@@ -1288,9 +1391,9 @@ function onUp(e){
   if(used)consume(it);else{returnItem(it);if(it.k!=='scissors'&&!hitBody(x,y))SND.drop()}
   endGesture();renderAll();return}
  if(G.mode==='twist'){clearTimeout(G.lp);const q=G.q;q.lastTouch=performance.now();const c=toScreen(q.clip.getWorldPosition(new THREE.Vector3()));if(q.clip.visible&&Math.hypot(x-c.x,y-c.y)<40)tqFix(q);endGesture();renderAll();return}
- if(G.mode==='wrap'){const w=G.w;if(w.type==='neck'){const t=toScreen(bodyG.localToWorld(axTarget.position.clone()));if(Math.hypot(x-t.x,y-t.y)<70){applyBand(w,' (через протилежну пахву)')}else toast('Веди бинт до протилежної пахви (на іншому боці грудей)','warn')}endGesture();renderAll();return}
+ if(G.mode==='wrap'){const w=G.w;wrapHandOff();if(w.type!=='neck'&&!w.band){const t=Math.abs(w.wrapAcc||0)/(2*Math.PI);if(t<3)toast('Ще '+Math.ceil(3-t)+' '+(3-t>1?'тури':'тур')+': веди пальцем по колу навколо рани, не відпускаючи','warn')}if(w.type==='neck'){const t=toScreen(bodyG.localToWorld(axTarget.position.clone()));if(Math.hypot(x-t.x,y-t.y)<70){applyBand(w,' (через протилежну пахву)')}else toast('Веди бинт до протилежної пахви (на іншому боці грудей)','warn')}endGesture();renderAll();return}
  if(G.mode==='body'){const moved=Math.hypot(x-G.x,y-G.y);if(G.bc){endGesture();return}if(moved<8&&performance.now()-G.t<450&&G.part==='head')talk();endGesture();return}
- if(G.mode==='bcheck'){if(G.done)breathCheck(false);else toast('Перевірку дихання не завершено — тримай до 10 с','warn');endGesture();return}
+ if(G.mode==='bcheck'){breathEnd();if(G.done)breathCheck(false);else toast('Перевірку дихання не завершено — тримай до 10 с','warn');endGesture();return}
  endGesture();renderAll();
 }
 function returnItem(it){it.g.position.copy(it.slot)}
@@ -1305,35 +1408,46 @@ addEventListener('pointermove',onMove);addEventListener('pointerup',onUp);addEve
 
 /* ===================== ІНСТРУКТАЖ ===================== */
 let COACH=null;
+const handPos=sd=>bodyG.localToWorld(segs[sd+'_forearm'].b.clone().add(new THREE.Vector3(0,-.06,.02)));
 const COACH_STEPS=()=>[
- {t:'Вітаємо в тренажері! Тут усе робиться руками: береш засоби з аптечки, що лежить поруч на землі, і працюєш на тілі. Пройдемо разом — це 3 хвилини.',next:1},
- {t:'Покрути сцену: проведи пальцем (або мишею) по порожньому місцю — по землі чи небу.',done:()=>Math.abs(controls.getAzimuthalAngle()-COACH.az)>.5||Math.abs(controls.getPolarAngle()-COACH.pol)>.3},
- {t:'Наблизь: розведи два пальці або прокрути коліщатко миші.',done:()=>Math.abs(camera.position.distanceTo(controls.target)-COACH.dist)>.25},
- {t:'Угорі — монітор стану: пульс, дихання, SpO₂, тиск, свідомість і втрата крові. Він змінюється з часом і від твоїх дій.',el:'#vit',next:1},
- {t:'Рейка MARCH: Безпека › M › A › R › C › H. Жовтий — поточний етап, зелений — виконаний. Якщо кровотеча відновиться, M знову стане червоною.',el:'#rail',next:1},
- {t:'Кілька дій — кнопками. Перше правило — власна безпека: натисни «Оцінити безпеку».',el:'[data-k=safety]',done:()=>S.f.safety},
- {t:'Загрозу знайдено. Натисни кнопку, щоб її усунути.',el:'[data-k=hz]',done:()=>S.f.hz},
- {t:'Праворуч від пораненого на землі лежить аптечка. Натисни на рукавички й перетягни їх будь-куди — вдягнеш.',done:()=>S.f.ppe,cam3:[.62,.05,-.3]},
- {t:'Щоб поговорити чи оцінити свідомість, торкнись голови пораненого й обери «Струсити за плече й гучно: Ви мене чуєте?». Поранений відповідає по-різному — залежно від стану й характеру.',done:()=>S.f.consc,cam:'head'},
- {t:'Рана на правому передпліччі. Натисни на неї й тримай — це прямий тиск. Подивись, як сповільнилась «Втрата».',done:()=>!!S.press,cam:'arm'},
- {t:'Тепер візьми з аптечки «Пов\'язку» й відпусти її на рані.',done:()=>S.w[0].bandStart||S.w[0].band},
- {t:'Обмотай: натисни на пов\'язку й веди пальцем по колу навколо рани — один повний оберт.',done:()=>S.w[0].band},
- {t:'Перевір пульс: натисни й потримай палець секунду на кисті пораненого.',done:()=>!!S.f.reassess},
- {t:'Оглянь спину: натисни «Перевернути».',el:'[data-k=roll]',done:()=>S.f.back},
- {t:'На спині ран немає. Поверни пораненого на спину.',el:'[data-k=roll]',done:()=>!S.rollTo},
- {t:'H — гіпотермія. Перетягни з аптечки термопокривало на пораненого.',done:()=>S.f.blanket},
- {t:'Унизу — жовта підказка: якщо не знаєш, що далі, читай її. У режимі «Контроль» її не буде.',el:'#hint',next:1},
- {t:'Натисни «Передати», щоб побачити оцінку й розбір.',el:'[data-k=end]',done:()=>!S.run}
+ {t:'Вітаємо! Тут усе робиться пальцем по екрану, як у грі. Білий кружечок 👆 показуватиме жест — просто повтори його. Поки читаєш — гра на паузі.',next:1},
+ {t:'Камера сама наводиться туди, де ти працюєш. Якщо треба подивитись інакше — кнопки праворуч: «Пацієнт», «Аптечка», «⟲», або проведи пальцем по порожньому місцю.',next:1,el:'#camBar',g:{type:'swipe'}},
+ {t:'Угорі — монітор стану: пульс, дихання, SpO₂, тиск, свідомість, втрата крові. Він змінюється від часу й від твоїх дій.',el:'#vit',next:1},
+ {t:'Рейка MARCH: Безпека › M › A › R › C › H. Жовтий — поточний етап, зелений — виконано.',el:'#rail',next:1},
+ {t:'Правило №1 — власна безпека. Перш ніж торкатися пораненого, роззирнись.',btn:'safety',done:()=>S.f.safety},
+ {t:'Біля колін пораненого — уламки скла (блищать на землі). Торкнись скла — відсунеш його.',btn:'hz',done:()=>S.f.hz,g:{type:'tap',at:()=>glassPos()},cam:()=>camFrame([glassPos(),L(0,.9,0)])},
+ {t:'Тепер рукавички. Вони праворуч в аптечці: затисни їх пальцем і перетягни на пораненого.',done:()=>S.f.ppe,g:{type:'drag',from:()=>kitPos('gloves'),to:()=>L(0,1.1,.12)},cam:()=>camFrame([kitPos('gloves'),L(0,1.15,0)])},
+ {t:'Оціни свідомість: торкнись голови пораненого й обери «Струсити за плечі».',done:()=>S.f.consc,g:{type:'tap',at:()=>L(0,1.66,.11)},cam:()=>camFrame([L(0,1.7,.1),L(0,1.2,.1)])},
+ {t:'Кров із правого передпліччя. Натисни на рану й тримай — це прямий тиск. «Втрата» на моніторі сповільниться.',done:()=>!!S.press,g:{type:'hold',at:()=>wWorld(S.w[0])},cam:()=>camClose(wWorld(S.w[0]),.75)},
+ {t:'Візьми з аптечки «Пов\'язку» й перетягни на рану.',done:()=>S.w[0].bandStart||S.w[0].band,g:{type:'drag',from:()=>kitPos('bandage'),to:()=>wWorld(S.w[0])},cam:()=>camFrame([kitPos('bandage'),wWorld(S.w[0])])},
+ {t:'Бинтуй: веди пальцем по колу навколо руки, не відпускаючи. Кожне коло — тур бинта, треба 3.',done:()=>S.w[0].band,g:{type:'circle',at:()=>wWorld(S.w[0])}},
+ {t:'Перевір пульс на зап\'ясті: натисни й тримай — відчуєш удари (звук і вібрація). Потім скажи, який пульс.',done:()=>!!S.f.reassess,g:{type:'hold',at:()=>handPos('R')},cam:()=>camClose(handPos('R'),.8)},
+ {t:'Оглянь спину — там теж бувають рани. Переверни пораненого.',btn:'roll',done:()=>S.f.back,cam:()=>camHomeSmooth()},
+ {t:'На спині ран немає. Поверни на спину.',btn:'roll',done:()=>!S.rollTo},
+ {t:'H — гіпотермія. Перетягни з аптечки термопокривало на пораненого.',done:()=>S.f.blanket,g:{type:'drag',from:()=>kitPos('blanket'),to:()=>L(0,1.05,.14)},cam:()=>camFrame([kitPos('blanket'),L(0,1,0)])},
+ {t:'Унизу — жовта підказка з кнопкою наступної дії. Загубився — дивись туди. В «Іспиті» її не буде.',el:'#hint',next:1},
+ {t:'Готово! Передай пораненого бригаді — побачиш оцінку й розбір.',btn:'end',done:()=>!S.run}
 ];
-function startCoach(){const st=COACH_STEPS();st.forEach((x,i)=>{if(i>=5&&!x.next)x.live=1});COACH={steps:st,i:-1};nextCoach()}
+function startCoach(){const st=COACH_STEPS();st.forEach((x,i)=>{if(i>=4&&!x.next&&!x.btn)x.live=1});COACH={steps:st,i:-1};nextCoach()}
 function nextCoach(){if(!COACH)return;COACH.i++;const st=COACH.steps[COACH.i];if(!st){closeCoach();return}COACH.cur=st;COACH.az=controls.getAzimuthalAngle();COACH.pol=controls.getPolarAngle();COACH.dist=camera.position.distanceTo(controls.target);
- if(st.cam==='head')camTo(bodyG.localToWorld(new THREE.Vector3(0,1.6,0)));else if(st.cam){const w=S.w.find(w=>w.id===st.cam);if(w)camTo(wWorld(w))}
- if(st.cam3)camTo(new THREE.Vector3(...st.cam3));
- $('#coach').innerHTML='<div class="cn">КРОК '+(COACH.i+1)+' З '+COACH.steps.length+'</div><div>'+esc(st.t)+'</div><div class="row">'+(st.next?'<button id="cNext">Далі</button>':'')+'<button class="sk" id="cSkip">Пропустити інструктаж</button></div>';
- $('#coach').classList.add('show');if($('#cNext'))$('#cNext').onclick=nextCoach;
+ if(typeof st.cam==='function')setTimeout(()=>{try{st.cam()}catch(e){}},120);
+ const ab=st.btn?actList().find(a=>a[0]===st.btn):null;
+ $('#coach').innerHTML='<div class="cn">КРОК '+(COACH.i+1)+' З '+COACH.steps.length+'</div><div>'+esc(st.t)+'</div>'+(ab?'<button class="cbtn" id="cAct">▶ '+esc(ab[1])+'</button>':'')+'<div class="row">'+(st.next?'<button id="cNext">Далі</button>':'')+'<button class="sk" id="cSkip">Пропустити інструктаж</button></div>';
+ $('#coach').classList.add('show');if($('#cNext'))$('#cNext').onclick=nextCoach;if($('#cAct'))$('#cAct').onclick=()=>{ac();doAct(st.btn);renderAll()};
  $('#cSkip').onclick=()=>{closeCoach();PROG.t0={st:3,n:1};saveProg();S.run=false;showMenu()};
  if(COACH.i>0)SND.ok();renderAll();placeCoach()}
-function closeCoach(){COACH=null;$('#coach').classList.remove('show');document.querySelectorAll('.glow').forEach(e=>e.classList.remove('glow'))}
+
+function ghostDraw(now){const gf=$('#gf');const st=COACH&&COACH.cur;const g=st&&st.g;
+ if(!g||G.mode||S.anim>0||$('#dlg').classList.contains('show')||$('#mentor').classList.contains('show')||(g.type!=='swipe'&&camGoal)){gf.classList.remove('on');return}
+ const T=2200,k=(now%T)/T;const sp=f=>{const p=f&&f();return p?toScreen(p):null};let x,y,pr=false,op=1;
+ if(g.type==='tap'){const p=sp(g.at);if(!p){gf.classList.remove('on');return}x=p.x;y=p.y;pr=k>.35&&k<.55}
+ else if(g.type==='hold'){const p=sp(g.at);if(!p){gf.classList.remove('on');return}x=p.x;y=p.y;pr=k>.2&&k<.85}
+ else if(g.type==='drag'){const a=sp(g.from),b=sp(g.to);if(!a||!b){gf.classList.remove('on');return}const q=Math.min(1,Math.max(0,(k-.15)/.6));const e=q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2;x=a.x+(b.x-a.x)*e;y=a.y+(b.y-a.y)*e;pr=k>.12&&k<.8;op=k>.9?0:1}
+ else if(g.type==='circle'){const p=sp(g.at);if(!p){gf.classList.remove('on');return}const r=mobile()?55:70;x=p.x+Math.cos(k*Math.PI*2)*r;y=p.y+Math.sin(k*Math.PI*2)*r;pr=true}
+ else if(g.type==='swipe'){x=innerWidth*(.25+.5*k);y=innerHeight*.72;pr=k<.8;op=k>.85?0:1}
+ gf.classList.add('on');gf.classList.toggle('press',pr);gf.style.left=x+'px';gf.style.top=y+'px';gf.style.opacity=op}
+function coachTargetY(){const g=COACH&&COACH.cur&&COACH.cur.g;if(!g)return null;const f=g.at||g.to;const p=f&&f();if(!p)return null;const v=toScreen(p);let y=v.y;if(g.from){const a=g.from();if(a)y=Math.max(y,toScreen(a).y)}return y}
+function closeCoach(){COACH=null;$('#gf').classList.remove('on');$('#coach').classList.remove('show');document.querySelectorAll('.glow').forEach(e=>e.classList.remove('glow'))}
 function placeCoach(){
  if(!COACH||!COACH.cur)return;const st=COACH.cur,c=$('#coach');
  if(st.done&&st.done()){nextCoach();return}
@@ -1343,7 +1457,7 @@ function placeCoach(){
   let x=Math.min(innerWidth-cw-8,Math.max(8,r.left+r.width/2-cw/2)),y=r.top>innerHeight/2?r.top-ch-12:r.bottom+12;
   if(mobile()){x=8;y=r.top>innerHeight/2?r.top-ch-12:Math.max(r.bottom+12,innerHeight-ch-170)}
   c.style.left=x+'px';c.style.top=Math.max(8,Math.min(innerHeight-ch-8,y))+'px'}
- else if(mobile()){c.style.left='8px';c.style.top=Math.max(90,innerHeight-c.offsetHeight-170)+'px'}else{c.style.left='12px';c.style.top='140px'}
+ else if(mobile()){c.style.left='8px';const tp=coachTargetY();const hb=$('#hud').getBoundingClientRect().bottom+8;c.style.top=(tp!=null&&tp>innerHeight*.45?hb:Math.max(hb,innerHeight-c.offsetHeight-110))+'px'}else{c.style.left='12px';c.style.top='140px'}
 }
 
 /* ===================== ДЕМОНСТРАЦІЯ ===================== */
@@ -1390,6 +1504,64 @@ async function runDemo(sc){
  ask('Демонстрацію завершено',[['Спробувати самому',()=>openBrief(sc,'train')],['Подивитись ще раз',()=>runDemo(sc)],['До меню',showMenu]],'Тепер повтори те саме сам. У режимі тренування буде підказка.');
 }
 
+
+/* ===================== ПЕРЕДІСТОРІЯ ===================== */
+const STORY={
+ t0:{fx:'glass',c:['Вечір. Чоловік несе додому скляну шибку від вітрини…','Спіткнувся об бордюр — скло розбивається просто в руках.','Уламок розсік передпліччя. Він сідає на тротуар, кров тече.']},
+ d2:{fx:'knife',c:['Пізно ввечері біля кіоску. Суперечка переростає в бійку…','Удар ножем у пах — і нападник тікає.','Чоловік падає. Кров б\'є з паху сильним струменем.']},
+ d3:{fx:'blast',c:['Сирена, люди біжать до укриття…','Вибух поруч — вікна розлітаються на друзки.','Уламок скла влучив у шию. Кров заливає комір.']},
+ d4:{fx:'knife',c:['Двір багатоповерхівки. Конфлікт із незнайомцем…','Удар ножем у груди.','Поранений хапає ротом повітря — чути, як рана «смокче» повітря.']},
+ d5:{fx:'blast',c:['Обстріл. Чоловік не встиг сховатися…','Уламок влучив у груди.','Минає кілька хвилин — дихати дедалі важче, губи синіють.']},
+ d6:{fx:'collapse',c:['Ранок. Чоловік чекає автобус на зупинці…','Раптом блідне, хапається за груди…','Падає й не реагує. Перехожі кличуть на допомогу.']},
+ c1:{fx:'knife',c:['Вечірня вулиця. Грабіжник вимагає телефон…','Удар ножем у пах.','Поранений падає, кров швидко збирається в калюжу.']},
+ c2:{fx:'car',c:['Чоловік переходить дорогу на «зелений»…','Авто на швидкості не встигає загальмувати.','Удар! Передпліччя розірване, кров б\'є струменем.']},
+ c3:{fx:'blast',c:['Обстріл міста. Чоловік біля вікна…','Вибухова хвиля вибиває шибки.','Скло влучило в шию. Навколо — уламки.']},
+ m2:{fx:'blast',c:['Позиція. Група переміщується до укриття…','Розрив міни поруч.','Побратим поранений у кількох місцях — пахва, стегно, поперек.']},
+ m1:{fx:'blast',c:['Штурм. Побратим перебігає відкритою ділянкою…','Розрив — його відкидає хвилею.','Відрив гомілки й поранення грудей. Ви досі під вогнем.']},
+ c4:{fx:'collapse',c:['Зупинка громадського транспорту, ранок…','Чоловік раптом хитається, хапається за груди…','Падає. Не відповідає, дихання дивне, хрипке.']}};
+function storyOf(sc){if(STORY[sc.id])return STORY[sc.id];if(sc.id==='d1'){const lim=(sc.brief.match(/з ([а-яіїєґ'’ ]+)\./i)||[])[1]||'кінцівки';
+  return sc.zone==='fire'?{fx:'shot',c:['Позиція під обстрілом. Побратим перебігає до укриття…','Постріл! Куля влучила в кінцівку.','Він падає, кров б\'є струменем. Ви ще під вогнем.']}:
+   {fx:'cut',c:['Робітник ріже металевий профіль болгаркою…','Диск розлітається — уламок влучає в кінцівку.','Кров б\'є пульсуючим струменем. Він падає.']}}return null}
+function mkFig(col){const g=new THREE.Group(),m=M(col);const b=new THREE.Mesh(new THREE.CapsuleGeometry(.17,.8,4,10),m);b.position.y=.9;g.add(b);const h=new THREE.Mesh(new THREE.SphereGeometry(.11,14,10),M(0xb88a6a));h.position.y=1.62;g.add(h);return g}
+function fxBurst(pos,col,n=26,spd=1.6,sz=.012){const ps=[];for(let i=0;i<n;i++){const m=new THREE.Mesh(new THREE.TetrahedronGeometry(sz*(.6+Math.random())),new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.4,transparent:true}));m.position.copy(pos);world.add(m);ps.push({m,v:new THREE.Vector3((Math.random()-.5)*spd,Math.random()*spd*.8,(Math.random()-.5)*spd)})}
+ return twn(1100,(k,lin)=>{for(const p of ps){p.v.y-=.05;p.m.position.addScaledVector(p.v,.016);if(p.m.position.y<.01){p.m.position.y=.01;p.v.multiplyScalar(.3)}p.m.rotation.x+=.2;p.m.material.opacity=1-Math.max(0,lin-.7)/.3}}).then(()=>ps.forEach(p=>world.remove(p.m)))}
+function flash(){const f=$('#flash');f.style.transition='none';f.style.opacity=.85;requestAnimationFrame(()=>{f.style.transition='opacity .7s';f.style.opacity=0})}
+let STORY_SKIP=false;
+async function playStory(sc){const sto=storyOf(sc);if(!sto)return;STORY_SKIP=false;
+ const hide=[mat,...kitItems.map(i=>i.g),guideM,world.userData.glass].filter(Boolean);hide.forEach(o=>o.visible=false);
+ const marks=[];S.w.forEach(w=>[w.mk,w.glow,w.stain].forEach(o=>{if(o&&o.visible){o.visible=false;marks.push(o)}}));
+ $('#hud').style.visibility='hidden';$('#camBar').classList.remove('on');$('#phoneBtn').classList.remove('on');document.body.classList.remove('ingame');
+ const sub=$('#sub');sub.classList.add('show','story');sub.querySelector('.lb').textContent='ЩО СТАЛОСЯ';$('#subSkip').onclick=()=>{STORY_SKIP=true};
+ const cap=t=>{$('#subT').textContent=t};const W=ms=>new Promise(r=>{const t0=performance.now();const f=()=>{if(STORY_SKIP||performance.now()-t0>ms)r();else requestAnimationFrame(f)};f()});
+ const land=innerWidth>innerHeight;camera.position.set(land?2.6:1.9,1.55,land?2.4:3.4);controls.target.set(0,.75,-.2);camGoal=null;
+ const L0={y:lieG.position.y,rx:lieG.rotation.x};lieG.rotation.x=0;lieG.position.set(0,.765,-1.6);rollG.rotation.z=0;
+ const others=[];
+ try{
+  cap(sto.c[0]);
+  await twn(2600,(k,lin)=>{if(STORY_SKIP)return;lieG.position.z=-1.6+1.6*lin;lieG.position.y=.765+Math.abs(Math.sin(lin*Math.PI*7))*.025;lieG.rotation.z=Math.sin(lin*Math.PI*7)*.025});
+  if(STORY_SKIP)throw 0;
+  const chest=new THREE.Vector3(0,1.25,.15);
+  if(sto.fx==='knife'||sto.fx==='car'){const f=sto.fx==='car'?new THREE.Mesh(new THREE.BoxGeometry(.9,.65,1.7),M(0x9b1d20)):mkFig(0x1d1f24);if(sto.fx==='car'){f.position.set(-3,.4,.1)}else f.position.set(-1.6,0,.25);world.add(f);others.push(f);
+   cap(sto.c[1]);if(sto.fx==='car'){await twn(700,(k,lin)=>{f.position.x=-3+2.6*lin});SND.boom();flash()}else{await twn(900,(k,lin)=>{f.position.x=-1.6+1.25*lin});await twn(260,(k,lin)=>{f.position.x=-.35+Math.sin(lin*Math.PI)*.16});SND.groan()}}
+  else{cap(sto.c[1]);await W(1300);if(STORY_SKIP)throw 0;
+   if(sto.fx==='glass'){SND.boom&&noise(.5,.35,4000,2);fxBurst(chest.clone().add(new THREE.Vector3(.2,0,.3)),0xbfe6ff,34,1.8,.02)}
+   else if(sto.fx==='blast'){flash();SND.boom();fxBurst(new THREE.Vector3(-1.2,.3,.6),0x7a6a55,40,2.4,.025);fxBurst(chest,0xbfe6ff,16,1.4,.015)}
+   else if(sto.fx==='shot'){SND.shot();setTimeout(()=>SND.shot(),220);setTimeout(()=>SND.shot(),480)}
+   else if(sto.fx==='cut'){for(let i=0;i<4;i++)setTimeout(()=>{noise(.12,.25,3000,3);fxBurst(new THREE.Vector3(-.3,.95,.3),0xffa333,12,1.6,.008)},i*140)}
+   else if(sto.fx==='collapse'){await twn(1400,(k,lin)=>{lieG.rotation.z=Math.sin(lin*Math.PI*3)*.08})}}
+  if(STORY_SKIP)throw 0;
+  marks.forEach(o=>o.visible=true);
+  if(sto.fx!=='collapse'&&sto.fx!=='knife')SND.groan();
+  cap(sto.c[2]);const kneel=sto.fx==='collapse'||sto.fx==='glass'||sto.fx==='cut';
+  if(kneel)await twn(600,(k)=>{lieG.position.y=.765-.22*k});
+  const y0=lieG.position.y,rz0=lieG.rotation.z,z0=lieG.position.z;
+  await twn(kneel?900:650,(k)=>{lieG.rotation.x=-Math.PI/2*k;lieG.position.y=y0*(1-k);lieG.rotation.z=rz0*(1-k);lieG.position.z=z0*(1-k)});
+  SND.drop();camHomeSmooth();for(const o of others){await twn(500,(k)=>{o.position.x-=.08})}
+  await W(2400)}catch(e){}
+ lieG.rotation.set(L0.rx,0,0);lieG.position.set(0,L0.y,0);marks.forEach(o=>o.visible=true);others.forEach(o=>world.remove(o));hide.forEach(o=>o.visible=true);
+ sub.classList.remove('show','story');sub.querySelector('.lb').textContent='ДЕМОНСТРАЦІЯ';
+ $('#hud').style.visibility='';$('#camBar').classList.add('on');$('#phoneBtn').classList.toggle('on',sc.kind==='sc'||sc.kind==='tut');document.body.classList.add('ingame');
+ camHomeSmooth()}
 /* ===================== МЕНЮ, БРИФІНГ, СТАРТ ===================== */
 function trainDone(){return ORDER.filter(id=>starsOf(id)>=1).length}
 function examOpen(){return trainDone()===ORDER.length||PROG._unlock}
@@ -1445,7 +1617,7 @@ function openBrief(sc,mode='train'){
   '<div class="row" style="margin-top:20px"><button class="big" id="bGo">Почати</button>'+(sc.demo?'<button class="ghost" id="bDemo">▶ Спершу демонстрація</button>':'')+'<button class="ghost" id="bBack">Назад</button></div>';
  $('#brief').classList.add('show');
  $('#bGo').onclick=()=>{ac();if(mode==='exam'){const n=$('#nm').value.trim(),g=$('#gr').value.trim();if(n.length<3||!g){toast('Вкажіть прізвище, ім\'я та групу','warn');$('#nm').focus();return}S.name=n;S.group=g;try{localStorage.setItem('march_nm',n);localStorage.setItem('march_gr',g)}catch(e){}}
-  S.mode=mode;$('#brief').classList.remove('show');startSc(sc);S.run=true;ev('Початок');renderAll();if(sc.kind==='tut')startCoach()};
+  S.mode=mode;$('#brief').classList.remove('show');startSc(sc);(async()=>{await playStory(sc);S.run=true;ev('Початок');renderAll();if(sc.kind==='tut')startCoach()})()};
  if($('#bDemo'))$('#bDemo').onclick=()=>{$('#brief').classList.remove('show');runDemo(sc)};
  $('#bBack').onclick=()=>{$('#brief').classList.remove('show');showMenu()};
 }
@@ -1474,8 +1646,9 @@ function frame(now){
   const v=vit();beatT+=dr;if(beatT>60/v.hr){beatT=0;if(v.hr>115&&!muted)SND.beep()}
   if(G.mode==='hold'&&G.w&&!G.w.holdDone)showRing(wWorld(G.w),G.w.held/need(G.w)*100,'Тиск '+mmss(G.w.held)+' / '+need(G.w)/60+':00');
   else if(G.mode==='press'&&G.w)showRing(wWorld(G.w),100,'Прямий тиск');
-  else if(G.mode==='body'&&G.pulseT&&(now-G.t)>150)showRing(G.wp,Math.min(100,(now-G.t)/8.5),'Пульс…');
+  else if(G.mode==='body'&&G.pulseT&&(now-G.t)>300){showRing(PL?PL.st.p:G.wp,Math.min(100,(now-G.t-300)/23),'Рахую удари…');pulseBeat(dr)}
   else if(G.mode==='bcheck'){const el=S.t-G.t0;G.done=el>=10;showRing(G.wp,Math.min(100,el*10),'Бачу-чую-відчуваю: '+Math.min(10,Math.floor(el))+'/10 с');if(el>=10&&!G.fin){G.fin=1;SND.ok()}}}
+ aiDraw();ghostDraw(now);
  if(camGoal){controls.target.lerp(camGoal.t,Math.min(1,dr*3));camera.position.lerp(camGoal.p,Math.min(1,dr*3));if(camera.position.distanceTo(camGoal.p)<.01)camGoal=null}
  if(world&&S.sc){
   const v=vit();if(now>S.exhale)bph=(bph+dr*v.rr/60)%1;else bph=.7;
@@ -1505,7 +1678,7 @@ function frame(now){
 }
 requestAnimationFrame(frame);
 try{new ResizeObserver(()=>{const h=$('#hud');if(!h.hidden)$('#toast').style.top=(mobile()?h.getBoundingClientRect().bottom+6:Math.max(118,h.getBoundingClientRect().bottom+6))+'px'}).observe($('#hud'))}catch(e){}
-window.__march={get S(){return S},get G(){return G},ALL,byId,startSc,openBrief,runDemo,finish,doAct,talk,hint,rate,vit,tqTurn,tqFix,lastTq,kit:()=>kitItems,
+window.__march={glass:()=>{const p=glassPos();return p&&toScreen(p)},ws:p=>toScreen(p),L:(x,y,z)=>toScreen(L(x,y,z)),hand:s=>toScreen(handPos(s)),get S(){return S},get G(){return G},ALL,byId,startSc,openBrief,runDemo,finish,doAct,talk,hint,rate,vit,tqTurn,tqFix,lastTq,kit:()=>kitItems,
  toScreen:(part,lp)=>toScreen(bodyG.localToWorld(new THREE.Vector3(...lp))),wScreen:id=>toScreen(wWorld(S.w.find(w=>w.id===id))),itemScreen:k=>{const it=kitItems.find(i=>i.k===k&&!i.used);return it&&toScreen(it.g.position.clone())},
  wlScreen:()=>{const q=lastTq();return q&&toScreen(q.wl.getWorldPosition(new THREE.Vector3()))},clipScreen:()=>{const q=lastTq();return q&&toScreen(q.clip.getWorldPosition(new THREE.Vector3()))},
  apply:(k,part,lp)=>applyItem(k,{object:bodyMeshOf(part),point:bodyG.localToWorld(new THREE.Vector3(...lp))})};
