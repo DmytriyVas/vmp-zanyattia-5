@@ -208,7 +208,7 @@ function showMenu(){closeAll();const {n,g}=me();const done=levelsDone(),tot=LESS
  h+='<div class="card prog"><div class="h"><b>'+ldone+' з '+LESSONS.length+' уроків</b><span>'+done+' / '+tot+' рівнів</span></div><div class="bar"><i style="width:'+Math.round(done/tot*100)+'%"></i></div>';
  if(nx)h+='<div class="next"><div class="tx"><div class="k">Далі · урок '+(LESSONS.indexOf(nx[0])+1)+' · '+nx[1][1]+'</div><div class="n">'+esc(nx[0].title)+'</div></div><button class="big" id="go">'+(done?'Продовжити':'Почати')+'</button></div>';
  else h+='<div class="next" style="background:var(--ok-l)"><div class="tx"><div class="k" style="color:var(--ok)">Курс пройдено</div><div class="n">Усі 9 уроків завершено. Надішліть результат викладачу.</div></div></div>';
- h+='</div><div class="sec"><h2>Уроки</h2><span>відкриваються по черзі</span></div><div class="ls">';
+ h+='</div><div class="sec"><h2>Уроки</h2><span>рівні в уроці — по черзі</span></div><div class="ls">';
  LESSONS.forEach((L,li)=>{const st=lvState(L);const dn=lessonDone(L);const open=lvUnlocked(L,'l');const cur=nx&&nx[0]===L;
   h+='<div class="card lsn'+(dn?' done':cur?' cur':!open?' lock':'')+(OPEN===L.id?' open':'')+'" data-l="'+L.id+'"><button class="hd"><div class="num">'+(dn?ico('check',20,2.4):open?ico(L.id,22):ico('lock',18))+'</div><div class="tt"><span class="ln">Урок '+(li+1)+'</span><b>'+esc(L.title)+'</b><span class="mut">'+esc(L.sub)+'</span><div class="pips">'+LV.map(([k])=>'<i class="'+(st[k]>=1?'d':cur&&nx[1][0]===k?'c':'')+'"></i>').join('')+'</div></div><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 6l6 6-6 6"/></svg></button><div class="lvs">'+
   LV.map(([k,t,d])=>{const ok=lvUnlocked(L,k),d1=st[k]>=1,c=cur&&nx[1][0]===k;return '<button class="lvr'+(d1?' dn':'')+(c?' cur':'')+(ok?'':' lock')+'" data-lv="'+L.id+':'+k+'"><span class="ic">'+ico(d1?'check':ok?LV_IC[k]:'lock',17,d1?2.4:1.8)+'</span><span class="lt"><b>'+t+'</b><span>'+d+'</span></span><span class="rt">'+(d1?(k==='l'||k==='w'?'готово':starHtml(st[k])):'')+'</span></button>'}).join('')+'</div></div>'});
@@ -219,7 +219,7 @@ function showMenu(){closeAll();const {n,g}=me();const done=levelsDone(),tot=LESS
  if($('#fs'))$('#fs').onclick=saveMe;if($('#chg'))$('#chg').onclick=editMe;
  if($('#go'))$('#go').onclick=()=>go(nx[0],nx[1][0]);
  document.querySelectorAll('.lsn>.hd').forEach(b=>b.onclick=()=>{const id=b.parentNode.dataset.l;OPEN=OPEN===id?'':id;document.querySelectorAll('.lsn').forEach(x=>x.classList.toggle('open',x.dataset.l===OPEN))});
- document.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{const [id,k]=b.dataset.lv.split(':');const L=LESSONS.find(l=>l.id===id);if(!lvUnlocked(L,k)){toast(lvUnlocked(L,'l')?'Спершу пройди попередній рівень уроку':'Спершу заверши попередній урок');return}go(L,k)});
+ document.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{const [id,k]=b.dataset.lv.split(':');const L=LESSONS.find(l=>l.id===id);if(!lvUnlocked(L,k)){toast(k==='p'||k==='d'||k==='s'?'Спершу прочитай теорію і подивись усі відео уроку':'Спершу пройди попередній рівень уроку');return}go(L,k)});
  $('#rep').onclick=()=>sendReport(false);$('#tch').onclick=teacher;$('#rst').onclick=()=>ask('Скинути весь прогрес?',[['Так, скинути',()=>{const s=PROG._sent;PROG={};saveProg();showMenu();toast('Прогрес скинуто')}],['Скасувати',()=>{}]],'Усі пройдені рівні на цьому пристрої буде видалено.')}
 function go(L,k){if(!me().n){toast('Спершу вкажи ім\'я та групу');$('#fn')&&$('#fn').focus();return}ac();OPEN=L.id;document.body.classList.add('lock');startLevel(L,k)}
 function saveMe(){const n=$('#fn').value.trim(),g=$('#fg').value.trim();if(n.length<3||!g){toast('Вкажи прізвище, ім\'я та групу');return}try{localStorage.setItem('march_nm',n);localStorage.setItem('march_gr',g)}catch(e){}showMenu()}
@@ -353,11 +353,11 @@ const VIDS_L1=[
 let YTP=null,YTI=0,YTready=null;
 function ytApi(){if(YTready)return YTready;YTready=new Promise(r=>{if(window.YT&&YT.Player){r(true);return}window.onYouTubeIframeAPIReady=()=>r(true);const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';sc.onerror=()=>r(false);document.head.appendChild(sc);setTimeout(()=>r(!!(window.YT&&YT.Player)),8000)});return YTready}
 function vidProg(L){const P=PROG[L.id]||{};return P.vp||{}}
-function videoL1(L,i=0){const v=$('#vidV');v.classList.add('on');const vids=L.vids||VIDS_L1;const vp=vidProg(L);const any=Object.values(vp).some(x=>x>=.7);
+function videoL1(L,i=0){const v=$('#vidV');v.classList.add('on');const vids=L.vids||VIDS_L1;const vp=vidProg(L);const any=vids.every(x=>(vp[x.id]||0)>=.7);
  $('#vidB').innerHTML='<div class="row" style="justify-content:space-between;align-items:center"><div><div style="font-size:12px;color:var(--acc-d);font-weight:700;letter-spacing:.08em">УРОК '+(LESSONS.indexOf(L)+1)+' · ПОДИВИСЬ</div><b style="font-size:18px">Як це роблять інструктори</b></div><button class="ghost" id="vX">До курсу</button></div>'+
  '<div class="fr" style="margin-top:10px"><div id="ytp"></div></div><div class="mut" style="font-size:12.5px;margin-top:6px">Не відтворюється? <a href="https://www.youtube.com/watch?v='+vids[i].id+'" target="_blank" rel="noopener" >Відкрити на YouTube</a></div>'+
  '<div class="vl">'+vids.map((x,j)=>'<button class="vi'+(j===i?' a':'')+'" data-v="'+j+'"><span style="font-size:20px">'+((vp[x.id]||0)>=.7?'✅':'▶')+'</span><span style="flex:1"><b style="font-size:14.5px">'+esc(x.t)+'</b><br><span class="mut" style="font-size:12.5px">'+esc(x.by)+'</span><span class="pb" style="display:block;margin-top:6px"><i style="width:'+Math.round((vp[x.id]||0)*100)+'%"></i></span></span></button>').join('')+'</div>'+
- '<p class="mut" style="font-size:13.5px">Подивись щонайменше одне відео до кінця — тоді відкриються завдання за відео.</p><button class="big" id="vT" style="width:100%" '+(any?'':'disabled')+'>'+(any?'Завдання за відео ▶':'🔒 Завдання — після перегляду')+'</button>';
+ '<p class="mut" style="font-size:13.5px">Подивись усі відео до кінця — тоді відкриються завдання за відео.</p><button class="big" id="vT" style="width:100%" '+(any?'':'disabled')+'>'+(any?'Завдання за відео ▶':'🔒 Завдання — після перегляду')+'</button>';
  $('#vX').onclick=()=>{vidClose();showMenu()};$('#vidB').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>videoL1(L,+b.dataset.v));$('#vT').onclick=()=>{vidClose();videoTasks(L)};
  clearInterval(YTI);YTP=null;
  ytApi().then(ok=>{if(!ok||!$('#ytp')){if($('#ytp'))$('#ytp').outerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+vids[i].id+'?rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';setTimeout(()=>markVid(L,vids[i].id,.7),45000);return}
@@ -365,7 +365,7 @@ function videoL1(L,i=0){const v=$('#vidV');v.classList.add('on');const vids=L.vi
   YTI=setInterval(()=>{try{const d=YTP.getDuration(),c=YTP.getCurrentTime();if(d>0){const f=Math.min(1,c/d);const old=vidProg(L)[vids[i].id]||0;if(f>old+.02||f>=.7&&old<.7){markVid(L,vids[i].id,f,true)}}}catch(e){}},1500)})}
 function markVid(L,id,f,soft){const P=PROG[L.id]=PROG[L.id]||{};P.vp=P.vp||{};if(f<=(P.vp[id]||0))return;P.vp[id]=f;saveProg();
  const b=$('#vidB [data-v] .pb i');document.querySelectorAll('#vidB [data-v]').forEach((el,j)=>{const x=(L.vids||VIDS_L1)[j];const pv=P.vp[x.id]||0;el.querySelector('.pb i').style.width=Math.round(pv*100)+'%';el.querySelector('span').textContent=pv>=.7?'✅':'▶'});
- if(Object.values(P.vp).some(x=>x>=.7)&&$('#vT')){$('#vT').disabled=false;$('#vT').textContent='Завдання за відео ▶'}}
+ if((L.vids||VIDS_L1).every(x=>(P.vp[x.id]||0)>=.7)&&$('#vT')){$('#vT').disabled=false;$('#vT').textContent='Завдання за відео ▶'}}
 function vidClose(){clearInterval(YTI);try{YTP&&YTP.destroy()}catch(e){}YTP=null;$('#vidV').classList.remove('on');$('#vidB').innerHTML=''}
 const ORD_L1=['Накласти турнікет на кінцівку вище рани','Щільно затягнути стрічку (липучку)','Крутити закрутку, доки кров не зупиниться','Зафіксувати закрутку в кліпсі','Записати час накладання'];
 const VQ_L1=[{q:'Чи можна накласти турнікет CAT самому собі однією рукою?',o:['Так — CAT для цього й придуманий, це треба тренувати','Ні, тільки інша людина','Тільки на ногу'],a:0,why:'CAT можна накласти собі однією рукою — тому кожен має вміти це зробити.'},
@@ -1129,7 +1129,7 @@ const LESSONS=[{id:'L1',title:'Масивна кровотеча з кінців
 const LV=[['l','Вивчи','6 карток'],['w','Подивись','відео + завдання'],['p','Повтори','мінігра'],['d','Виріши','6 питань'],['s','Ситуація','історія з виборами']];
 function lvState(L){const P=PROG[L.id]||{};const st={l:P.l?3:-1,w:P.w?3:-1,p:starsOf(L.id+'p'),d:P.d??-1,s:P.s??-1};return st}
 function lessonDone(L){const st=lvState(L);return LV.every(([k])=>st[k]>=1)}
-function lvUnlocked(L,k){if(PROG._unlock)return true;const li=LESSONS.indexOf(L);if(li>0&&!lessonDone(LESSONS[li-1]))return false;const st=lvState(L);const i=LV.findIndex(x=>x[0]===k);return i===0||LV.slice(0,i).every(([kk])=>st[kk]>=1)}
+function lvUnlocked(L,k){if(PROG._unlock)return true;const li=LESSONS.indexOf(L);const st=lvState(L);const i=LV.findIndex(x=>x[0]===k);return i===0||LV.slice(0,i).every(([kk])=>st[kk]>=1)}
 function startLevel(L,k){if(k==='l')learnL1(L);else if(k==='w')videoL1(L);else if(k==='p')L.game(L);else if(k==='d')decideGen(L);else storyL(L)}
 showMenu();
 </script>
