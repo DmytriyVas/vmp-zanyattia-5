@@ -505,14 +505,30 @@ function buildKit(sc){
 /* ===================== ЛЮДИНА (Quaternius, CC0) ===================== */
 const ASSET=(window.MARCH_ASSETS||'march-assets/');
 let HUM=null;const HUMP=(async()=>{try{const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);
- const [h,a]=await Promise.all([ld.loadAsync(ASSET+'human.glb'),ld.loadAsync(ASSET+'anim1.glb')]);HUM={scene:h.scene,clips:a.animations};return HUM}catch(e){console.warn('human load failed',e);return null}})();
+ const [h,a,hr,br]=await Promise.all([ld.loadAsync(ASSET+'human.glb'),ld.loadAsync(ASSET+'anim1.glb'),ld.loadAsync(ASSET+'hair.glb').catch(()=>null),ld.loadAsync(ASSET+'brows.glb').catch(()=>null)]);HUM={scene:h.scene,clips:a.animations,hair:hr&&hr.scene,brows:br&&br.scene};HUM.hands=extractHands(h.scene);return HUM}catch(e){console.warn('human load failed',e);return null}})();
 const SEGI={torso:0,pelvis:1,L_upperarm:2,L_forearm:3,R_upperarm:4,R_forearm:5,L_thigh:6,L_shin:7,R_thigh:8,R_shin:9};
 function boneSeg(n){if(/^(spine|clavicle)/.test(n))return 0;if(n==='pelvis'||n==='root')return 1;
  const m=/^(upperarm|lowerarm|thigh|calf|foot|ball)_(l|r)/.exec(n);if(!m)return/^(hand|index|middle|ring|pinky|thumb)/.test(n)?-2:-1;const S=m[2].toUpperCase();
  if(m[1]==='upperarm')return SEGI[S+'_upperarm'];if(m[1]==='lowerarm')return SEGI[S+'_forearm'];if(m[1]==='thigh')return SEGI[S+'_thigh'];if(m[1]==='calf')return SEGI[S+'_shin'];return 10+(S==='L'?0:1)}
+
+function extractHands(root){try{let sm=null;root.traverse(o=>{if(o.isSkinnedMesh&&/Superhero/i.test(o.material.name))sm=o});if(!sm)return null;
+ const geo=sm.geometry,pos=geo.attributes.position,si=geo.attributes.skinIndex,sw=geo.attributes.skinWeight,uv=geo.attributes.uv,nor=geo.attributes.normal,idx=geo.index;
+ const bones=sm.skeleton.bones;const side=i=>{let bi=0,bw=-1;for(let k=0;k<4;k++){const w=sw.getComponent(i,k);if(w>bw){bw=w;bi=si.getComponent(i,k)}}const n=bones[bi].name;const m=/^(hand|index|middle|ring|pinky|thumb)\w*_(l|r)$/.exec(n);return m?m[2]:(/^lowerarm_(l|r)/.exec(n)||[])[1]?'f'+(/^lowerarm_(l|r)/.exec(n)[1]):null};
+ const sd=new Array(pos.count);for(let i=0;i<pos.count;i++)sd[i]=side(i);
+ const hpos={};for(const s of['l','r']){const b=bones.find(b=>b.name==='hand_'+s);hpos[s]=new THREE.Vector3().setFromMatrixPosition(new THREE.Matrix4().copy(sm.skeleton.boneInverses[bones.indexOf(b)]).invert())}
+ const out={};
+ for(const s of['l','r']){const P=[],N=[],U=[],I=[];const map=new Map();const tri=idx?idx.count/3:pos.count/3;
+  for(let t=0;t<tri;t++){const a=[0,1,2].map(k=>idx?idx.getX(t*3+k):t*3+k);if(!a.every(i=>sd[i]===s))continue;for(const i of a){if(!map.has(i)){map.set(i,P.length/3);P.push(pos.getX(i)-hpos[s].x,pos.getY(i)-hpos[s].y,pos.getZ(i)-hpos[s].z);N.push(nor.getX(i),nor.getY(i),nor.getZ(i));if(uv)U.push(uv.getX(i),uv.getY(i))}I.push(map.get(i))}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));if(U.length)g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);
+  g.rotateY(s==='l'?-Math.PI/2:Math.PI/2);g.computeBoundingBox();out[s]=g}
+ out.map=sm.material.map;return out}catch(e){console.warn(e);return null}}
 let PAT=null;
 function buildPatient(sc){PAT=null;if(!HUM)return;const g=SkelU.clone(HUM.scene);const B={};g.traverse(o=>{if(o.isBone)B[o.name]=o});
  const meshes=[];g.traverse(o=>{if(o.isSkinnedMesh)meshes.push(o)});
+ for(const m of meshes){const n=m.material.name||'';if(/Eye/i.test(n)){const mt=m.material.clone();mt.color=new THREE.Color(.55,.5,.48);mt.emissive=new THREE.Color(0);mt.roughness=.25;mt.metalness=0;m.material=mt}else if(/Hair/i.test(n)){const mt=m.material.clone();mt.alphaTest=.4;mt.transparent=false;m.material=mt}}
+ g.updateMatrixWorld(true);
+ for(const extra of[HUM.hair,HUM.brows]){if(!extra)continue;const e=extra.clone(true);e.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.alphaTest=.35;o.material.transparent=false;o.material.side=THREE.DoubleSide;o.castShadow=true;o.material.color.multiplyScalar(.7)}});
+  const hb=B.Head;const inv=new THREE.Matrix4().copy(hb.matrixWorld).invert().multiply(g.matrixWorld);e.applyMatrix4(inv);hb.add(e)}
  bodyG.add(g);bodyG.updateMatrixWorld(true);
  // масштаб: плечі на висоті J
  const up=B.upperarm_l.getWorldPosition(new THREE.Vector3());const upL=bodyG.worldToLocal(up.clone());const sc0=1.41/upL.y;g.scale.setScalar(sc0);g.updateMatrixWorld(true);
@@ -965,7 +981,7 @@ const DROP={
   if(!q){toast('Відпусти маркер на самому турнікеті');return false}if(q.time){toast('Час уже записано');return false}
   openTag(q);return false},
  blanket(){if(S.f.blanket){toast('Вже вкрито');return false}S.f.blanket=true;ev('Вкрито термопокривалом');toast('Поранений вкритий термопокривалом');SND.rip();
-  const b=new THREE.Mesh(new THREE.BoxGeometry(.5,1.25,.3),new THREE.MeshStandardMaterial({color:0xd8b040,metalness:.7,roughness:.35,transparent:true,opacity:.55}));b.position.set(0,.58,0);bodyG.add(b);return true},
+  drapeBlanket();return true},
  scissors(){return false},
  mask({part}){if(part!=='head'&&part!=='neck'){toast('Маску кладуть на обличчя');return false}S.f.mask=true;ev('Маска для СЛР на обличчі');const m=itemMesh('mask');m.position.set(0,1.63,.1);m.rotation.x=Math.PI/2;bodyG.add(m);SND.pick();toast('Маска на місці — тепер 30:2');return true},
  aed(){if(S.aed.st!=='here')return false;S.aed.st='placed';ev('АЗД увімкнено');const g=itemMesh('aed');g.position.set(.42,.0,-.55);world.add(g);addKit('pads',2);aedSay('Оголіть груди пацієнта. Накладіть електроди, як показано на малюнку.');return true},
@@ -991,6 +1007,18 @@ function wrapVis(w,acc){const f=limbFrame(w);if(!f)return;const H=hands();const 
  const p=bodyG.localToWorld(lp.clone()),out=bodyG.localToWorld(lp.clone().add(lp.clone().sub(f.c))).sub(p).normalize();H.R.visible=true;H.R.position.copy(p);H.R.quaternion.copy(poseQ(p,new THREE.Vector3().copy(f.ax).transformDirection(bodyG.matrixWorld),out));
  const n=Math.floor(Math.abs(acc)/(2*Math.PI));w.rings=w.rings||[];while(w.rings.length<n&&w.rings.length<3){const k=w.rings.length;const t=new THREE.Mesh(new THREE.TorusGeometry(f.r+.004+k*.002,.013,8,28),M(0xf4f1ea));t.position.copy(f.c).addScaledVector(f.ax,(k-1)*.022);t.lookAt(t.position.clone().add(f.ax));bodyG.add(t);w.rings.push(t);SND.rip()}}
 function wrapHandOff(){if(HANDS&&HANDS.R.visible&&!S.anim)handsAway()}
+
+function drapeBlanket(){if(!bodyG)return;const old=bodyG.getObjectByName('blanket');if(old)bodyG.remove(old);
+ const nx=26,ny=46,W=.92,y0=.08,y1=1.5;const g=new THREE.PlaneGeometry(W,y1-y0,nx,ny);const pos=g.attributes.position;const rc=new THREE.Raycaster();
+ const prox=pick.filter(o=>o.userData.part&&o.userData.part!=='head');bodyG.updateMatrixWorld(true);
+ const zs=[];for(let i=0;i<pos.count;i++){const x=pos.getX(i),y=pos.getY(i)+(y0+y1)/2;const o=bodyG.localToWorld(new THREE.Vector3(x,y,.6)),e=bodyG.localToWorld(new THREE.Vector3(x,y,-.3));
+  rc.set(o,e.clone().sub(o).normalize());rc.far=.9;const h=rc.intersectObjects(prox,false)[0];zs.push(h?bodyG.worldToLocal(h.point.clone()).z+.055:null)}
+ // заповнити краї: ткань спадає до землі (z = -0.12 у кадрі тіла)
+ for(let it=0;it<6;it++)for(let i=0;i<pos.count;i++){if(zs[i]!=null)continue;const ix=i%(nx+1),iy=Math.floor(i/(nx+1));let m=-1e9;for(const [dx,dy] of[[1,0],[-1,0],[0,1],[0,-1]]){const j=(iy+dy)*(nx+1)+ix+dx;if(ix+dx<0||ix+dx>nx||iy+dy<0||iy+dy>ny)continue;if(zs[j]!=null&&zs[j]>m)m=zs[j]}if(m>-1e8)zs[i]=m-.045}
+ for(let i=0;i<pos.count;i++){const y=pos.getY(i)+(y0+y1)/2;pos.setXYZ(i,pos.getX(i),y,Math.max(-.125,zs[i]??-.125))}
+ for(let k=0;k<2;k++){const z2=[];for(let i=0;i<pos.count;i++){const ix=i%(nx+1),iy=Math.floor(i/(nx+1));let a=pos.getZ(i),n=1;for(const [dx,dy] of[[1,0],[-1,0],[0,1],[0,-1]]){if(ix+dx<0||ix+dx>nx||iy+dy<0||iy+dy>ny)continue;a+=pos.getZ((iy+dy)*(nx+1)+ix+dx);n++}z2.push(a/n)}z2.forEach((z,i)=>pos.setZ(i,Math.max(z,pos.getZ(i)-.01)))}
+ g.computeVertexNormals();const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0xd4b04c,metalness:.65,roughness:.42,side:THREE.DoubleSide}));m.name='blanket';m.castShadow=true;bodyG.add(m);
+ m.scale.set(1,1,.001);twn(700,k=>m.scale.z=Math.max(.001,k))}
 function applyBand(w,how=''){
  if((w.type==='junct'||w.type==='neck')&&!w.holdDone)pen('bandnopack'+w.id,5,'Пов\'язку накладено без тампонування й утримання тиску',R.jun);
  w.band=true;w.bandStart=false;axTarget.visible=false;ev('Тиснуча пов\'язка: '+w.name+how);
@@ -1033,7 +1061,7 @@ function actList(){
  a.push(['breath','Перевірити дихання (10 с)',()=>{breathCheck(true)}]);
  if(S.rosc||(!S.arrest&&vit().av!=='A'&&!S.sc.wounds.length))a.push(['side',S.f.side?'На боці':'Стабільне бокове положення',()=>{if(S.f.side)return;S.f.side=true;cost(6);ev('Стабільне бокове положення');toast('Поранений у стабільному боковому положенні. Електроди не знімати, перевіряй дихання.')},S.f.side]);
  a.push(['exam','Огляд',exam]);
- a.push(['roll',S.rollTo?'Повернути на спину':'Перевернути',()=>{S.rollTo=S.rollTo?0:1;cost(4);if(S.rollTo){ev('Перевернуто на живіт для огляду спини');S.f.back=true;
+ a.push(['roll',S.rollTo?'Повернути на спину':'Перевернути',()=>{if(!S.rollTo&&S.f.blanket){const b=bodyG.getObjectByName('blanket');if(b)bodyG.remove(b);S.f.blanket=false;toast('Термопокривало знято, щоб оглянути спину. Вкривають наприкінці — після огляду (H — останній етап).','warn');if(S.mode==='exam')pen('hbefore',2,'Вкрили до огляду спини — довелося знімати покривало',R.march)}S.rollTo=S.rollTo?0:1;cost(4);if(S.rollTo){ev('Перевернуто на живіт для огляду спини');S.f.back=true;
    for(const w of S.w)if(w.packed>0&&!w.band&&w.type!=='chest'){w.packed=Math.min(w.packed,.5);w.holdDone=false;w.ctrl=false;w.held=0;toast('Під час перевертання незафіксований тампон змістився — кровотеча відновилась!','err')}}}]);
  if(S.sc.kind==='sc')a.push(['air',S.f.airway?'ДШ оцінено':'Дихальні шляхи',()=>{seqCheck('A');if(!touch('airway'))return;cost(5);const v=vit();S.f.airway=true;
   if(v.av==='A'){ev('Оцінено ДШ: притомний, говорить — прохідні');toast('Притомний, говорить — дихальні шляхи прохідні')}else{ev('Забезпечено прохідність ДШ, стабільне положення');toast('Голову відхилено, стабільне положення — ДШ прохідні')}},S.f.airway]);
@@ -1195,20 +1223,25 @@ function applyGuide(){const t=guideTarget();gtCache=t;const key=t?(t.btn||t.el||
 /* ===================== АНІМАЦІЇ: РУКИ, КАМЕРА, ПІДПИСИ ===================== */
 function twn(ms,fn,ab){return new Promise(r=>{const t0=performance.now();const st=()=>{if(ab&&ab()){r();return}const k=Math.min(1,(performance.now()-t0)/ms);fn(k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,k);if(k<1)requestAnimationFrame(st);else r()};requestAnimationFrame(st)})}
 const dirW=(x,y,z)=>new THREE.Vector3(x,y,z).transformDirection(bodyG.matrixWorld);
-function camClose(p,d=.65){const off=camera.position.clone().sub(controls.target).normalize();if(off.y<.6){off.y=.6;off.normalize()}camGoal={t:p.clone(),p:p.clone().addScaledVector(off,d)}}
-function camFrame(pts){pts=pts.filter(Boolean);if(!pts.length)return;const c=new THREE.Vector3();pts.forEach(p=>c.add(p));c.divideScalar(pts.length);let r=0;pts.forEach(p=>r=Math.max(r,p.distanceTo(c)));
+let CAMRET=0;function camBack(ms=900){clearTimeout(CAMRET);CAMRET=setTimeout(()=>{if(G.mode||S.anim>0||!S.run||S.w.some(w=>w.bandStart&&!w.band))return;const st=COACH&&COACH.cur;if(st&&typeof st.cam==='function'&&!st.done?.())return;camHomeSmooth()},ms)}
+function camClose(p,d=.65){clearTimeout(CAMRET);const off=camera.position.clone().sub(controls.target).normalize();if(off.y<.6){off.y=.6;off.normalize()}camGoal={t:p.clone(),p:p.clone().addScaledVector(off,d)}}
+function camFrame(pts){clearTimeout(CAMRET);pts=pts.filter(Boolean);if(!pts.length)return;const c=new THREE.Vector3();pts.forEach(p=>c.add(p));c.divideScalar(pts.length);let r=0;pts.forEach(p=>r=Math.max(r,p.distanceTo(c)));
  const th=Math.tan(camera.fov*Math.PI/360),d=Math.max(.7,(r+.18)/(th*Math.min(1,camera.aspect)));const off=camera.position.clone().sub(controls.target).normalize();if(off.y<.6){off.y=.6;off.normalize()}camGoal={t:c,p:c.clone().addScaledVector(off,d)}}
 function onScreen(p,m=50){const v=toScreen(p);return v.z<1&&v.x>m&&v.x<innerWidth-m&&v.y>m+60&&v.y<innerHeight-m-80}
 function camHomeSmooth(){const p=camera.position.clone(),t=controls.target.clone();camHome();const hp=camera.position.clone(),ht=controls.target.clone();camera.position.copy(p);controls.target.copy(t);camGoal={t:ht,p:hp}}
 const GLOVE=0x3d6fe0,SKINH=0xd2a27f;
-function mkHand(side){const g=new THREE.Group(),m=new THREE.MeshStandardMaterial({color:SKINH,roughness:.65});
+function mkHand(side){if(HUM&&HUM.hands&&PAT){const g=new THREE.Group(),m=new THREE.MeshStandardMaterial({color:SKINH,roughness:.55,map:HUM.hands.map||null});
+  const hm=new THREE.Mesh(HUM.hands[side>0?'l':'r'],m);hm.scale.setScalar(PAT.sc0);hm.position.z=-.01;g.add(hm);
+  const sl=new THREE.Mesh(new THREE.CylinderGeometry(.04,.046,.3,14),new THREE.MeshStandardMaterial({color:0x31402f,roughness:.9}));sl.rotation.x=Math.PI/2;sl.position.z=-.2;g.add(sl);
+  g.userData.m=m;g.userData.real=1;g.visible=false;g.traverse(o=>{o.renderOrder=3});return g}
+ const g=new THREE.Group(),m=new THREE.MeshStandardMaterial({color:SKINH,roughness:.65});
  const palm=new THREE.Mesh(new THREE.BoxGeometry(.075,.024,.08),m);g.add(palm);
  for(let i=0;i<4;i++){const f=new THREE.Mesh(new THREE.CapsuleGeometry(.0085,.045+(i==1||i==2?.008:0),3,6),m);f.rotation.x=Math.PI/2;f.position.set(-.027+i*.018,-.002,.07);g.add(f)}
  const th=new THREE.Mesh(new THREE.CapsuleGeometry(.0095,.035,3,6),m);th.rotation.x=Math.PI/2;th.rotation.y=-side*.7;th.position.set(-side*.048,-.004,.025);g.add(th);
  const cuff=new THREE.Mesh(new THREE.CylinderGeometry(.03,.034,.05,12),m);cuff.rotation.x=Math.PI/2;cuff.position.z=-.06;g.add(cuff);
  const sl=new THREE.Mesh(new THREE.CylinderGeometry(.036,.042,.3,12),new THREE.MeshStandardMaterial({color:0x31402f,roughness:.9}));sl.rotation.x=Math.PI/2;sl.position.z=-.23;g.add(sl);
  g.userData.m=m;g.visible=false;g.traverse(o=>{o.renderOrder=3});return g}
-function hands(){if(!HANDS||HANDS.L.parent!==world){HANDS={L:mkHand(1),R:mkHand(-1)};world.add(HANDS.L,HANDS.R)}const c=S.f.ppe?GLOVE:SKINH;HANDS.L.userData.m.color.setHex(c);HANDS.R.userData.m.color.setHex(c);return HANDS}
+function hands(){if(!HANDS||HANDS.L.parent!==world){HANDS={L:mkHand(1),R:mkHand(-1)};world.add(HANDS.L,HANDS.R)}for(const h of[HANDS.L,HANDS.R]){const m=h.userData.m;if(h.userData.real){if(S.f.ppe){m.map=null;m.color.setHex(GLOVE);m.roughness=.35}else{m.map=HUM.hands.map;m.color.setHex(0xffffff);m.roughness=.55}m.needsUpdate=true}else m.color.setHex(S.f.ppe?GLOVE:SKINH)}return HANDS}
 let HANDS=null;
 function poseQ(pos,dir,up){const o=new THREE.Object3D();o.position.copy(pos);o.up.copy(up);o.lookAt(pos.clone().add(dir));return o.quaternion.clone()}
 async function handGo(h,pos,dir,up,ms=450){const q1=poseQ(pos,dir,up);let p0=h.position.clone(),q0=h.quaternion.clone();
@@ -1226,13 +1259,13 @@ function say(t){toast('Ви: '+t);speak(t.replace(/[«»]/g,''),1.05)}
 /* --- рукавички --- */
 function animGloves(){return anim(async()=>{const H=hands();const fw=new THREE.Vector3();camera.getWorldDirection(fw);const rt=new THREE.Vector3().crossVectors(fw,camera.up).normalize(),dn=camera.up.clone().negate();
  const base=camera.position.clone().addScaledVector(fw,.5).addScaledVector(dn,.1),up=camera.up.clone().add(fw.clone().multiplyScalar(-.6)).normalize();
- H.L.userData.m.color.setHex(SKINH);H.R.userData.m.color.setHex(SKINH);
+ for(const h of[H.L,H.R]){if(h.userData.real){h.userData.m.map=HUM.hands.map;h.userData.m.needsUpdate=true;h.userData.m.color.setHex(0xffffff)}else h.userData.m.color.setHex(SKINH)}
  await Promise.all([handGo(H.L,base.clone().addScaledVector(rt,-.08),fw,up,400),handGo(H.R,base.clone().addScaledVector(rt,.08),fw,up,400)]);
  const lb=aiLabel('Вдягаю рукавички',()=>base);
  for(const h of[H.L,H.R]){SND.rip();const c0=new THREE.Color(SKINH),c1=new THREE.Color(GLOVE);await twn(550,k=>{h.userData.m.color.copy(c0).lerp(c1,k);h.position.addScaledVector(fw,(k<.5?.002:-.002))});SND.click()}
- await wait2(350);aiClear();await handsAway()})}
+ hands();await wait2(350);aiClear();await handsAway()})}
 /* --- струсити за плечі --- */
-function animShake(){return anim(async()=>{const H=hands();camFrame([L(0,1.62,.1),L(0,1.25,.1)]);await wait2(300);
+function animShake(){return anim(async()=>{setTimeout(()=>camBack(200),2600);const H=hands();camFrame([L(0,1.62,.1),L(0,1.25,.1)]);await wait2(300);
  const up=dirW(0,0,1),dir=dirW(0,-1,0);const pl=L(.17,1.42,.11),pr=L(-.17,1.42,.11);
  await Promise.all([handGo(H.L,pl,dir,up),handGo(H.R,pr,dir,up)]);say('«Ви мене чуєте? Відкрийте очі!»');
  const side=dirW(1,0,0);await twn(1100,(k,lin)=>{const o=Math.sin(lin*Math.PI*8)*.018;H.L.position.copy(pl).addScaledVector(side,o);H.R.position.copy(pr).addScaledVector(side,o);rollG.rotation.z=(S.rollTo?Math.PI:0)+o*1.4});
@@ -1256,7 +1289,7 @@ function pulseTruth(part){const v=vit();if(S.arrest)return'none';const ch=/neck/
  if(q&&tqEff(q)===1&&!S.w.some(w=>w.chain===ch&&q.s>=w.s))return'none';return v.sbp<80?'weak':'ok'}
 async function pulseStart(part){const st=pulseSite(part);if(!st||PL)return;PL={part,st,t:performance.now(),beat:0,tr:pulseTruth(part)};const H=hands();camClose(st.p,.85);
  await handGo(H.R,st.p.clone().addScaledVector(dirW(0,0,1),.03).addScaledVector(st.dir,-.1),st.dir,dirW(0,0,1),380);if(PL)PL.l=aiLabel('Два пальці на '+st.nm,()=>st.p)}
-async function pulseEnd(){if(!PL)return;PL=null;aiClear();await handsAway()}
+async function pulseEnd(){if(!PL)return;PL=null;aiClear();await handsAway();camBack(600)}
 function pulseBeat(dr){if(!PL||PL.tr==='none')return;const hr=vit().hr;PL.beat+=dr;if(PL.beat>60/hr){PL.beat=0;try{navigator.vibrate&&navigator.vibrate(PL.tr==='weak'?15:45)}catch(e){}if(!muted)tone(PL.tr==='weak'?90:70,.07,'sine',PL.tr==='weak'?.05:.12);const r=$('#ring');r.style.transform='translate(-50%,-50%) scale('+(PL.tr==='weak'?1.05:1.15)+')';setTimeout(()=>r.style.transform='translate(-50%,-50%)',120)}}
 /* --- скло --- */
 function buildGlass(sc){const g=new THREE.Group();g.name='glass';const mt=new THREE.MeshStandardMaterial({color:0xbfe6ff,transparent:true,opacity:.75,metalness:.6,roughness:.1,side:THREE.DoubleSide,emissive:0x335566});
@@ -1388,7 +1421,7 @@ function hitKit(x,y){const rc=rayAt(x,y);const h=rc.intersectObjects(kitItems.fi
 function hitTq(x,y){const rc=rayAt(x,y);const cl=rc.intersectObjects(S.tqs.filter(q=>q.clip.visible).map(q=>q.clip),true)[0];if(cl)return{clip:cl.object.userData.clip};const h=rc.intersectObjects(S.tqs.map(q=>q.wl),true)[0];return h?{wl:h.object.userData.wl}:null}
 function hitBody(x,y){const rc=rayAt(x,y);return rc.intersectObjects(pick.filter(o=>o.visible),false)[0]||null}
 function hitGround(x,y){const rc=rayAt(x,y);const p=new THREE.Vector3();return rc.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-.02),p)?p:null}
-function endGesture(){if(G.pulseT)clearTimeout(G.pulseT);if(G.pulseS)clearTimeout(G.pulseS);if(PL)pulseEnd();if(BR&&G.mode!=='bcheck')breathEnd();if(G.hT)clearTimeout(G.hT);if(G.mode==='press'||G.mode==='stuff'||G.mode==='hold'){S.press=null;if(S.hold&&G.w&&!G.w.holdDone){S.hold=null;G.w.held=0;toast('Тиск перервано — відлік почнеться заново','warn')}S.hold=null}
+function endGesture(){if(['wrap','press','hold','stuff','bcheck','body','twist','cpr'].includes(G.mode))camBack(1100);if(G.pulseT)clearTimeout(G.pulseT);if(G.pulseS)clearTimeout(G.pulseS);if(PL)pulseEnd();if(BR&&G.mode!=='bcheck')breathEnd();if(G.hT)clearTimeout(G.hT);if(G.mode==='press'||G.mode==='stuff'||G.mode==='hold'){S.press=null;if(S.hold&&G.w&&!G.w.holdDone){S.hold=null;G.w.held=0;toast('Тиск перервано — відлік почнеться заново','warn')}S.hold=null}
  G={mode:null};controls.enabled=true;$('#scene').classList.remove('grab');hideRing()}
 function onDown(e){
  if(!S.run||S.demo||!world)return;ac();if(S.anim>0){e.stopPropagation();return}
@@ -1487,7 +1520,7 @@ const COACH_STEPS=()=>[
 ];
 function startCoach(){const st=COACH_STEPS();st.forEach((x,i)=>{if(i>=4&&!x.next&&!x.btn)x.live=1});COACH={steps:st,i:-1};nextCoach()}
 function nextCoach(){if(!COACH)return;COACH.i++;const st=COACH.steps[COACH.i];if(!st){closeCoach();return}COACH.cur=st;COACH.az=controls.getAzimuthalAngle();COACH.pol=controls.getPolarAngle();COACH.dist=camera.position.distanceTo(controls.target);
- if(typeof st.cam==='function')setTimeout(()=>{try{st.cam()}catch(e){}},120);
+ if(typeof st.cam==='function')setTimeout(()=>{try{st.cam()}catch(e){}},120);else if(COACH.i>3)camHomeSmooth();
  const ab=st.btn?actList().find(a=>a[0]===st.btn):null;
  $('#coach').innerHTML='<div class="cn">КРОК '+(COACH.i+1)+' З '+COACH.steps.length+'</div><div>'+esc(st.t)+'</div>'+(ab?'<button class="cbtn" id="cAct">▶ '+esc(ab[1])+'</button>':'')+'<div class="row">'+(st.next?'<button id="cNext">Далі</button>':'')+'<button class="sk" id="cSkip">Пропустити інструктаж</button></div>';
  $('#coach').classList.add('show');if($('#cNext'))$('#cNext').onclick=nextCoach;if($('#cAct'))$('#cAct').onclick=()=>{ac();doAct(st.btn);renderAll()};
@@ -1564,7 +1597,7 @@ async function runDemo(sc){
 
 /* ===================== ПЕРЕДІСТОРІЯ ===================== */
 const STORY={
- t0:{fx:'glass',c:['Вечір. Чоловік несе додому скляну шибку від вітрини…','Спіткнувся об бордюр — скло розбивається просто в руках.','Уламок розсік передпліччя. Він сідає на тротуар, кров тече.']},
+ t0:{fx:'blast',c:['Ранок. Чоловік іде вулицею повз багатоповерхівку…','Прильот у сусідній будинок — вибухова хвиля вибиває вікна.','Уламки скла посікли руку. Він падає на тротуар, кров тече.']},
  d2:{fx:'knife',c:['Пізно ввечері біля кіоску. Суперечка переростає в бійку…','Удар ножем у пах — і нападник тікає.','Чоловік падає. Кров б\'є з паху сильним струменем.']},
  d3:{fx:'blast',c:['Сирена, люди біжать до укриття…','Вибух поруч — вікна розлітаються на друзки.','Уламок скла влучив у шию. Кров заливає комір.']},
  d4:{fx:'knife',c:['Двір багатоповерхівки. Конфлікт із незнайомцем…','Удар ножем у груди.','Поранений хапає ротом повітря — чути, як рана «смокче» повітря.']},
@@ -1710,7 +1743,7 @@ function frame(now){
   else if(G.mode==='press'&&G.w)showRing(wWorld(G.w),100,'Прямий тиск');
   else if(G.mode==='body'&&G.pulseT&&(now-G.t)>300){showRing(PL?PL.st.p:G.wp,Math.min(100,(now-G.t-300)/23),'Рахую удари…');pulseBeat(dr)}
   else if(G.mode==='bcheck'){const el=S.t-G.t0;G.done=el>=10;showRing(G.wp,Math.min(100,el*10),'Бачу-чую-відчуваю: '+Math.min(10,Math.floor(el))+'/10 с');if(el>=10&&!G.fin){G.fin=1;SND.ok()}}}
- aiDraw();ghostDraw(now);
+ aiDraw();ghostDraw(now);if(world&&!camGoal){const t=controls.target;t.x=Math.max(-1.2,Math.min(1.4,t.x));t.z=Math.max(-1.3,Math.min(1.3,t.z));t.y=Math.max(0,Math.min(.6,t.y))}
  if(camGoal){controls.target.lerp(camGoal.t,Math.min(1,dr*3));camera.position.lerp(camGoal.p,Math.min(1,dr*3));if(camera.position.distanceTo(camGoal.p)<.01)camGoal=null}
  if(world&&S.sc){
   const v=vit();if(now>S.exhale)bph=(bph+dr*v.rr/60)%1;else bph=.7;
