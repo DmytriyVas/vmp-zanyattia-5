@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 350" role="img"><title>Масивна кровотеча: три умови повторної оцінки</title><rect width="640" height="350" rx="20" fill="#11221c"/><g font-family="system-ui,sans-serif" fill="#f1f4ea">
+<g stroke="#58776a" fill="#20362d"><rect x="17" y="22" width="190" height="295" rx="14"/><rect x="225" y="22" width="190" height="295" rx="14"/><rect x="433" y="22" width="190" height="295" rx="14"/></g>
+<g fill="#cba48b" stroke="#dfc6ad" stroke-width="2"><rect x="70" y="85" width="84" height="155" rx="30"/><rect x="278" y="85" width="84" height="155" rx="30"/><rect x="486" y="85" width="84" height="155" rx="30"/></g>
+<g stroke="#132821" stroke-width="12"><path d="M277 116h86m122 0h86"/></g>
+<path d="M89 169l23 6 18-8m187 4l12 4m189 0l16-8 13 9" fill="none" stroke="#823c3c" stroke-width="4" stroke-linecap="round"/>
+<g fill="#9f554e"><path d="M105 184q-16 23 0 28 16-5 0-28zm22-1q-9 15 0 18 9-3 0-18z M518 186q-14 21 0 26 14-5 0-26zm26 2q-11 16 0 22 11-6 0-22z"/></g>
+<text x="112" y="54" text-anchor="middle" font-size="19" font-weight="700">Триває</text><text x="320" y="54" text-anchor="middle" font-size="19" font-weight="700">Зупинена</text><text x="528" y="54" text-anchor="middle" font-size="19" font-weight="700">Поновилася</text>
+<text x="112" y="275" text-anchor="middle" font-size="15">Дій на етапі M</text><text x="320" y="275" text-anchor="middle" font-size="15">Запиши час</text><text x="528" y="275" text-anchor="middle" font-size="15">Повернись до M</text></g></svg>

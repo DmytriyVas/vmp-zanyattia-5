@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 350" role="img"><title>Орієнтир компресій: середина грудної клітки над нижньою половиною грудини</title><rect width="640" height="350" rx="20" fill="#11221c"/><g font-family="system-ui,sans-serif" fill="#f1f4ea"><path d="M258 38h124l13 28 58 21q25 9 36 36l30 61-42 23-28-47-5 111q-5 24-39 28H235q-34-4-39-28l-5-111-28 47-42-23 30-61q11-27 36-36l58-21z" fill="#cba48b" stroke="#efdcc0" stroke-width="3"/>
+<path d="M320 80q-22 24-72 31m72-31q22 24 72 31 M320 89v111m-77-81q15 37 62 61m92-61q-15 37-62 61" fill="none" stroke="#6a504b" stroke-width="3" opacity=".8"/>
+<path d="M320 130v58" stroke="#194135" stroke-width="11" stroke-linecap="round"/><circle cx="320" cy="161" r="30" fill="#b5eacd55" stroke="#22483a" stroke-width="3"/><circle cx="320" cy="161" r="9" fill="#23493b"/>
+<path d="M349 161h111" stroke="#b5eacd" stroke-width="2"/><text x="463" y="153" font-size="18" font-weight="700">Зона натискань</text><text x="463" y="177" font-size="14">без масштабу</text>
+<text x="320" y="327" text-anchor="middle" font-size="19" font-weight="700">Середина грудної клітки</text></g></svg>

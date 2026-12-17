@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 350" role="img"><title>Схема джгута для видимої рани кінцівки; не на суглобі</title><rect width="640" height="350" rx="20" fill="#11221c"/><g font-family="system-ui,sans-serif" fill="#f1f4ea">
+<rect x="78" y="120" width="455" height="94" rx="44" fill="#cba48b" stroke="#efdcc0" stroke-width="3"/>
+<path d="M460 124q24 41 0 84" fill="none" stroke="#85695a" stroke-width="4" stroke-dasharray="4 5"/>
+<rect x="249" y="114" width="32" height="106" rx="7" fill="#335d4e" stroke="#e1e9c8" stroke-width="2"/>
+<rect x="195" y="114" width="32" height="106" rx="7" fill="none" stroke="#b5eacd" stroke-width="3" stroke-dasharray="5 5"/>
+<path d="M342 163l15 5 15-6" fill="none" stroke="#823c3c" stroke-width="6" stroke-linecap="round"/>
+<path d="M283 93h55m-55-7v14m55-14v14 M266 220v27 M357 169v78" fill="none" stroke="#ffd28b" stroke-width="2"/>
+<text x="312" y="77" text-anchor="middle" font-size="18" font-weight="700">5–7 см</text>
+<text x="265" y="272" text-anchor="middle" font-size="16">Перший джгут</text><text x="358" y="272" text-anchor="middle" font-size="16">Рана</text><text x="467" y="272" text-anchor="middle" font-size="16">Не на суглоб</text>
+<text x="207" y="314" text-anchor="middle" font-size="15">← У бік тулуба</text><text x="458" y="314" text-anchor="middle" font-size="15">Контур: можливе місце другого*</text></g></svg>
