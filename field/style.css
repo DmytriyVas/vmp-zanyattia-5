@@ -24,3 +24,4 @@ body{font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif}.entry{ba
 #g2result.shown ~ #g2v{display:none}
 #g2[data-game="4"] #g2v:active>rect:first-child{transform:translateY(2px)}
 #g2[data-game="4"][data-step="2"] #g2v{background:radial-gradient(circle at 27% 33%,#84f3d650,transparent 13%),radial-gradient(circle at 73% 33%,#84f3d650,transparent 13%)}
+#g2s[data-person]{display:flex;justify-content:space-between;gap:16px}#g2s[data-person]:after{content:attr(data-person);max-width:48%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:0;color:#e3eef4}

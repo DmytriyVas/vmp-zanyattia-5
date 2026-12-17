@@ -8,7 +8,7 @@ function element(){return {
  getBoundingClientRect:()=>({width:400,height:520,left:0,top:0}),viewBox:{baseVal:{width:400,height:520}},createSVGPoint:()=>({matrixTransform(){return this}}),getScreenCTM:()=>({inverse:noop})
 }}
 function find(s){return nodes[s]??=element()}
-const ctx={console,assert,URLSearchParams,window:{scrollTo:noop,addEventListener:noop},navigator:{},location:{search:'?drill=1',hash:''},localStorage:{getItem:k=>db[k],setItem:(k,v)=>db[k]=String(v)},performance:{now:()=>clock},document:{querySelector:find,body:element(),createElementNS:element,querySelectorAll:()=>[]},MutationObserver:class{observe(){}},requestAnimationFrame:f=>{frame=f;return 1},cancelAnimationFrame:noop,setTimeout:(f,d)=>{timers.push([f,d]);return timers.length},clearTimeout:noop};
+const session={};const ctx={sessionStorage:{getItem:k=>session[k],setItem:(k,v)=>session[k]=v},console,assert,URLSearchParams,window:{scrollTo:noop,addEventListener:noop},navigator:{},location:{search:'?drill=1',hash:''},localStorage:{getItem:k=>db[k],setItem:(k,v)=>db[k]=String(v)},performance:{now:()=>clock},document:{querySelector:find,body:element(),createElementNS:element,querySelectorAll:()=>[]},MutationObserver:class{observe(){}},requestAnimationFrame:f=>{frame=f;return 1},cancelAnimationFrame:noop,setTimeout:(f,d)=>{timers.push([f,d]);return timers.length},clearTimeout:noop};
 function tick(d){clock+=d}
 const script=read('march.html').split('<script>')[1].split('</script>')[0];
 const c=vm.createContext({...ctx,tick,step:()=>frame(clock),fire:d=>timers.filter(x=>x[1]===d).at(-1)[0]()});
@@ -36,7 +36,11 @@ const lab=vm.createContext({...ctx,tick});
 vm.runInContext(read('field/play.js')+`
 for(const [i,L] of lessons.entries()){location.hash='#'+(i+1);route();assert(root.innerHTML.includes(L[0]));for(const k of L[3]){assert(title(k));if(tasks[k]){location.hash='#'+id+'/'+k;route();assert($('#goal').textContent)}}}
 for(const [k,pts] of Object.entries({splint:[[294,128],[65,186,297],[79,140],[238,143],[294,128]],warm:[[57,203,307],[102,126,309],[55,123]],shelter:[[75,82],[266,51],[273,160],[123,203]]})){
- key=k;start();for(const [x,y,X] of pts){$('svg').onpointerdown({isPrimary:true,clientX:x,clientY:y});tick(1100);$('svg').onpointerup({isPrimary:true,clientX:X||x,clientY:y})}assert.equal(get(k),3)}
+ key=k;start();assert(!$('svg').onpointerdown);assert($('#board > svg').innerHTML.includes('defs'));for(const [x,y,X] of pts){$('#board > svg').onpointerdown({isPrimary:true,clientX:x,clientY:y});tick(1100);$('#board > svg').onpointerup({isPrimary:true,clientX:X||x,clientY:y})}assert.equal(get(k),3)}
 key='tempo';start();for(let j=0;j<30;j++){tick(550);$('.beat').onpointerdown({isPrimary:true})}assert.equal(get(key),3);
+save('kit',3);put('last_kit',1);location.hash='#me';route();assert.equal(get('kit'),3);assert.equal(last('kit'),1);assert(root.innerHTML.includes('Повтори сьогодні'));
+assert.equal(users.create('Група 1'),'');assert.equal(get('kit'),0);save('kit',3);const one=users.current();
+assert.equal(users.create('Група 2'),'');assert.equal(get('kit'),0);save('kit',1);const two=users.current();users.switchTo(one);assert.equal(get('kit'),3);users.switchTo(two);assert.equal(get('kit'),1);
+put('exam',{order:['kit',1],results:[],token:'trial'});users.fault('trial');assert(users.finish('kit',true,'trial'));assert(!users.finish('kit',true,'trial'));assert(users.finish(1,true,'trial'));assert.equal(JSON.stringify(data('exam').results),'[false,true]');users.switchTo(one);assert.equal(data('exam',null),null);
 console.log('OK: 10 practice routes, CAT, CPR/AED, splint, warmth, shelter, tempo');
 `,lab);

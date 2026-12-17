@@ -76,9 +76,60 @@ function dispatchRun(queue){
 function review(items){
  return items.length?'<h3>Що варто повторити</h3>'+items.map(([t,f,alt])=>'<div class="brief"><s>'+esc(t)+'</s><p>'+esc(f||'')+'</p><b>'+esc(alt)+'</b></div>').join(''):'<p>Усі рішення правильні з першої спроби.</p>';
 }
+// Shared device. Only a nickname and practice results, no graded-course records.
+const users=(()=>{
+ const memory={};
+ function read(tab,k,d){try{return JSON.parse((tab?sessionStorage:localStorage).getItem('survival_'+k))??d}catch{return memory[k]??d}}
+ function write(tab,k,v){try{(tab?sessionStorage:localStorage).setItem('survival_'+k,JSON.stringify(v));return true}catch{memory[k]=v;return false}}
+ const ids=()=>read(false,'users',[]);
+ const current=()=>{const i=read(true,'current','guest');return ids().some(p=>p.id===i)?i:'guest'};
+ const name=()=>ids().find(p=>p.id===current())?.name||'Гість';
+ const load=(k,d,p=current())=>read(p==='guest',p+'_'+k,d);
+ const set=(k,v,p=current())=>write(p==='guest',p+'_'+k,v);
+ const record=(k,score,p=current())=>{
+  set('best_'+k,Math.max(load('best_'+k,0,p),score),p);set('last_'+k,score,p)
+ };
+ const switchTo=p=>write(true,'current',p);
+ const guest=()=>{try{for(const k of Object.keys(sessionStorage))if(k.startsWith('survival_guest_'))sessionStorage.removeItem(k)}catch{}switchTo('guest')};
+ const create=(nick)=>{
+  const n=nick.trim().replace(/\s+/g,' ');
+  if(!/^[\p{L}\p{N} .’'_-]{2,18}$/u.test(n))return 'Введи 2–18 символів. Можна літери, цифри, пробіл і дефіс.';
+  if(['гість',...ids().map(x=>x.name.toLowerCase())].includes(n.toLowerCase()))return 'Таке ім’я вже є. Обери свій профіль або інший псевдонім.';
+  const id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+  if(!write(false,'users',[...ids(),{id,name:n}])||!switchTo(id))return 'Браузер не дозволяє збереження. Відкрий звичайну вкладку.';
+  return '';
+ };
+ const finish=(k,clean,token,p=current())=>{
+  const run=load('exam',null,p);
+  if(!run||run.token!==token||run.order[run.results.length]!==k)return false;
+  run.results.push(Boolean(clean)&&!run.fault);run.fault=false;set('exam',run,p);return true
+ };
+ const fault=(token,p=current())=>{const x=load('exam',null,p);if(token&&x?.token===token){x.fault=true;set('exam',x,p)}};
+ return {ids,current,name,load,set,record,guest,create,switchTo,finish,fault}
+})();
+// Retain pre-profile practice as one separate device history. Never assign it to a new student.
+try{
+ if(!localStorage.getItem('survival_migrated')){
+  const list=[1,2,3,4,5,6,7,8,9,'tempo','splint','warm','kit','supply','water','shelter','meter','triage','repeat','camp','chem'];
+  const old=list.filter(k=>Number(localStorage.getItem('vmp_drill_'+k))>0);
+  if(old.length&&!users.ids().length){
+   localStorage.setItem('survival_users',JSON.stringify([{id:'old',name:'Попередні спроби'}]));
+   old.forEach(k=>{const n=Math.min(3,+localStorage.getItem('vmp_drill_'+k));users.record(k,n,'old');users.set('last_'+k,Math.min(3,+localStorage.getItem('vmp36_last_'+k)||n),'old')})
+  }
+  localStorage.setItem('survival_migrated','1')
+ }
+}catch{}
+
 let activeTraining=null;
 function beginField(L){
  const id=++run, idx=LESSONS.indexOf(L)+1,issue=new Set();
+ const person=users.current(), token=drill&&query.get('check');
+ const x=users.load('exam',null,person);
+ const challenge=token&&token===x?.token&&x.order[x.results.length]===drill;
+ if(challenge){
+  $('#g2h').style.display='none';
+  $('#g2x').style.flex='1';
+ }
  cue('ІНС-'+idx);
  const pane=$('#g2');
  pane.style.setProperty('--scene','url('+shot(L)+')');
@@ -89,9 +140,15 @@ function beginField(L){
  $('#g2v').onpointermove=$('#g2v').onpointerup=null;
  let misses=0;
  return activeTraining={id,miss(){cue('ПОМ-'+idx+'.'+Math.min(++misses,2),'ПОМ-0')},
- record(t){issue.add(t)},finish(score){
+ record(t){issue.add(t);if(challenge)users.fault(token,person)},finish(score){
   if(!drill)return;
-  try{localStorage.setItem('vmp36_last_'+drill,String(score))}catch{}
+  users.record(drill,score,person);
+  if(challenge){
+   users.finish(drill,score===3&&!issue.size,token,person);
+   $('#g2h').style.display='';$('#g2x').style.display='none';
+   $('#g2h').textContent='До контрольної зміни →';
+   $('#g2h').onclick=()=>location.replace('play.html#check');
+  }
   const box=$('#g2result');
   const summary=['','Після накладання перевір кровотечу, запиши час і не послаблюй турнікет.','Після тампонування контролюй кровотечу й стан пов’язки.','Стеж за диханням після кожної зміни стану.','Після команди АЗД негайно відновлюй СЛР. На манекені перевір глибину й повне розправлення грудної клітки.','Оцінюй ефективність кашлю після кожної дії.','Продовжуй перевіряти дихання.','Захисти людину від втрати тепла й повторно оціни стан.','Після переміщення повторно перевір загрози життю.','Передай бригаді, як змінився стан і що вже зроблено.'][idx];
   box.innerHTML='<img src="'+shot(L)+'" alt=""><div class="award">'+'★'.repeat(score)+'<i>'+'★'.repeat(3-score)+'</i></div><h2>'+esc(L.title)+'</h2><p>'+summary+'</p>'+(issue.size?'<h3>Що варто повторити</h3>'+[...issue].map(v=>'<p class="why">'+esc(v)+'</p>').join(''):'<h3>Без помилок у цій спробі</h3>');
@@ -105,6 +162,7 @@ new MutationObserver(()=>{
 }).observe($('#g2f'),{childList:true});
 new MutationObserver(()=>{
  const label=$('#g2s').textContent;
+ if(drill)$('#g2s').setAttribute('data-person',users.name());
  $('#g2').setAttribute('data-step',label.split(' ')[1]||'');
  if(label==='РЕЗУЛЬТАТ'&&activeTraining?.id===run){
   const score=$('#g2u .stars')?.firstChild?.textContent?.length;
