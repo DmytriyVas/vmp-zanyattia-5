@@ -91,7 +91,7 @@ const header=(label,href='#')=>'<header><a class="round" href="'+href+'" aria-la
 const hero=(img,k,h,p)=>'<div class="hero"><img src="field/m'+img+'.webp" alt=""><small>'+k+'</small><h1>'+h+'</h1><p>'+p+'</p></div>';
 const disclaimer='<footer>Профілі тренажера діють лише в цьому браузері. Відпрацюй техніку з інструктором на манекені. У реальній надзвичайній ситуації дзвони 103 або 112.<br><a href="sources.html">Джерела й межі вправ</a></footer>';
 const badge=(k,v=get(k))=>v?'<span class="rating" aria-label="'+v+' з 3">'+'★'.repeat(v)+'<i>'+'★'.repeat(3-v)+'</i></span>':glyph('arrow');
-const row=(k,i,l=id)=>'<a class="task" href="'+dest(k,l)+'">'+kitIcon(iconMap[k])+'<div><small>'+(i===null?'ПЗ '+num(l):'Етап '+num(i+1))+(last(k)&&last(k)<3?' · Повтори':'')+'</small><b>'+title(k)+'</b></div>'+badge(k,i===null?get(k):credited(l,k))+'</a>';
+const row=(k,i,l=id)=>'<a class="task" href="'+dest(k,l)+'">'+kitIcon(iconMap[k])+'<div><small>'+(i===null?'ПЗ '+num(l):'Етап '+num(i+1))+((i===null||credited(l,k))&&last(k)&&last(k)<3?' · Повтори':'')+'</small><b>'+title(k)+'</b></div>'+badge(k,i===null?get(k):credited(l,k))+'</a>';
 const clean=t=>String(t).replace(/[&<>"']/g,s=>'&#'+s.charCodeAt(0)+';');
 const who=()=>'<a class="journal switch" href="#profiles"><i></i><span>'+clean(users.name())+'</span>⌄</a>';
 const modeLink=()=>'<a class="aid examLink" href="#check">'+kitIcon(13)+'<div><b>Контрольна зміна</b><small>7 станцій · самоперевірка</small></div>'+glyph('arrow')+'</a>';
@@ -138,6 +138,11 @@ function stats(){
  '<a class="btn" href="#441">Домедична допомога · '+aid.filter(k=>credited(441,k)).length+' / '+aid.length+glyph('arrow')+'</a><h2>Ще не пройдено</h2>'+(list(all.filter(k=>!get(k)))||'<p>Усі вправи пройдено.</p>')+(perfect.length?'<h2>Успішно пройдено</h2>'+list(perfect):'')+disclaimer+menu('me');
 }
 function route(){
+ if(typeof fieldMission!=='function'){
+  if(location.search!=='?v=39')return location.replace('play.html?v=39'+location.hash);
+  root.innerHTML='<p>Не вдалося завантажити сцени. Перевір з’єднання з інтернетом.</p><button id="retry">Спробувати ще раз</button>';
+  $('#retry').onclick=()=>location.reload();return
+ }
  stop();stop=()=>{};window.scrollTo(0,0);root.className='';
  const [a,t]=location.hash.slice(1).split('/');id=+a;document.title='ВМП та МНС · by DVas';
  examToken='';

@@ -6,6 +6,7 @@ function frameStyle(i){
  const n=i>9?2:3,p=i>9?i-10:i-1;
  return "background-image:url(field/"+(n===2?"rescue":"study")+".webp);background-size:"+n*100+"%;background-position:"+p%(n)*100/(n-1)+"% "+Math.floor(p/n)*100/(n-1)+"%";
 }
+const loadedScenes=new Set();
 function fieldMission(){
  root.classList.add('field');
  let action,stage,down,finished=false,preview=false,clock,anim;
@@ -30,6 +31,18 @@ function fieldMission(){
    (step.controls||'')+
    (examToken||step.noHint?'':'<button class="guide" id="motion">Показати рух</button>')+'</div>';
   stage=$('.frame');
+  const asset=step.img===0?'field/limb.webp':step.img>9?'field/rescue.webp':'field/study.webp';
+  if(typeof Image!=='undefined'&&!loadedScenes.has(asset)){
+   const node=stage,img=new Image();
+   node.setAttribute('aria-busy','true');
+   const pending=setTimeout(()=>{if(node.isConnected&&node.hasAttribute('aria-busy'))node.setAttribute('data-loading','Завантажую сцену…')},350);
+   img.onload=()=>{clearTimeout(pending);loadedScenes.add(asset);node.removeAttribute('aria-busy');node.removeAttribute('data-loading')};
+   img.onerror=()=>{clearTimeout(pending);if(node.isConnected){
+    stop();board.innerHTML='<div class="retryAsset">Не вдалося завантажити зображення. Перевір інтернет.<button id="retryScene">Відкрити вправу заново</button></div>';
+    $('#retryScene').onclick=route
+   }};
+   img.src=asset
+  }
   const surface=step.pad?$('#pad'):stage, finger=$('#finger');
   if($('#motion'))$('#motion').onclick=()=>{preview=!preview;$('#clue').innerHTML=preview?hint():'';$('#motion').textContent=preview?'Приховати підказку':'Показати рух';if(preview)msg(step.help||step.text)};
   if(step.setup)step.setup(pass);
@@ -39,7 +52,7 @@ function fieldMission(){
   const reset=()=>{down=null;finger.style.display='none';cancelAnimationFrame(anim);if(step.cancel)step.cancel()};
   const dragAngle=e=>{const r=surface.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)};
   surface.onpointerdown=e=>{
-   if(!e.isPrimary||finished||down||e.button!==0)return;
+   if(!e.isPrimary||finished||down||e.button!==0||stage.hasAttribute?.('aria-busy'))return;
    surface.setPointerCapture(e.pointerId);
    down={...coord(e),t:performance.now(),ptr:e.pointerId,angle:dragAngle(e),rad:0};
    if(step.kind==='turn')return;
@@ -208,7 +221,7 @@ function tourniquet({show,error,pin,point}){
  const signs=()=>flow?'Кровотеча триває':'Свіжої крові не видно';
  function render(why=''){
   const ready=phase==='place',turning=phase==='turn',two=second||mode===1||mode===2||mode===3||mode===4;
-  const full=mode===3||(!second&&(mode===1||mode===4));
+  const full=mode===3||(!second&&mode===1);
   const label=second?'Турнікет 2':'Турнікет 1';
   const hud=()=>'<span class="vitals '+(flow?'red':'')+'">'+signs()+'</span>';
   const step={img:0,at:Math.min(idx,two?16:7),total:two?17:8,state:label,info:hud(),goal:why||'Рана на плечі. Місце безпечне. 103 викликано. Прямий тиск і тиснуча пов’язка не зупинили кровотечу.',
@@ -251,7 +264,7 @@ function tourniquet({show,error,pin,point}){
     if(!direction&&Math.abs(d)>.005)direction=Math.sign(d);
     rotation=Math.min(limit,Math.max(0,rotation+d*direction));
     $('.rod').style.transform='rotate('+rotation*direction+'rad)';
-    flow=rotation<limit||(full&&mode!==4);
+    flow=rotation<limit||full;
     $('.flow').classList.toggle('dry',!flow);
     $('#counter').innerHTML=hud();
     if(rotation>=limit)msg(flow?'Вороток дійшов до межі, кров іде. Зафіксуй його й продовжуй допомогу.':'Кровотечі не видно. Зафіксуй вороток.');
@@ -311,7 +324,7 @@ function tourniquet({show,error,pin,point}){
    if(phase==='pulse'){
     if(mode===4&&!second){
      if(!attempt){attempt++;rotation=0;return advance('turn','Пульс зберігся, хоча крові не видно. Збільш тиск без послаблення.')}
-     recorded.push(clock);clock='';return extra('Пульс і далі визначається. Додай другий турнікет.')
+     recorded.push(clock);clock='';return extra('Пульс і далі визначається. Напарник записав час. Додай другий турнікет.')
     }
     return advance('time','Кровотечу зупинено. Пульсу на зап’ястку немає. Запиши час.')
    }

@@ -82,3 +82,21 @@ header .round:last-child{color:#96f8df}
 
 
 .brand .signature em{font-size:11px;color:#aac4cd;font-weight:500;margin:0 0 0 6px;letter-spacing:0}.brand .switch{max-width:38%}.brand .signature{white-space:nowrap}@media(max-width:355px){.brand .signature{font-size:12px}.brand .signature em{font-size:10px}.brand .switch{max-width:35%}}
+
+.paths .aid b{hyphens:none;word-break:normal;overflow-wrap:normal;line-height:1.23}
+.paths .aid div{width:100%}
+.paths .aid{gap:10px}
+@media(max-width:440px){
+ .paths{grid-template-columns:1fr;gap:8px}
+ .paths .aid,.paths .aid:last-child{display:grid;grid-template-columns:46px 1fr 22px;align-items:center;gap:10px;padding:10px 12px}
+ .paths .aid .symbol{position:static}.paths .aid .item{width:46px;height:46px}
+ .paths .aid b{font-size:15px;text-wrap:balance}.paths .aid small{margin-top:3px}
+}
+@media(max-height:690px) and (max-width:819px){
+ .field header{min-height:44px;padding:0}.field #goal,.field #msg{font-size:13px;margin:5px 0}
+ .field .dots{margin:6px 0}.field #msg{min-height:0}
+ .field .limb{max-width:min(100%,51svh)}
+}
+#board .retryAsset{padding:14px;margin:6px auto;max-width:370px;text-align:center}
+#board .retryAsset button{justify-content:center}
+.frame[data-loading]:after{content:attr(data-loading);position:absolute;inset:0;display:grid;place-items:center;background:#142734;z-index:6;color:#e4f6ff;font-size:14px}

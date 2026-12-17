@@ -51,3 +51,11 @@ run("users.finish(1,true,'test')");assert.equal(run("data('exam').results[0]"),f
 run('users.switchTo(users.ids()[0].id)');assert.equal(run('get(1)'),3);assert.equal(run("data('exam',null)"),null);
 console.log('passed shared phone, practice and assessment');
 
+
+complete(1,1);assert.equal(run('credited(1,1)'),3);assert.equal(run('credited(441,1)'),0);
+open('#441/1');run("end('test')");assert.equal(run('credited(441,1)'),3);
+for(let i=1;i<=10;i++){
+ open('#'+i);for(const k of run('pool('+i+')')){open('#'+i+'/'+k);run("end('test')")}assert(run('passed('+i+')'))
+}
+open('#');assert(find('#play').innerHTML.includes("10 / 10"));assert(!run('passed(441)'));
+console.log('verified separate credits for each session and 441');
