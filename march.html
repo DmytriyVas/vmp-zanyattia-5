@@ -130,7 +130,7 @@ input:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-l)}
 #vidV .big{width:100%}
 #vidV .row b{font-family:var(--serif);font-weight:600}
 /* ===== мінігра (темна сцена) ===== */
-#g2{position:fixed;inset:0;z-index:60;background:#10150d;display:none;flex-direction:column;touch-action:none;user-select:none;-webkit-user-select:none;color:#EDEAE2}
+#g2{position:fixed;inset:0;z-index:60;background:#0a1924;display:none;flex-direction:column;touch-action:none;user-select:none;-webkit-user-select:none;color:#EDEAE2}
 #g2.on{display:flex;animation:fade .2s}
 #g2v [stroke="#f0c445"][stroke-dasharray]{stroke-dashoffset:var(--dash,0);opacity:var(--pulse,1)}
 #g2 .top{padding:14px 16px 8px;padding-top:max(14px,env(safe-area-inset-top));max-width:720px;width:100%;margin:0 auto}
@@ -158,14 +158,14 @@ img.ph{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;display:block;b
 #cf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 @media(min-width:700px){h1{font-size:40px}}
 </style>
-</head>
+<link rel="stylesheet" href="field/style.css"></head>
 <body>
 <div id="app"></div>
 <div class="lcard" id="lcard"><div class="cb" id="lcardB"></div></div>
 <div id="quiz"></div>
 <div id="sto"><div class="in" id="stoB"></div></div>
 <div id="vidV"><div class="in" id="vidB"></div></div>
-<div id="g2"><div class="top"><div class="stp" id="g2s"></div><div class="ins" id="g2i"></div><div class="sub" id="g2u"></div></div><div class="fb" id="g2f"></div><svg id="g2v" viewBox="0 0 400 520" preserveAspectRatio="xMidYMid meet"></svg><div class="bot"><button id="g2x">✕ Вийти</button><button id="g2h">👆 Показати як</button></div></div>
+<div id="g2"><div class="top"><div class="stp" id="g2s"></div><div class="ins" id="g2i"></div><div class="sub" id="g2u"></div></div><div class="fb" id="g2f" role="status"></div><svg id="g2v" viewBox="0 0 400 520" preserveAspectRatio="xMidYMid meet"></svg><div class="bot"><button id="g2x">✕ Вийти</button><button id="g2h">👆 Показати як</button></div></div>
 <div id="fin"></div>
 <div id="dlg"><div class="box" id="dlgBox"></div></div>
 <div id="toast"></div>
@@ -176,8 +176,10 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const ENDPOINT="https://script.google.com/macros/s/AKfycbxzWnZyTOn50rCaQTg2ax-DwRlJK9tvHY4Nuan0Dcb9wEUInJDWhz9GcvUEgyZzUhKq/exec";
 const TEACHER_PIN='103';
+const query=new URLSearchParams(location.search),drill=/^[1-9]$/.test(query.get('drill'))?+query.get('drill'):0;
+const backToLab=()=>location.replace('play.html#'+(/^([1-9]|10)$/.test(query.get('lesson'))?query.get('lesson'):'441'));
 let PROG={};try{PROG=JSON.parse(localStorage.getItem('march_prog')||'{}')}catch(e){}
-const saveProg=()=>{try{localStorage.setItem('march_prog',JSON.stringify(PROG))}catch(e){}autoReport()};
+const saveProg=()=>{if(drill)return;try{localStorage.setItem('march_prog',JSON.stringify(PROG))}catch(e){}autoReport()};
 const starsOf=id=>PROG[id]?PROG[id].st??-1:-1;
 const starHtml=n=>'<span class="stars">'+'★'.repeat(Math.max(0,n))+'<i>'+'★'.repeat(3-Math.max(0,n))+'</i></span>';
 function toast(t){const d=document.createElement('div');d.className='tm';d.textContent=t;$('#toast').prepend(d);setTimeout(()=>d.remove(),3800);while($('#toast').children.length>2)$('#toast').lastChild.remove()}
@@ -200,11 +202,11 @@ function levelsDone(){return LESSONS.reduce((a,L)=>{const st=lvState(L);return a
 function nextStep(){for(const L of LESSONS){const st=lvState(L);const k=LV.find(([k])=>st[k]<1);if(k&&lvUnlocked(L,k[0]))return[L,k]}return null}
 let OPEN=null;
 function closeAll(){['#lcard','#quiz','#sto','#vidV'].forEach(s=>$(s).classList.remove('on'));if($('#g2').classList.contains('on'))g2Close();try{vidClose()}catch(e){}document.body.classList.remove('lock')}
-function showMenu(){closeAll();const {n,g}=me();const done=levelsDone(),tot=LESSONS.length*LV.length,ldone=LESSONS.filter(lessonDone).length;const nx=nextStep();
+function showMenu(){quiet();closeAll();const {n,g}=me();const done=levelsDone(),tot=LESSONS.length*LV.length,ldone=LESSONS.filter(lessonDone).length;const nx=nextStep();
  if(OPEN==null&&nx)OPEN=nx[0].id;
  const logo='<div class="logo"><svg viewBox="0 0 24 24" fill="#fff"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg></div>';
  let h='<div class="hdr">'+logo+'<div><div class="t1">ВМП та медицина НС</div><div class="t2">Домедична допомога</div></div><div class="sp"></div><button class="ib" id="snd" aria-label="Звук">'+ico(muted?'mute':'snd')+'</button></div>';
- h+='<h1>Вчимося рятувати — граючи</h1><p class="lead">9 уроків за наказом МОЗ № 441. У кожному — теорія, відео інструкторів, тренажер, тест і ситуація з виборами. Помилятися можна: це тренування.</p>';
+ h+=hero(n,nx)+'<a class="entry" href="play.html">Симулятор · 10 практичних занять →</a>';
  if(!n)h+='<div class="card form"><h3>Хто проходить курс?</h3><p>Ім\'я та група потрібні, щоб викладач бачив ваш прогрес.</p><div class="row"><input id="fn" placeholder="Прізвище та ім\'я" autocomplete="name" style="flex:2;min-width:200px"><input id="fg" placeholder="Група" style="flex:1;min-width:100px"></div><button class="big" id="fs" style="width:100%;margin-top:10px">Почати</button></div>';
  else h+='<div class="card who"><div class="av">'+esc((n.trim()[0]||'?').toUpperCase())+'</div><div><b>'+esc(n)+'</b><span class="mut">Група '+esc(g)+(PROG._unlock?' · режим викладача':'')+'</span></div><button class="ghost" id="chg">Змінити</button></div>';
  h+='<div class="card prog"><div class="h"><b>'+ldone+' з '+LESSONS.length+' уроків</b><span>'+done+' / '+tot+' рівнів</span></div><div class="bar"><i style="width:'+Math.round(done/tot*100)+'%"></i></div>';
@@ -217,7 +219,7 @@ function showMenu(){closeAll();const {n,g}=me();const done=levelsDone(),tot=LESS
  h+='</div><div class="sec"><h2>Практикум</h2><span>сцени з рішеннями</span></div><a class="card prac" href="practicum/START.html" style="color:inherit"><img src="practicum/assets/bls-lobby.webp" alt=""><div><b>Реальні сцени: СЛР, MARCH, психологічна допомога</b><span>Ситуації з фото-ілюстраціями: стан людини змінюється від твоїх дій. Тренування з поясненнями й самостійна спроба.</span><span style="color:var(--acc-d);font-weight:600;margin:0">Відкрити практикум →</span></div></a>';
  h+='<div class="foot"><div class="card"><h3>Результат для викладача</h3><p>'+(PROG._sent?'Востаннє надіслано: '+esc(PROG._sent)+'. ':'')+'Прогрес надсилається автоматично після кожного уроку. Можна надіслати й вручну.</p><button class="big" id="rep" style="width:100%">'+ico('send',18,2)+' Надіслати результат</button></div></div>';
  h+='<div class="tiny"><button id="tch">Режим викладача</button><button id="rst">Скинути прогрес</button></div><div class="src">Зміст відповідає наказу МОЗ України № 441 від 09.03.2022 «Про затвердження порядків надання домедичної допомоги особам при невідкладних станах».<br>КЗ «Одеський обласний базовий медичний фаховий коледж» · ЦК хірургічних дисциплін</div>';
- $('#app').innerHTML=h;window.scrollTo&&0;
+ $('#app').innerHTML=h;hub(n);
  $('#snd').onclick=()=>{muted=!muted;try{localStorage.setItem('march_mute',muted?'1':'0')}catch(e){}showMenu()};
  if($('#fs'))$('#fs').onclick=saveMe;if($('#chg'))$('#chg').onclick=editMe;
  if($('#go'))$('#go').onclick=()=>go(nx[0],nx[1][0]);
@@ -225,7 +227,7 @@ function showMenu(){closeAll();const {n,g}=me();const done=levelsDone(),tot=LESS
  document.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{const [id,k]=b.dataset.lv.split(':');const L=LESSONS.find(l=>l.id===id);if(!lvUnlocked(L,k)){toast(k==='p'||k==='d'||k==='s'?'Спершу прочитай теорію і подивись усі відео уроку':'Спершу пройди попередній рівень уроку');return}go(L,k)});
  $('#rep').onclick=()=>sendReport(false);$('#tch').onclick=teacher;$('#rst').onclick=()=>ask('Скинути весь прогрес?',[['Так, скинути',()=>{const s=PROG._sent;PROG={};saveProg();showMenu();toast('Прогрес скинуто')}],['Скасувати',()=>{}]],'Усі пройдені рівні на цьому пристрої буде видалено.')}
 function go(L,k){if(!me().n){toast('Спершу вкажи ім\'я та групу');$('#fn')&&$('#fn').focus();return}ac();OPEN=L.id;document.body.classList.add('lock');startLevel(L,k)}
-function saveMe(){const n=$('#fn').value.trim(),g=$('#fg').value.trim();if(n.length<3||!g){toast('Вкажи прізвище, ім\'я та групу');return}try{localStorage.setItem('march_nm',n);localStorage.setItem('march_gr',g)}catch(e){}showMenu()}
+function saveMe(){const n=$('#fn').value.trim(),g=$('#fg').value.trim();if(n.length<3||!g){toast('Вкажи прізвище, ім\'я та групу');return}try{localStorage.setItem('march_nm',n);localStorage.setItem('march_gr',g)}catch(e){}showMenu();cue('ДИР-1','ЗАМ-1')}
 function editMe(){const {n,g}=me();$('#dlgBox').innerHTML='<b>Ваші дані</b><input id="en" value="'+esc(n)+'" placeholder="Прізвище та ім\'я"><input id="eg" value="'+esc(g)+'" placeholder="Група"><button class="ab" id="es">Зберегти</button><button class="ab" id="ec">Скасувати</button>';$('#dlg').classList.add('show');
  $('#es').onclick=()=>{const a=$('#en').value.trim(),b=$('#eg').value.trim();if(a.length<3||!b)return;try{localStorage.setItem('march_nm',a);localStorage.setItem('march_gr',b)}catch(e){}$('#dlg').classList.remove('show');showMenu()};$('#ec').onclick=()=>$('#dlg').classList.remove('show')}
 function teacher(){if(PROG._unlock){ask('Режим викладача',[['Вимкнути',()=>{delete PROG._unlock;saveProg();showMenu()}],['Залишити',()=>{}]],'Усі рівні зараз відкриті.');return}
@@ -265,7 +267,7 @@ const ICP={
  L9:'<path d="M5 16V11.5L7 6.5h10l2 5V16"/><path d="M3.5 16h17v2.5h-17z"/><circle cx="7.5" cy="18.5" r="1.5"/><circle cx="16.5" cy="18.5" r="1.5"/><path d="M5 11.5h14"/>'};
 const ico=(k,s=20,w=1.8)=>'<svg class="i" width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round">'+(ICP[k]||'')+'</svg>';
 /* ===================== ЗАВЕРШЕННЯ УРОКУ ===================== */
-function lessonEnd(L){const li=LESSONS.indexOf(L),st=lvState(L),nx=LESSONS[li+1];const el=$('#fin');
+function lessonEnd(L){cue(LESSONS.every(lessonDone)?'ВИК-ФІНАЛ':'ХВ-1');const li=LESSONS.indexOf(L),st=lvState(L),nx=LESSONS[li+1];const el=$('#fin');
  const avg=Math.round((Math.max(0,st.p)+Math.max(0,st.d)+Math.max(0,st.s))/3);
  el.innerHTML='<div class="in"><div class="burst">'+ico('check',56,2.6)+'</div><div class="k">Урок '+(li+1)+' з '+LESSONS.length+'</div><h2>'+esc(L.title)+'</h2><p class="mut">Урок пройдено. '+(avg>=3?'Бездоганно!':avg>=2?'Добре — ще трохи практики, і буде ідеально.':'Пройдено. Варто повторити тренажер і ситуацію.')+'</p>'+
  '<div class="sum">'+LV.map(([k,t])=>'<div class="sr"><span class="ic">'+ico({l:'learn',w:'watch',p:'play',d:'decide',s:'story'}[k],18)+'</span><span>'+t+'</span><b>'+(k==='l'||k==='w'?'<span class="okd">'+ico('check',16,2.4)+'</span>':starHtml(st[k]))+'</b></div>').join('')+'</div>'+
@@ -278,7 +280,7 @@ function confetti(){const c=$('#cf');if(!c)return;const x=c.getContext('2d');c.w
 /* бігучий пунктир у цілях мінігор */
 (function(){let t=0;const tick=()=>{t=(t+0.6)%1000;const v=$('#g2v');if(v&&$('#g2').classList.contains('on')){v.style.setProperty('--dash',-t);v.style.setProperty('--pulse',.55+.45*Math.sin(t/6))}requestAnimationFrame(tick)};requestAnimationFrame(tick)})();
 /* ===================== РУКИ В РУКАВИЧКАХ, ДОТИК ===================== */
-function glove(x,y,k='open',s=1,r=0){const c='#4A78D0',d='#2E559F';let g=`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">`;
+function glove(x,y,k='open',s=1,r=0){const c='#3c93c7',d='#145a89';let g=`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">`;
  if(k==='fist')g+=`<rect x="-17" y="-13" width="34" height="27" rx="11" fill="${c}" stroke="${d}" stroke-width="1.5"/><path d="M-8 -12v8M0 -13v9M8 -12v8" stroke="${d}" stroke-width="1.5" stroke-linecap="round"/><path d="M-15 4q10 6 22 0" stroke="${d}" stroke-width="2" fill="none" stroke-linecap="round"/><rect x="-10" y="12" width="20" height="10" rx="3" fill="${d}"/>`;
  else if(k==='push')g+=`<rect x="-26" y="-6" width="52" height="20" rx="9" fill="${d}"/><rect x="-24" y="-18" width="48" height="20" rx="9" fill="${c}" stroke="${d}" stroke-width="1.5"/><path d="M-12 -18v-6M-3 -18v-8M6 -18v-7M15 -18v-5" stroke="${c}" stroke-width="6" stroke-linecap="round"/><rect x="-9" y="13" width="18" height="16" rx="3" fill="${d}"/>`;
  else g+=`<path d="M-11 -18v-10a3 3 0 0 1 6 0v10M-4 -20v-13a3 3 0 0 1 6 0v13M3 -19v-11a3 3 0 0 1 6 0v11M9 -15v-7a3 3 0 0 1 6 0v12" fill="${c}" stroke="${d}" stroke-width="1.3"/><path d="M-12 -18h27v12c0 9-6 15-14 15s-14-5-14-12l-5-9a3.5 3.5 0 0 1 6-3.5l1 2z" fill="${c}" stroke="${d}" stroke-width="1.5" stroke-linejoin="round"/><rect x="-8" y="8" width="17" height="10" rx="3" fill="${d}"/>`;
@@ -324,7 +326,7 @@ function catSvg(){const L=(x1,y1,x2,y2,t,tx,ty)=>`<line x1="${x1}" y1="${y1}" x2
  <rect x="215" y="66" width="46" height="98" rx="8" fill="#1b1b1b"/><rect x="205" y="58" width="66" height="14" rx="4" fill="#222"/><rect x="190" y="52" width="96" height="9" rx="4" fill="#0d0d0d"/>
  <path d="M282 48 l14 0 l0 20 l-6 0 l0 -12 l-8 0 z" fill="#2b2b2b"/><rect x="262" y="140" width="80" height="12" fill="#1b1b1b"/><rect x="342" y="139" width="20" height="14" fill="#c62828"/><rect x="222" y="104" width="32" height="10" fill="#e8e4d8"/>`+
  L(238,52,150,28,'закрутка (крутиш)',36,24)+L(290,52,360,28,'кліпса (фіксує закрутку)',300,22)+L(352,146,410,190,'червоний кінчик (тягнеш)',300,210)+L(230,109,110,190,'часова стрічка',30,210)+L(218,120,120,120,'стрічка',40,118)+`</svg>`}
-function listSvg(items){return `<svg viewBox="0 0 480 ${items.length*46+10}" xmlns="http://www.w3.org/2000/svg">`+items.map(([ic,t],i)=>`<circle cx="30" cy="${28+i*46}" r="17" fill="#f0c445"/><text x="30" y="${34+i*46}" font-size="16" text-anchor="middle" font-weight="900" fill="#1a1608" font-family="sans-serif">${ic}</text><text x="58" y="${33+i*46}" font-size="16" fill="#e7ecdf" font-family="sans-serif">${t}</text>`).join('')+`</svg>`}
+function listSvg(items){return '<div class="notes">'+items.map(([k,t])=>'<div><b>'+esc(/^[0-9A-Za-zА-Яа-яІі+–−%.,: -]{1,6}$/.test(k)?k:'•')+'</b> '+esc(t)+'</div>').join('')+'</div>'}
 const LEARN_L1=[
  {k:'1 · ЩО ЦЕ',h:'Масивна кровотеча',svg:()=>armSvg({wound:.66,spurt:1,joint:false}),p:'Кров <b>б\'є струменем</b> або швидко тече, одяг просякає, під пораненим <b>калюжа</b>. Без допомоги людина може загинути за кілька хвилин.',x:'Тому кровотечу зупиняють <b>першою</b> — ще до дихання й усього іншого (буква M у MARCH).'},
  {k:'2 · ПОРЯДОК',h:'Що робити першим',svg:()=>listSvg([['1','Безпека: роззирнись, усунь загрозу'],['2','Рукавички'],['3','Сильно тисни на рану'],['4','Турнікет на кінцівку'],['5','Виклик 103, спостереження']]),p:'Прямий тиск — поки дістаєш турнікет. Якщо кров б\'є з руки чи ноги — одразу турнікет.'},
@@ -332,12 +334,12 @@ const LEARN_L1=[
  {k:'4 · КУДИ',h:'Куди накладати',svg:()=>armSvg({wound:.66,zone:[.55,.6]}),p:'На <b>5–7 см вище рани</b>. Ніколи <b>на суглоб</b> (червоне): кістки не дадуть перетиснути артерію.',x:'Рану <b>не видно</b> або ви <b>під обстрілом</b> — накладай <b>максимально високо</b> (біля пахви чи паху), поверх одягу.'},
  {k:'5 · ЯК',h:'Як затягнути',svg:()=>listSvg([['1','Потягни червоний кінчик — стрічка туго'],['2','Крути закрутку, доки кров не зупиниться'],['3','Заведи закрутку в кліпсу'],['4','Пульс нижче турнікета має зникнути'],['5','Запиши час накладання']]),p:'Буде боляче — це нормально. Біль не привід послаблювати.'},
  {k:'6 · ЗАБОРОНЕНО',h:'Чого не можна',svg:()=>armSvg({wound:.66,x:[.45,.8],joint:true}),p:'<b>✕</b> на суглоб &nbsp; <b>✕</b> нижче рани &nbsp; <b>✕</b> на шию чи тулуб',x:'Накладений турнікет <b>не знімають і не послаблюють</b> до передачі медикам.'}];
-function showLearn(L,cards,i=0,done){const c=cards[i];const b=$('#lcardB');$('#lcard').classList.add('on');
- b.innerHTML=`<div class="k">ВИВЧИ · ${esc(c.k)}</div><h3>${esc(c.h)}</h3>${c.svg()}<p>${c.p}</p>${c.x?'<p>'+c.x+'</p>':''}<div class="dots">${cards.map((_,j)=>'<i class="'+(j===i?'a':'')+'"></i>').join('')}</div><div class="nav">${i>0?'<button class="ghost" id="lcP">← Назад</button>':'<button class="ghost" id="lcX">До курсу</button>'}<button class="big" id="lcN">${i<cards.length-1?'Далі →':'Готово ✓'}</button></div>`;
+function showLearn(L,cards,i=0,done){$('#lcard').scrollTop=0;const c=cards[i];const b=$('#lcardB');$('#lcard').classList.add('on');
+ b.innerHTML=`<div class="k">ВИВЧИ · ${esc(c.k)}</div><h3>${esc(c.h)}</h3><div class="art"><img loading="lazy" src="${shot(L)}" alt=""><span>${i+1} / ${cards.length}</span></div>${c.svg()}<p>${c.p}</p>${c.x?'<p>'+c.x+'</p>':''}<div class="dots">${cards.map((_,j)=>'<i class="'+(j===i?'a':'')+'"></i>').join('')}</div><div class="nav">${i>0?'<button class="ghost" id="lcP">← Назад</button>':'<button class="ghost" id="lcX">До курсу</button>'}<button class="big" id="lcN">${i<cards.length-1?'Далі →':'Готово ✓'}</button></div>`;
  if($('#lcP'))$('#lcP').onclick=()=>showLearn(L,cards,i-1,done);if($('#lcX'))$('#lcX').onclick=()=>{$('#lcard').classList.remove('on');showMenu()};
  $('#lcN').onclick=()=>{ac();if(i<cards.length-1)showLearn(L,cards,i+1,done);else{$('#lcard').classList.remove('on');done&&done()}};
  let sx=null;b.ontouchstart=e=>{sx=e.touches[0].clientX};b.ontouchend=e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(dx<-60&&i<cards.length-1)showLearn(L,cards,i+1,done);else if(dx>60&&i>0)showLearn(L,cards,i-1,done)}}
-function learnL1(L){showLearn(L,L.learn||LEARN_L1,0,()=>{PROG[L.id]=Object.assign(PROG[L.id]||{},{l:1});saveProg();ask('Теорію вивчено ✓',[['Далі: Подивись відео ▶',()=>videoL1(L)],['До курсу',showMenu]],'Тепер подивись, як це роблять інструктори.')})}
+function learnL1(L){cue('ВИК-'+(LESSONS.indexOf(L)+1));showLearn(L,L.learn||LEARN_L1,0,()=>{PROG[L.id]=Object.assign(PROG[L.id]||{},{l:1});saveProg();ask('Теорію вивчено ✓',[['Далі: Подивись відео ▶',()=>videoL1(L)],['До курсу',showMenu]],'Тепер подивись, як це роблять інструктори.')})}
 /* картки кроків у «Повтори» */
 const STEPC={1:{h:'Обери місце',p:'Посунь турнікет пальцем у <b>зелену зону</b> — 5–7 см вище рани — і відпусти.',svg:()=>armSvg({wound:.66,zone:[.55,.6],tq:.575})},
  2:{h:'Затягни стрічку',p:'Потягни <b>червоний кінчик</b> уздовж руки, щоб стрічка щільно обхопила кінцівку. Слабка стрічка — закрутка не допоможе.',svg:()=>catSvg()},
@@ -346,7 +348,7 @@ const STEPC={1:{h:'Обери місце',p:'Посунь турнікет па�
  5:{h:'Перевір пульс',p:'Натисни й тримай два пальці на <b>зап\'ясті з боку великого пальця</b>. Якщо турнікет працює — пульсу <b>немає</b>.',svg:()=>armSvg({wound:.66,tq:.575,zone:[.83,.9],zt:'пульс тут'})},
  6:{h:'Запиши час',p:'Натисни «✍ Записати час» і напиши час накладання. Медики мають знати, скільки кінцівка без кровотоку.',svg:()=>catSvg()}};
 function stepCard(n){const c=STEPC[n];if(!c)return;const b=$('#lcardB');$('#lcard').classList.add('on');
- b.innerHTML=`<div class="k">ПОВТОРИ · КРОК ${n} З 6</div><h3>${esc(c.h)}</h3>${c.svg()}<p>${c.p}</p><div class="nav"><button class="big" id="lcN">Зрозумів — роблю</button></div>`;$('#lcN').onclick=()=>{ac();$('#lcard').classList.remove('on')}}
+ b.innerHTML=`<div class="k">ПОВТОРИ · КРОК ${n} З 6</div><h3>${esc(c.h)}</h3><div class="art"><img loading="lazy" src="${shot(L)}" alt=""><span>${i+1} / ${cards.length}</span></div>${c.svg()}<p>${c.p}</p><div class="nav"><button class="big" id="lcN">Зрозумів — роблю</button></div>`;$('#lcN').onclick=()=>{ac();$('#lcard').classList.remove('on')}}
 
 /* ===================== ВІДЕО (YouTube) + ЗАВДАННЯ ===================== */
 const VIDS_L1=[
@@ -394,31 +396,31 @@ function armRow(o={}){const y=o.y||250,sk='#d4a07c';let g=`<path d="M10 ${y-34} 
  if(o.gauze)g+=`<rect x="245" y="${y-26}" width="110" height="50" rx="8" fill="#f4f1ea" opacity=".95"/><path d="M255 ${y-26} L255 ${y+24} M275 ${y-26} L275 ${y+24} M295 ${y-26} L295 ${y+24} M315 ${y-26} L315 ${y+24} M335 ${y-26} L335 ${y+24}" stroke="#ddd6c8"/>`;
  if(o.splint)g+=`<rect x="150" y="${y+26}" width="230" height="12" rx="4" fill="#e08a12"/><path d="M170 ${y-30} L170 ${y+38} M230 ${y-28} L230 ${y+38} M300 ${y-24} L300 ${y+38} M360 ${y-22} L360 ${y+38}" stroke="#f4f1ea" stroke-width="10"/>`;
  return g}
-function crashSvg(o={}){let g=`<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="300" fill="#0e130c"/>`;
+function crashSvg(o={}){let g=`<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="300" fill="#0a1924"/>`;
  if(o.arm)g+=`<g transform="translate(0 -100)">${armRow(o)}</g>`;
  if(o.road){g+=`<rect x="0" y="190" width="400" height="110" fill="#2b2b2b"/><path d="M0 245 L400 245" stroke="#e8e8e8" stroke-width="4" stroke-dasharray="26 20"/><rect x="200" y="140" width="150" height="62" rx="14" fill="#4a6fa5"/><rect x="225" y="118" width="90" height="34" rx="10" fill="#4a6fa5"/><circle cx="235" cy="204" r="16" fill="#111"/><circle cx="320" cy="204" r="16" fill="#111"/><path d="M200 150 l-14 8 l10 6" stroke="#bbb" stroke-width="3" fill="none"/>`;if(o.smoke)g+=`<circle cx="210" cy="120" r="18" fill="#777" opacity=".5"/><circle cx="198" cy="98" r="22" fill="#777" opacity=".4"/>`;if(o.tri)g+=`<path d="M60 230 L80 196 L100 230 Z" fill="none" stroke="#e5533f" stroke-width="5"/>`}
  if(o.head){g+=`<rect x="110" y="200" width="180" height="100" rx="40" fill="#5a7da8"/><rect x="182" y="160" width="36" height="50" fill="#d4a07c"/><circle cx="200" cy="120" r="60" fill="#d4a07c"/>`;if(o.hands)g+=`${glove(132,128,"open",1.4,80)}${glove(268,128,"open",1.4,-80)}`}
  if(o.slab)g+=`<rect x="0" y="210" width="400" height="90" fill="#2a2620"/><path d="M40 245 L250 245" stroke="#2d3b52" stroke-width="34" stroke-linecap="round"/><rect x="170" y="190" width="200" height="70" rx="6" fill="#8a8378"/><text x="270" y="232" font-size="13" fill="#2a2620" text-anchor="middle">бетонна плита</text>`;
  if(o.label)g+=`<text x="200" y="${o.ly||40}" fill="#f0e6c0" font-size="15" text-anchor="middle">${o.label}</text>`;return g+'</svg>'}
-function g2Crash(L){const sv=$('#g2v');$('#g2').classList.add('on');
+function g2Crash(L){const session=beginField(L),sv=$('#g2v');$('#g2').classList.add('on');
  const st={step:1,err:0,hands:false,cool:0,holding:false,gauze:false,splint:false,pulse0:false};
  const S={1:['Безпека на дорозі','ДТП на трасі. З-під капота дим. Що робиш першим?'],2:['Шия','Водій при тямі, каже: «Болить шия». Перетягни руки на голову — фіксуй її в осі тіла.'],3:['Затиснута нога','Ногу пішохода притиснуло плитою о 14:20. Зараз 14:52. Що робиш?'],4:['Опік','У водія опік кисті гарячою рідиною з радіатора. Перетягни на опік те, чим охолоджуєш.'],5:['Охолоджуй 20 хвилин','Тримай палець на опіку, поки годинник не дійде до 20 хв.'],6:['Пов\'язка','Перетягни суху стерильну серветку на опік. Пухир не чіпай.'],7:['Пульс до шини','У пасажира деформоване передпліччя. Тапни на зап\'ясток — перевір пульс.'],8:['Шина','Перетягни шину під передпліччя.'],9:['Пульс після шини','Знову перевір пульс на зап\'ясті.']};
  const CH={1:[['Аварійка, знак, жилет; оцінюю дим, пальне, рух машин',1],['Одразу біжу до машини через дорогу',0]],3:[['Не звільняю: 103, стежу, тримаю в теплі',1],['Негайно скидаю плиту',0]]};
  const ui=()=>{const t=S[st.step];$('#g2s').textContent='КРОК '+Math.min(st.step,9)+' З 9';$('#g2i').textContent=t?t[0]:'Готово!';$('#g2u').textContent=t?t[1]:''};
- const fb=(ok,t,ms=3000)=>{const f=$('#g2f');f.className='fb on '+(ok?'ok':'no');f.textContent=t;clearTimeout(f._t);f._t=setTimeout(()=>f.classList.remove('on'),ms);if(ok)SND.ok();else{SND.bad();st.err++}};
+ const fb=(ok,t,ms=3000)=>{if(!ok)session.miss();const f=$('#g2f');f.className='fb on '+(ok?'ok':'no');f.textContent=t;clearTimeout(f._t);f._t=setTimeout(()=>f.classList.remove('on'),ms);if(ok)SND.ok();else{SND.bad();st.err++}};
  let raf=0,drag=null,demo=null;
  const ITEMS={2:[['hands','руки',[200,440],'#3d4f6a']],4:[['water','💧 вода кімнатної t',[78,440],'#2f6f9f'],['ice','🧊 лід',[200,440],'#5fa8c8'],['oil','🧈 олія',[322,440],'#b58a2c']],6:[['gauze','▢ стерильна серветка',[200,440],'#8a8378']],8:[['splint','🟧 шина',[200,440],'#e08a12']]};
  const TGT={2:[200,140],4:[300,248],6:[300,248],8:[260,262]};
- function draw(){let g='<rect width="400" height="520" fill="#10150d"/>';
+ function draw(){let g='<rect width="400" height="520" fill="#0a1924"/>';
   if(st.step===1)g+='<g transform="translate(0 40)">'+crashSvg({road:1,smoke:1,tri:0}).replace(/<\/?svg[^>]*>/g,'')+'</g>';
   else if(st.step===2)g+='<g transform="translate(0 20)">'+crashSvg({head:1,hands:st.hands}).replace(/<\/?svg[^>]*>/g,'')+'</g>';
   else if(st.step===3)g+='<g transform="translate(0 40)">'+crashSvg({slab:1}).replace(/<\/?svg[^>]*>/g,'')+'</g><text x="200" y="120" fill="#f0c445" font-size="34" font-weight="800" text-anchor="middle">14:20 → 14:52</text><text x="200" y="150" fill="#c9d2c0" font-size="14" text-anchor="middle">затиснуто 32 хвилини</text>';
   else g+=armRow({y:250,burn:st.step>=4&&st.step<=6,blister:st.step>=4&&st.step<=6,cool:st.step===5&&st.holding,t:performance.now()/400,gauze:st.gauze&&st.step<=6,kink:st.step>=7,splint:st.splint});
-  if(st.step===5){const m=Math.min(20,st.cool);g+=`<circle cx="200" cy="110" r="46" fill="#1a2016" stroke="#4a5440" stroke-width="6"/><circle cx="200" cy="110" r="46" fill="none" stroke="#5fbf5f" stroke-width="6" stroke-dasharray="${289*m/20} 400" transform="rotate(-90 200 110)"/><text x="200" y="120" fill="#fff" font-size="26" font-weight="800" text-anchor="middle">${m.toFixed(0)} хв</text>`}
+  if(st.step===5){const m=Math.min(20,st.cool);g+=`<circle cx="200" cy="110" r="46" fill="#1b3647" stroke="#4a5440" stroke-width="6"/><circle cx="200" cy="110" r="46" fill="none" stroke="#5fbf5f" stroke-width="6" stroke-dasharray="${289*m/20} 400" transform="rotate(-90 200 110)"/><text x="200" y="120" fill="#fff" font-size="26" font-weight="800" text-anchor="middle">${m.toFixed(0)} хв</text>`}
   if(st.step===7||st.step===9)g+=`<circle cx="360" cy="262" r="22" fill="none" stroke="#f0c445" stroke-width="3" stroke-dasharray="6 5"/><text x="360" y="306" fill="#f0c445" font-size="12" text-anchor="middle">пульс</text>`;
   const T=TGT[st.step];if(T&&ITEMS[st.step])g+=`<circle cx="${T[0]}" cy="${T[1]}" r="34" fill="none" stroke="#f0c445" stroke-width="3" stroke-dasharray="6 5"/>`;
   const it=ITEMS[st.step];if(it)it.forEach(([k,t,p0,c])=>{if(st[k]===true)return;const p=drag&&drag.k===k?drag:{x:p0[0],y:p0[1]};g+=`<rect x="${p.x-58}" y="${p.y-22}" width="116" height="44" rx="12" fill="${c}"/><text x="${p.x}" y="${p.y+5}" fill="#fff" font-size="12.5" text-anchor="middle">${t}</text>`});
-  const ch=CH[st.step];if(ch)ch.forEach((c,i)=>{g+=`<rect x="12" y="${380+i*62}" width="376" height="54" rx="12" fill="#1a2016" stroke="#f0c445"/><text x="200" y="${412+i*62}" fill="#fff" font-size="13" text-anchor="middle">${c[0]}</text>`});
+  const ch=CH[st.step];if(ch)ch.forEach((c,i)=>{g+=`<rect x="12" y="${380+i*62}" width="376" height="54" rx="12" fill="#1b3647" stroke="#f0c445"/><text x="200" y="${412+i*62}" fill="#fff" font-size="13" text-anchor="middle">${c[0]}</text>`});
   if(demo)g+=`${tapG(demo.x,demo.y-20)}`;sv.innerHTML=g}
  function pt(e){const r=sv.getBoundingClientRect();const sc=Math.min(r.width/400,r.height/520);return{x:(e.clientX-r.left-(r.width-400*sc)/2)/sc,y:(e.clientY-r.top-(r.height-520*sc)/2)/sc}}
  const MSG={1:['Наїзд на тебе — ще одна жертва. Спершу безпека: аварійка, знак, жилет, оцінка загроз.','По трасі їдуть машини — тебе можуть збити. Спершу безпека.'],3:['Наказ МОЗ № 441: минуло понад 10 хв — не звільняти. Звільнення може зупинити серце.','Понад 10 хвилин здавлення — не звільняти (наказ МОЗ № 441). Токсини з тканин можуть зупинити серце.']};
@@ -436,10 +438,11 @@ function g2Crash(L){const sv=$('#g2v');$('#g2').classList.add('on');
    else if(st.step===6){st.gauze=true;fb(true,'Суха стерильна пов\'язка, що не тисне. Персні й браслети зняти до набряку.',3400);next()}
    else if(st.step===8){st.splint=true;SND.drop();fb(true,'Шина фіксує передпліччя разом із сусідніми суглобами. Тепер — пульс.',3200);next()}}};
  function next(){st.step++;ui();if(st.step>9)setTimeout(done,3000)}
- function done(){cancelAnimationFrame(raf);const s=st.err<=0?3:st.err<=2?2:1;PROG[L.id+'p']=Object.assign(PROG[L.id+'p']||{},{st:Math.max(starsOf(L.id+'p'),s)});saveProg();$('#g2s').textContent='РЕЗУЛЬТАТ';$('#g2i').textContent='Троє постраждалих отримали допомогу ✓';$('#g2u').innerHTML='Помилок: '+st.err+' · '+starHtml(s);const b=$('#g2h');b.textContent='Далі: Виріши ▶';b.onclick=()=>{g2Close();decideGen(L)};$('#g2x').textContent='До курсу'}
+ function done(){cancelAnimationFrame(raf);if(run!==session.id)return;cue('ХВ-'+(1+LESSONS.indexOf(L)%3));const s=st.err<=0?3:st.err<=2?2:1;PROG[L.id+'p']=Object.assign(PROG[L.id+'p']||{},{st:Math.max(starsOf(L.id+'p'),s)});saveProg();$('#g2s').textContent='РЕЗУЛЬТАТ';$('#g2i').textContent='Троє постраждалих отримали допомогу ✓';$('#g2u').innerHTML='Помилок: '+st.err+' · '+starHtml(s);const b=$('#g2h');if(drill){try{localStorage.setItem('vmp_drill_'+drill,String(Math.max(s,Number(localStorage.getItem('vmp_drill_'+drill))||0)))}catch(e){}}
+  b.textContent=drill?'До вправ →':'Далі: Виріши ▶';b.onclick=()=>{g2Close();drill?backToLab():decideGen(L)};$('#g2x').textContent=drill?'Повторити':'До курсу';if(drill)$('#g2x').onclick=()=>location.reload()}
  let lt=performance.now();function loop(t){raf=requestAnimationFrame(loop);const dt=Math.min(.05,(t-lt)/1000);lt=t;if(st.step===5&&st.holding){st.cool+=dt*4;if(st.cool>=20){st.holding=false;st.cool=20;fb(true,'20 хвилин охолодження. Біль менший, опік не поглиблюється.');next()}}draw()}
  $('#g2h').textContent='Показати як';$('#g2h').onclick=()=>{let P;if(CH[st.step])P=[[200,407],[200,407]];else if(st.step===5)P=[[300,248],[300,248]];else if(st.step===7||st.step===9)P=[[360,262],[360,262]];else{const it=ITEMS[st.step][0];P=[it[2],TGT[st.step]]}let i=0;const go=()=>{if(i>=28){demo=null;return}const f=(i%14)/14;demo={x:P[0][0]+(P[1][0]-P[0][0])*f,y:P[0][1]+(P[1][1]-P[0][1])*f+20};i++;setTimeout(go,40)};go()};
- $('#g2x').textContent='✕ Вийти';$('#g2x').onclick=()=>{g2Close();showMenu()};ui();raf=requestAnimationFrame(loop);g2Close._raf=()=>cancelAnimationFrame(raf)}
+ $('#g2x').textContent='✕ Вийти';$('#g2x').onclick=()=>{g2Close();drill?backToLab():showMenu()};ui();raf=requestAnimationFrame(loop);g2Close._raf=()=>cancelAnimationFrame(raf)}
 const L9={id:'L9',title:'ДТП: опіки, переломи, травми',sub:'Наказ МОЗ № 441: опіки, переломи, хребет, голова, здавлення',
  learn:[{k:'1 · БЕЗПЕКА',h:'ДТП: спершу безпека',svg:()=>crashSvg({road:1,smoke:1,tri:1}),p:'<b>Аварійна сигналізація, знак аварійної зупинки, світловідбивний жилет.</b> Оціни загрози: рух машин, дим, витік пального. Виклич 103 (і 101 при пожежі).'},
   {k:'2 · ХРЕБЕТ І ГОЛОВА',h:'Підозра на травму хребта',svg:()=>crashSvg({head:1,hands:1}),p:'Підозрюй при <b>ДТП, падінні з висоти, стрибку у воду, сильному ударі, вибуху, ураженні струмом</b>. Обмеж рухи шиї: <b>ручна фіксація голови в осі тіла</b>. Рух болить — фіксуй у наявному положенні.',x:'Шийний комір — лише за показаннями, після навчання і під контролем медиків. Рани голови: пов\'язка без тиску, не пальпувати, не вправляти уламки.'},
@@ -468,7 +471,7 @@ const L9={id:'L9',title:'ДТП: опіки, переломи, травми',sub
 
 /* ===================== 2D-ТРЕНАЖЕР: ТУРНІКЕТ CAT ===================== */
 const NS='http://www.w3.org/2000/svg';
-function g2CAT(L){const sv=$('#g2v');$('#g2').classList.add('on');const AY=170,EL=118,WR=338,WD=268,ZA=WD-62,ZB=WD-44;
+function g2CAT(L){const session=beginField(L),sv=$('#g2v');$('#g2').classList.add('on');const AY=170,EL=118,WR=338,WD=268,ZA=WD-62,ZB=WD-44;
  const st={step:1,x:null,strap:0,turns:0,ang:0,fixed:false,pulse:false,time:false,err:0,bleed:1,t0:performance.now(),notes:[]};
  const now=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
  const halfW=x=>x<EL?34:x<WR?34-(x-EL)/(WR-EL)*9:24;
@@ -477,7 +480,7 @@ function g2CAT(L){const sv=$('#g2v');$('#g2').classList.add('on');const AY=170,E
  const el=(tag,a,par=sv)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);par.appendChild(e);return e};
  let drops=[],raf=0,dragging=null,hold=null,demo=null;
  function draw(){sv.innerHTML='';const sq=st.x==null?0:3*st.strap+5*Math.min(1,st.turns/3);
-  el('rect',{x:0,y:0,width:400,height:520,fill:'#10150d'});
+  el('rect',{x:0,y:0,width:400,height:520,fill:'#0a1924'});
   el('ellipse',{cx:WD+10,cy:AY+70,rx:20+70*(1-Math.exp(-(performance.now()-st.t0)/20000))*Math.max(.3,st.bleed),ry:9,fill:'#4a0606',opacity:.85});
   el('path',{d:armPath(sq),fill:'#d4a07c',stroke:'#9a6a4c','stroke-width':1.5});
   el('text',{x:10,y:AY-46,fill:'#9fa896','font-size':13},).textContent='плече';
@@ -497,14 +500,14 @@ function g2CAT(L){const sv=$('#g2v');$('#g2').classList.add('on');const AY=170,E
   if(demo)sv.insertAdjacentHTML('beforeend',tapG(demo.x,demo.y-20))}
  function catIcon(x,y,a=0){const g=el('g',{transform:`translate(${x},${y}) rotate(${a})`});el('rect',{x:-16,y:-60,width:32,height:120,rx:8,fill:'#1b1b1b'},g);el('rect',{x:-30,y:-70,width:60,height:12,rx:4,fill:'#262626'},g);el('rect',{x:-6,y:60,width:12,height:14,fill:'#c62828'},g);el('text',{x:0,y:96,fill:'#f0e6c0','font-size':13,'text-anchor':'middle'},g).textContent='турнікет CAT';return g}
  const IC={x:200,y:380,r:105};
- function windInset(){el('circle',{cx:IC.x,cy:IC.y,r:IC.r+12,fill:'#1a2016',stroke:'#3a4433'});el('rect',{x:IC.x-40,y:IC.y-26,width:80,height:52,rx:8,fill:'#262626'});
+ function windInset(){el('circle',{cx:IC.x,cy:IC.y,r:IC.r+12,fill:'#1b3647',stroke:'#3a4433'});el('rect',{x:IC.x-40,y:IC.y-26,width:80,height:52,rx:8,fill:'#262626'});
   // кліпса
   const ca=Math.PI*.0;el('path',{d:`M${IC.x+86},${IC.y-22} l18,0 l0,44 l-18,0 l0,-10 l8,0 l0,-24 l-8,0 z`,fill:st.step===4?'#f0c445':'#3a3a3a'});
   const a=st.ang;const dx=Math.cos(a)*90,dy=Math.sin(a)*90;el('line',{x1:IC.x-dx,y1:IC.y-dy,x2:IC.x+dx,y2:IC.y+dy,stroke:'#0d0d0d','stroke-width':16,'stroke-linecap':'round'});el('circle',{cx:IC.x,cy:IC.y,r:10,fill:'#444'});
   el('text',{x:IC.x,y:IC.y+IC.r+30,fill:'#c9d2c0','font-size':13,'text-anchor':'middle'}).textContent=st.step===3?'закрутка (вигляд зверху) · оберти: '+(st.turns).toFixed(1):'заведи кінець закрутки в кліпсу (жовта)'}
  const STEPS={1:['Накинь турнікет','Перетягни турнікет на руку — у зелену зону, 5–7 см вище рани.'],2:['Затягни стрічку','Потягни червоний кінчик униз — стрічка щільно обхопить руку.'],3:['Крути закрутку','Крути пальцем по колу навколо центру, доки смужка «Кровотеча» не стане зеленою.'],4:['Закріпи закрутку','Перетягни кінець закрутки в жовту кліпсу.'],5:['Перевір пульс','Натисни й потримай палець на жовтому колі на зап\'ясті.'],6:['Запиши час','Напиши час накладання на білій часовій стрічці.']};
  function ui(){const s=STEPS[st.step];$('#g2s').textContent='КРОК '+Math.min(st.step,6)+' З 6';$('#g2i').textContent=s?s[0]:'Готово!';$('#g2u').textContent=s?s[1]:''}
- function fb(ok,t,ms=2600){const f=$('#g2f');f.className='fb on '+(ok?'ok':'no');f.textContent=t;clearTimeout(f._t);f._t=setTimeout(()=>f.classList.remove('on'),ms);if(ok){SND.ok()}else{SND.bad();st.err++;try{navigator.vibrate&&navigator.vibrate([50,30,50])}catch(e){}}}
+ function fb(ok,t,ms=2600){if(!ok)session.miss();const f=$('#g2f');f.className='fb on '+(ok?'ok':'no');f.textContent=t;clearTimeout(f._t);f._t=setTimeout(()=>f.classList.remove('on'),ms);if(ok){SND.ok()}else{SND.bad();st.err++;try{navigator.vibrate&&navigator.vibrate([50,30,50])}catch(e){}}}
  function pt(e){const r=sv.getBoundingClientRect();const vb=sv.viewBox.baseVal;const sc=Math.min(r.width/vb.width,r.height/vb.height);const ox=r.left+(r.width-vb.width*sc)/2,oy=r.top+(r.height-vb.height*sc)/2;return{x:(e.clientX-ox)/sc,y:(e.clientY-oy)/sc}}
  let lastA=null;
  sv.onpointerdown=e=>{const p=pt(e);sv.setPointerCapture(e.pointerId);demo=null;
@@ -526,29 +529,30 @@ function g2CAT(L){const sv=$('#g2v');$('#g2').classList.add('on');const AY=170,E
   if(st.step===1&&dragging){dragging=null;if(Math.abs(p.y-AY)>70){draw();return}const x=Math.max(-5,Math.min(WR-10,p.x));st.x=x;
    if(x>=WD-10){fb(false,'Нижче рани (або на рані): кров іде з артерії згори — так не зупинити. Перетягни вище рани.',3400);st.x=null}
    else if(Math.abs(x-EL)<18){fb(false,'Це лікоть — суглоб: кістки не дадуть перетиснути артерію. Перетягни вище або нижче суглоба, але вище рани.',3600);st.x=null}
-   else if(x<ZA-14){fb(true,'Можна й так, але зайва частина руки лишиться без кровотоку. Найкраще — зелена зона. Продовжуй.',3400);st.err+=.5;next()}
+   else if(x<ZA-14){fb(false,'Спробуй точніше. Перемісти турнікет у зелену зону над раною.',2600);st.err-=.5;st.x=null}
    else if(x>ZB+20){fb(false,'Надто близько до рани — турнікет може зісковзнути. Трохи вище, у зелену зону.',3200);st.x=null}
    else{fb(true,'Саме так: 5–7 см вище рани, не на суглобі.');next()}draw();return}
   if(st.step===2){dragging=null}
   if(st.step===4&&dragging){dragging=null;st.ang=.6;draw()}};
  function next(){st.step++;ui();draw();if(st.step>6)setTimeout(done,1400)}
- function done(){cancelAnimationFrame(raf);const s=st.err<=0.5?3:st.err<=2?2:1;PROG[L.id+'p']=Object.assign(PROG[L.id+'p']||{},{st:Math.max(starsOf(L.id+'p'),s)});saveProg();
+ function done(){cancelAnimationFrame(raf);if(run!==session.id)return;cue('ХВ-'+(1+LESSONS.indexOf(L)%3));const s=st.err<=0.5?3:st.err<=2?2:1;PROG[L.id+'p']=Object.assign(PROG[L.id+'p']||{},{st:Math.max(starsOf(L.id+'p'),s)});saveProg();
   $('#g2i').textContent='Турнікет накладено правильно ✓';$('#g2u').innerHTML='Помилок: '+Math.round(st.err)+' · '+starHtml(s);$('#g2s').textContent='РЕЗУЛЬТАТ';
-  $('.bot',$('#g2'))||0;const b=$('#g2h');b.textContent='Далі: Виріши ▶';b.onclick=()=>{g2Close();decideGen(L)};$('#g2x').textContent='До курсу'}
+  $('.bot',$('#g2'))||0;const b=$('#g2h');if(drill){try{localStorage.setItem('vmp_drill_'+drill,String(Math.max(s,Number(localStorage.getItem('vmp_drill_'+drill))||0)))}catch(e){}}
+  b.textContent=drill?'До вправ →':'Далі: Виріши ▶';b.onclick=()=>{g2Close();drill?backToLab():decideGen(L)};$('#g2x').textContent=drill?'Повторити':'До курсу';if(drill)$('#g2x').onclick=()=>location.reload()}
  // кров
  let lt=performance.now();function loop(t){raf=requestAnimationFrame(loop);const dt=Math.min(.05,(t-lt)/1000);lt=t;if(st.bleed>.02&&Math.random()<st.bleed*.5)drops.push({x:WD+4,y:AY-10,vx:10+Math.random()*30,vy:-60-Math.random()*60*st.bleed,r:2+Math.random()*2.5});
   drops.forEach(d=>{d.x+=d.vx*dt;d.y+=d.vy*dt;d.vy+=420*dt});drops=drops.filter(d=>d.y<AY+80);if(!dragging||st.step!==1)draw();else draw(),catIcon(dragging.p.x,dragging.p.y-10)}
  // показати як
  $('#g2h').textContent='Показати як';$('#g2h').onclick=()=>{const P={1:[[60,400],[(ZA+ZB)/2,AY]],2:[[st.x||200,AY+60],[st.x||200,AY+140]],3:[[IC.x+60,IC.y],[IC.x,IC.y+60],[IC.x-60,IC.y],[IC.x,IC.y-60],[IC.x+60,IC.y]],4:[[IC.x-60,IC.y-60],[IC.x+92,IC.y]],5:[[WR-14,AY-14],[WR-14,AY-14]],6:[[st.x||200,AY-5],[st.x||200,AY-5]]}[st.step];if(!P)return;let i=0;const go=()=>{if(i>=P.length*12){demo=null;return}const k=Math.floor(i/12),f=(i%12)/12;const a=P[Math.min(k,P.length-1)],b=P[Math.min(k+1,P.length-1)];demo={x:a[0]+(b[0]-a[0])*f,y:a[1]+(b[1]-a[1])*f+20};i++;setTimeout(go,40)};go()};
- $('#g2x').textContent='✕ Вийти';$('#g2x').onclick=()=>{g2Close();showMenu()};
+ $('#g2x').textContent='✕ Вийти';$('#g2x').onclick=()=>{g2Close();drill?backToLab():showMenu()};
  ui();draw();raf=requestAnimationFrame(loop);g2Close._raf=()=>cancelAnimationFrame(raf)}
-function timeBox(cb){const f=$('#g2f');f.className='fb on ok';clearTimeout(f._t);f.innerHTML='Час накладання (ГГ:ХХ):<div style="display:flex;gap:8px;margin-top:8px"><input id="g2t" inputmode="numeric" placeholder="ГГ:ХХ" maxlength="5" style="flex:1;font-size:20px;padding:8px;border-radius:10px"><button class="big" id="g2tok" style="flex:none">Записати</button></div>';
+function timeBox(cb){const f=$('#g2f');f.className='fb on ok';clearTimeout(f._t);f.innerHTML='Час накладання (ГГ:ХХ):<div style="display:flex;gap:8px;margin-top:8px"><input id="g2t" aria-label="Час накладання" inputmode="numeric" placeholder="ГГ:ХХ" maxlength="5" style="flex:1;font-size:20px;padding:8px;border-radius:10px"><button class="big" id="g2tok" style="flex:none">Записати</button></div>';
  const i=$('#g2t');i.focus();i.oninput=()=>{let v=i.value.replace(/[^0-9]/g,'');if(v.length>2)v=v.slice(0,2)+':'+v.slice(2,4);i.value=v};$('#g2tok').onclick=()=>{const v=i.value.trim();if(!/^\d{1,2}:\d{2}$/.test(v)){i.style.borderColor='#e5533f';return}f.classList.remove('on');f.innerHTML='';cb(v)}}
-function g2Close(){$('#g2').classList.remove('on');g2Close._raf&&g2Close._raf();$('#g2f').classList.remove('on')}
+function g2Close(){run++;quiet();clearTimeout($('#g2f')._t);$('#g2').classList.remove('on');g2Close._raf&&g2Close._raf();$('#g2f').classList.remove('on')}
 
 /* ===================== 2D-ІЛЮСТРАЦІЇ ТІЛА ===================== */
 function bodySvg(o={}){const W=400,H=330;let g=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;const sk='#d4a07c',top=o.top||'#3e5f8a',low=o.low||'#2f3a4f';
- g+=`<rect width="${W}" height="${H}" fill="#0e130c"/>`;if(o.bg==='street')g+=`<rect y="250" width="${W}" height="80" fill="#2a2d30"/><rect x="0" y="246" width="${W}" height="6" fill="#55585c"/>`;
+ g+=`<rect width="${W}" height="${H}" fill="#0a1924"/>`;if(o.bg==='street')g+=`<rect y="250" width="${W}" height="80" fill="#2a2d30"/><rect x="0" y="246" width="${W}" height="6" fill="#55585c"/>`;
  // фігура лежить горизонтально: голова зліва
  g+=`<ellipse cx="200" cy="300" rx="170" ry="16" fill="#000" opacity=".35"/>`;
  if(o.blood)g+=`<ellipse cx="${o.blood}" cy="300" rx="55" ry="12" fill="#5c0606" opacity=".9"/>`;
@@ -563,19 +567,19 @@ function bodySvg(o={}){const W=400,H=330;let g=`<svg viewBox="0 0 ${W} ${H}" xml
  if(o.phone)g+=`<text x="340" y="60" font-size="40">📱</text>`;if(o.boom)g+=`<text x="300" y="80" font-size="60">💥</text>`;if(o.blanket)g+=`<rect x="84" y="222" width="240" height="60" rx="18" fill="#d4b04c" opacity=".9"/>`;
  if(o.amb)g+=`<text x="300" y="70" font-size="54">🚑</text>`;if(o.label)g+=`<text x="200" y="34" fill="#f0e6c0" font-size="18" text-anchor="middle" font-family="sans-serif">${o.label}</text>`;
  return g+'</svg>'}
-function groinSvg(o={}){let g=`<svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="260" fill="#0e130c"/><path d="M20 40 Q200 10 380 40 L380 150 Q300 175 250 250 L150 250 Q100 175 20 150 Z" fill="#d4a07c"/><path d="M20 40 Q200 10 380 40 L380 70 Q200 45 20 70 Z" fill="#2f3a4f"/>`;
+function groinSvg(o={}){let g=`<svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="260" fill="#0a1924"/><path d="M20 40 Q200 10 380 40 L380 150 Q300 175 250 250 L150 250 Q100 175 20 150 Z" fill="#d4a07c"/><path d="M20 40 Q200 10 380 40 L380 70 Q200 45 20 70 Z" fill="#2f3a4f"/>`;
  g+=`<text x="60" y="235" fill="#9fa896" font-size="13">стегно</text><text x="300" y="235" fill="#9fa896" font-size="13">живіт</text>`;
  g+=`<ellipse cx="200" cy="128" rx="${o.big?30:22}" ry="${o.big?17:13}" fill="#5a0606"/><ellipse cx="200" cy="128" rx="12" ry="7" fill="#b01010"/>`;
  if(o.pack)g+=`<ellipse cx="200" cy="128" rx="22" ry="13" fill="#f2f0ea"/>`;if(o.band)g+=`<rect x="140" y="105" width="120" height="46" rx="10" fill="#eee" opacity=".95"/>`;if(o.txt)g+=`<text x="200" y="200" fill="#f0e6c0" font-size="15" text-anchor="middle">${o.txt}</text>`;return g+'</svg>'}
 /* ===================== 2D-СИТУАЦІЯ (історія з виборами) ===================== */
-function storyL(L){const N=L.story;let cur='n1',err=0,fix=0;const box=$('#stoB');$('#sto').classList.add('on');
- const show=id=>{cur=id;const n=N[id];if(n.end){const st=err===0?3:err<=2?2:1;PROG[L.id]=Object.assign(PROG[L.id]||{},{s:Math.max((PROG[L.id]||{}).s??-1,st)});saveProg();SND.ok();
+function storyL(L){const missed=[];cue('ЦК-1','ГОЛ-'+(LESSONS.indexOf(L)%6+1));const N=L.story;let cur='n1',err=0,fix=0;const box=$('#stoB');$('#sto').classList.add('on');
+ const show=id=>{cur=id;$('#sto').scrollTop=0;const n=N[id];if(n.end){const st=err===0?3:err<=2?2:1;PROG[L.id]=Object.assign(PROG[L.id]||{},{s:Math.max((PROG[L.id]||{}).s??-1,st)});saveProg();SND.ok();
    box.innerHTML='<div class="k">СИТУАЦІЯ · ФІНАЛ</div>'+(n.pic?n.pic():'')+'<div class="tx">'+n.txt+'</div><div class="fb ok">Помилок: '+err+' · '+starHtml(st)+'</div><div class="ch"><button class="big" id="sNext">'+(LESSONS[LESSONS.indexOf(L)+1]?'Наступний урок ▶':'До курсу')+'</button><button class="ghost" id="sRe">Пройти ще раз</button></div>';
-   $('#sNext').onclick=()=>{stoClose();if(lessonDone(L))lessonEnd(L);else showMenu()};$('#sRe').onclick=()=>storyL(L);return}
+   box.insertAdjacentHTML('beforeend',review(missed));$('#sNext').onclick=()=>{stoClose();if(lessonDone(L))lessonEnd(L);else showMenu()};$('#sRe').onclick=()=>storyL(L);return}
   box.innerHTML='<div class="k">СИТУАЦІЯ · '+esc(L.title.toUpperCase())+'</div>'+(n.pic?n.pic():'')+'<div class="tx">'+n.txt+'</div><div class="ch">'+shuf(n.ch.map((c,i)=>[c,i])).map(([c,i])=>'<button class="ghost" data-c="'+i+'">'+esc(c.t)+'</button>').join('')+'</div><div id="sfb"></div><button class="ghost" id="sX" style="margin-top:14px;width:100%">До курсу</button>';
   $('#sX').onclick=()=>{stoClose();showMenu()};
   box.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const c=n.ch[+b.dataset.c];if(c.ok){SND.ok();b.style.borderColor='#5fbf5f';$('#sfb').innerHTML='<div class="fb ok"><b>Так. </b>'+esc(c.fb||'')+'</div><button class="big" id="sGo" style="width:100%">Далі ▶</button>';box.querySelectorAll('[data-c]').forEach(x=>x.disabled=true);$('#sGo').onclick=()=>show(c.go)}
-   else{err++;SND.bad();try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}b.style.borderColor='#e5533f';b.disabled=true;$('#sfb').innerHTML='<div class="fb no"><b>Наслідок: </b>'+esc(c.fb)+'<br><span class="mut">Обери інакше.</span></div>'}})};
+   else{missed.push([c.t,c.fb,n.ch.find(a=>a.ok).t]);cue('ПОМ-'+(LESSONS.indexOf(L)+1)+'.2','ПОМ-0');err++;SND.bad();try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}b.style.borderColor='#e5533f';b.disabled=true;$('#sfb').innerHTML='<div class="fb no"><b>Наслідок: </b>'+esc(c.fb)+'<br><span class="mut">Обери інакше.</span></div>'}})};
  show('n1')}
 function stoClose(){$('#sto').classList.remove('on');$('#stoB').innerHTML=''}
 /* ===================== 2D-ВИРІШИ (загальний) ===================== */
@@ -588,12 +592,12 @@ function decideGen(L){const z=$('#quiz');document.body.classList.add('quiz');z.c
    $('#qfb').innerHTML='<div class="fb '+(r?'ok':'no')+'"><b>'+(r?'Правильно! ':'Ні. ')+'</b>'+esc(q.why)+'</div><button class="big" id="qNext" style="width:100%">Далі</button>';$('#qNext').onclick=()=>{z.dataset.ans='';i++;show()}})};
  z.dataset.ans='';show()}
 /* ===================== 2D-МІНІГРА: ТАМПОНУВАННЯ ===================== */
-function g2Pack(L){const sv=$('#g2v');$('#g2').classList.add('on');const C={x:200,y:200};const st={step:1,press:0,kind:null,fill:0,hold:0,need:3,band:0,err:0,bleed:1,holding:false,lastHold:0};
+function g2Pack(L){const session=beginField(L),sv=$('#g2v');$('#g2').classList.add('on');const C={x:200,y:200};const st={step:1,press:0,kind:null,fill:0,hold:0,need:3,band:0,err:0,bleed:1,holding:false,lastHold:0};
  const S2={1:['Притисни рану','Натисни на рану й тримай 2 секунди — максимальний тиск.'],2:['Обери бинт','Тапни: гемостатичний (тиснути 3 хв) чи звичайний марлевий (10 хв).'],3:['Тампонуй рану','Тягни бинт від рулона в рану — знову й знову, доки рана не заповниться туго, до дна.'],4:['Тисни на тампон','Натисни на рану й НЕ відпускай, доки таймер не дійде до нуля.'],5:['Тиснуча пов\'язка','Проведи пальцем через рану зліва направо 3 рази — пов\'язка ляже щільно.'],6:['Перевір','Тапни на пов\'язку: чи не просочується кров?']};
  const ui=()=>{const s=S2[st.step];$('#g2s').textContent='КРОК '+Math.min(st.step,6)+' З 6';$('#g2i').textContent=s?s[0]:'Готово!';$('#g2u').textContent=s?s[1]:''};
- const fb=(ok,t,ms=2800)=>{const f=$('#g2f');f.className='fb on '+(ok?'ok':'no');f.textContent=t;clearTimeout(f._t);f._t=setTimeout(()=>f.classList.remove('on'),ms);if(ok)SND.ok();else{SND.bad();st.err++}};
+ const fb=(ok,t,ms=2800)=>{if(!ok)session.miss();const f=$('#g2f');f.className='fb on '+(ok?'ok':'no');f.textContent=t;clearTimeout(f._t);f._t=setTimeout(()=>f.classList.remove('on'),ms);if(ok)SND.ok();else{SND.bad();st.err++}};
  const el=(tag,a,par=sv)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);par.appendChild(e);return e};let drops=[],raf=0,drag=null,demo=null;
- function draw(){sv.innerHTML='';el('rect',{x:0,y:0,width:400,height:520,fill:'#10150d'});
+ function draw(){sv.innerHTML='';el('rect',{x:0,y:0,width:400,height:520,fill:'#0a1924'});
   el('path',{d:'M10 60 Q200 30 390 60 L390 330 Q300 360 250 470 L150 470 Q100 360 10 330 Z',fill:'#d4a07c'});el('path',{d:'M10 60 Q200 30 390 60 L390 100 Q200 70 10 100 Z',fill:'#2f3a4f'});
   el('text',{x:24,y:450,fill:'#9fa896','font-size':14}).textContent='стегно';el('text',{x:330,y:450,fill:'#9fa896','font-size':14}).textContent='живіт';el('text',{x:200,y:130,fill:'#f0e6c0','font-size':14,'text-anchor':'middle'}).textContent='пахвинна ділянка';
   el('ellipse',{cx:C.x,cy:C.y,rx:40,ry:24,fill:'#4a0505'});el('ellipse',{cx:C.x,cy:C.y,rx:40*(1-st.fill*.85),ry:24*(1-st.fill*.85),fill:'#a00d0d'});
@@ -601,7 +605,7 @@ function g2Pack(L){const sv=$('#g2v');$('#g2').classList.add('on');const C={x:20
   if(st.band>0)el('rect',{x:C.x-90,y:C.y-34,width:180*Math.min(1,st.band/3),height:68,rx:12,fill:'#e9e7df',opacity:.95});
   drops.forEach(d=>el('circle',{cx:d.x,cy:d.y,r:d.r,fill:'#c8140c'}));
   el('text',{x:16,y:24,fill:'#c9d2c0','font-size':13}).textContent='Кровотеча';el('rect',{x:90,y:14,width:290,height:12,rx:6,fill:'#2a2f27'});el('rect',{x:90,y:14,width:290*st.bleed,height:12,rx:6,fill:st.bleed>.05?'#e5533f':'#5fbf5f'});
-  if(st.step===2){[[100,'Гемостатичний','3 хв','#c9a227'],[300,'Марлевий','10 хв','#e9e7df']].forEach(([x,t,m,c])=>{el('rect',{x:x-70,y:370,width:140,height:90,rx:14,fill:'#1a2016',stroke:c});el('rect',{x:x-24,y:382,width:48,height:34,rx:8,fill:c});el('text',{x,y:436,fill:'#fff','font-size':14,'text-anchor':'middle'}).textContent=t;el('text',{x,y:454,fill:'#9fa896','font-size':12,'text-anchor':'middle'}).textContent='тиснути '+m})}
+  if(st.step===2){[[100,'Гемостатичний','3 хв','#c9a227'],[300,'Марлевий','10 хв','#e9e7df']].forEach(([x,t,m,c])=>{el('rect',{x:x-70,y:370,width:140,height:90,rx:14,fill:'#1b3647',stroke:c});el('rect',{x:x-24,y:382,width:48,height:34,rx:8,fill:c});el('text',{x,y:436,fill:'#fff','font-size':14,'text-anchor':'middle'}).textContent=t;el('text',{x,y:454,fill:'#9fa896','font-size':12,'text-anchor':'middle'}).textContent='тиснути '+m})}
   if(st.step===3){el('circle',{cx:330,cy:420,r:34,fill:st.kind==='hemo'?'#c9a227':'#e9e7df'});el('text',{x:330,y:470,fill:'#c9d2c0','font-size':12,'text-anchor':'middle'}).textContent='рулон — тягни звідси';
    el('rect',{x:60,y:300,width:280,height:12,rx:6,fill:'#2a2f27'});el('rect',{x:60,y:300,width:280*st.fill,height:12,rx:6,fill:'#5fbf5f'});el('text',{x:200,y:330,fill:'#c9d2c0','font-size':13,'text-anchor':'middle'}).textContent='рана заповнена: '+Math.round(st.fill*100)+'%'}
   if(st.step===4){const left=Math.max(0,st.need*60-st.hold);el('text',{x:200,y:360,fill:'#f0c445','font-size':46,'text-anchor':'middle','font-weight':800}).textContent=Math.floor(left/60)+':'+String(Math.floor(left%60)).padStart(2,'0');el('text',{x:200,y:390,fill:'#c9d2c0','font-size':13,'text-anchor':'middle'}).textContent=st.holding?'тримай тиск…':'натисни на рану й тримай'}
@@ -623,17 +627,18 @@ function g2Pack(L){const sv=$('#g2v');$('#g2').classList.add('on');const C={x:20
   if(st.step===5&&drag&&drag.band){if(p.x-drag.x0>120&&Math.abs(p.y-C.y)<90){st.band++;SND.rip();if(st.band>=3){st.bleed=0;fb(true,'Тиснуча пов\'язка накладена.');next()}}else fb(false,'Веди пальцем через рану зліва направо, на всю ширину.',1600)}
   drag=null};
  function next(){st.step++;ui();if(st.step>6)setTimeout(done,1600)}
- function done(){cancelAnimationFrame(raf);const s=st.err===0?3:st.err<=2?2:1;PROG[L.id+'p']=Object.assign(PROG[L.id+'p']||{},{st:Math.max(starsOf(L.id+'p'),s)});saveProg();$('#g2s').textContent='РЕЗУЛЬТАТ';$('#g2i').textContent='Кровотечу зупинено ✓';$('#g2u').innerHTML='Помилок: '+st.err+' · '+starHtml(s);const b=$('#g2h');b.textContent='Далі: Виріши ▶';b.onclick=()=>{g2Close();decideGen(L)};$('#g2x').textContent='До курсу'}
+ function done(){cancelAnimationFrame(raf);if(run!==session.id)return;cue('ХВ-'+(1+LESSONS.indexOf(L)%3));const s=st.err===0?3:st.err<=2?2:1;PROG[L.id+'p']=Object.assign(PROG[L.id+'p']||{},{st:Math.max(starsOf(L.id+'p'),s)});saveProg();$('#g2s').textContent='РЕЗУЛЬТАТ';$('#g2i').textContent='Кровотечу зупинено ✓';$('#g2u').innerHTML='Помилок: '+st.err+' · '+starHtml(s);const b=$('#g2h');if(drill){try{localStorage.setItem('vmp_drill_'+drill,String(Math.max(s,Number(localStorage.getItem('vmp_drill_'+drill))||0)))}catch(e){}}
+  b.textContent=drill?'До вправ →':'Далі: Виріши ▶';b.onclick=()=>{g2Close();drill?backToLab():decideGen(L)};$('#g2x').textContent=drill?'Повторити':'До курсу';if(drill)$('#g2x').onclick=()=>location.reload()}
  let lt=performance.now();function loop(t){raf=requestAnimationFrame(loop);const dt=Math.min(.05,(t-lt)/1000);lt=t;
   if(st.step===4&&st.holding){st.hold+=dt*(st.need*60/(st.need===3?8:12));st.bleed=Math.max(.05,st.bleed-dt*.05);if(st.hold>=st.need*60){st.holding=false;st.bleed=.05;fb(true,'Час вийшов — тиск утримано. Тепер пов\'язка.');next()}}
   if(st.bleed>.06&&Math.random()<st.bleed*.45)drops.push({x:C.x+10,y:C.y-12,vx:10+Math.random()*30,vy:-60-Math.random()*70*st.bleed,r:2+Math.random()*2.5});drops.forEach(d=>{d.x+=d.vx*dt;d.y+=d.vy*dt;d.vy+=420*dt});drops=drops.filter(d=>d.y<C.y+120);draw()}
  $('#g2h').textContent='Показати як';$('#g2h').onclick=()=>{const P={1:[[C.x,C.y],[C.x,C.y]],2:[[100,410],[100,410]],3:[[330,420],[C.x,C.y]],4:[[C.x,C.y],[C.x,C.y]],5:[[C.x-90,C.y],[C.x+90,C.y]],6:[[C.x,C.y],[C.x,C.y]]}[st.step];if(!P)return;let i=0;const go=()=>{if(i>=36){demo=null;return}const f=(i%18)/18;demo={x:P[0][0]+(P[1][0]-P[0][0])*f,y:P[0][1]+(P[1][1]-P[0][1])*f+20};i++;setTimeout(go,45)};go()};
- $('#g2x').textContent='✕ Вийти';$('#g2x').onclick=()=>{g2Close();showMenu()};ui();raf=requestAnimationFrame(loop);g2Close._raf=()=>cancelAnimationFrame(raf)}
+ $('#g2x').textContent='✕ Вийти';$('#g2x').onclick=()=>{g2Close();drill?backToLab():showMenu()};ui();raf=requestAnimationFrame(loop);g2Close._raf=()=>cancelAnimationFrame(raf)}
 /* ===================== КУРС: УРОКИ ===================== */
 
 
 /* ===================== ГРУДИ (фронтальний вигляд) ===================== */
-function chestSvg(o={}){const sk='#d4a07c';let g=`<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="300" fill="#0e130c"/>`;
+function chestSvg(o={}){const sk='#d4a07c';let g=`<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="300" fill="#0a1924"/>`;
  g+=`<path d="M70 300 L80 120 Q90 70 150 58 L250 58 Q310 70 320 120 L330 300 Z" fill="${o.back?'#c99472':sk}"/><circle cx="200" cy="30" r="30" fill="${sk}"/><rect x="185" y="52" width="30" height="16" fill="${sk}"/>`;
  if(!o.back)g+=`<path d="M200 70 L200 220" stroke="#b98a68" stroke-width="2"/><path d="M120 150 Q160 170 195 150 M205 150 Q240 170 280 150" stroke="#b98a68" stroke-width="2" fill="none"/>`;
  else g+=`<path d="M200 70 L200 280" stroke="#a87a5a" stroke-width="3"/><text x="200" y="292" fill="#9fa896" font-size="12" text-anchor="middle">спина</text>`;
@@ -644,13 +649,13 @@ function chestSvg(o={}){const sk='#d4a07c';let g=`<svg viewBox="0 0 400 300" xml
  if(o.push)g+=`${glove(200,o.push-16,"push",1.3)}`;
  if(o.label)g+=`<text x="200" y="290" fill="#f0e6c0" font-size="15" text-anchor="middle">${o.label}</text>`;return g+'</svg>'}
 /* ===================== 2D-МІНІГРА: ОКЛЮЗІЙНА НАЛІПКА ===================== */
-function g2Seal(L){const sv=$('#g2v');$('#g2').classList.add('on');const W1={x:150,y:200},W2={x:250,y:220};
+function g2Seal(L){const session=beginField(L),sv=$('#g2v');$('#g2').classList.add('on');const W1={x:150,y:200},W2={x:250,y:220};
  const st={step:1,err:0,ph:0,peel:0,edge:0,back:false,seal1:false,seal2:false,dysp:.7,exh:false,worse:false,holdT:null};
  const S={1:['Закрий рану долонею','Рана «смокче» повітря. Поки готуєш наліпку — щільно закрий рану долонею в рукавичці: натисни й тримай.'],2:['Попроси видихнути','Натисни кнопку «Видихніть!» — поранений повільно видихає.'],3:['Відкрий наліпку','Зніми захисну плівку: потягни язичок праворуч.'],4:['Наклей на видиху','Перетягни наліпку на рану, ПОКИ йде видих (смужка синя).'],5:['Притисни краї','Обведи пальцем по колу краї наліпки — щоб не було щілин.'],6:['Оглянь спину','Тапни «Оглянути спину»: у пораненні може бути вихідний отвір.'],7:['Друга наліпка','Знову попроси видихнути й наклей наліпку на рану на спині.'],8:['Стеж за диханням','Дихання раптом різко погіршилось. Що робиш? Тапни на наліпці.']};
  const ui=()=>{const t=S[st.step];$('#g2s').textContent='КРОК '+Math.min(st.step,8)+' З 8';$('#g2i').textContent=t?t[0]:'Готово!';$('#g2u').textContent=t?t[1]:''};
- const fb=(ok,t,ms=2800)=>{const f=$('#g2f');f.className='fb on '+(ok?'ok':'no');f.textContent=t;clearTimeout(f._t);f._t=setTimeout(()=>f.classList.remove('on'),ms);if(ok)SND.ok();else{SND.bad();st.err++}};
+ const fb=(ok,t,ms=2800)=>{if(!ok)session.miss();const f=$('#g2f');f.className='fb on '+(ok?'ok':'no');f.textContent=t;clearTimeout(f._t);f._t=setTimeout(()=>f.classList.remove('on'),ms);if(ok)SND.ok();else{SND.bad();st.err++}};
  const el=(tag,a,par=sv)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);par.appendChild(e);return e};let raf=0,drag=null,demo=null;const W=()=>st.back?W2:W1;
- function draw(){sv.innerHTML='';el('rect',{x:0,y:0,width:400,height:520,fill:'#10150d'});const br=1+(st.exh?-.03:.03)*Math.sin(st.ph*Math.PI);
+ function draw(){sv.innerHTML='';el('rect',{x:0,y:0,width:400,height:520,fill:'#0a1924'});const br=1+(st.exh?-.03:.03)*Math.sin(st.ph*Math.PI);
   const g=el('g',{transform:`translate(200 230) scale(${br} 1) translate(-200 -230)`});
   el('path',{d:'M60 470 L70 170 Q85 110 150 96 L250 96 Q315 110 330 170 L340 470 Z',fill:st.back?'#c99472':'#d4a07c'},g);el('circle',{cx:200,cy:62,r:34,fill:'#d4a07c'});
   el('text',{x:200,y:500,fill:'#9fa896','font-size':13,'text-anchor':'middle'}).textContent=st.back?'спина':'груди';
@@ -682,18 +687,19 @@ function g2Seal(L){const sv=$('#g2v');$('#g2').classList.add('on');const W1={x:1
   if(drag&&drag.seal){if(onW(p)){if(!st.exh){fb(false,'Наклеєно на вдиху — під наліпкою лишилось більше повітря. Попроси видихнути і клей під час видиху.',3600);if(st.step===4){st.step=2;ui()}}else{if(st.step===4){st.seal1=true;st.dysp=.45;fb(true,'Наліпка на рані, наклеєно на видиху.');next()}else{st.seal2=true;st.dysp=.25;fb(true,'Вихідний отвір закрито.');setTimeout(()=>{st.dysp=.9;st.worse=true;$('#g2u').textContent='';fb(false,'Раптом: різка задишка, губи синіють!',2200);st.err--;next()},1600)}}}else fb(false,'Клей наліпку просто на рану.',1500)}
   drag=null};
  function next(){st.step++;ui();if(st.step>8)setTimeout(done,2600)}
- function done(){cancelAnimationFrame(raf);const s=st.err<=0?3:st.err<=2?2:1;PROG[L.id+'p']=Object.assign(PROG[L.id+'p']||{},{st:Math.max(starsOf(L.id+'p'),s)});saveProg();$('#g2s').textContent='РЕЗУЛЬТАТ';$('#g2i').textContent='Рани грудей закрито ✓';$('#g2u').innerHTML='Помилок: '+st.err+' · '+starHtml(s);const b=$('#g2h');b.textContent='Далі: Виріши ▶';b.onclick=()=>{g2Close();decideGen(L)};$('#g2x').textContent='До курсу'}
+ function done(){cancelAnimationFrame(raf);if(run!==session.id)return;cue('ХВ-'+(1+LESSONS.indexOf(L)%3));const s=st.err<=0?3:st.err<=2?2:1;PROG[L.id+'p']=Object.assign(PROG[L.id+'p']||{},{st:Math.max(starsOf(L.id+'p'),s)});saveProg();$('#g2s').textContent='РЕЗУЛЬТАТ';$('#g2i').textContent='Рани грудей закрито ✓';$('#g2u').innerHTML='Помилок: '+st.err+' · '+starHtml(s);const b=$('#g2h');if(drill){try{localStorage.setItem('vmp_drill_'+drill,String(Math.max(s,Number(localStorage.getItem('vmp_drill_'+drill))||0)))}catch(e){}}
+  b.textContent=drill?'До вправ →':'Далі: Виріши ▶';b.onclick=()=>{g2Close();drill?backToLab():decideGen(L)};$('#g2x').textContent=drill?'Повторити':'До курсу';if(drill)$('#g2x').onclick=()=>location.reload()}
  let lt=performance.now();function loop(t){raf=requestAnimationFrame(loop);const dt=Math.min(.05,(t-lt)/1000);lt=t;if(st.exh){st.ph+=dt/2.6;if(st.ph>=1){st.exh=false;st.ph=0;if(st.step===4&&!st.seal1){fb(false,'Видих закінчився. Попроси видихнути ще раз — і встигни наклеїти.',2600);st.err--;st.step=2;ui()}}}else st.ph=(st.ph+dt*.5)%1;draw()}
  $('#g2h').textContent='Показати як';$('#g2h').onclick=()=>{const w=W();const P={1:[[w.x,w.y],[w.x,w.y]],2:[[200,445],[200,445]],3:[[246,425],[330,425]],4:[[320,430],[w.x,w.y]],5:[[w.x+44,w.y],[w.x,w.y+44],[w.x-44,w.y],[w.x,w.y-44]],6:[[200,445],[200,445]],7:[[200,445],[320,430],[w.x,w.y]],8:[[w.x,w.y],[w.x,w.y]]}[st.step];if(!P)return;let i=0;const go=()=>{if(i>=P.length*14){demo=null;return}const k=Math.floor(i/14),f=(i%14)/14;const a=P[k],b=P[Math.min(k+1,P.length-1)];demo={x:a[0]+(b[0]-a[0])*f,y:a[1]+(b[1]-a[1])*f+20};i++;setTimeout(go,40)};go()};
- $('#g2x').textContent='✕ Вийти';$('#g2x').onclick=()=>{g2Close();showMenu()};ui();raf=requestAnimationFrame(loop);g2Close._raf=()=>cancelAnimationFrame(raf)}
+ $('#g2x').textContent='✕ Вийти';$('#g2x').onclick=()=>{g2Close();drill?backToLab():showMenu()};ui();raf=requestAnimationFrame(loop);g2Close._raf=()=>cancelAnimationFrame(raf)}
 /* ===================== 2D-МІНІГРА: СЛР ===================== */
-function g2CPR(L){const sv=$('#g2v');$('#g2').classList.add('on');const st={step:1,err:0,taps:[],n:0,cyc:0,br:0,mask:true,bc:0,pads:0,shock:false,t10:null,bstart:0,rate:0,depthOK:0};
+function g2CPR(L){const session=beginField(L),sv=$('#g2v');$('#g2').classList.add('on');const st={step:1,err:0,taps:[],n:0,cyc:0,br:0,mask:true,bc:0,pads:0,shock:false,t10:null,bstart:0,rate:0,depthOK:0};
  const S={1:['Безпека','Роззирнись: небезпеки немає? Тапни «Безпечно».'],2:['Свідомість','Обережно струсни за плечі й гучно запитай. Тапни на плечі.'],3:['Поклич допомогу','Реакції немає. Звернись до конкретної людини: тапни «Ви, в червоному — дзвоніть 103 і несіть АЗД!»'],4:['Відкрий дихальні шляхи','Закинь голову: проведи пальцем по лобі вниз-назад (свайп від лоба до потилиці).'],5:['Дихання ≤ 10 с','Натисни «Бачу-чую-відчуваю» і за 10 секунд вирішуй: чи є нормальне дихання?'],6:['Компресії 30','Тапай по центру грудей у ритмі метронома: 100–120 за хвилину. Лічильник — до 30.'],7:['2 вдихи через маску','Тапни на маску на обличчі 2 рази (кожен вдих ~1 с).'],8:['АЗД','Принесли АЗД. Перетягни електроди на груди: праворуч під ключицю і ліворуч збоку.'],9:['Розряд','«Не торкайтесь пацієнта!» — нікого поруч. Тисни миготливу кнопку.'],10:['Одразу компресії','Після розряду — негайно продовжуй компресії: ще 30.']};
  const ui=()=>{const t=S[st.step];$('#g2s').textContent='КРОК '+Math.min(st.step,10)+' З 10';$('#g2i').textContent=t?t[0]:'Готово!';$('#g2u').textContent=t?t[1]:''};
- const fb=(ok,t,ms=2800)=>{const f=$('#g2f');f.className='fb on '+(ok?'ok':'no');f.textContent=t;clearTimeout(f._t);f._t=setTimeout(()=>f.classList.remove('on'),ms);if(ok)SND.ok();else{SND.bad();st.err++}};
+ const fb=(ok,t,ms=2800)=>{if(!ok)session.miss();const f=$('#g2f');f.className='fb on '+(ok?'ok':'no');f.textContent=t;clearTimeout(f._t);f._t=setTimeout(()=>f.classList.remove('on'),ms);if(ok)SND.ok();else{SND.bad();st.err++}};
  const el=(tag,a,par=sv)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);par.appendChild(e);return e};let raf=0,drag=null,demo=null,beat=0,press=0;
  const C={x:200,y:250};
- function draw(){sv.innerHTML='';el('rect',{x:0,y:0,width:400,height:520,fill:'#10150d'});
+ function draw(){sv.innerHTML='';el('rect',{x:0,y:0,width:400,height:520,fill:'#0a1924'});
   el('path',{d:`M70 480 L80 200 Q90 150 150 138 L250 138 Q310 150 320 200 L330 480 Z`,fill:'#d4a07c',transform:`translate(0 ${press*6})`});el('circle',{cx:200,cy:96,r:40,fill:'#d4a07c',transform:st.step>=5?'rotate(-12 200 96)':''});
   el('line',{x1:200,y1:150,x2:200,y2:330,stroke:'#b98a68','stroke-width':2});
   if(st.step===6||st.step===10){el('circle',{cx:C.x,cy:C.y+20,r:26,fill:'none',stroke:'#f0c445','stroke-width':3,'stroke-dasharray':'6 6'});el('text',{x:C.x+34,y:C.y+26,fill:'#f0c445','font-size':12}).textContent='центр грудей';
@@ -702,7 +708,7 @@ function g2CPR(L){const sv=$('#g2v');$('#g2').classList.add('on');const st={step
   if(st.step===7||st.step>7)el('ellipse',{cx:200,cy:110,rx:26,ry:18,fill:'#9fd3ff',opacity:.6,stroke:'#5aa0d0'});
   if(st.step===7)el('text',{x:200,y:440,fill:'#9cd0ff','font-size':30,'font-weight':800,'text-anchor':'middle'}).textContent='вдихи: '+st.br+' / 2';
   if(st.step===1||st.step===3||st.step===5){const tx={1:'Безпечно',3:'«Ви, в червоному — дзвоніть 103, несіть АЗД!»',5:'Бачу-чую-відчуваю'}[st.step];el('rect',{x:30,y:420,width:340,height:54,rx:14,fill:'#f0c445'});el('text',{x:200,y:453,fill:'#1a1608','font-size':st.step===3?13:17,'font-weight':800,'text-anchor':'middle'}).textContent=tx}
-  if(st.step===5&&st.t10){const left=Math.max(0,10-(performance.now()-st.t10)/1000);el('text',{x:200,y:400,fill:'#f0c445','font-size':30,'font-weight':800,'text-anchor':'middle'}).textContent=left.toFixed(0)+' с';[[90,'Дихання є'],[310,'Дихання немає']].forEach(([x,t])=>{el('rect',{x:x-80,y:300,width:160,height:50,rx:12,fill:'#1a2016',stroke:'#f0c445'});el('text',{x,y:331,fill:'#fff','font-size':15,'text-anchor':'middle'}).textContent=t});el('text',{x:200,y:285,fill:'#c9d2c0','font-size':13,'text-anchor':'middle'}).textContent='груди не рухаються · рідкі хрипкі «вдихи»'}
+  if(st.step===5&&st.t10){const left=Math.max(0,10-(performance.now()-st.t10)/1000);el('text',{x:200,y:400,fill:'#f0c445','font-size':30,'font-weight':800,'text-anchor':'middle'}).textContent=left.toFixed(0)+' с';[[90,'Дихання є'],[310,'Дихання немає']].forEach(([x,t])=>{el('rect',{x:x-80,y:300,width:160,height:50,rx:12,fill:'#1b3647',stroke:'#f0c445'});el('text',{x,y:331,fill:'#fff','font-size':15,'text-anchor':'middle'}).textContent=t});el('text',{x:200,y:285,fill:'#c9d2c0','font-size':13,'text-anchor':'middle'}).textContent='груди не рухаються · рідкі хрипкі «вдихи»'}
   if(st.step===8){const pd=[[140,190],[270,280]];pd.forEach((q,i)=>{if(i<st.pads)el('rect',{x:q[0]-24,y:q[1]-32,width:48,height:64,rx:8,fill:'#eee',stroke:'#c00'});else el('rect',{x:q[0]-24,y:q[1]-32,width:48,height:64,rx:8,fill:'none',stroke:'#f0c445','stroke-dasharray':'5 5'})});
    if(st.pads<2){const p=drag&&drag.pad?drag:{x:330,y:440};el('rect',{x:p.x-24,y:p.y-32,width:48,height:64,rx:8,fill:'#eee',stroke:'#c00'})}}
   if(st.step>=8&&st.pads)[[140,190],[270,280]].slice(0,st.pads).forEach(q=>el('rect',{x:q[0]-24,y:q[1]-32,width:48,height:64,rx:8,fill:'#eee',stroke:'#c00'}));
@@ -711,7 +717,7 @@ function g2CPR(L){const sv=$('#g2v');$('#g2').classList.add('on');const st={step
  function pt(e){const r=sv.getBoundingClientRect();const sc=Math.min(r.width/400,r.height/520);return{x:(e.clientX-r.left-(r.width-400*sc)/2)/sc,y:(e.clientY-r.top-(r.height-520*sc)/2)/sc}}
  const btn=p=>p.x>30&&p.x<370&&p.y>415&&p.y<480;
  function comp(p){if(Math.hypot(p.x-C.x,p.y-(C.y+20))>60){fb(false,'Тисни на центр грудей (нижня половина грудини), не на живіт і не збоку.',1800);return}
-  const t=performance.now();st.taps.push(t);st.taps=st.taps.slice(-5);if(st.taps.length>=3){const d=(st.taps[st.taps.length-1]-st.taps[0])/(st.taps.length-1);st.rate=Math.round(60000/d)}st.n++;press=1;SND.click();if(st.n>=30){if(st.rate&&(st.rate<95||st.rate>130))fb(false,'30 компресій, але темп '+st.rate+'/хв. Потрібно 100–120 за хвилину.',2600);else fb(true,'30 компресій у правильному темпі!');st.n=0;st.rate=0;st.taps=[];next()}}
+  const t=performance.now();st.taps.push(t);if(st.n===0)st.first=t;if(st.taps.length>=3){const d=(st.taps[st.taps.length-1]-st.taps[0])/(st.taps.length-1);st.rate=Math.round(60000/d)}st.n++;press=1;SND.click();if(st.n>=30){st.rate=Math.round(29*60000/(t-st.first));if(!Number.isFinite(st.rate)||st.rate<100||st.rate>120)fb(false,'30 компресій, але темп '+st.rate+'/хв. Потрібно 100–120 за хвилину.',2600);else fb(true,'30 компресій у правильному темпі!');st.n=0;st.rate=0;st.taps=[];next()}}
  sv.onpointerdown=e=>{const p=pt(e);sv.setPointerCapture(e.pointerId);demo=null;
   if(st.step===1&&btn(p)){fb(true,'Безпечно — підходиш.');next()}
   else if(st.step===2){if(Math.abs(p.y-170)<50&&(p.x<140||p.x>260)){fb(true,'«Ви мене чуєте?» — реакції немає.');next()}else fb(false,'Тапни на плечі — струсни обережно.',1600)}
@@ -725,15 +731,16 @@ function g2CPR(L){const sv=$('#g2v');$('#g2').classList.add('on');const st={step
  sv.onpointermove=e=>{const p=pt(e);if(drag&&drag.pad){drag.x=p.x;drag.y=p.y}if(drag&&drag.tilt&&p.y-drag.y0>50){drag=null;fb(true,'Голову закинуто, підборіддя піднято — дихальні шляхи відкриті.');next()}};
  sv.onpointerup=e=>{const p=pt(e);if(drag&&drag.pad){const q=[[140,190],[270,280]][st.pads];if(Math.hypot(p.x-q[0],p.y-q[1])<45){st.pads++;SND.click();if(st.pads>=2){fb(true,'Електроди на місці. АЗД аналізує ритм…');next()}}else fb(false,'Електрод — у позначене місце: праворуч під ключицю, ліворуч збоку грудей.',2200)}drag=null};
  function next(){st.step++;ui();if(st.step>10)setTimeout(done,1800)}
- function done(){cancelAnimationFrame(raf);const s=st.err<=0?3:st.err<=2?2:1;PROG[L.id+'p']=Object.assign(PROG[L.id+'p']||{},{st:Math.max(starsOf(L.id+'p'),s)});saveProg();$('#g2s').textContent='РЕЗУЛЬТАТ';$('#g2i').textContent='СЛР продовжується до приїзду бригади ✓';$('#g2u').innerHTML='Помилок: '+st.err+' · '+starHtml(s);const b=$('#g2h');b.textContent='Далі: Виріши ▶';b.onclick=()=>{g2Close();decideGen(L)};$('#g2x').textContent='До курсу'}
+ function done(){cancelAnimationFrame(raf);if(run!==session.id)return;cue('ХВ-'+(1+LESSONS.indexOf(L)%3));const s=st.err<=0?3:st.err<=2?2:1;PROG[L.id+'p']=Object.assign(PROG[L.id+'p']||{},{st:Math.max(starsOf(L.id+'p'),s)});saveProg();$('#g2s').textContent='РЕЗУЛЬТАТ';$('#g2i').textContent='СЛР продовжується до приїзду бригади ✓';$('#g2u').innerHTML='Помилок: '+st.err+' · '+starHtml(s);const b=$('#g2h');if(drill){try{localStorage.setItem('vmp_drill_'+drill,String(Math.max(s,Number(localStorage.getItem('vmp_drill_'+drill))||0)))}catch(e){}}
+  b.textContent=drill?'До вправ →':'Далі: Виріши ▶';b.onclick=()=>{g2Close();drill?backToLab():decideGen(L)};$('#g2x').textContent=drill?'Повторити':'До курсу';if(drill)$('#g2x').onclick=()=>location.reload()}
  let lt=performance.now();function loop(t){raf=requestAnimationFrame(loop);const dt=Math.min(.05,(t-lt)/1000);lt=t;press=Math.max(0,press-dt*8);
   if((st.step===6||st.step===10)&&!muted){beat+=dt;if(beat>.545){beat=0;tone(880,.03,'sine',.05)}}
   if(st.step===5&&st.t10&&(performance.now()-st.t10)>12000&&!st.warn10){st.warn10=1;fb(false,'Минуло понад 10 секунд! Сумнів = дихання немає. Обирай.',2600)}draw()}
  $('#g2h').textContent='Показати як';$('#g2h').onclick=()=>{const P={1:[[200,447],[200,447]],2:[[110,170],[110,170]],3:[[200,447],[200,447]],4:[[200,60],[200,130]],5:[[200,447],[310,325]],6:[[200,270],[200,270]],7:[[200,110],[200,110]],8:[[330,440],[140,190]],9:[[200,440],[200,440]],10:[[200,270],[200,270]]}[st.step];if(!P)return;let i=0;const go=()=>{if(i>=28){demo=null;return}const f=(i%14)/14;demo={x:P[0][0]+(P[1][0]-P[0][0])*f,y:P[0][1]+(P[1][1]-P[0][1])*f+20};i++;setTimeout(go,40)};go()};
- $('#g2x').textContent='✕ Вийти';$('#g2x').onclick=()=>{g2Close();showMenu()};ui();raf=requestAnimationFrame(loop);g2Close._raf=()=>cancelAnimationFrame(raf)}
+ $('#g2x').textContent='✕ Вийти';$('#g2x').onclick=()=>{g2Close();drill?backToLab():showMenu()};ui();raf=requestAnimationFrame(loop);g2Close._raf=()=>cancelAnimationFrame(raf)}
 
 /* ===================== ЛЮДИНА, ЩО ВДАВИЛАСЬ (вигляд збоку) ===================== */
-function chokeSvg(o={}){const lean=o.lean||0,sk='#d4a07c',face=o.blue?'#b9a4b8':sk;let g=`<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="300" fill="#0e130c"/><g transform="rotate(${-lean} 210 290)">`;
+function chokeSvg(o={}){const lean=o.lean||0,sk='#d4a07c',face=o.blue?'#b9a4b8':sk;let g=`<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="300" fill="#0a1924"/><g transform="rotate(${-lean} 210 290)">`;
  g+=`<rect x="170" y="110" width="80" height="150" rx="30" fill="#5a7da8"/><circle cx="200" cy="80" r="32" fill="${face}"/><rect x="185" y="100" width="22" height="18" fill="${face}"/>`;
  if(o.throat)g+=`<path d="M200 120 Q175 125 182 100" stroke="${sk}" stroke-width="14" fill="none" stroke-linecap="round"/>`;
  if(o.mark==='back')g+=`<circle cx="238" cy="150" r="16" fill="none" stroke="#f0c445" stroke-width="3" stroke-dasharray="5 4"/><text x="268" y="146" font-size="12" fill="#f0c445">між лопатками</text>`;
@@ -742,16 +749,16 @@ function chokeSvg(o={}){const lean=o.lean||0,sk='#d4a07c',face=o.blue?'#b9a4b8':
  if(o.cough)g+=`<text x="120" y="70" font-size="18" fill="#f0e6c0">кхе! кхе!</text>`;if(o.silent)g+=`<text x="105" y="70" font-size="16" fill="#e5533f">… (ні звуку)</text>`;
  if(o.label)g+=`<text x="200" y="292" fill="#f0e6c0" font-size="15" text-anchor="middle">${o.label}</text>`;return g+'</svg>'}
 /* ===================== 2D-МІНІГРА: СТОРОННЄ ТІЛО ===================== */
-function g2Choke(L){const sv=$('#g2v');$('#g2').classList.add('on');const PV={x:213,y:365};
+function g2Choke(L){const session=beginField(L),sv=$('#g2v');$('#g2').classList.add('on');const PV={x:213,y:365};
  const st={step:1,err:0,lean:0,tl:0,blows:0,thr:0,fist:null,obj:null,silent:false,cough:true,ok:false};
  const S={1:['Оціни','Чоловік за столом схопився за горло, але голосно кашляє. Що робиш?'],2:['Кашель зник','Він не може ні говорити, ні дихати, кашель беззвучний. Що робиш?'],3:['Нахили вперед','Підтримуй груди однією рукою. Потягни голову пальцем вниз — нахили людину вперед.'],4:['До 5 ударів по спині','Тапай основою долоні МІЖ ЛОПАТКАМИ. Після кожного удару — дивись, чи вийшло.'],5:['Постав кулак','Не вийшло. Перетягни кулак у точку між пупком і грудиною.'],6:['До 5 поштовхів у живіт','Свайп по кулаку вгору: різкий поштовх усередину і вгору.'],7:['Знову удари по спині','Чергуй: до 5 ударів по спині ↔ до 5 поштовхів. Тапай між лопатками.'],8:['Вийшло! Що далі?','Він кашляє і дихає.']};
  const ui=()=>{const t=S[st.step];$('#g2s').textContent='КРОК '+Math.min(st.step,8)+' З 8';$('#g2i').textContent=t?t[0]:'Готово!';$('#g2u').textContent=t?t[1]:''};
- const fb=(ok,t,ms=2800)=>{const f=$('#g2f');f.className='fb on '+(ok?'ok':'no');f.textContent=t;clearTimeout(f._t);f._t=setTimeout(()=>f.classList.remove('on'),ms);if(ok)SND.ok();else{SND.bad();st.err++}};
+ const fb=(ok,t,ms=2800)=>{if(!ok)session.miss();const f=$('#g2f');f.className='fb on '+(ok?'ok':'no');f.textContent=t;clearTimeout(f._t);f._t=setTimeout(()=>f.classList.remove('on'),ms);if(ok)SND.ok();else{SND.bad();st.err++}};
  const el=(tag,a,par=sv)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);par.appendChild(e);return e};let raf=0,drag=null,demo=null,shake=0;
  const rot=(x,y)=>{const a=-st.lean*Math.PI/180,dx=x-PV.x,dy=y-PV.y;return{x:PV.x+dx*Math.cos(a)-dy*Math.sin(a),y:PV.y+dx*Math.sin(a)+dy*Math.cos(a)}};
  const BACK=()=>rot(262,210),ABD=()=>rot(168,300),HEAD=()=>rot(205,110),MOUTH=()=>rot(172,118);
  const CH={1:[['Підбадьорюю: «Кашляйте!»',1],['Б\'ю по спині щосили',0]],2:[['«Я допоможу!» — і одразу дію',1],['Чекаю, може відкашляється',0]],8:[['Оглядаю, викликаю 103, виконую вказівки диспетчера',1],['Все добре — хай доїдає',0]]};
- function draw(){sv.innerHTML='';el('rect',{x:0,y:0,width:400,height:520,fill:'#10150d'});el('rect',{x:20,y:330,width:110,height:12,rx:4,fill:'#5b4632'});
+ function draw(){sv.innerHTML='';el('rect',{x:0,y:0,width:400,height:520,fill:'#0a1924'});el('rect',{x:20,y:330,width:110,height:12,rx:4,fill:'#5b4632'});
   const sx=shake?Math.sin(performance.now()/20)*shake*4:0;el('rect',{x:175,y:340,width:75,height:150,rx:20,fill:'#2d3b52'});el('rect',{x:168,y:480,width:40,height:16,rx:6,fill:'#222'});el('rect',{x:214,y:480,width:40,height:16,rx:6,fill:'#222'});
   const g=el('g',{transform:`translate(${sx} 0) rotate(${-st.lean} ${PV.x} ${PV.y})`});
   el('rect',{x:165,y:160,width:100,height:215,rx:36,fill:'#5a7da8'},g);
@@ -766,7 +773,7 @@ function g2Choke(L){const sv=$('#g2v');$('#g2').classList.add('on');const PV={x:
   if(st.obj){el('circle',{cx:st.obj.x,cy:st.obj.y,r:8,fill:'#c8a060'})}
   if(st.ok&&st.step>=8){const m=MOUTH();el('text',{x:16,y:60,fill:'#5fbf5f','font-size':18}).textContent='*кашляє, дихає*'}
   const cnt=st.step===4||st.step===7?['удари: ',st.blows]:st.step===6?['поштовхи: ',st.thr]:null;if(cnt)el('text',{x:330,y:60,fill:'#f0c445','font-size':26,'font-weight':800,'text-anchor':'middle'}).textContent=cnt[0]+cnt[1]+'/5';
-  const ch=CH[st.step];if(ch&&!(st.step===1&&st.silent))ch.forEach((c,i)=>{el('rect',{x:16,y:388+i*56,width:368,height:48,rx:12,fill:'#1a2016',stroke:'#f0c445'});el('text',{x:200,y:418+i*56,fill:'#fff','font-size':14,'text-anchor':'middle'}).textContent=c[0]});
+  const ch=CH[st.step];if(ch&&!(st.step===1&&st.silent))ch.forEach((c,i)=>{el('rect',{x:16,y:388+i*56,width:368,height:48,rx:12,fill:'#1b3647',stroke:'#f0c445'});el('text',{x:200,y:418+i*56,fill:'#fff','font-size':14,'text-anchor':'middle'}).textContent=c[0]});
   if(demo)sv.insertAdjacentHTML('beforeend',tapG(demo.x,demo.y-20))}
  function pt(e){const r=sv.getBoundingClientRect();const sc=Math.min(r.width/400,r.height/520);return{x:(e.clientX-r.left-(r.width-400*sc)/2)/sc,y:(e.clientY-r.top-(r.height-520*sc)/2)/sc}}
  const choice=p=>{if(p.x<16||p.x>384)return -1;for(let i=0;i<2;i++)if(p.y>388+i*56&&p.y<436+i*56)return i;return -1};
@@ -789,11 +796,12 @@ function g2Choke(L){const sv=$('#g2v');$('#g2').classList.add('on');const PV={x:
   else if(drag.thr&&drag.y0-p.y>35){drag=null;st.thr++;SND.drop();shake=1;if(st.thr>=5){fb(false,'5 поштовхів — ще не вийшло. Чергуй: знову удари по спині.',2600);st.err--;st.thr=0;setTimeout(()=>{st.tl=30;next()},600)}}};
  sv.onpointerup=e=>{const p=pt(e);if(drag&&drag.fist){const a=ABD();const d=Math.hypot(p.x-a.x,p.y-a.y);if(d<30){st.fist={x:a.x,y:a.y};fb(true,'Кулак між пупком і грудиною. Друга рука — поверх кулака.');next()}else fb(false,p.y<a.y-30?'Зависоко — на грудині чи ребрах можна зламати. Нижче, над пупком.':p.y>a.y+30?'Занизько. Точка — між пупком і нижнім краєм грудини.':'Став кулак на живіт спереду, між пупком і грудиною.',2400)}drag=null};
  function next(){st.step++;ui();if(st.step>8)setTimeout(done,2600)}
- function done(){cancelAnimationFrame(raf);const s=st.err<=0?3:st.err<=2?2:1;PROG[L.id+'p']=Object.assign(PROG[L.id+'p']||{},{st:Math.max(starsOf(L.id+'p'),s)});saveProg();$('#g2s').textContent='РЕЗУЛЬТАТ';$('#g2i').textContent='Дихальні шляхи вільні ✓';$('#g2u').innerHTML='Помилок: '+st.err+' · '+starHtml(s);const b=$('#g2h');b.textContent='Далі: Виріши ▶';b.onclick=()=>{g2Close();decideGen(L)};$('#g2x').textContent='До курсу'}
+ function done(){cancelAnimationFrame(raf);if(run!==session.id)return;cue('ХВ-'+(1+LESSONS.indexOf(L)%3));const s=st.err<=0?3:st.err<=2?2:1;PROG[L.id+'p']=Object.assign(PROG[L.id+'p']||{},{st:Math.max(starsOf(L.id+'p'),s)});saveProg();$('#g2s').textContent='РЕЗУЛЬТАТ';$('#g2i').textContent='Дихальні шляхи вільні ✓';$('#g2u').innerHTML='Помилок: '+st.err+' · '+starHtml(s);const b=$('#g2h');if(drill){try{localStorage.setItem('vmp_drill_'+drill,String(Math.max(s,Number(localStorage.getItem('vmp_drill_'+drill))||0)))}catch(e){}}
+  b.textContent=drill?'До вправ →':'Далі: Виріши ▶';b.onclick=()=>{g2Close();drill?backToLab():decideGen(L)};$('#g2x').textContent=drill?'Повторити':'До курсу';if(drill)$('#g2x').onclick=()=>location.reload()}
  let lt=performance.now();function loop(t){raf=requestAnimationFrame(loop);const dt=Math.min(.05,(t-lt)/1000);lt=t;shake=Math.max(0,shake-dt*5);if(st.tl!=null&&!(drag&&drag.lean)&&st.step!==3){st.lean+=(st.tl-st.lean)*Math.min(1,dt*5)}
   if(st.obj){st.obj.x+=st.obj.vx*dt;st.obj.y+=st.obj.vy*dt;st.obj.vy+=500*dt;if(st.obj.y>520)st.obj=null}draw()}
  $('#g2h').textContent='Показати як';$('#g2h').onclick=()=>{let P;const b=BACK(),a=ABD(),h=HEAD();if(CH[st.step]){P=[[200,412],[200,412]]}else P={3:[[h.x,h.y],[h.x,h.y+100]],4:[[b.x,b.y],[b.x,b.y]],5:[[330,440],[a.x,a.y]],6:st.fist?[[st.fist.x,st.fist.y],[st.fist.x,st.fist.y-50]]:null,7:[[b.x,b.y],[b.x,b.y]]}[st.step];if(!P)return;let i=0;const go=()=>{if(i>=28){demo=null;return}const f=(i%14)/14;demo={x:P[0][0]+(P[1][0]-P[0][0])*f,y:P[0][1]+(P[1][1]-P[0][1])*f+20};i++;setTimeout(go,40)};go()};
- $('#g2x').textContent='✕ Вийти';$('#g2x').onclick=()=>{g2Close();showMenu()};st.tl=null;ui();raf=requestAnimationFrame(loop);g2Close._raf=()=>cancelAnimationFrame(raf)}
+ $('#g2x').textContent='✕ Вийти';$('#g2x').onclick=()=>{g2Close();drill?backToLab():showMenu()};st.tl=null;ui();raf=requestAnimationFrame(loop);g2Close._raf=()=>cancelAnimationFrame(raf)}
 
 /* ===================== ПОЗИ ЛЕЖАЧОГО (вигляд згори) ===================== */
 const POSE0={nE:[170,285],nH:[225,292],fE:[170,175],fH:[225,168],nK:[295,262],nF:[362,262],fK:[295,198],fF:[362,198],head:0};
@@ -811,26 +819,26 @@ function poseStr(P,o={}){const sk='#d4a07c',cl='#5a7da8',pt='#2d3b52';let g='';c
  g+=ln([112,195],P.fE,cl,18)+ln(P.fE,P.fH,sk,14)+`<circle cx="${P.fH[0]}" cy="${P.fH[1]}" r="10" fill="${sk}"/>`;
  g+=`<circle cx="${62-P.head*6}" cy="230" r="36" fill="${sk}"/>`;if(o.glasses)g+=`<rect x="38" y="214" width="16" height="32" rx="5" fill="none" stroke="#222" stroke-width="4"/>`;return g}
 function sideSvg(o={}){const P=Object.assign({},POSE0);if(o.st>=1){P.nE=POSE_T.nE;P.nH=POSE_T.nH}if(o.st>=2){P.fE=POSE_T.fE;P.fH=POSE_T.fH}if(o.st>=3){P.fK=POSE_T.fK;P.fF=POSE_T.fF}
- let g=`<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="400" fill="#0e130c"/><g transform="translate(0 -30)">`+poseStr(P,{rolled:o.st>=4,tilt:o.st>=4,glasses:o.glasses})+'</g>';
+ let g=`<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="400" fill="#0a1924"/><g transform="translate(0 -30)">`+poseStr(P,{rolled:o.st>=4,tilt:o.st>=4,glasses:o.glasses})+'</g>';
  if(o.arrow)g+=`<text x="${o.arrow[0]}" y="${o.arrow[1]}" font-size="34" fill="#f0c445" text-anchor="middle">${o.arrow[2]}</text>`;
  if(o.label)g+=`<text x="200" y="385" fill="#f0e6c0" font-size="15" text-anchor="middle">${o.label}</text>`;return g+'</svg>'}
 /* ===================== 2D-МІНІГРА: СТАБІЛЬНЕ БОКОВЕ ПОЛОЖЕННЯ ===================== */
-function g2Side(L){const sv=$('#g2v');$('#g2').classList.add('on');
+function g2Side(L){const session=beginField(L),sv=$('#g2v');$('#g2').classList.add('on');
  const st={step:1,err:0,P:JSON.parse(JSON.stringify(POSE0)),glasses:true,t10:null,rolled:false,roll:0,tilt:false,breath:0};
  const S={1:['Реакція','Студентка лежить у коридорі. Безпечно. Тапни на плечі — струсни й гукни.'],2:['Дихання ≤ 10 с','Тапни «Бачу-чую-відчуваю» і за 10 с обери, що бачиш.'],3:['Зніми окуляри','Окуляри, предмети з кишень з твого боку — прибери. Тапни на окуляри.'],4:['Ближня рука','Перетягни ближню до тебе кисть у позначене місце: рука під прямим кутом, долонею вгору.'],5:['Дальня рука','Перетягни дальню кисть через груди — тильним боком до її щоки з твого боку.'],6:['Дальня нога','Перетягни дальню стопу: зігни ногу в коліні, стопа на підлозі.'],7:['Поверни до себе','Потягни за зігнуте коліно до себе (вниз) — людина перекочується на бік.'],8:['Відкрий дихальні шляхи','Свайп по голові вліво — закинь голову, щоб рот дивився трохи вниз.'],9:['Що далі?','Вона лежить на боці й дихає.']};
  const ui=()=>{const t=S[st.step];$('#g2s').textContent='КРОК '+Math.min(st.step,9)+' З 9';$('#g2i').textContent=t?t[0]:'Готово!';$('#g2u').textContent=t?t[1]:''};
- const fb=(ok,t,ms=2800)=>{const f=$('#g2f');f.className='fb on '+(ok?'ok':'no');f.textContent=t;clearTimeout(f._t);f._t=setTimeout(()=>f.classList.remove('on'),ms);if(ok)SND.ok();else{SND.bad();st.err++}};
+ const fb=(ok,t,ms=2800)=>{if(!ok)session.miss();const f=$('#g2f');f.className='fb on '+(ok?'ok':'no');f.textContent=t;clearTimeout(f._t);f._t=setTimeout(()=>f.classList.remove('on'),ms);if(ok)SND.ok();else{SND.bad();st.err++}};
  let raf=0,drag=null,demo=null;const OY=-10;
  const T={4:['nH','nE',POSE_T.nH,POSE_T.nE],5:['fH','fE',POSE_T.fH,POSE_T.fE],6:['fF','fK',POSE_T.fF,POSE_T.fK]};
  const CH={2:[['Дихає нормально','ok'],['Не дихає / дихає ненормально','no']],9:[['Викликаю 103, перевіряю дихання кожні 3–5 хв','ok'],['Йду по воду, поки вона полежить','no']]};
- function draw(){let g=`<rect x="0" y="0" width="400" height="520" fill="#10150d"/><rect x="0" y="380" width="400" height="140" fill="#141a11"/><text x="200" y="372" fill="#6f7a66" font-size="12" text-anchor="middle">▼ ти стоїш на колінах тут ▼</text><g transform="translate(0 ${OY})">`;
+ function draw(){let g=`<rect x="0" y="0" width="400" height="520" fill="#0a1924"/><rect x="0" y="380" width="400" height="140" fill="#141a11"/><text x="200" y="372" fill="#6f7a66" font-size="12" text-anchor="middle">▼ ти стоїш на колінах тут ▼</text><g transform="translate(0 ${OY})">`;
   g+=poseStr(st.P,{rolled:st.rolled,tilt:st.tilt,glasses:st.glasses});
   if(!st.rolled){const br=Math.sin(performance.now()/900)*3;g+=`<rect x="140" y="${200+br/2}" width="60" height="${60-br}" rx="20" fill="#6a8db8" opacity=".5"/>`}
   if(T[st.step]){const t=T[st.step][2];g+=`<circle cx="${t[0]}" cy="${t[1]}" r="20" fill="none" stroke="#f0c445" stroke-width="3" stroke-dasharray="6 5"/>`}
   if(st.step===7){const k=st.P.fK;g+=`<circle cx="${k[0]}" cy="${k[1]}" r="22" fill="none" stroke="#f0c445" stroke-width="3" stroke-dasharray="6 5"/><text x="${k[0]+30}" y="${k[1]+60}" font-size="30" fill="#f0c445">↓</text>`}
   g+='</g>';
   if(st.step===2){g+=`<rect x="16" y="400" width="368" height="44" rx="12" fill="#f0c445"/><text x="200" y="428" fill="#1a1608" font-size="16" font-weight="800" text-anchor="middle">${st.t10?Math.max(0,10-(performance.now()-st.t10)/1000).toFixed(0)+' с — груди піднімаються рівно':'Бачу-чую-відчуваю'}</text>`}
-  const ch=CH[st.step];if(ch&&(st.step!==2||st.t10))ch.forEach((c,i)=>{g+=`<rect x="16" y="${st.step===2?452:400+i*56}" width="${st.step===2?180:368}" height="48" rx="12" fill="#1a2016" stroke="#f0c445" transform="translate(${st.step===2?i*188:0} ${st.step===2?0:0})"/><text x="${st.step===2?106+i*188:200}" y="${st.step===2?481:430+i*56}" fill="#fff" font-size="${st.step===2?12:14}" text-anchor="middle">${c[0]}</text>`});
+  const ch=CH[st.step];if(ch&&(st.step!==2||st.t10))ch.forEach((c,i)=>{g+=`<rect x="16" y="${st.step===2?452:400+i*56}" width="${st.step===2?180:368}" height="48" rx="12" fill="#1b3647" stroke="#f0c445" transform="translate(${st.step===2?i*188:0} ${st.step===2?0:0})"/><text x="${st.step===2?106+i*188:200}" y="${st.step===2?481:430+i*56}" fill="#fff" font-size="${st.step===2?12:14}" text-anchor="middle">${c[0]}</text>`});
   if(demo)g+=`${tapG(demo.x,demo.y-20)}`;sv.innerHTML=g}
  function pt(e){const r=sv.getBoundingClientRect();const sc=Math.min(r.width/400,r.height/520);return{x:(e.clientX-r.left-(r.width-400*sc)/2)/sc,y:(e.clientY-r.top-(r.height-520*sc)/2)/sc-OY}}
  const near=(p,q,r)=>Math.hypot(p.x-q[0],p.y-q[1])<r;
@@ -849,10 +857,11 @@ function g2Side(L){const sv=$('#g2v');$('#g2').classList.add('on');
  sv.onpointerup=e=>{const p=pt(e);if(drag&&drag.k){const t=T[st.step];if(near(p,t[2],32)){st.P[drag.k]=t[2].slice();st.P[drag.e]=t[3].slice();SND.click();fb(true,{4:'Ближня рука під прямим кутом, долоня вгору.',5:'Кисть дальньої руки — тильним боком до щоки. Притримуй її.',6:'Дальня нога зігнута, стопа на підлозі.'}[st.step]);next()}else{st.P[drag.k]=drag.a;st.P[drag.e]=drag.ae;fb(false,'Не туди — поклади в позначене коло.',1500)}}
   if(drag&&drag.roll&&!st.rolled)st.roll=0;drag=null};
  function next(){st.step++;ui();if(st.step>9)setTimeout(done,2600)}
- function done(){cancelAnimationFrame(raf);const s=st.err<=0?3:st.err<=2?2:1;PROG[L.id+'p']=Object.assign(PROG[L.id+'p']||{},{st:Math.max(starsOf(L.id+'p'),s)});saveProg();$('#g2s').textContent='РЕЗУЛЬТАТ';$('#g2i').textContent='Стабільне бокове положення ✓';$('#g2u').innerHTML='Помилок: '+st.err+' · '+starHtml(s);const b=$('#g2h');b.textContent='Далі: Виріши ▶';b.onclick=()=>{g2Close();decideGen(L)};$('#g2x').textContent='До курсу'}
+ function done(){cancelAnimationFrame(raf);if(run!==session.id)return;cue('ХВ-'+(1+LESSONS.indexOf(L)%3));const s=st.err<=0?3:st.err<=2?2:1;PROG[L.id+'p']=Object.assign(PROG[L.id+'p']||{},{st:Math.max(starsOf(L.id+'p'),s)});saveProg();$('#g2s').textContent='РЕЗУЛЬТАТ';$('#g2i').textContent='Стабільне бокове положення ✓';$('#g2u').innerHTML='Помилок: '+st.err+' · '+starHtml(s);const b=$('#g2h');if(drill){try{localStorage.setItem('vmp_drill_'+drill,String(Math.max(s,Number(localStorage.getItem('vmp_drill_'+drill))||0)))}catch(e){}}
+  b.textContent=drill?'До вправ →':'Далі: Виріши ▶';b.onclick=()=>{g2Close();drill?backToLab():decideGen(L)};$('#g2x').textContent=drill?'Повторити':'До курсу';if(drill)$('#g2x').onclick=()=>location.reload()}
  function loop(){raf=requestAnimationFrame(loop);if(st.step===2&&st.t10&&(performance.now()-st.t10)>12000&&!st.w10){st.w10=1;fb(false,'Понад 10 секунд! Вирішуй.',2000)}draw()}
  $('#g2h').textContent='Показати як';$('#g2h').onclick=()=>{let P;if(st.step===1)P=[[112,265+OY],[112,265+OY]];else if(st.step===2)P=st.t10?[[106,476],[106,476]]:[[200,422],[200,422]];else if(st.step===3)P=[[46,230+OY],[46,230+OY]];else if(T[st.step]){const a=st.P[T[st.step][0]],b=T[st.step][2];P=[[a[0],a[1]+OY],[b[0],b[1]+OY]]}else if(st.step===7){const k=st.P.fK;P=[[k[0],k[1]+OY],[k[0],k[1]+OY+100]]}else if(st.step===8)P=[[70,258+OY],[20,258+OY]];else P=[[200,424],[200,424]];let i=0;const go=()=>{if(i>=28){demo=null;return}const f=(i%14)/14;demo={x:P[0][0]+(P[1][0]-P[0][0])*f,y:P[0][1]+(P[1][1]-P[0][1])*f+20};i++;setTimeout(go,40)};go()};
- $('#g2x').textContent='✕ Вийти';$('#g2x').onclick=()=>{g2Close();showMenu()};ui();raf=requestAnimationFrame(loop);g2Close._raf=()=>cancelAnimationFrame(raf)}
+ $('#g2x').textContent='✕ Вийти';$('#g2x').onclick=()=>{g2Close();drill?backToLab():showMenu()};ui();raf=requestAnimationFrame(loop);g2Close._raf=()=>cancelAnimationFrame(raf)}
 
 /* ===================== ПОСТРАЖДАЛИЙ ЛЕЖИТЬ (вигляд збоку) ===================== */
 function lyStr(o={}){const sk=o.pale?'#e3cfc2':'#d4a07c';const lift=o.legs?1:0;let g=`<rect x="0" y="362" width="400" height="160" fill="#2b2a22"/>`;if(o.snow)g+=`<rect x="0" y="358" width="400" height="8" fill="#e8eef2"/>`;
@@ -866,21 +875,21 @@ function lyStr(o={}){const sk=o.pale?'#e3cfc2':'#d4a07c';const lift=o.legs?1:0;l
  if(o.chin)g+=`<line x1="20" y1="${gy-54}" x2="395" y2="${gy-54}" stroke="#f0c445" stroke-width="2" stroke-dasharray="6 6"/><text x="22" y="${gy-60}" font-size="11" fill="#f0c445">рівень підборіддя</text>`;
  if(o.blanket)g+=`<path d="M92 ${gy-50} L240 ${gy-52} L378 ${fy-20} L382 ${fy+16} L240 ${gy+2} L92 ${gy+2} Z" fill="#d9b44a" opacity=".92"/><path d="M120 ${gy-48} L130 ${gy} M180 ${gy-50} L190 ${gy} M260 ${gy-44} L270 ${gy}" stroke="#b8952f" stroke-width="2"/>`;
  return g}
-function lySvg(o={}){let g=`<svg viewBox="0 60 400 340" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="60" width="400" height="340" fill="#0e130c"/>`+lyStr(o);if(o.label)g+=`<text x="200" y="${o.mat?120:120}" fill="#f0e6c0" font-size="15" text-anchor="middle">${o.label}</text>`;return g+'</svg>'}
+function lySvg(o={}){let g=`<svg viewBox="0 60 400 340" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="60" width="400" height="340" fill="#0a1924"/>`+lyStr(o);if(o.label)g+=`<text x="200" y="${o.mat?120:120}" fill="#f0e6c0" font-size="15" text-anchor="middle">${o.label}</text>`;return g+'</svg>'}
 /* ===================== 2D-МІНІГРА: ШОК ===================== */
-function g2Shock(L){const sv=$('#g2v');$('#g2').classList.add('on');
+function g2Shock(L){const session=beginField(L),sv=$('#g2v');$('#g2').classList.add('on');
  const st={step:1,err:0,sel:new Set(),mat:false,legs:false,blanket:false,pillow:false,checked:false};
  const SIG=[['Бліда, холодна, липка шкіра',1],['Рум\'яні теплі щоки',0],['Часте дихання',1],['Спокійний, жартує',0],['Неспокій, спрага',1],['Сухий теплий лоб',0]];
  const S={1:['Ознаки шоку','Поранений лежить на снігу, турнікет на стегні. Обери 3 ознаки шоку, які бачиш.'],2:['Виклик','Що робиш далі?'],3:['Причина','Тапни на рану: перевір, чи зупинена кровотеча.'],4:['Ізолюй від землі','Земля холодна. Перетягни карімат під пораненого.'],5:['Протишокове положення','Перетягни рюкзак під ноги — стопи на рівні підборіддя.'],6:['Голова','Що під голову?'],7:['Термоковдра','Перетягни термоковдру на пораненого — обличчя відкрите.'],8:['Що далі?','Бригада їде 15 хвилин.']};
  const CH={2:[['Доручаю конкретній людині 103, заспокоюю',1],['Даю йому води, бо просить',0]],6:[['Згорнуту шапку — якщо це не погіршує дихання',1],['Саджу, щоб було легше',0]],8:[['Поруч, говорю, стежу; гірше — знову 103',1],['Йду зустрічати бригаду',0]]};
  const ui=()=>{const t=S[st.step];$('#g2s').textContent='КРОК '+Math.min(st.step,8)+' З 8';$('#g2i').textContent=t?t[0]:'Готово!';$('#g2u').textContent=t?t[1]:''};
- const fb=(ok,t,ms=2800)=>{const f=$('#g2f');f.className='fb on '+(ok?'ok':'no');f.textContent=t;clearTimeout(f._t);f._t=setTimeout(()=>f.classList.remove('on'),ms);if(ok)SND.ok();else{SND.bad();st.err++}};
+ const fb=(ok,t,ms=2800)=>{if(!ok)session.miss();const f=$('#g2f');f.className='fb on '+(ok?'ok':'no');f.textContent=t;clearTimeout(f._t);f._t=setTimeout(()=>f.classList.remove('on'),ms);if(ok)SND.ok();else{SND.bad();st.err++}};
  let raf=0,drag=null,demo=null;const ITEMS={4:['mat',[70,450],'карімат','#3f7a4a',[190,340]],5:['legs',[200,450],'рюкзак','#6b5a3a',[350,330]],7:['blanket',[330,450],'термоковдра','#d9b44a',[200,320]]};
- function draw(){let g='<rect x="0" y="0" width="400" height="520" fill="#10150d"/><g transform="translate(0 0)">'+lyStr({pale:true,snow:true,mat:st.mat,legs:st.legs,blanket:st.blanket,tq:true,pillow:st.pillow,chin:st.step===5})+'</g>';
+ function draw(){let g='<rect x="0" y="0" width="400" height="520" fill="#0a1924"/><g transform="translate(0 0)">'+lyStr({pale:true,snow:true,mat:st.mat,legs:st.legs,blanket:st.blanket,tq:true,pillow:st.pillow,chin:st.step===5})+'</g>';
   const br=Math.sin(performance.now()/220)*3;if(!st.blanket)g+=`<text x="150" y="${290+br}" font-size="13" fill="#9cd0ff">дихає часто</text>`;
   if(st.step===3&&!st.checked)g+=`<circle cx="268" cy="330" r="24" fill="none" stroke="#f0c445" stroke-width="3" stroke-dasharray="6 5"/>`;
-  if(st.step===1)SIG.forEach((c,i)=>{const x=12+(i%2)*190,y=388+Math.floor(i/2)*42,on=st.sel.has(i);g+=`<rect x="${x}" y="${y}" width="186" height="36" rx="10" fill="${on?'#3a4a1e':'#1a2016'}" stroke="${on?'#f0c445':'#4a5440'}"/><text x="${x+93}" y="${y+23}" fill="#fff" font-size="12" text-anchor="middle">${on?'✓ ':''}${c[0]}</text>`});
-  const ch=CH[st.step];if(ch)ch.forEach((c,i)=>{g+=`<rect x="12" y="${396+i*60}" width="376" height="52" rx="12" fill="#1a2016" stroke="#f0c445"/><text x="200" y="${427+i*60}" fill="#fff" font-size="12.5" text-anchor="middle">${c[0]}</text>`});
+  if(st.step===1)SIG.forEach((c,i)=>{const x=12+(i%2)*190,y=388+Math.floor(i/2)*42,on=st.sel.has(i);g+=`<rect x="${x}" y="${y}" width="186" height="36" rx="10" fill="${on?'#3a4a1e':'#1b3647'}" stroke="${on?'#f0c445':'#4a5440'}"/><text x="${x+93}" y="${y+23}" fill="#fff" font-size="12" text-anchor="middle">${on?'✓ ':''}${c[0]}</text>`});
+  const ch=CH[st.step];if(ch)ch.forEach((c,i)=>{g+=`<rect x="12" y="${396+i*60}" width="376" height="52" rx="12" fill="#1b3647" stroke="#f0c445"/><text x="200" y="${427+i*60}" fill="#fff" font-size="12.5" text-anchor="middle">${c[0]}</text>`});
   const it=ITEMS[st.step];if(it){const p=drag&&drag.it?drag:{x:it[1][0],y:it[1][1]};g+=`<circle cx="${it[4][0]}" cy="${it[4][1]}" r="26" fill="none" stroke="#f0c445" stroke-width="3" stroke-dasharray="6 5"/><rect x="${p.x-46}" y="${p.y-18}" width="92" height="36" rx="10" fill="${it[3]}"/><text x="${p.x}" y="${p.y+5}" font-size="13" fill="#fff" text-anchor="middle">${it[2]}</text>`}
   if(demo)g+=`${tapG(demo.x,demo.y-20)}`;sv.innerHTML=g}
  function pt(e){const r=sv.getBoundingClientRect();const sc=Math.min(r.width/400,r.height/520);return{x:(e.clientX-r.left-(r.width-400*sc)/2)/sc,y:(e.clientY-r.top-(r.height-520*sc)/2)/sc}}
@@ -892,10 +901,11 @@ function g2Shock(L){const sv=$('#g2v');$('#g2').classList.add('on');
  sv.onpointermove=e=>{const p=pt(e);if(drag){drag.x=p.x;drag.y=p.y}};
  sv.onpointerup=e=>{const p=pt(e);if(drag){const it=ITEMS[st.step];if(Math.hypot(p.x-it[4][0],p.y-it[4][1])<60){st[it[0]]=true;SND.drop();fb(true,{4:'Від холодної землі йде найбільше тепла. Тепер він ізольований.',5:'Стопи на рівні підборіддя — кров іде до серця й мозку.',7:'Термоковдра зберігає тепло. Обличчя відкрите, видно дихання.'}[st.step],3000);next()}else fb(false,'Поклади в позначене місце.',1400)}drag=null};
  function next(){st.step++;ui();if(st.step>8)setTimeout(done,2800)}
- function done(){cancelAnimationFrame(raf);const s=st.err<=0?3:st.err<=2?2:1;PROG[L.id+'p']=Object.assign(PROG[L.id+'p']||{},{st:Math.max(starsOf(L.id+'p'),s)});saveProg();$('#g2s').textContent='РЕЗУЛЬТАТ';$('#g2i').textContent='Протишокові заходи ✓';$('#g2u').innerHTML='Помилок: '+st.err+' · '+starHtml(s);const b=$('#g2h');b.textContent='Далі: Виріши ▶';b.onclick=()=>{g2Close();decideGen(L)};$('#g2x').textContent='До курсу'}
+ function done(){cancelAnimationFrame(raf);if(run!==session.id)return;cue('ХВ-'+(1+LESSONS.indexOf(L)%3));const s=st.err<=0?3:st.err<=2?2:1;PROG[L.id+'p']=Object.assign(PROG[L.id+'p']||{},{st:Math.max(starsOf(L.id+'p'),s)});saveProg();$('#g2s').textContent='РЕЗУЛЬТАТ';$('#g2i').textContent='Протишокові заходи ✓';$('#g2u').innerHTML='Помилок: '+st.err+' · '+starHtml(s);const b=$('#g2h');if(drill){try{localStorage.setItem('vmp_drill_'+drill,String(Math.max(s,Number(localStorage.getItem('vmp_drill_'+drill))||0)))}catch(e){}}
+  b.textContent=drill?'До вправ →':'Далі: Виріши ▶';b.onclick=()=>{g2Close();drill?backToLab():decideGen(L)};$('#g2x').textContent=drill?'Повторити':'До курсу';if(drill)$('#g2x').onclick=()=>location.reload()}
  function loop(){raf=requestAnimationFrame(loop);draw()}
  $('#g2h').textContent='Показати як';$('#g2h').onclick=()=>{let P;if(st.step===1){const i=[0,2,4].find(i=>!st.sel.has(i));P=[[12+(i%2)*190+93,388+Math.floor(i/2)*42+18]];P.push(P[0])}else if(CH[st.step])P=[[200,422],[200,422]];else if(st.step===3)P=[[268,330],[268,330]];else{const it=ITEMS[st.step];P=[it[1],it[4]]}let i=0;const go=()=>{if(i>=28){demo=null;return}const f=(i%14)/14;demo={x:P[0][0]+(P[1][0]-P[0][0])*f,y:P[0][1]+(P[1][1]-P[0][1])*f+20};i++;setTimeout(go,40)};go()};
- $('#g2x').textContent='✕ Вийти';$('#g2x').onclick=()=>{g2Close();showMenu()};ui();raf=requestAnimationFrame(loop);g2Close._raf=()=>cancelAnimationFrame(raf)}
+ $('#g2x').textContent='✕ Вийти';$('#g2x').onclick=()=>{g2Close();drill?backToLab():showMenu()};ui();raf=requestAnimationFrame(loop);g2Close._raf=()=>cancelAnimationFrame(raf)}
 
 /* ===================== БОЙОВА СЦЕНА ===================== */
 function zoneStr(o={}){const gy=330;let g=`<rect x="0" y="0" width="400" height="${gy}" fill="#151b12"/><rect x="0" y="${gy}" width="400" height="200" fill="#2a2620"/>`;
@@ -910,23 +920,23 @@ function zoneStr(o={}){const gy=330;let g=`<rect x="0" y="0" width="400" height=
  return g}
 function zoneSvg(o={}){let g=`<svg viewBox="0 140 400 270" xmlns="http://www.w3.org/2000/svg">`+zoneStr(o);if(o.label)g+=`<text x="200" y="165" fill="#f0e6c0" font-size="15" text-anchor="middle">${o.label}</text>`;return g+'</svg>'}
 /* ===================== 2D-МІНІГРА: ДОПОМОГА В БОЙОВИХ УМОВАХ ===================== */
-function g2Zone(L){const sv=$('#g2v');$('#g2').classList.add('on');
+function g2Zone(L){const session=beginField(L),sv=$('#g2v');$('#g2').classList.add('on');
  const st={step:1,err:0,fire:true,wx:300,tq:null,me:140,bleed:1,ord:[],timeW:false};
  const ORD=[['M','Масивна кровотеча: турнікет тримає? інші кровотечі?'],['A','Дихальні шляхи: чує? відкрити, дихання ≤ 10 с'],['R','Дихання: рани грудей → наліпка'],['C','Огляд з голови до ніг, пов\'язки на всі рани'],['H','Тепло: термоковдра; голова; 103']];
  const sh=[...ORD.keys()].sort((a,b)=>[3,0,4,1,2].indexOf(a)-[3,0,4,1,2].indexOf(b));
  const S={1:['Тебе обстрілюють','Побратим упав на відкритій ділянці, кров з ноги. Що робиш першим?'],2:['Пауза в обстрілі','Він слабне і сам не може. Обери маршрут до нього.'],3:['Турнікет під вогнем','Країв рани під одягом не видно. Тапни, куди накладаєш турнікет.'],4:['В укриття','Перетягни пораненого за укриття (тягни за плечі).'],5:['Зона непрямої загрози','Ви в укритті. Спершу — запиши час турнікета.'],6:['Порядок огляду','Тапай дії в правильному порядку (MARCH).'],7:['Знахідка','Під бронежилетом — рана грудей, кров піниться. Що робиш?'],8:['Знову стріляють поруч','Бій наближається до вашого укриття.']};
  const CH={1:[['Сам у укриття, відповідаю вогнем / кричу: «Повзи до мене! Турнікет!»',1],['Одразу біжу до нього через відкрите',0]],2:[['Вздовж стіни, за машиною, швидко',1],['Найкоротше — через відкриту площу',0]],7:[['Оклюзійна наліпка, після видиху; стежу за диханням',1],['Тампоную рану грудей бинтом',0]],8:[['Переходжу до дій зони прямої загрози: глибше в укриття, захищаю себе й пораненого',1],['Продовжую перев\'язку як є',0]]};
  const ui=()=>{const t=S[st.step];$('#g2s').textContent='КРОК '+Math.min(st.step,8)+' З 8';$('#g2i').textContent=t?t[0]:'Готово!';$('#g2u').textContent=t?t[1]:''};
- const fb=(ok,t,ms=2800)=>{const f=$('#g2f');f.className='fb on '+(ok?'ok':'no');f.textContent=t;clearTimeout(f._t);f._t=setTimeout(()=>f.classList.remove('on'),ms);if(ok)SND.ok();else{SND.bad();st.err++}};
+ const fb=(ok,t,ms=2800)=>{if(!ok)session.miss();const f=$('#g2f');f.className='fb on '+(ok?'ok':'no');f.textContent=t;clearTimeout(f._t);f._t=setTimeout(()=>f.classList.remove('on'),ms);if(ok)SND.ok();else{SND.bad();st.err++}};
  let raf=0,drag=null,demo=null;
  function draw(){let g=zoneStr({fire:st.fire&&(st.step===1||st.step===8||Math.floor(performance.now()/700)%3===0&&st.step<4),wx:st.wx,tq:st.tq,me:st.me,bleed:st.tq?0:st.bleed});
   if(st.step===2){g+=`<path d="M150 300 Q160 240 240 290" stroke="#5fbf5f" stroke-width="3" fill="none" stroke-dasharray="6 6"/><path d="M150 318 L240 318" stroke="#e5533f" stroke-width="3" fill="none" stroke-dasharray="6 6"/>`}
   if(st.step===3){g+=`<rect x="${st.wx+14}" y="300" width="60" height="34" fill="none" stroke="#f0c445" stroke-dasharray="5 5"/><text x="${st.wx+44}" y="292" fill="#f0c445" font-size="11" text-anchor="middle">стегно</text>`}
   if(st.step===4){g+=`<circle cx="${st.wx-62}" cy="318" r="22" fill="none" stroke="#f0c445" stroke-width="3" stroke-dasharray="6 5"/><rect x="18" y="290" width="40" height="40" fill="none" stroke="#5fbf5f" stroke-dasharray="6 5"/><text x="38" y="285" fill="#5fbf5f" font-size="11" text-anchor="middle">сюди</text>`}
   if(st.step===5)g+=`<rect x="16" y="400" width="368" height="50" rx="12" fill="#f0c445"/><text x="200" y="431" fill="#1a1608" font-size="16" font-weight="800" text-anchor="middle">✍ Записати час турнікета</text>`;
-  if(st.step===6){g+=`<text x="200" y="50" fill="#f0c445" font-size="26" font-weight="800" text-anchor="middle" letter-spacing="8">${'MARCH'.split('').map((c,i)=>i<st.ord.length?c:'·').join('')}</text>`;sh.forEach((k,i)=>{const done=st.ord.includes(k);g+=`<rect x="12" y="${350+i*34}" width="376" height="30" rx="8" fill="${done?'#24331c':'#1a2016'}" stroke="${done?'#5fbf5f':'#4a5440'}"/><text x="22" y="${370+i*34}" fill="${done?'#7fd17f':'#fff'}" font-size="12">${done?'✓ '+ORD[k][0]+' · ':''}${ORD[k][1]}</text>`})}
-  const ch=CH[st.step];if(ch)ch.forEach((c,i)=>{g+=`<rect x="12" y="${380+i*62}" width="376" height="54" rx="12" fill="#1a2016" stroke="#f0c445"/><foreignObject x="20" y="${384+i*62}" width="360" height="46"><div xmlns="http://www.w3.org/1999/xhtml" style="color:#fff;font:13px system-ui;display:flex;align-items:center;justify-content:center;height:46px;text-align:center">${c[0]}</div></foreignObject>`});
-  if(demo)g+=`${tapG(demo.x,demo.y-20)}`;sv.innerHTML='<rect width="400" height="520" fill="#10150d"/>'+g}
+  if(st.step===6){g+=`<text x="200" y="50" fill="#f0c445" font-size="26" font-weight="800" text-anchor="middle" letter-spacing="8">${'MARCH'.split('').map((c,i)=>i<st.ord.length?c:'·').join('')}</text>`;sh.forEach((k,i)=>{const done=st.ord.includes(k);g+=`<rect x="12" y="${350+i*34}" width="376" height="30" rx="8" fill="${done?'#24331c':'#1b3647'}" stroke="${done?'#5fbf5f':'#4a5440'}"/><text x="22" y="${370+i*34}" fill="${done?'#7fd17f':'#fff'}" font-size="12">${done?'✓ '+ORD[k][0]+' · ':''}${ORD[k][1]}</text>`})}
+  const ch=CH[st.step];if(ch)ch.forEach((c,i)=>{g+=`<rect x="12" y="${380+i*62}" width="376" height="54" rx="12" fill="#1b3647" stroke="#f0c445"/><foreignObject x="20" y="${384+i*62}" width="360" height="46"><div xmlns="http://www.w3.org/1999/xhtml" style="color:#fff;font:13px system-ui;display:flex;align-items:center;justify-content:center;height:46px;text-align:center">${c[0]}</div></foreignObject>`});
+  if(demo)g+=`${tapG(demo.x,demo.y-20)}`;sv.innerHTML='<rect width="400" height="520" fill="#0a1924"/>'+g}
  function pt(e){const r=sv.getBoundingClientRect();const sc=Math.min(r.width/400,r.height/520);return{x:(e.clientX-r.left-(r.width-400*sc)/2)/sc,y:(e.clientY-r.top-(r.height-520*sc)/2)/sc}}
  const MSG={1:['Під вогнем перше — не стати другим пораненим. Укриття, вогонь у відповідь, команда на самодопомогу.','Вибіг під вогонь — і тепер двоє поранених. Спершу — укриття й безпека.'],2:['Маршрут оцінено: укриття по дорозі.','Відкрита площа під обстрілом — смертельний ризик. Оцінюй маршрут.'],7:['Рани грудей закривають водонепроникною пов\'язкою; різко гірше — зняти.','Рани грудей і живота НЕ тампонують (наказ МОЗ № 441).'],8:['Наказ МОЗ № 441: бій наблизився — дії зони прямої загрози.','Під вогнем перев\'язка зачекає — спершу безпека.']};
  sv.onpointerdown=e=>{const p=pt(e);sv.setPointerCapture(e.pointerId);demo=null;
@@ -938,10 +948,11 @@ function g2Zone(L){const sv=$('#g2v');$('#g2').classList.add('on');
  sv.onpointermove=e=>{const p=pt(e);if(drag){st.wx=Math.max(100,Math.min(drag.wx0,drag.wx0+(p.x-drag.x0)));st.me=Math.max(30,st.wx-80);if(st.wx<=102){drag=null;st.fire=false;fb(true,'В укритті. Тепер ви в зоні непрямої загрози.');next()}}};
  sv.onpointerup=()=>{drag=null};
  function next(){st.step++;ui();if(st.step>8)setTimeout(done,2800)}
- function done(){cancelAnimationFrame(raf);const s=st.err<=0?3:st.err<=2?2:1;PROG[L.id+'p']=Object.assign(PROG[L.id+'p']||{},{st:Math.max(starsOf(L.id+'p'),s)});saveProg();$('#g2s').textContent='РЕЗУЛЬТАТ';$('#g2i').textContent='Поранений живий і в укритті ✓';$('#g2u').innerHTML='Помилок: '+st.err+' · '+starHtml(s);const b=$('#g2h');b.textContent='Далі: Виріши ▶';b.onclick=()=>{g2Close();decideGen(L)};$('#g2x').textContent='До курсу'}
+ function done(){cancelAnimationFrame(raf);if(run!==session.id)return;cue('ХВ-'+(1+LESSONS.indexOf(L)%3));const s=st.err<=0?3:st.err<=2?2:1;PROG[L.id+'p']=Object.assign(PROG[L.id+'p']||{},{st:Math.max(starsOf(L.id+'p'),s)});saveProg();$('#g2s').textContent='РЕЗУЛЬТАТ';$('#g2i').textContent='Поранений живий і в укритті ✓';$('#g2u').innerHTML='Помилок: '+st.err+' · '+starHtml(s);const b=$('#g2h');if(drill){try{localStorage.setItem('vmp_drill_'+drill,String(Math.max(s,Number(localStorage.getItem('vmp_drill_'+drill))||0)))}catch(e){}}
+  b.textContent=drill?'До вправ →':'Далі: Виріши ▶';b.onclick=()=>{g2Close();drill?backToLab():decideGen(L)};$('#g2x').textContent=drill?'Повторити':'До курсу';if(drill)$('#g2x').onclick=()=>location.reload()}
  function loop(){raf=requestAnimationFrame(loop);draw()}
  $('#g2h').textContent='Показати як';$('#g2h').onclick=()=>{let P;if(CH[st.step])P=[[200,407],[200,407]];else if(st.step===3)P=[[st.wx+28,318],[st.wx+28,318]];else if(st.step===4)P=[[st.wx-62,318],[38,318]];else if(st.step===5)P=[[200,425],[200,425]];else{const i=sh.indexOf(st.ord.length);P=[[200,365+i*34],[200,365+i*34]]}let i=0;const go=()=>{if(i>=28){demo=null;return}const f=(i%14)/14;demo={x:P[0][0]+(P[1][0]-P[0][0])*f,y:P[0][1]+(P[1][1]-P[0][1])*f+20};i++;setTimeout(go,40)};go()};
- $('#g2x').textContent='✕ Вийти';$('#g2x').onclick=()=>{g2Close();showMenu()};ui();raf=requestAnimationFrame(loop);g2Close._raf=()=>cancelAnimationFrame(raf)}
+ $('#g2x').textContent='✕ Вийти';$('#g2x').onclick=()=>{g2Close();drill?backToLab():showMenu()};ui();raf=requestAnimationFrame(loop);g2Close._raf=()=>cancelAnimationFrame(raf)}
 /* ===================== ДАНІ УРОКІВ ===================== */
 const STORY_L1={
  n1:{pic:()=>bodySvg({bg:'street',boom:1,label:'Вулиця. Щойно був вибух'}),txt:'Ти на вулиці. Поруч вибух. Чоловік за 20 метрів падає й кричить, тримається за стегно — з-під пальців б\'є кров.',ch:[{t:'Одразу біжу до нього',ok:false,fb:'Можливий повторний удар чи уламки, що падають. Загинувши, ти нікому не допоможеш.'},{t:'Роззираюсь: чи безпечно підходити?',ok:true,fb:'Власна безпека — перше правило. Повторної загрози немає — можна йти.',go:'n2'},{t:'Знімаю на телефон для 103',ok:false,fb:'Кожна хвилина — це втрачена кров. Спершу безпека й допомога.'}]},
@@ -1134,7 +1145,6 @@ function lvState(L){const P=PROG[L.id]||{};const st={l:P.l?3:-1,w:P.w?3:-1,p:sta
 function lessonDone(L){const st=lvState(L);return LV.every(([k])=>st[k]>=1)}
 function lvUnlocked(L,k){if(PROG._unlock)return true;const li=LESSONS.indexOf(L);const st=lvState(L);const i=LV.findIndex(x=>x[0]===k);return i===0||LV.slice(0,i).every(([kk])=>st[kk]>=1)}
 function startLevel(L,k){if(k==='l')learnL1(L);else if(k==='w')videoL1(L);else if(k==='p')L.game(L);else if(k==='d')decideGen(L);else storyL(L)}
-showMenu();
-</script>
+</script><script src="field/field.js"></script><script>if(drill){PROG={};document.body.classList.add('lock');LESSONS[drill-1].game(LESSONS[drill-1])}else showMenu()</script>
 </body>
 </html>
