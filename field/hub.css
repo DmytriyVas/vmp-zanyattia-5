@@ -205,3 +205,60 @@ main textarea{color:#fff;background:#181f28;min-height:132px;max-width:100%;widt
  .paper h1{font-size:20pt}.paper h2{font-size:14pt}.paper p{font-size:10pt}
 }
 
+
+.ward .ribbons button,.bins button,#readDose{justify-content:center}
+.frame.site>button[data-area]{pointer-events:auto;position:absolute;transform:translate(-50%,-50%);width:auto;margin:0;min-height:45px;padding:7px;background:#101922eb;border:1px solid #ffffff88;color:white;text-align:center;display:flex;justify-content:center;flex-direction:column;gap:2px;font-size:clamp(11px,2.9vw,14px);border-radius:13px;box-shadow:0 4px 12px #0006}
+.frame.site>button[data-area]:active,.frame.site>button[data-area].lit{background:#ffd3a1;color:#111}
+.site i{font-weight:720;color:#ffa277;font-style:normal}
+.cargo{display:flex;align-items:center;gap:10px;background:#303b49;box-shadow:0 3px 12px #080c1766;border:1px solid #ffffff29;border-radius:17px;padding:10px;position:relative;z-index:3;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;line-height:1.3;font-size:14px}
+.cargo .item{height:44px;width:44px;flex:none}.cargo b{flex:1}.cargo svg{color:#ff9f73}
+.manifest{position:absolute;inset:auto 0 0;padding:45px 18px 13px;background:linear-gradient(transparent,#04080af7 88%);display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px}
+.manifest strong{font-size:29px;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.loads>div,.journal{display:flex;gap:9px;align-items:center;justify-content:space-between;padding:4px 0}
+.loads button{width:45px;margin:0;justify-content:center;padding:0;font-size:21px}
+.loads span{flex:1;font-size:14px}.loads b{font-size:14px;color:#ffb38f}.shipment .gold{margin:9px 0 0}
+.reader{padding:14px;max-width:414px;margin:auto}
+.probe{border-radius:23px;background:linear-gradient(125deg,#54575b,#202429 67%);padding:17px 21px 19px;border:4px solid #151719;box-shadow:inset 0 2px 2px #fff4,0 5px 14px #0006}
+.speaker{margin:0 auto 16px;height:13px;width:35%;border-radius:5px;background:repeating-linear-gradient(90deg,#151919,#060b0c 4px,#636669 5px,#25272b 8px)}
+.lcd{background:linear-gradient(150deg,#aec4ad,#c9debb);color:#13271b;border-radius:10px;border:5px solid #101415;padding:15px 12px;font-family:ui-monospace,monospace;box-shadow:inset 0 2px 8px #131619aa;font-size:14px;text-align:right}
+.lcd div{font-size:12px;display:flex;justify-content:space-between;font-weight:700;letter-spacing:.03em}
+.lcd b{font-size:42px;font-weight:600}.probe button{margin:14px auto 0;background:linear-gradient(#ffaf60,#e0772f);color:#1f1911;border:2px solid #141414;box-shadow:0 4px 1px #0d1013;padding:8px 14px;max-width:195px;font-weight:750}
+.probe button:disabled{filter:saturate(.15);transform:translateY(3px)}
+.journal span{margin:10px 0;padding:11px 5px;background:#11171d;border-radius:11px;font-size:14px;flex:1;text-align:center;color:#9bafc1}
+.journal b{color:#e9f4ff;margin-left:5px}#doseForm{display:flex;align-items:stretch;gap:7px}
+#doseForm input,#doseForm button{min-width:0;flex:1;margin:0;justify-content:center;font-size:16px}
+@media(max-width:819px){
+ .shipment .frame.depotPhoto{max-width:100%;aspect-ratio:2;background-size:201% 402%!important;background-position-y:16%!important}
+ .shipment .manifest{padding:20px 15px 6px}
+ .shipment .loads button{min-height:44px}
+ .ward #msg{min-height:72px}
+}
+
+
+/* Device close-ups stay in register with the limb and the original touch coordinates. */
+.frame.limb .ticket{width:32%;height:24%;padding:0;background:#111 url(gear.webp) 0 16.7% / 200% 400%;border:1px solid #ffffff7a;box-shadow:0 5px 14px #000a,0 0 0 4px #090d124d;border-radius:9px}
+.ticket span{position:absolute;right:-10px;bottom:-8px;letter-spacing:.03em;border-radius:6px;font-size:11px;background:#e4e1d6;color:#1e2225;text-shadow:none;padding:3px 6px;font-weight:800}
+.frame .timeCard{position:absolute;right:9px;bottom:9px;font-size:12px;font-variant-numeric:tabular-nums;font-weight:750;background:#151514dd;box-shadow:0 3px 12px #0004;color:#fff;border-radius:10px;padding:8px 10px;border:1px solid #fff3}
+.limb .timeCard{bottom:auto;top:9px}
+.backupBand{position:absolute;left:31%;top:64%;height:11%;width:4.8%;transform:rotate(22deg);box-shadow:inset 1px 0 1px #54595d,0 1px 5px #060607;border-radius:15%;background:linear-gradient(#24272c 0 20%,#c3c0b7 21% 45%,#1b1c1e 48% 90%,#08090b)}
+.limb .cuff{height:30%;top:50.6%;border-block:1px solid #000}
+.limb .cuff:before,.limb #tail:before{content:"";position:absolute;inset:2px;border-inline:1px dashed #9995}
+.limb #tail:before{border-inline:none;border-block:1px dashed #9995}
+.limb .cuff em{transform-origin:0 0;transition:rotate .07s linear}
+.limb .lockEnd{width:7%;height:5.7%;border:1px solid #b4c3d8;border-radius:16% 29% 29% 16%;background:repeating-linear-gradient(90deg,#03050955,#e7f3ff33 1px,#1118 2px),linear-gradient(#101316,#878c91 25%,#35383b 48%,#080b11);box-shadow:0 3px 7px #000b,0 0 0 4px #dbe5f344}
+.limb .lockEnd:before{background:linear-gradient(#2f3438,#666d73 28%,#262b31 58%,#0c0e13);width:230%;box-shadow:1px 4px 6px #0009;border-radius:4px}
+.limb .latch{border:3px solid #11151a;border-top:none;box-shadow:inset 0 0 0 1px #ffdea0,0 3px 5px #000a,0 0 0 2px #ffbb5a}
+#pad{background:radial-gradient(circle at 48% 41%,#554235,#272723 56%,#101214 71%);box-shadow:0 0 0 2px #060607,0 0 0 3px #565d64,0 8px 14px #0006;cursor:grab}
+#pad:before{border:0;inset:3px;background:conic-gradient(#ff965d var(--turn,0deg),#d7dee12b 0);mask:radial-gradient(transparent 66%,#000 67%);z-index:3}
+#pad:after{content:"";position:absolute;inset:8%;border:1px dashed #ffffff40;border-radius:50%;pointer-events:none}
+#pad .strap,#tail{background:repeating-linear-gradient(89deg,#02020333,#93969626 1px,transparent 2px),repeating-linear-gradient(0deg,#111417 0,#24272b 1px,#0c0e12 3px);box-shadow:0 5px 10px #000a,inset 1px 1px 2px #fff2}
+#pad .strap i{background:linear-gradient(112deg,#292c32,#0a0d11);box-shadow:0 4px 8px #0008,inset 1px 1px 8px #000}
+#pad .rod{height:12%;width:80%;box-shadow:2px 10px 11px #050707ba}
+#pad .clip{inset:69% 33% 12%;border-width:0 5px 6px;border-style:solid;border-color:#0d1015;border-radius:0 0 7px 7px;box-shadow:0 4px 4px #0009,inset 2px -1px 1px #646971}
+#pad .rod:before,#pad .rod:after{border-block:1px solid #111;box-shadow:0 1px 2px #000;background:repeating-linear-gradient(90deg,#060709bd,#aaa7 1px,#080909bd 4px);border-radius:5px}
+#pad .rod:before{left:0}
+.flow:not(.dry){filter:drop-shadow(1px 2px 1px #6205005c)}
+.flow:not(.dry):after{height:140%;width:15%;left:47%;background:linear-gradient(100deg,#680705cc,#b50d09a8 48%,#5a0505cc);transform:rotate(4deg);transform-origin:top;animation:trickle 1.9s linear infinite}
+@keyframes trickle{from{scale:1 .1}66%,100%{scale:.92 1}}
+@media(prefers-reduced-motion:reduce){.flow:not(.dry):after{animation:none}.limb .cuff em{transition:none}}
+

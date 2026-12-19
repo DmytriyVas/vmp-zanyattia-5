@@ -13,7 +13,7 @@ function group(sel){
 function storage(){const a={};return {getItem:k=>a[k],setItem:(k,v)=>a[k]=v,removeItem:k=>delete a[k]}}
 const ctx=vm.createContext({console,document:{querySelector:find,querySelectorAll:group},navigator:{},localStorage:storage(),sessionStorage:storage(),location:{href:'https://example.test/play.html?v=41#share',hash:'',replace(v){this.hash=v}},window:{addEventListener:noop,scrollTo:noop},performance:{now:()=>tick},setTimeout:fn=>lastTimer=fn,clearTimeout:noop,clearInterval:noop,cancelAnimationFrame:noop,requestAnimationFrame:noop,observe:s=>step=s});
 const run=s=>vm.runInContext(s,ctx);
-run(['hub','calls','scene','ward','play'].map(n=>fs.readFileSync('field/'+n+'.js','utf8')).join('\n').replace('action=step;','observe(step);action=step;').replace('const part=parts[i];','const part=parts[i];observe(part);'));
+run(['hub','calls','scene','ward','logistics','play'].map(n=>fs.readFileSync('field/'+n+'.js','utf8')).join('\n').replace('action=step;','observe(step);action=step;').replace('const part=parts[i];','const part=parts[i];observe(part);'));
 const open=hash=>{ctx.location.hash=hash;step=null;run('route()')};
 const evt=([clientX,clientY])=>({clientX,clientY,isPrimary:true,pointerId:1,button:0});
 function move(a,b=a,d=30){
@@ -126,3 +126,45 @@ console.log('passed START and re-triage, magnification, reject, resume');
 open('#share');assert.equal(run('courseLinks().length'),11);assert.equal(run("courseLinks()[10][1]"),"https://example.test/play.html#441");
 open('#logbook');assert(find('#play').innerHTML.includes('Сокіл 1'));assert(!find('#play').innerHTML.includes('Сокіл 2'));
 console.log('passed lecture links and profile report');
+
+for(const k of ['chem','camp']){
+ const routeMap=k==='chem'?[0,1,1,2,0,2]:[0,2,3,1,0,2];
+ enter(k);
+ for(let i=0;i<6;i++){
+  const correct=routeMap[run('recall.order['+i+']')];
+  if(!i)boardButton('area',(correct+1)%3);
+  boardButton('area',correct);
+  if(i<5){open(ctx.location.hash);assert.equal(run('recall.index'),i+1)}
+ }
+ assert.equal(run("data('log')[0].err"),1)
+}
+for(const k of ['supply','water']){
+ const each=k==='water'?3:2;enter(k);
+ const {count,have,change}=run('recall.job');
+ find('#dispatchLoad').onclick();
+ for(let i=0;i<2;i++){
+  const diff=i?each*change:count*each-have;
+  for(let j=0;j<Math.abs(diff);j++)boardButton(diff<0?'minus':'plus',2);
+  open(ctx.location.hash);assert.equal(run('recall.round'),i);find('#dispatchLoad').onclick()
+ }
+ assert.equal(run("data('log')[0].err"),1)
+}
+enter('meter');
+for(let i=0;i<3;i++){
+ const submit=()=>find('#doseForm').onsubmit({preventDefault:noop});
+ find('#readDose').onclick();submit();for(let j=0;j<3;j++)lastTimer();
+ find('#doseForm input').value=find('#value').textContent;submit();
+ if(i<2){open(ctx.location.hash);assert.equal(run('recall.readingsLog.length'),i+1)}
+}
+assert.equal(run("data('log')[0].err"),3);
+console.log('passed receiving, adjusted orders and dose meter');
+open('#check');find('#newExam').onclick();
+for(const k of run("data('exam').order")){
+ open('#station/'+run("data('exam').token")+'/'+k);
+ if(k==='triage')doWard(false);
+ else if(k==='kit')doKit(false);
+ else complete({reload:true})
+}
+assert(run("data('exam').results.length===7 && data('exam').results.every(Boolean)"));
+console.log('passed 7-station exam from start to finish');
+

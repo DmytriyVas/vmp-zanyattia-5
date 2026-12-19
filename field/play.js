@@ -17,8 +17,8 @@ const tasks={
  dispatch:['Людина на тротуарі'],
  burn:['Термічний опік'],crush:['Тривале здавлення'],stress:['Контакт в укритті'],
  kit:['Огляд майна · IFAK'],
- chem:['Межа чистої зони','Працює спеціалізована команда в ЗІЗ. Перенеси людей і речі на відповідні ділянки.',['Пост деконтамінації','Чистий сектор','Ізоляція речей'],[['Одяг у двох закритих пакетах',2],['Залишки речовини на одязі',0],['Пройдено обробку та контроль',1],['Сумка зі слідами речовини',2]],'Є ризик вторинного забруднення. Не перенось забруднені речі й людей у чистий сектор.'],
- camp:['Розведення потоків','Розташуй людей, питну воду та відходи в пункті прийому.',['Окремий огляд','Зона очікування','Чистий склад','Майданчик відходів'],[['Кашель і гарячка',0],['Закритий бак відходів',3],['Вода в заводській тарі',2],['Здоровий супровід іншої родини',1]],'Розділи потік людей із симптомами й загальний потік. Відходи тримай окремо від запасів.'],
+ chem:['Межа чистої зони'],
+ camp:['Розведення потоків'],
  triage:['Сортування START'],
  repeat:['Повторний огляд · START'],
  supply:['Поповнення запасів'],water:['Резерв питної води'],meter:['Дозиметр • журнал показів'],splint:['Шина на гомілку'],warm:['Теплоізоляція'],shelter:['Укриття під час аварії'],tempo:['Ритм компресій']
@@ -152,10 +152,10 @@ function start(){
  if(games[key]||['burn','crush','stress','splint','warm','shelter'].includes(key))return fieldMission();
  if(key==='triage'||key==='repeat')return ward();
  if(key==='kit')return inspectKit();
- if(tasks[key].length>1)return sortGame(tasks[key]);
+ if(['chem','camp'].includes(key))return depot();
  if(key==='tempo')return tempo();
  if(key==='meter')return meter();
- if(['water','supply'].includes(key))return stocks();
+ if(['water','supply'].includes(key))return shipment();
  return home()
 }
 function end(desc){
@@ -187,8 +187,8 @@ function end(desc){
  bindAudio();window.scrollTo(0,0)
 }
 function route(){
- if(typeof ward!=='function'||typeof fieldMission!=='function'||typeof incident!=='function'||typeof bar!=='function'){
-  if(location.search!=='?v=41')return location.replace('play.html?v=41'+location.hash);
+ if(typeof depot!=='function'||typeof ward!=='function'||typeof fieldMission!=='function'||typeof incident!=='function'||typeof bar!=='function'){
+  if(location.search!=='?v=42')return location.replace('play.html?v=42'+location.hash);
   root.innerHTML='<p>Не вдалося завантажити сцени. Перевір з’єднання з інтернетом.</p><button id="retry">Спробувати ще раз</button>';
   $('#retry').onclick=()=>location.reload();return
  }
@@ -215,52 +215,6 @@ function route(){
   if(key)return start();lessonView()
  }else home();
  bindAudio()
-}
-function sortGame([name,goal,targets,items,reason]){
- let selected=null,n=0,ghost;
- $('#goal').textContent=goal;msg('Перетягни картку в сектор або торкнися картки, а потім сектора.');dots(n,items.length);
- $('#board').innerHTML='<div class="slots">'+targets.map((t,i)=>'<button data-zone="'+i+'">'+t+'<em>0</em></button>').join('')+'</div><div class="stock">'+mix(items).map(([t,i])=>'<button data-to="'+i+'">'+kitIcon((key==='chem'?(i===2?12:10):[7,14,11,1][i]))+t+'</button>').join('')+'</div>';
- const clear=()=>{ghost?.remove();ghost=null;document.querySelectorAll("[data-zone]").forEach(z=>z.classList.remove("over"))};stop=clear;
- function select(b){selected?.classList.remove('sel');selected=b;b.classList.add('sel')}
- function drop(z){
-  if(!selected)return msg('Вибери картку нижче.');
-  if(z.dataset.zone!==selected.dataset.to){return msg(reason,true)}
-  selected.disabled=true;selected.textContent='✓ '+z.firstChild.textContent;selected.classList.remove('sel');selected=null;
-  const count=z.querySelector('em');count.textContent=+count.textContent+1;
-  dots(++n,items.length);msg('Прийнято. Продовжуй розподіл.');
-  if(n===items.length)end('Усі картки розподілено. '+reason);
- }
- document.querySelectorAll('[data-zone]').forEach(z=>z.onclick=()=>drop(z));
- document.querySelectorAll('[data-to]').forEach(b=>{
-  b.onclick=()=>{if(!b.disabled)select(b)};
-  b.onpointerdown=e=>{if(!e.isPrimary||b.disabled)return;select(b);b.setPointerCapture(e.pointerId)};
-  b.onpointermove=e=>{
-   if(!b.hasPointerCapture(e.pointerId))return;
-   document.querySelectorAll('[data-zone]').forEach(z=>z.classList.toggle('over',z.contains(document.elementFromPoint(e.clientX,e.clientY))));if(!ghost){ghost=document.createElement('div');ghost.className='float';ghost.textContent=b.textContent;document.body.append(ghost)}
-   ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';
-  };
-  b.onpointerup=e=>{clear();const z=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-zone]');if(z)drop(z)};
-  b.onpointercancel=clear;
- });
-}
-function stocks(){
- const water=key==='water',unit=water?'л':'шт.',count=8+Math.floor(Math.random()*12),have=2+Math.floor(Math.random()*6),need=count*(water?3:2)-have;
- $('#goal').textContent=(water?'Заявка на зміну — '+count+' людей по 3 л питної води. Це умова вправи.':'Замовлено '+count+' укладок по 2 пакети.')+' На складі '+have+' '+unit+'. Поповни запас точно за заявкою.';
- msg('Перетягни повзунок. Для точності використовуй + і −.');
- $('#board').innerHTML='<div class="panel"><div class="bar">'+kitIcon(water?11:12)+'<div id="meter"></div></div><input type="range" min="0" max="64" value="0" aria-label="Поповнення"><div class="tools"><button>−</button><button>+</button></div><button class="gold">Оформити заявку</button></div>';
- const slider=$('input'),draw=()=>{$('#meter').textContent='+'+slider.value+' '+unit;dots(Math.ceil(+slider.value/4),16)};
- slider.oninput=draw;draw();$('.tools button').onclick=()=>{slider.stepDown();draw()};$('.tools button:last-child').onclick=()=>{slider.stepUp();draw()};
- $('.gold').onclick=()=>{let diff=need-slider.value;if(diff)return msg(diff>0?'Не вистачає ще '+diff+' '+unit:'Зайвий обсяг — '+(-diff)+' '+unit,true);end('До наявних '+have+' додано '+need+' '+unit+' Загалом '+(have+need)+' '+unit)};
-}
-function meter(){
- let n=0,timer,value,log=[];stop=()=>clearTimeout(timer);
- $('#goal').textContent='Умовний прилад пройшов самотестування. Зареєструй три стабільні покази потужності дози без зміни одиниць.';
- function read(){
-  dots(n,3);msg('Точка '+['А','Б','В'][n]+' • дочекайся стабілізації.');
-  $('#board').innerHTML='<div class="panel"><div class="bar">'+kitIcon(9)+'<div id="meter">••• мкЗв/год</div></div><p>'+log.join(' · ')+'</p><input inputmode="decimal" placeholder="0,00" aria-label="Показ приладу"><button class="gold" disabled>Записати • мкЗв/год</button></div>';
-  timer=setTimeout(()=>{value=(10+Math.floor(Math.random()*70))/100;$('#meter').textContent=value.toFixed(2)+' мкЗв/год';$('.gold').disabled=false;msg('Показ стабільний. Занеси його в журнал.')},1300);
-  $('.gold').onclick=()=>{if(Number($('input').value.replace(',','.'))!==value)return msg('Помилка запису. Звір десятковий роздільник і цифри.',true);log.push('АБВ'[n]+' — '+value.toFixed(2));if(++n<3)read();else end('Журнал у мкЗв/год. '+log.join(' · ')+'. Симуляція не визначає безпечність території.')};
- }read()
 }
 function tempo(){
  $('#goal').textContent='Дорослий. 30 натискань у темпі 100–120/хв. На манекені контролюй глибину 5–6 см і повне розправлення грудної клітки.';

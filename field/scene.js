@@ -282,7 +282,7 @@ function chooseCare(step,why,next,advance,extra){
     tickSound();logAction(why+' · '+actions[k][1]);
     if(k==='second'){
      if(clock){recorded.push(clock);clock=''}
-     return extra('Напарник фіксує час першого турнікета. Кровотеча не контрольована.')
+     return extra('Час першого турнікета зафіксовано. Потрібен другий. Не знімай перший.')
     }
     if(k==='turn'){attempt++;rotation=0;return advance('turn','Збільш тиск, не послаблюючи турнікет. Контролюй результат.')}
     if(k==='pressure'){if(clock)recorded.push(clock);return advance('rescue')}
@@ -306,15 +306,26 @@ function chooseCare(step,why,next,advance,extra){
   const hud=()=>'<span class="vitals '+(flow?'red':'')+'">'+signs()+'</span>';
   const progress={place:0,pull:1,turn:2,clip:3,secure:3,pulse:4,time:5,inspect:6,rescue:6}[phase]??4;
   const section=['Позиція','Натяг','Вороток','Фіксація','Оцінка','Час','Контроль'][progress];
-  const step={img:0,at:progress,total:7,section,state:label,info:hud(),goal:why||'Рана на плечі. Місце безпечне. 103 викликано. Прямий тиск і тиснуча пов’язка не зупинили кровотечу.',
-   overlay:(second?cuff(25,true):'')+(!ready?cuff(x(),(phase.startsWith('assess-')||['pulse','time','inspect','rescue'].includes(phase))):'')+'<i class="flow '+(flow?'':'dry')+'"></i>'};
+  const step={img:0,at:progress,total:7,section,state:label,info:hud(),goal:why||(kind?'Укриття. Допомогу викликано. Оголене плече, джерело масивної кровотечі видно.':'Рана на плечі. Місце безпечне. 103 викликано. Прямий тиск і тиснуча пов’язка не зупинили кровотечу.'),
+   overlay:(second?cuff(25,true):'')+(!ready?cuff(x(),(phase.startsWith('assess-')||['pulse','time','inspect','rescue'].includes(phase))):'')+'<i class="flow '+(flow?'':'dry')+'"></i>'+
+    (recorded.length?'<div class="timeCard">'+recorded.map((t,i)=>'Т'+(i+1)+' · '+clean(t)).join('　')+'</div>':'')};
   const advance=(p,t='')=>{tickSound();idx++;phase=p;render(t)};
   const extra=t=>{second=true;attempt=0;rotation=0;flow=true;advance('place',t)};
-  const resolved=()=>{if(!second&&mode===2&&!moved){moved=true;flow=true;advance('inspect','Після перенесення на ноші перевір ефективність турнікета ще раз.')}else if(phase!=='inspect')advance('inspect','Перед передачею бригаді повторно оціни рану після переміщення.')};
+  const resolved=()=>{
+   remember({catTimes:[...recorded]});
+   logAction('Час накладання турнікета '+(second?'№ 2':'№ 1')+' · '+recorded.at(-1));
+   if(!second&&kind==='returning'&&!moved){
+    // Hand off to A/R/C/H, then restore this limb only when the student inspects after movement.
+    const transferCAT={...recall.cat,phase:'assess-second',clock:'',recorded:[...recorded],moved:true,flow:true,
+     why:'Після переміщення кровотеча відновилась. Перший турнікет на місці, вороток затягнутий до межі.'};
+    remember({transferCAT});
+    return finish('Кровотеча зупинена, час зафіксовано.')
+   }
+   if(!second&&mode===2&&!moved){moved=true;flow=true;advance('inspect','Після перенесення на ноші перевір ефективність турнікета ще раз.')}else if(phase!=='inspect')advance('inspect','Перед передачею бригаді повторно оціни рану після переміщення.')};
   const report=()=>{if(!examToken&&!kind)users.set('variant',[1,2,4,0,3][mode]);metric('Турнікет · '+recorded.join(' і '));finish('Час накладання — '+recorded.join(' і ')+'. '+(mode===3?'Кровотечу стримує прямий тиск. Утримуй його до передачі бригаді.':'Кровотечу зупинено. Після переміщень перевіряй знову.')+' Залиш турнікети видимими. Не послаблюй і не знімай їх до огляду медиком. Передай час кожного турнікета.')};
   if(ready){
    step.test=second?'Наклади другий турнікет.':'Наклади турнікет для видимої рани.';step.text=second?'Перенеси другий турнікет впритул вище першого, у бік тулуба. Перший залишається на місці.':'Перетягни турнікет із нижнього краю на плече на 5–7 см вище рани, у бік тулуба.';
-   step.overlay+=pin(61,82,'<i></i>CAT '+(second?2:1),'ticket')+pin(14,13,'До тулуба ←','anatomy');
+   step.overlay+=pin(61,82,'<span>CAT '+(second?2:1)+'</span>','ticket')+pin(14,13,'До тулуба ←','anatomy');
    step.a=[61,82];step.b=[x(),50];step.help='Почни на чорному ремені. Центр смуги має бути між раною і тулубом.';
    step.move=(from,p)=>{if(Math.hypot(from.x-61,from.y-82)<19)$('.ticket').style.cssText=point(p.x,p.y)};
    step.cancel=()=>$('.ticket').style.cssText=point(61,82);
@@ -324,7 +335,7 @@ function chooseCare(step,why,next,advance,extra){
     if(p.x>39&&p.x<49)return error('Це ліктьовий суглоб. Не накладай турнікет на суглоб.');
     if(p.x>=31)return error('Турнікет на рані або нижче. Кровотеча триває. Рухайся до тулуба.');
     if(Math.abs(p.x-x())>(second?4.4:4.8))return error(second?'Ремені не повинні перекриватися. Постав другий поруч з першим ближче до тулуба.':'Для видимої рани орієнтир — 5–7 см вище, не на одязі.');
-    advance('pull')
+    logAction(second?'Другий турнікет впритул вище першого.':'Видима рана. Турнікет на плечі ближче до тулуба.');advance('pull')
    };
    if(!second&&!examToken&&!kind){
     step.controls='<label class="variant">Сценарій<select id="case">'+variants.map((n,i)=>'<option value="'+i+'" '+(i===mode?'selected':'')+'>'+n+'</option>').join('')+'</select></label>';
@@ -348,6 +359,8 @@ function chooseCare(step,why,next,advance,extra){
     if(!direction&&Math.abs(d)>.005)direction=Math.sign(d);
     rotation=Math.min(limit,Math.max(0,rotation+d*direction));
     $('.rod').style.transform='rotate('+rotation*direction+'rad)';
+    $('#pad').style.setProperty('--turn',rotation/limit*360+'deg');
+    $('.limb .cuff:not(.locked) em').style.rotate=(rotation*direction)+'rad';
     flow=rotation<limit||full;
     $('.flow').classList.toggle('dry',!flow);
     $('#counter').innerHTML=hud();
@@ -362,10 +375,15 @@ function chooseCare(step,why,next,advance,extra){
    step.text='Веди позначений кінець воротка на руці в кліпсу внизу ременя.';
    step.overlay+='<i class="lockEnd" style="'+point(x()+15,48)+'"></i><i class="latch" style="'+point(x(),65)+'"></i>';
    step.a=[x()+15,48];step.b=[x(),65];step.r=16;step.r2=13;
-   step.move=(a,p)=>{$('.lockEnd').style.cssText=point(p.x,p.y)};
+   step.move=(a,p)=>{
+    const dx=(p.x-x()),dy=(p.y-48)/1.5;
+    const angle=Math.atan2(dy,dx);
+    $('.lockEnd').style.cssText=point(x()+Math.cos(angle)*14,48+Math.sin(angle)*21)+'transform:translate(-50%,-50%) rotate('+angle+'rad)';
+   };
+   step.cancel=()=>$('.lockEnd').style.cssText=point(x()+15,48);
    step.custom=(from,p)=>{
     if(Math.hypot(from.x-x()-15,from.y-48)>16||Math.hypot((p.x-x())*1.4,p.y-65)>13){
-     rotation=0;flow=true;phase='turn';render('Вороток вислизнув, тиск втрачено. Повторно затягни та зафіксуй його.');
+     logAction('Втрата фіксації. Затягування повторено.');rotation=0;flow=true;phase='turn';render('Вороток вислизнув, тиск втрачено. Повторно затягни та зафіксуй його.');
      return error('Вороток розкрутився. Кровотеча триває. Крути знову.')
     }
     advance('secure')
@@ -400,6 +418,7 @@ function chooseCare(step,why,next,advance,extra){
   show(step,()=>{
    if(phase==='pull')return advance('turn');
    if(phase==='secure'){
+    logAction('Вороток зафіксовано. '+signs()+'.');
     if(!flow)return advance('assess-pulse','Свіжої крові не видно. Ти вмієш перевіряти дистальний пульс.');
     if(second)return advance('assess-pressure','Два турнікети затягнуті до межі. Активна кровотеча триває.');
     if(!attempt)return advance('assess-turn','Кровотеча триває. Вороток ще можна дотягнути. Другий турнікет поруч.');
@@ -410,7 +429,7 @@ function chooseCare(step,why,next,advance,extra){
      if(!attempt)return advance('assess-turn','Крові не видно, пульс на зап’ястку є. Залишається вільний хід воротка.');
      return advance('assess-second','Вороток затягнуто до межі. Дистальний пульс усе ще визначається.');
     }
-    return advance('time','Кровотечу зупинено. Пульсу на зап’ястку немає. Запиши час.')
+    logAction('На зап’ястку нижче турнікета пульс не визначається.');return advance('time','Кровотечу зупинено. Пульсу на зап’ястку немає. Запиши час.')
    }
    if(phase==='inspect'&&flow)return advance('assess-second','Кровотеча відновилась. Перший турнікет уже затягнуто до межі.');
    report()

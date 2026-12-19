@@ -6,6 +6,7 @@ const incidents={
 };
 const callTitle=k=>incidents[k]||'Виклик';
 function mapPhoto(i){
+ if(i>=36&&i<=39)return 'basecamp';
  if(i>=28&&i<=31)return 'team';
  if(i>=32&&i<=35)return 'gear';
  if(i<0)return 'm'+(-i);
@@ -26,7 +27,7 @@ function buildCase(kind){
   step(25,'«Я чую вас. Рука болить». Голос чіткий, дихальні шляхи прохідні.','breath',[42,49,17],1300,'Оціни дихання та оглянь грудну клітку на поранення. Утримуй палець на грудях.','R · Грудну клітку оглянуто. Ознак поранення немає.','При свідомості',{tools:['turn','pulse','breath','heat'],why:'Переконайся, що грудна клітка рухається і немає ознак її поранення.'});
   step(25,'Грудна клітка рухається симетрично, ран грудей немає. Повторний огляд не виявив інших кровотеч.','pulse',[74,28,13],1100,'Перевір кровообіг на неушкодженій руці. Утримуй на зап’ястку біля годинника.','С · Перевірено кровообіг та інші можливі кровотечі.','Дихання є',{tools:['heat','pulse','cat','turn'],why:'Оціни загальний кровообіг. Пульс нижче ефективного турнікета для цього не підходить.'});
   step(25,'На здоровій руці пульс частий і слабкий. Голову оглянуто. Знизу вже є ізоляція, поранений тремтить.','heat',[58,48,23],850,'Укрий тулуб. Залиш обличчя та накладені турнікети доступними для огляду.','H · Перевірено голову. Організовано захист від холоду.','Ризик тепловтрати',{tools:['heat','pulse','turn','radio'],why:'Поранений втрачає тепло. Після контролю життєвих загроз захисти його від охолодження.'});
-  step(25,'Ноші перенесли. Поглянь на руку перед передачею бригаді.','look',[43,71,15],900,'Утримуй «Огляд» на рані. Проконтролюй зупинку кровотечі після переміщення.','Після переміщення повторно перевірено кровотечу.','Передача',{tools:['pulse','cat','look','heat'],blanket:true,why:'Після переміщення перевір рану й фіксацію. Не послаблюй турнікет.'});
+  step(25,'Ноші перенесли. Поглянь на руку перед передачею бригаді.','look',[43,71,15],900,'Утримуй «Огляд» на рані. Проконтролюй зупинку кровотечі після переміщення.',kind==='returning'?'Після переміщення виявлено й зупинено повторну кровотечу.':'Після переміщення повторно перевірено кровотечу.','Передача',{recheck:true,skill:kind==='returning'?1:null,tools:['pulse','cat','look','heat'],blanket:true,why:'Після переміщення перевір рану й фіксацію. Не послаблюй турнікет.'});
   step(25,'Свіжа кров не з’явилася. Бригада готова прийняти пораненого.','report',[50,48,72],750,'Передай групі механізм травми, поранення, стан, виконані дії та час кожного турнікета.','Передано відомості про стан, втручання і час.','Передача',{blanket:true,tools:['report','radio','cat','breath'],why:'Зараз передай результати повторного огляду та час накладання турнікетів.'});
   return flow
  }
@@ -73,7 +74,11 @@ function incident(){
   tickSound();render()
  }
  function skill(k){
-  cancel();remember({nested:true});
+  cancel();
+  if(parts[i].recheck&&!recall.nested&&recall.transferCAT){
+   logAction('На ношах знову видно свіжу кров. Потрібна повторна зупинка.');
+   remember({cat:recall.transferCAT,nested:true})
+  }else remember({nested:true});
   const label=k===1?'Контроль кровотечі':k===6?'Поворот на бік':'СЛР і АЗД';
   shell(label,examToken?'Контрольна зміна':mil?'Укриття':'Тротуар',examToken?'#check':inCall?'#':'#'+id);
   fieldMission(k,()=>{stop();wasNested=false;continueTo(i+1,parts[i].log)},kind)
@@ -91,6 +96,8 @@ function incident(){
   const btn=k=>`<button type="button" class="gear" data-gear="${k}" aria-pressed="false">${glyph(toolsOfCare[k][0])}<span>${toolsOfCare[k][1]}</span></button>`;
   const options=part.tools;
   $('#board').innerHTML=`<div class="frame" role="group" aria-label="Інтерактивна сцена" style="${frameStyle(frame)}">
+   ${frame===25&&recall.catTimes?.length===2?'<i class="backupBand"></i>':''}
+   ${frame===25&&recall.catTimes?.length?'<div class="timeCard">'+recall.catTimes.map((t,j)=>'Т'+(j+1)+' · '+clean(t)).join('　')+'</div>':''}
    ${part.tool==='pressure'?'<i class="flow wound"></i>':''}${part.blanket?'<div class="thermal"></div>':''}
    <div class="sceneReadout ${part.critical?'urgent':''}"><i></i>${part.state}</div>
    <div id="callClue"></div><div id="contactRing"></div></div>
