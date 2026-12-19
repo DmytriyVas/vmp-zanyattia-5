@@ -1,12 +1,39 @@
 'use strict';
 // State machine for an unannounced incident. Transitions are driven by observations,
 // not by elapsed real time or by the player's device performance.
+
+const cafeNames={cough:'Ефективний кашель',backblow:'Поштовхи по спині',thrust:'Абдомінальні поштовхи',collapse:'Втрата свідомості'};
+function cafeCase(kind,step){
+ const choices=['coach','strike','abdomen','notify'];
+ const who='Ти в кафе. Місце безпечне. Дорослий чоловік вдавився їжею.';
+ const at=[50,26,25];
+ const review=()=>{
+  step(43,'Стороннє тіло вийшло. Людина заговорила, дихає вільно.','look',[51,44,29],740,'Оглянь людину повторно. Утримуй «Огляд» на верхній частині тулуба.','Дихання відновилося, поштовхи припинено.','Дихання є',{tools:['strike','abdomen','look','coach'],why:'Перешкоду усунуто. Подальші поштовхи можуть травмувати. Переоціни стан.'});
+  step(43,'Дихання рівне, чоловік відповідає. Потрібен медичний огляд.','notify',[50,50,76],650,'Повідом 103 про подію та проведені дії. Дотримуйся вказівок диспетчера.','Інформацію передано диспетчеру 103.','Спостереження',{tools:['notify','strike','turn','cpr'],why:'Виклич ЕМД або онови інформацію для диспетчера. Стеж за людиною до передачі бригаді.'})
+ };
+ if(kind==='cough'||kind==='thrust'){
+  step(40,who+' Каже «вдавився», голосно кашляє і може вдихнути.','coach',at,500,'Звернись до людини, заохоть продовжувати кашляти і стеж за змінами.','Ефективний кашель підтримано.','При свідомості',{tools:choices,why:'Людина може говорити й сильно кашляє. Не заважай ефективному кашлю та спостерігай.'});
+  if(kind==='cough')return review()
+ }
+ step(42,(kind==='thrust'?'Кашель змовк.':who)+' Не може ані говорити, ані вдихнути. Свідок уже викликає 103.','talk',at,420,'Спокійно поясни, що допоможеш. Торкнися ділянки обличчя на екрані.','Пояснено подальші дії, свідку доручено 103.','Дихання заблоковано',{critical:true,tools:['coach','talk','turn','cpr'],why:'Чоловік при свідомості, ефективного кашлю немає. Поясни свої дії та одразу починай допомогу.'});
+ const strikes=kind==='backblow'?3:5;
+ for(let i=0;i<strikes;i++)step(41,i?'Після поштовху чоловік досі не може дихати. Підтримуй його нахиленим уперед.':'Чоловік нахилився вперед. Однією рукою підтримуй його за грудну клітку.','strike',[44,47,14],0,'Основою долоні виконай ковзний поштовх між лопатками. Проведи від середини спини вгору.','Поштовх по спині № '+(i+1)+' · повторна оцінка.','По спині · '+i+' / 5',{swipe:[53,30,14],critical:true,tools:['coach','strike','abdomen','cpr'],why:'При повній обструкції у притомного дорослого почни з ковзних поштовхів по спині. Перевіряй ефект після кожного.'});
+ if(kind==='backblow')return review();
+ for(let i=0;i<2;i++)step(42,i?'Перешкода залишається. Чоловік ще при свідомості.':'П’ять поштовхів по спині не допомогли. Стань позаду й охопи тулуб. На екрані людина показана спереду.','abdomen',[51,56,10],0,'Кулак над пупком, нижче грудини. Обхопи його іншою рукою. Рух до себе й угору. На екрані проведи вгору від живота.','Абдомінальний поштовх № '+(i+1)+' · повторна оцінка.','На живіт · '+i+' / 5',{critical:true,swipe:[51,37,12],tools:['coach','strike','abdomen','cpr'],why:'Після п’яти неефективних поштовхів по спині переходь до абдомінальних. До п’яти, з перевіркою після кожного.'});
+ if(kind!=='collapse')return review();
+ step(42,'Чоловік знепритомнів. Підтримай його під час падіння.','lower',[50,35,18],0,'Обережно опусти чоловіка на спину на тверду поверхню. Проведи зверху вниз.','Постраждалого покладено горизонтально.','Втрата свідомості',{critical:true,swipe:[50,84,20],tools:['abdomen','strike','lower','coach'],why:'При втраті свідомості припини поштовхи. Підтримай людину й обережно опусти на тверду поверхню.'});
+ step(3,'Людина без свідомості, нормального дихання немає. 103 викликано, напарник несе АЗД. Захисної маски немає. Продовж на манекені.','cpr',[51,69,15],0,'Негайно розпочни СЛР. Не шукай стороннє тіло пальцями наосліп.','Після втрати свідомості розпочато СЛР. Використано АЗД.','СЛР',{critical:true,skill:4,tools:['coach','strike','abdomen','cpr'],why:'Негайно розпочни натискання на грудну клітку.'})
+}
+
+
 const incidents={
+ ...cafeNames,
  stable:'Людина на тротуарі',arrest:'Біля вокзалу',change:'Зміна стану',shelter:'Поранений в укритті',returning:'Повторна кровотеча'
 };
 const callTitle=k=>incidents[k]||'Виклик';
 function mapPhoto(i){
  if(i>=36&&i<=39)return 'basecamp';
+ if(i>=40&&i<=43)return 'cafe';
  if(i>=28&&i<=31)return 'team';
  if(i>=32&&i<=35)return 'gear';
  if(i<0)return 'm'+(-i);
@@ -18,6 +45,7 @@ function buildCase(kind){
  const military=['shelter','returning'].includes(kind),change=kind==='change',stable=kind==='stable'||change;
  const flow=[];
  const step=(photo,goal,tool,zone,ms,help,log,state,extra={})=>flow.push({photo,goal,tool,zone,ms,help,log,state,...extra});
+ if(cafeNames[kind]){cafeCase(kind,step);return flow}
  if(military){
   step(10,'Ти за укриттям. Чути обстріл. Поранений при свідомості, кличе на допомогу. Виходити небезпечно.','radio',[17,76,25],750,'Утримуй «Зв’язок» на рації внизу ліворуч. Запроси підтримку й доручи пораненому самодопомогу.','Зв’язок із групою. Самодопомога до виходу з небезпеки.','Пряма загроза',{tools:['contact','look','radio','pressure'],why:'Ти залишаєш укриття під прямою загрозою. Спершу встанови зв’язок із безпечного місця.'});
   step(11,'Поранений притискає рану. Група просить передати його місцеперебування. Залишайся за укриттям.','mark',[88,21,12],0,'Познач пораненого у верхньому правому куті. Залишайся в укритті.','Місце передано. Група оцінила безпеку переміщення.','Пряма загроза',{tools:['radio','mark','look','contact'],why:'Пауза в обстрілі не гарантує безпеки. Передай групі точку на місцевості.'});
@@ -47,27 +75,35 @@ function buildCase(kind){
  step(22,'Свідок викликає 103, інша людина несе АЗД. Нормального дихання немає, людина на спині. Захисної маски для вдихів немає.','cpr',[50,60,16],0,'Почни компресії на нижній половині грудини. Далі працюй на тренувальному манекені.','Розпочато СЛР. Продовження на тренувальному манекені.','Немає нормального дихання',{tools:['turn','breath','cpr','air'],critical:true,skill:4,why:'Зволікання з початком СЛР небезпечне. Негайно почни натискання в центрі грудної клітки.'});
  return flow
 }
-const toolsOfCare={contact:['hand','Реакція'],radio:['signal','Зв’язок'],look:['search','Огляд'],pressure:['hand','Тиск'],mark:['pin','Позначка'],call:['call','103 · АЗД'],air:['airway','Відкрити ДШ'],breath:['breath','Дихання'],pulse:['heart','Пульс'],cpr:['heart','СЛР'],turn:['turn','На бік'],back:['turn','На спину'],heat:['heat','Ковдра'],report:['report','Передати'],cat:['bag','Турнікет']};
+const toolsOfCare={
+ coach:['airway','Кашель'],talk:['report','Пояснити'],strike:['hand','Спина'],abdomen:['target','Живіт'],lower:['turn','Опустити'],notify:['call','103'],
+ contact:['hand','Реакція'],radio:['signal','Зв’язок'],look:['search','Огляд'],pressure:['hand','Тиск'],mark:['pin','Позначка'],call:['call','103 · АЗД'],air:['airway','Відкрити ДШ'],breath:['breath','Дихання'],pulse:['heart','Пульс'],cpr:['heart','СЛР'],turn:['turn','На бік'],back:['turn','На спину'],heat:['heat','Ковдра'],report:['report','Передати'],cat:['bag','Турнікет']};
 function incident(){
  let kind=recall.caseId;
  if(!kind){
   const pool=inCall?Object.keys(incidents).filter(k=>k!==data('lastScenario','')):key===8?['shelter','returning']:['arrest','stable','change'];
   kind=pool[Math.floor(Math.random()*pool.length)];
-  if(!inCall&&!examToken)kind=key===8?(data('missions8',0)%2?'returning':'shelter'):['stable','arrest','change'][data('missionsC',0)%3];
+  if(!inCall&&!examToken)kind=key===5?['thrust','cough','backblow','collapse'][data('missions5',0)%4]:key===8?(data('missions8',0)%2?'returning':'shelter'):['stable','arrest','change'][data('missionsC',0)%3];
+  if(inCall&&key!=='live')kind=key.slice(5);
   remember({caseId:kind,stage:0})
  }
- if(inCall)put('challenge',kind);
+ if(inCall&&key==='live')put('challenge',kind);
  const parts=buildCase(kind),mil=['shelter','returning'].includes(kind);
  let i=recall.stage||0,disposed=false,tool='',held,raf,preview=false,ghost;
- const stageName=mil?'Поранений в укритті':'Людина на тротуарі';
- function cancel(){cancelAnimationFrame(raf);held=null;ghost?.remove();ghost=null;const ring=$('#contactRing');if(ring)ring.style.display='none'}
+ const cafe=!!cafeNames[kind];
+ const stageName=cafe?'Подія в кафе':mil?'Поранений в укритті':'Людина на тротуарі';
+ function cancel(){const path=$('#swipePath');if(path)path.style.width='0';cancelAnimationFrame(raf);held=null;ghost?.remove();ghost=null;const ring=$('#contactRing');if(ring)ring.style.display='none'}
  function leave(){disposed=true;cancel()}
  function continueTo(index,done=''){
   cancel();if(disposed)return;
   if(done)logAction(done);
   i=index;remember({stage:i,nested:false,subStep:0,cat:null,tempoResult:null});
   if(i>=parts.length){
-   if(!inCall&&!examToken){const n=mil?'missions8':'missionsC';put(n,data(n,0)+1)}
+   if(!inCall&&!examToken){const n=cafe?'missions5':mil?'missions8':'missionsC';put(n,data(n,0)+1)}
+   if(cafe&&kind!=='collapse'){
+    metric(cafeNames[kind]);
+    end('Після відновлення дихання оглянь людину та виклич ЕМД. Якщо обструкція зберігається, у притомного дорослого чергуй до п’яти поштовхів по спині та до п’яти абдомінальних, перевіряючи ефект кожного. При втраті свідомості поклади на тверду поверхню, забезпеч виклик 103 і почни СЛР.');return
+   }
    end(mil?'Бригада отримала пораненого та час накладання турнікета. Продовжуй контроль після кожного переміщення.':
       kind==='stable'?'Дихання залишилося нормальним. До прибуття бригади підтримуй прохідність дихальних шляхів і повторно перевіряй дихання кожні 3–5 хвилин та при зміні стану.':'СЛР відновлено після команди АЗД. У реальній ситуації продовжуй за командами приладу й диспетчера до появи ознак життя, прибуття допомоги, небезпеки чи виснаження.');return
   }
@@ -80,7 +116,7 @@ function incident(){
    remember({cat:recall.transferCAT,nested:true})
   }else remember({nested:true});
   const label=k===1?'Контроль кровотечі':k===6?'Поворот на бік':'СЛР і АЗД';
-  shell(label,examToken?'Контрольна зміна':mil?'Укриття':'Тротуар',examToken?'#check':inCall?'#':'#'+id);
+  shell(label,examToken?'Контрольна зміна':cafe?'Кафе':mil?'Укриття':'Тротуар',examToken?'#check':inCall?(key==='live'?'#':'#calls'):'#'+id);
   fieldMission(k,()=>{stop();wasNested=false;continueTo(i+1,parts[i].log)},kind)
  }
  function render(){
@@ -88,7 +124,7 @@ function incident(){
   const part=parts[i];
   if(!part)return continueTo(i);
   if(recall.nested&&part.skill)return skill(part.skill);
-  shell(stageName,examToken?'Контрольна зміна':inCall?'Виклик':id===441?'Домедична · № 441':'Заняття '+num(id),examToken?'#check':inCall?'#':'#'+id);
+  shell(stageName,examToken?'Контрольна зміна':inCall?'Виклик':id===441?'Домедична · № 441':'Заняття '+num(id),examToken?'#check':inCall?(key==='live'?'#':'#calls'):'#'+id);
   stop=leave;tool='';preview=false;
   root.classList.add('field','mission');dots(i,parts.length);
   $('#goal').textContent=part.goal;
@@ -100,22 +136,24 @@ function incident(){
    ${frame===25&&recall.catTimes?.length?'<div class="timeCard">'+recall.catTimes.map((t,j)=>'Т'+(j+1)+' · '+clean(t)).join('　')+'</div>':''}
    ${part.tool==='pressure'?'<i class="flow wound"></i>':''}${part.blanket?'<div class="thermal"></div>':''}
    <div class="sceneReadout ${part.critical?'urgent':''}"><i></i>${part.state}</div>
-   <div id="callClue"></div><div id="contactRing"></div></div>
+   <div id="callClue"></div><i id="swipePath"></i><div id="contactRing"></div></div>
    <div class="console"><div class="equipment">${options.map(btn).join('')}</div>
    ${examToken?'':'<button id="helpCall" class="guide">Підказка інструктора</button>'}</div>`;
   const view=$('.frame'),ring=$('#contactRing');
   watchAsset(view,frame);
-  const neutral='Обери дію внизу й застосуй на зображенні.';
+  const neutral=part.swipe?'Обери дію й виконай рух на зображенні.':'Обери дію внизу й застосуй на зображенні.';
   msg(neutral);
-  const advice=()=>part.ms?'Утримуй на сцені, поки замкнеться кільце.':'Торкнися потрібної ділянки на сцені.';
+  const advice=()=>tool==='strike'?'Проведи між лопатками вгору.':tool==='abdomen'?'Проведи вгору від живота.':tool==='lower'?'Проведи вниз від плечей.':part.ms?'Утримуй на сцені, поки замкнеться кільце.':'Торкнися потрібної ділянки на сцені.';
   const choose=v=>{
    tool=v;document.querySelectorAll('.gear').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.gear===v)));
    if(!preview||tool!==part.tool)msg(toolsOfCare[v][1]+' · '+advice());
+   if(tool==='coach')msg('Заохоть кашляти. Звернися до людини, утримуючи дотик на обличчі.');
+   if(tool==='talk')msg('Поясни, як допоможеш. Утримуй дотик на обличчі.');
   };
   const here=(e)=>{const b=view.getBoundingClientRect();return [(e.clientX-b.left)*100/b.width,(e.clientY-b.top)*100/b.height]};
   const inside=(p,z)=>Math.hypot(p[0]-z[0],p[1]-z[1])<=z[2];
   const fail=t=>{msg(t,true);view.classList.remove('miss');void view.offsetWidth;view.classList.add('miss')};
-  function accept(p){
+  function accept(p,to){
    if(disposed||!tool)return;
    if(part.tool==='pressure'&&tool==='cat'){
     if(!inside(p,[40,70,18]))return fail('Кровотеча з руки. Турнікет накладають на ушкоджену кінцівку вище рани.');
@@ -129,11 +167,12 @@ function incident(){
     logAction('Одночасно з початком СЛР свідку доручено 103 та АЗД.');i++;remember({stage:i});return skill(4)
    }
    if(tool!==part.tool){
-    if(tool==='cpr'&&['turn','report'].includes(part.tool))return fail('Людина дихає нормально. Компресії зараз можуть травмувати її. Підтримуй прохідність дихальних шляхів.');
+    if(!cafe&&tool==='cpr'&&['turn','report'].includes(part.tool))return fail('Людина дихає нормально. Компресії зараз можуть травмувати її. Підтримуй прохідність дихальних шляхів.');
     if(tool==='cpr'&&part.tool==='back')return fail('На боці не вдасться виконати якісні компресії. Негайно поверни на спину.');
     return fail(part.why)
    }
    if(!inside(p,part.zone))return fail('Дія обрана правильно, але ділянка інша. '+(examToken?'Спробуй ще раз.':part.help));
+   if(part.swipe&&(!inside(to,part.swipe)||(to[1]-p[1])*Math.sign(part.swipe[1]-part.zone[1])<10))return fail('Рух незавершений. '+part.help);
    if(part.skill)return skill(part.skill);
    if(i===2&&kind==='arrest'&&recall.called){logAction(part.log);return continueTo(4,'Свідок викликає 103 і організовує доставку АЗД.')}
    continueTo(i+1,part.log)
@@ -154,13 +193,18 @@ function incident(){
   }
   view.onpointerdown=begin;
   view.onpointermove=e=>{if(!held||e.pointerId!==held.id)return;
-   const p=here(e);if(Math.hypot(p[0]-held.p[0],p[1]-held.p[1])>13){cancel();msg('Дотик змістився. '+advice())}};
+   const p=here(e);
+   if(part.swipe){
+    const dx=p[0]-held.p[0],dy=p[1]-held.p[1];
+    $('#swipePath').style.cssText=`left:${held.p[0]}%;top:${held.p[1]}%;width:${Math.hypot(dx,dy)}%;transform:rotate(${Math.atan2(dy,dx)}rad)`;return
+   }
+   if(Math.hypot(p[0]-held.p[0],p[1]-held.p[1])>13){cancel();msg('Дотик змістився. '+advice())}};
   view.onpointercancel=cancel;
   view.onpointerup=e=>{
    if(!held||held.id!==e.pointerId||disposed)return;
    const {p,t}=held;cancel();
    if(performance.now()-t+55<part.ms){msg(advice());return}
-   accept(p)
+   accept(p,here(e))
   };
   document.querySelectorAll('.gear').forEach(el=>{
    el.onclick=()=>choose(el.dataset.gear);
@@ -170,6 +214,7 @@ function incident(){
    const [x,y]=part.zone;
    choose(part.tool);msg(part.help+' '+advice());
    $('#callClue').innerHTML=`<i class="pin tip" style="left:${x}%;top:${y}%">◎</i>`;
+   if(part.swipe)$('#callClue').innerHTML+=`<i class="pin tip" style="left:${part.swipe[0]}%;top:${part.swipe[1]}%">${part.swipe[1]>y?'↓':'↑'}</i>`;
    $('#helpCall').textContent='Підказку використано'
   }
  }

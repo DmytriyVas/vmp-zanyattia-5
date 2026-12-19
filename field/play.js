@@ -89,13 +89,13 @@ const disclaimer='<footer>Профілі тренажера діють лише 
 const badge=(k,v=get(k))=>v?'<span class="rating" aria-label="'+v+' з 3">'+'★'.repeat(v)+'<i>'+'★'.repeat(3-v)+'</i></span>':glyph('arrow');
 const row=(k,i,l=id)=>'<a class="task" href="'+dest(k,l)+'">'+kitIcon(iconMap[k])+'<div><small>'+(i===null?'ПЗ '+num(l):'Етап '+num(i+1))+((i===null||credited(l,k))&&last(k)&&last(k)<3?' · Повтори':'')+'</small><b>'+title(k)+'</b></div>'+badge(k,i===null?get(k):credited(l,k))+'</a>';
 const clean=t=>String(t).replace(/[&<>"']/g,s=>'&#'+s.charCodeAt(0)+';');
-function profiles(){
+function profiles(nextRoute=""){
  const list=users.ids();
  root.innerHTML=header('Спільний телефон','#'+previousMenu)+'<h1>Хто тренується?</h1><p>Зараз грає <b>'+clean(users.name())+'</b>. Обери свій профіль перед початком заняття.</p>'+
  '<form class="panel" id="newPlayer"><label for="nick">Новий профіль</label><input id="nick" autocomplete="off" maxlength="18" placeholder="Псевдонім, наприклад Сокіл 7"><p role="status" id="warn"></p><button class="gold">Створити й почати →</button></form>'+
  list.map((p,i)=>'<button data-profile="'+i+'">'+clean(p.name)+(users.current()===p.id?' ✓':'')+'<small>'+all.filter(k=>users.load('best_'+k,0,p.id)).length+' / '+all.length+'</small></button>').join('')+
  '<button id="guest">Завершити сеанс · Новий гість →</button><p>Новий гість починає з нуля. Профілі залишаються в цьому браузері. Гостьові результати тимчасові, до нового гостя або закриття вкладки.</p><p>Профілі на спільному телефоні відкриті всім, хто ним користується. Використовуй псевдоніми без персональних даних.</p>'+menu('');
- const back=()=>{location.hash=previousMenu||''};
+ const back=()=>{location.hash=nextRoute||previousMenu||''};
  $('#newPlayer').onsubmit=e=>{e.preventDefault();const problem=users.create($('#nick').value);if(problem)$('#warn').textContent=problem;else back()};
  document.querySelectorAll('[data-profile]').forEach(b=>b.onclick=()=>{users.switchTo(list[+b.dataset.profile].id);back()});
  $('#guest').onclick=()=>{users.guest();back()};
@@ -134,7 +134,7 @@ function dots(n,N){
 function restart(){
  if(examToken)return;
  put(attemptId,null);
- if(inCall)put('challenge',null);
+ if(inCall&&key==='live')put('challenge',null);
  route()
 }
 function shell(name,sub,back){
@@ -148,7 +148,7 @@ function start(){
  errors=recall.errors||0;notes=new Set(recall.notes||[]);tips=recall.tips||0;logbook=recall.logbook||[];metrics=recall.metrics||[];
  if(!examToken&&!inCall)put('active',{k:key,l:id});
  shell(inCall?'Виклик':title(key),examToken?'Контрольна зміна':inCall?'Симуляція':id===441?'Домедична · № 441':'Заняття '+num(id),examToken?'#check':inCall?'#':'#'+id);
- if(key===8||key==='dispatch'||inCall)return incident();
+ if(key===8||key===5||key==='dispatch'||inCall)return incident();
  if(games[key]||['burn','crush','stress','splint','warm','shelter'].includes(key))return fieldMission();
  if(key==='triage'||key==='repeat')return ward();
  if(key==='kit')return inspectKit();
@@ -168,8 +168,12 @@ function end(desc){
   save(key,st);
   if(!examToken){put('session38_'+id+'_'+key,Math.max(st,credited(id,key)));put('active',null)}
   else users.finish(key,!errors&&!tips,examToken)
- }else{put('challenge',null);put('lastScenario',recall.caseId)}
- const entry={name,k:key,l:id,err:errors,st,tips,at:stamp,call:inCall,exam:!!examToken};
+ }else{
+  if(key==='live')put('challenge',null);
+  put('lastScenario',recall.caseId);
+  put('caseBest_'+recall.caseId,Math.max(st,data('caseBest_'+recall.caseId,0)));
+ }
+ const entry={name,k:key,l:id,err:errors,st,tips,at:stamp,scenario:inCall?recall.caseId:null,call:inCall,exam:!!examToken};
  put('log',[entry,...data('log',[])].slice(0,60));put(attemptId,null);attemptId='';
  const ls=pool(id),idx=ls.indexOf(key),next=[...ls.slice(idx+1),...ls.slice(0,idx)].find(k=>!credited(id,k));
  root.className='active result';tickSound('end');
@@ -180,22 +184,29 @@ function end(desc){
  (metrics.length?'<div class="metrics">'+metrics.map(t=>'<span>'+clean(t)+'</span>').join('')+'</div>':'')+
  (notes.size?sectionHead('Розбір дій')+[...notes].slice(0,6).map(t=>'<div class="lessonNote">'+clean(t)+'</div>').join(''):'')+
  (logbook.length?'<details><summary>Послідовність дій · '+logbook.length+'</summary><ol>'+logbook.map(t=>'<li>'+clean(t)+'</li>').join('')+'</ol></details>':'')+
- (examToken?action('#check','До контрольної зміни'):inCall?'<button class="gold" id="again">Новий виклик '+glyph('arrow')+'</button>'+action('#me','Мій прогрес','chart',false):
+ (examToken?action('#check','До контрольної зміни'):inCall?'<button class="gold" id="again">Повторити цей виклик '+glyph('redo')+'</button>'+action('#calls','Усі виклики','signal',false):
  `<button id="redo" class="${st!==3?'gold':''}">Повторити вправу ${glyph('redo')}</button>`+action(next?dest(next):'#'+id,next?'Далі · '+curr(next):'До вправ','arrow',st===3))+
+ (examToken?'':action('#profiles/'+(inCall?'call/'+recall.caseId:id+'/'+key),'Передати телефон','person',false))+
  action('#','На головну','home',false)+disclaimer;
- if(!examToken)$(inCall?'#again':'#redo').onclick=route;
+ if(!examToken)$(inCall?'#again':'#redo').onclick=()=>{
+  if(inCall&&key==='live')location.hash='call/'+recall.caseId;
+  else route()
+ };
  bindAudio();window.scrollTo(0,0)
 }
 function route(){
- if(typeof depot!=='function'||typeof ward!=='function'||typeof fieldMission!=='function'||typeof incident!=='function'||typeof bar!=='function'){
-  if(location.search!=='?v=42')return location.replace('play.html?v=42'+location.hash);
+ if(typeof caseBook!=='function'||typeof depot!=='function'||typeof ward!=='function'||typeof fieldMission!=='function'||typeof incident!=='function'||typeof bar!=='function'){
+  if(location.search!=='?v=43')return location.replace('play.html?v=43'+location.hash);
   root.innerHTML='<p>Не вдалося завантажити сцени. Перевір з’єднання з інтернетом.</p><button id="retry">Спробувати ще раз</button>';
   $('#retry').onclick=()=>location.reload();return
  }
  stop();stop=()=>{};window.scrollTo(0,0);root.className='';
  const [a,t,k]=location.hash.slice(1).split('/');id=+a;document.title='ВМП та МНС · by DVas';
  examToken=attemptId='';inCall=wasNested=false;
- if(a==='profiles'){profiles();bindAudio();return}
+ if(a==='profiles'){
+  const same=t==='call'&&Object.hasOwn(incidents,k)||pool(+t).some(v=>String(v)===k);
+  profiles(same?t+'/'+k:'');bindAudio();return
+ }
  previousMenu=pool(id).length?String(id):(['check','me','lessons'].includes(a)?a:'');
  if(a==='station'){
   const x=data('exam',null);key=x?.order[x.results.length];
@@ -204,8 +215,9 @@ function route(){
   }
   location.replace('#check');return
  }
- if(a==='call'){inCall=true;id=0;key='live';return start()}
- if(a==='share')teaching();
+ if(a==='call'){inCall=true;id=0;key=Object.hasOwn(incidents,t)?'live_'+t:'live';return start()}
+ if(a==='calls')caseBook();
+ else if(a==='share')teaching();
  else if(a==='logbook')logReport();
  else if(a==='check')checkPanel();
  else if(a==='me')stats();

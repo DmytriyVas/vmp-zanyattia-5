@@ -262,3 +262,24 @@ main textarea{color:#fff;background:#181f28;min-height:132px;max-width:100%;widt
 @keyframes trickle{from{scale:1 .1}66%,100%{scale:.92 1}}
 @media(prefers-reduced-motion:reduce){.flow:not(.dry):after{animation:none}.limb .cuff em{transition:none}}
 
+
+#swipePath{position:absolute;display:block;height:5px;background:linear-gradient(90deg,#ffe6bd22,#ffd490);transform-origin:0 50%;border-radius:7px;box-shadow:1px 2px 4px #02071144}
+.caseLine,.caseLine a{display:flex;align-items:center;gap:12px}
+.caseLine{border-radius:20px;border:1px solid var(--line);padding:9px 13px 9px 9px;background:#1b2129;margin-bottom:9px}
+.caseLine a{flex:1;text-decoration:none;color:#fff}.caseLine a i{border-radius:14px;flex:none;width:clamp(62px,18vw,117px);aspect-ratio:1;align-self:center;background-color:#2a323e}
+.caseLine small{font-size:10px;letter-spacing:.065em;color:#ffa07d}
+.caseLine b{display:block;font-size:16px;font-weight:700;line-height:1.16;margin:4px 0}
+.caseLine p{font-size:13px;line-height:1.34;margin:0;color:#b6c2ce}
+.caseLine button{padding:0;margin:0;flex:none}
+@media(max-width:380px){
+ .caseLine,.caseLine a{gap:8px}.caseLine{padding-right:7px}.caseLine p{font-size:12px}
+}
+@media(min-width:875px){
+ .caseLine b{font-size:20px}.caseLine p{font-size:15px}.caseLine,.caseLine a{gap:18px}
+}
+@media(max-height:690px) and (max-width:819px){
+ .active.field .sub{position:relative}
+ .ward .frame{min-width:min(100%,226px)}
+ .ward .observed span{font-size:12px;padding:4px 8px}
+}
+

@@ -81,6 +81,7 @@ function home(){
  ${sectionHead('Тренування','<a href="#me" class="minor">Мій прогрес '+glyph('arrowR')+'</a>')}
  <div class="tracks"><a href="#1" class="sector"><img src="field/m8.webp" alt=""><span><small>Військово-медична допомога</small><b>MARCH</b><em>${pool(1).filter(k=>credited(1,k)).length} / ${pool(1).length} вправ</em></span>${glyph('arrowR')}</a>
  <a href="#441" class="sector aid"><img src="field/m4.webp" alt=""><span><small>Наказ МОЗ № 441</small><b>Домедична допомога</b><em>${n} / ${aid.length} вправ</em></span>${glyph('arrowR')}</a></div>
+ <a class="assess" href="#calls"><i>${glyph('signal')}</i><div><b>Бібліотека викликів</b><span>${caseDeck.length} сценаріїв · тренуйся з напарником</span></div>${glyph('arrowR')}</a>
  ${modeLink()}
  ${sectionHead('Практичні заняття','<a href="#lessons" class="minor">'+progressTotal()+' / 10 '+glyph('arrowR')+'</a>')}
  <div class="grid">${courseTiles()}</div>`+disclaimer+menu('')
@@ -103,7 +104,7 @@ function stats(){
  <div><span>Пройдено вправ<b>${played.length}</b></span><span>Виклики без помилок<b>${success.length} / ${shifts.length}</b></span></div></section>`+
  action('#logbook','Мій звіт','report',false)+action('#lessons','Практичні заняття · '+progressTotal()+' / 10','arrowR',false)+action('#441','Домедична допомога · '+aid.filter(k=>credited(441,k)).length+' / '+aid.length,'arrowR',false)+modeLink()+
  (weak.length?sectionHead('Повтори сьогодні')+'<p>В останній спробі були помилки або підказки. Зірки на картці показують найкращу спробу.</p><div class="grid">'+list(weak)+'</div>':'')+
- (log.length?sectionHead('Останні спроби')+'<div class="log">'+log.slice(0,8).map(x=>`<a href="${x.call?'#call':dest(x.k,x.l)}"><div><small>${new Date(x.at).toLocaleString('uk-UA',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · ${x.call?'Виклик':x.exam?'Контроль':x.l===441?'Домедична':'Заняття '+num(x.l)}</small><b>${clean(x.name)}</b><p>Помилок — ${x.err} · підказок — ${x.tips}</p></div>${badge(null,x.st)}</a>`).join('')+'</div>':'')+
+ (log.length?sectionHead('Останні спроби')+'<div class="log">'+log.slice(0,8).map(x=>`<a href="${x.call?(Object.hasOwn(incidents,x.scenario)?'#call/'+x.scenario:'#call'):dest(x.k,x.l)}"><div><small>${new Date(x.at).toLocaleString('uk-UA',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · ${x.call?'Виклик':x.exam?'Контроль':x.l===441?'Домедична':'Заняття '+num(x.l)}</small><b>${clean(x.name)}</b><p>Помилок — ${x.err} · підказок — ${x.tips}</p></div>${badge(null,x.st)}</a>`).join('')+'</div>':'')+
  sectionHead('Ще не пройдено')+'<div class="grid">'+(list(all.filter(k=>!get(k)))||'<p>Усі вправи пройдено.</p>')+'</div>'+
  (perfect.length?sectionHead('Закріплено')+'<div class="grid">'+list(perfect)+'</div>':'')+
  '<p>Загальний результат враховує останню спробу кожної вправи. Статистика викликів охоплює останні 60 спроб у цьому профілі.</p>'+disclaimer+menu('me');
@@ -116,7 +117,7 @@ function courseLinks(){
  return [...lessons.map(([n],i)=>[num(i+1)+' · '+n,base+'#'+(i+1)]),['Домедична допомога · Наказ МОЗ № 441',base+'#441']]
 }
 async function copyNote(content,button){
- try{await navigator.clipboard.writeText(content);button.innerHTML='Скопійовано '+glyph('check')}
+ try{await navigator.clipboard.writeText(content);button.innerHTML=(button.classList.contains('circle')?'':'Скопійовано ')+glyph('check')}
  catch{
   const box=document.createElement('textarea');box.readOnly=true;box.value=content;box.setAttribute('aria-label','Скопіюй текст вручну');
   button.after(box);box.focus();box.select()
@@ -127,7 +128,7 @@ function teaching(){
  root.innerHTML=header('Для викладача','#lessons')+`<section class="bookhead"><small>Заняття 01–10 і домедична</small><h1>Посилання для групи</h1><p>Студент відкриває потрібне заняття зі свого телефона. На спільному пристрої спочатку оберіть окремі профілі.</p></section>
  <button class="gold" id="copyAll">Скопіювати всі 11 посилань ${glyph('share')}</button>
  <div class="linkList">${rows.map(([label,url],i)=>`<div><a href="${url}">${label}</a><button aria-label="Скопіювати · ${label}" data-link="${i}">${glyph('share')}</button></div>`).join('')}</div>`+
- action('#logbook','Відкрити мій звіт','chart',false)+disclaimer+menu('lessons');
+ action('#calls','Посилання на окремі виклики','signal',false)+action('#logbook','Відкрити мій звіт','chart',false)+disclaimer+menu('lessons');
  $('#copyAll').onclick=()=>copyNote(rows.map(row=>row.join('\n')).join('\n\n'),$('#copyAll'));
  document.querySelectorAll('[data-link]').forEach(b=>b.onclick=()=>copyNote(rows[+b.dataset.link][1],b))
 }
@@ -150,5 +151,31 @@ function logReport(){
  action('#profiles','Змінити профіль','person',false)+menu('me');
  $('#printReport').onclick=()=>window.print();
  $('#copyReport').onclick=()=>copyNote(note,$('#copyReport'))
+}
+
+
+// Practice the same call with another student or start an unannounced challenge.
+const caseDeck=[
+ ['stable',20,'На тротуарі','Перехожий опустив людину на землю.'],
+ ['arrest',22,'Біля вокзалу','Поруч свідок. В аптечці немає маски.'],
+ ['change',21,'До прибуття бригади','Ти залишаєшся поряд. Стан може змінитися.'],
+ ['shelter',10,'Виклик з укриття','На зв’язку поранений. Чути обстріл.'],
+ ['returning',24,'Перенесення на ношах','Треба підготувати пораненого до передачі.'],
+ ['cough',40,'Обідня перерва','За сусіднім столиком почувся кашель.'],
+ ['backblow',41,'За сусіднім столиком','Відвідувач раптово схопився за горло.'],
+ ['thrust',42,'У кафе','Ти підійшов до столика. Чоловік ще говорить.'],
+ ['collapse',43,'Складний виклик','Відвідувач не може вдихнути. Помічник поруч.']
+];
+function caseBook(){
+ const n=caseDeck.filter(([k])=>data('caseBest_'+k,0)).length;
+ root.innerHTML=header('Сценарії')+`<section class="bookhead"><small>Відпрацьовано · ${n} / ${caseDeck.length}</small><h1>Бібліотека викликів</h1>
+ <p>Торкнися інструмента, потім застосуй його на сцені. Для тривалих дій утримуй палець до повного кільця. Кожен виклик зберігається окремо від занять.</p>${track(n,caseDeck.length)}</section>`+
+ action('#call',data('challenge',null)?'Повернутися до виклику':'Виклик навмання','play')+
+ caseDeck.map(([k,img,name,text],i)=>{
+  const st=data('caseBest_'+k,0),resume=data('run_call_live_'+k,null);
+  return (i===0||i===3||i===5?sectionHead(i===0?'Місто':i===3?'MARCH':'Кафе'): '')+
+   `<div class="caseLine"><a href="#call/${k}"><i style="${frameStyle(img)}"></i><div><small>${resume?'Продовжити':st?'Найкраще · '+'★'.repeat(st):'Виклик '+num(i+1)}</small><b>${name}</b><p>${text}</p></div></a><button class="circle" aria-label="Скопіювати · ${name}" data-mission="${k}">${glyph('share')}</button></div>`
+ }).join('')+disclaimer+menu('');
+ document.querySelectorAll('[data-mission]').forEach(b=>b.onclick=()=>copyNote(location.href.split(/[?#]/)[0]+'#call/'+b.dataset.mission,b))
 }
 

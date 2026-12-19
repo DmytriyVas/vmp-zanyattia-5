@@ -33,7 +33,7 @@ function complete({slip=false,reload=false,wrong=false,tip=false,early=false}={}
   if(reload&&i%3===0){open(ctx.location.hash);assert(step)}
   if(step.tool){
    if(tip&&!checked){find('#helpCall').onclick();checked=true}
-   gear(step.tool);move(step.zone,step.zone,step.ms||70)
+   gear(step.tool);move(step.zone,step.swipe||step.zone,step.ms||70)
   }else if(step.kind==='turn')turn();
   else if(step.kind==='form'&&step.controls?.includes('data-care')){
    const phase=run('recall.cat.phase').split('-')[1],select=k=>group('[data-care]').find(e=>e.dataset.care===k).onclick();
@@ -167,4 +167,22 @@ for(const k of run("data('exam').order")){
 }
 assert(run("data('exam').results.length===7 && data('exam').results.every(Boolean)"));
 console.log('passed 7-station exam from start to finish');
+
+
+open('#calls');assert.equal(run('caseDeck.length'),9);
+for(const c of run('caseDeck.map(x=>x[0])')){
+ open('#call/'+c);
+ assert.equal(run('recall.caseId'),c);const result=complete({reload:true});
+ assert.equal(result.scenario,c);assert(find('#play').innerHTML.includes('#profiles/call/'+c));
+ assert.equal(run("data('caseBest_"+c+"')"),3)
+}
+open('#call/thrust');
+gear(step.tool);move(step.zone,step.zone,step.ms);open('#call/arrest');
+assert.equal(run('recall.stage'),0);
+open('#call/thrust');assert.equal(run('recall.stage'),1);
+open('#profiles/call/thrust');find('#nick').value='Сокіл 3';find('#newPlayer').onsubmit({preventDefault:noop});
+assert.equal(ctx.location.hash,'call/thrust');open('#call/thrust');assert.equal(run('recall.stage'),0);assert.equal(run('users.name()'),'Сокіл 3');
+enter('tempo');for(let j=0;j<30;j++){tick+=545;find('.beat').onpointerdown(evt([50,50]))}
+assert.equal(run("data('log')[0].st"),3);assert.equal(run("data('log')[0].k"),'tempo');
+console.log('passed all 9 direct calls, switching phones between students, and rhythm exercise');
 
