@@ -6,6 +6,9 @@ const incidents={
 };
 const callTitle=k=>incidents[k]||'Виклик';
 function mapPhoto(i){
+ if(i>=28&&i<=31)return 'team';
+ if(i>=32&&i<=35)return 'gear';
+ if(i<0)return 'm'+(-i);
  if(i>=20&&i<=23)return 'response';
  if(i>=24&&i<=27)return 'incident';
  return i===0?'limb':i>=10?'rescue':'study'

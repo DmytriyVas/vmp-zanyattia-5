@@ -11,9 +11,9 @@ function group(sel){
  return groups[sel]
 }
 function storage(){const a={};return {getItem:k=>a[k],setItem:(k,v)=>a[k]=v,removeItem:k=>delete a[k]}}
-const ctx=vm.createContext({console,document:{querySelector:find,querySelectorAll:group},navigator:{},localStorage:storage(),sessionStorage:storage(),location:{hash:'',replace(v){this.hash=v}},window:{addEventListener:noop,scrollTo:noop},performance:{now:()=>tick},setTimeout:fn=>lastTimer=fn,clearTimeout:noop,clearInterval:noop,cancelAnimationFrame:noop,requestAnimationFrame:noop,observe:s=>step=s});
+const ctx=vm.createContext({console,document:{querySelector:find,querySelectorAll:group},navigator:{},localStorage:storage(),sessionStorage:storage(),location:{href:'https://example.test/play.html?v=41#share',hash:'',replace(v){this.hash=v}},window:{addEventListener:noop,scrollTo:noop},performance:{now:()=>tick},setTimeout:fn=>lastTimer=fn,clearTimeout:noop,clearInterval:noop,cancelAnimationFrame:noop,requestAnimationFrame:noop,observe:s=>step=s});
 const run=s=>vm.runInContext(s,ctx);
-run(['hub','calls','scene','play'].map(n=>fs.readFileSync('field/'+n+'.js','utf8')).join('\n').replace('action=step;','observe(step);action=step;').replace('const part=parts[i];','const part=parts[i];observe(part);'));
+run(['hub','calls','scene','ward','play'].map(n=>fs.readFileSync('field/'+n+'.js','utf8')).join('\n').replace('action=step;','observe(step);action=step;').replace('const part=parts[i];','const part=parts[i];observe(part);'));
 const open=hash=>{ctx.location.hash=hash;step=null;run('route()')};
 const evt=([clientX,clientY])=>({clientX,clientY,isPrimary:true,pointerId:1,button:0});
 function move(a,b=a,d=30){
@@ -88,3 +88,41 @@ for(let i=1;i<=10;i++){
 open('#');assert(find('#play').innerHTML.includes("10 / 10"));assert(!run('passed(441)'));
 console.log('passed separate device profiles, assessment and credits for 10 sessions + 441');
 
+
+function boardButton(type,value){
+ const b=group('[data-'+type+']').find(el=>el.dataset[type]===String(value));assert(b,'missing '+type+' '+value);b.onclick({detail:0})
+}
+assert.equal(run('startPath({walk:false,rpm:30,radial:true,obeys:true}).tag'),1);
+assert.equal(run('startPath({walk:false,rpm:31,radial:true,obeys:true}).seen.length'),2);
+function doWard(wrong){
+ for(let p=0;p<4;p++){
+  const person=run('recall.rounds[recall.pos]');
+  const count=person.walk?1:person.rpm>30?2:!person.radial?3:4;
+  const tag=count===1?2:count<4||!person.obeys?0:1;
+  if(wrong&&p===0)boardButton('ribbon',tag);
+  for(let t=0;t<count;t++){
+   boardButton('test',t);open(ctx.location.hash);
+   assert.equal(run('recall.tested'),t+1);assert.equal(run('recall.rounds[recall.pos].img'),person.img)
+  }
+  if(wrong&&count===1)boardButton('test',1);
+  boardButton('ribbon',tag);open(ctx.location.hash);assert(run('recall.tagged'));
+  find('#further').onclick()
+ }
+ assert.equal(run("data('log')[0].err"),wrong?2:0)
+}
+function doKit(wrong){
+ for(let p=0;p<4;p++){
+  const dest=run('recall.batch[recall.pos]%2');boardButton('bin',dest);assert(!run('recall.packed'));
+  find('.frame').onpointerdown(evt([50,50]));find('.frame').onpointerup();open(ctx.location.hash);
+  if(wrong&&p===2)boardButton('bin',1-dest);
+  boardButton('bin',dest);assert(run('recall.packed'));find('#further').onclick()
+ }
+ assert.equal(run("data('log')[0].err"),wrong?1:0)
+}
+for(const k of ['triage','repeat','kit'])for(const wrong of [true,false]){enter(k);if(k==='kit')doKit(wrong);else doWard(wrong)}
+console.log('passed START and re-triage, magnification, reject, resume');
+
+
+open('#share');assert.equal(run('courseLinks().length'),11);assert.equal(run("courseLinks()[10][1]"),"https://example.test/play.html#441");
+open('#logbook');assert(find('#play').innerHTML.includes('Сокіл 1'));assert(!find('#play').innerHTML.includes('Сокіл 2'));
+console.log('passed lecture links and profile report');

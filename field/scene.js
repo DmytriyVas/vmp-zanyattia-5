@@ -50,7 +50,7 @@ function fieldMission(skill=key,finish=end,kind=null){
  }
  function show(step,pass){
   clearTimeout(clock);cancelAnimationFrame(anim);down=null;preview=false;
-  action=step;goal.textContent=step.goal;msg(instruction(step,skill));dots(step.at,step.total);
+  action=step;goal.textContent=step.goal;msg(instruction(step,skill));dots(step.at,step.total);if(step.section)$("#advance").textContent=step.section;
   board.innerHTML='<div class="frame '+(step.img===0?'limb':'')+'" style="'+frameStyle(step.img)+'" role="group" aria-label="'+clean(step.label||step.goal)+'">'+
    (step.overlay||'')+'<div id="clue"></div><i id="trail"></i><i id="finger"></i></div><div class="console"><div class="hud"><span><i></i>'+(step.state||'Практика')+'</span><b id="counter">'+(step.info||'')+'</b></div>'+
    (step.controls||'')+
@@ -300,11 +300,13 @@ function chooseCare(step,why,next,advance,extra){
  function render(why=''){
   if(!why&&recall.cat?.phase===phase)why=recall.cat.why||'';
   remember({cat:{mode,second,phase,flow,attempt,clock,recorded:[...recorded],moved,idx,why}});
-  const ready=phase==='place',turning=phase==='turn',two=second||mode===1||mode===2||mode===3||mode===4;
+  const ready=phase==='place',turning=phase==='turn';
   const full=mode===3||(!second&&mode===1);
   const label=second?'Турнікет 2':'Турнікет 1';
   const hud=()=>'<span class="vitals '+(flow?'red':'')+'">'+signs()+'</span>';
-  const step={img:0,at:Math.min(idx,two?18:8),total:two?19:9,state:label,info:hud(),goal:why||'Рана на плечі. Місце безпечне. 103 викликано. Прямий тиск і тиснуча пов’язка не зупинили кровотечу.',
+  const progress={place:0,pull:1,turn:2,clip:3,secure:3,pulse:4,time:5,inspect:6,rescue:6}[phase]??4;
+  const section=['Позиція','Натяг','Вороток','Фіксація','Оцінка','Час','Контроль'][progress];
+  const step={img:0,at:progress,total:7,section,state:label,info:hud(),goal:why||'Рана на плечі. Місце безпечне. 103 викликано. Прямий тиск і тиснуча пов’язка не зупинили кровотечу.',
    overlay:(second?cuff(25,true):'')+(!ready?cuff(x(),(phase.startsWith('assess-')||['pulse','time','inspect','rescue'].includes(phase))):'')+'<i class="flow '+(flow?'':'dry')+'"></i>'};
   const advance=(p,t='')=>{tickSound();idx++;phase=p;render(t)};
   const extra=t=>{second=true;attempt=0;rotation=0;flow=true;advance('place',t)};

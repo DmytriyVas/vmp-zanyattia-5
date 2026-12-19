@@ -60,7 +60,7 @@ function courseTiles(){
  }).join('')
 }
 function catalog(){
- root.innerHTML=bar()+`<section class="bookhead"><small>Навчальна програма</small><h1>Практичні заняття</h1><p>Завершено ${progressTotal()} із 10. Будь-яке заняття можна відкрити одразу.</p>${track(progressTotal(),10)}</section><div class="grid">${courseTiles()}</div>`+disclaimer+menu('lessons')
+ root.innerHTML=bar()+`<section class="bookhead"><small>Навчальна програма</small><h1>Практичні заняття</h1><p>Завершено ${progressTotal()} із 10. Будь-яке заняття можна відкрити одразу.</p>${track(progressTotal(),10)}</section>${action("#share","Посилання для групи","share",false)}<div class="grid">${courseTiles()}</div>`+disclaimer+menu('lessons')
 }
 function home(){
  let current=Number(data('lesson',1));
@@ -93,7 +93,7 @@ function lessonView(){
  (next?action(dest(next),(done?'Далі · ':'Почати · ')+curr(next),'play'):action('#me','Заняття завершено','check'))+
  sectionHead('Вправи','<button id="copy" class="minor" aria-label="Скопіювати посилання">Поділитися '+glyph('share')+'</button>')+
  '<div class="grid">'+ls.map((k,i)=>row(k,i)).join('')+'</div>'+who()+disclaimer+menu(civil?'441':'lessons');
- $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('#copy').innerHTML='Скопійовано '+glyph('check')}catch{prompt('Скопіюй посилання',location.href)}};
+ $('#copy').onclick=()=>copyNote(courseLinks()[id===441?10:id-1][1],$('#copy'));
 }
 function stats(){
  const played=all.filter(get),weak=played.filter(k=>last(k)<3),perfect=played.filter(k=>last(k)===3);
@@ -101,11 +101,54 @@ function stats(){
  const shifts=log.filter(x=>x.call),success=shifts.filter(x=>x.st===3);
  root.innerHTML=header('Моя практика')+who()+`<section class="dash"><small>Без помилок в останній спробі</small><h1>${perfect.length}<em> / ${all.length}</em></h1>${track(perfect.length,all.length)}
  <div><span>Пройдено вправ<b>${played.length}</b></span><span>Виклики без помилок<b>${success.length} / ${shifts.length}</b></span></div></section>`+
- action('#lessons','Практичні заняття · '+progressTotal()+' / 10','arrowR',false)+action('#441','Домедична допомога · '+aid.filter(k=>credited(441,k)).length+' / '+aid.length,'arrowR',false)+modeLink()+
+ action('#logbook','Мій звіт','report',false)+action('#lessons','Практичні заняття · '+progressTotal()+' / 10','arrowR',false)+action('#441','Домедична допомога · '+aid.filter(k=>credited(441,k)).length+' / '+aid.length,'arrowR',false)+modeLink()+
  (weak.length?sectionHead('Повтори сьогодні')+'<p>В останній спробі були помилки або підказки. Зірки на картці показують найкращу спробу.</p><div class="grid">'+list(weak)+'</div>':'')+
  (log.length?sectionHead('Останні спроби')+'<div class="log">'+log.slice(0,8).map(x=>`<a href="${x.call?'#call':dest(x.k,x.l)}"><div><small>${new Date(x.at).toLocaleString('uk-UA',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · ${x.call?'Виклик':x.exam?'Контроль':x.l===441?'Домедична':'Заняття '+num(x.l)}</small><b>${clean(x.name)}</b><p>Помилок — ${x.err} · підказок — ${x.tips}</p></div>${badge(null,x.st)}</a>`).join('')+'</div>':'')+
  sectionHead('Ще не пройдено')+'<div class="grid">'+(list(all.filter(k=>!get(k)))||'<p>Усі вправи пройдено.</p>')+'</div>'+
  (perfect.length?sectionHead('Закріплено')+'<div class="grid">'+list(perfect)+'</div>':'')+
  '<p>Загальний результат враховує останню спробу кожної вправи. Статистика викликів охоплює останні 60 спроб у цьому профілі.</p>'+disclaimer+menu('me');
+}
+
+
+// Only course URLs are copied from this view. No tokens, profile IDs or progress in links.
+function courseLinks(){
+ const base=location.href.split(/[?#]/)[0];
+ return [...lessons.map(([n],i)=>[num(i+1)+' · '+n,base+'#'+(i+1)]),['Домедична допомога · Наказ МОЗ № 441',base+'#441']]
+}
+async function copyNote(content,button){
+ try{await navigator.clipboard.writeText(content);button.innerHTML='Скопійовано '+glyph('check')}
+ catch{
+  const box=document.createElement('textarea');box.readOnly=true;box.value=content;box.setAttribute('aria-label','Скопіюй текст вручну');
+  button.after(box);box.focus();box.select()
+ }
+}
+function teaching(){
+ const rows=courseLinks();
+ root.innerHTML=header('Для викладача','#lessons')+`<section class="bookhead"><small>Заняття 01–10 і домедична</small><h1>Посилання для групи</h1><p>Студент відкриває потрібне заняття зі свого телефона. На спільному пристрої спочатку оберіть окремі профілі.</p></section>
+ <button class="gold" id="copyAll">Скопіювати всі 11 посилань ${glyph('share')}</button>
+ <div class="linkList">${rows.map(([label,url],i)=>`<div><a href="${url}">${label}</a><button aria-label="Скопіювати · ${label}" data-link="${i}">${glyph('share')}</button></div>`).join('')}</div>`+
+ action('#logbook','Відкрити мій звіт','chart',false)+disclaimer+menu('lessons');
+ $('#copyAll').onclick=()=>copyNote(rows.map(row=>row.join('\n')).join('\n\n'),$('#copyAll'));
+ document.querySelectorAll('[data-link]').forEach(b=>b.onclick=()=>copyNote(rows[+b.dataset.link][1],b))
+}
+function logReport(){
+ const x=data('exam',null),date=new Date().toLocaleDateString('uk-UA'),rows=courseLinks().map(([label],i)=>{
+  const l=i===10?441:i+1,keys=pool(l),graded=keys.map(k=>credited(l,k));
+  return {l,label,n:keys.length,done:graded.filter(Boolean).length,exact:graded.filter(g=>g===3).length}
+ });
+ const who=users.name(),passedExam=x?.results.length===7&&x.results.every(Boolean);
+ const grade=x?x.results.filter(Boolean).length+' / 7 без помилок'+(x.results.length<7?' · ще триває':passedExam?' · пройдено':' · потрібне повторення'):'ще не розпочато';
+ const description='Найкращі спроби в кожному занятті. Локальний звіт без перевірки особи. Практичні навички оцінює інструктор.';
+ const note=['ВМП та МНС · by DVas',who+' · '+date,'Завершено занять — '+progressTotal()+' / 10',...rows.map(r=>r.label+' — '+r.done+'/'+r.n+', без помилок і підказок — '+r.exact),'Контрольна зміна — '+grade,description].join('\n');
+ root.innerHTML=header('Звіт про практику','#me')+`<article class="paper">
+ <small>ВМП та МНС · by DVas · ${date}</small><h1>${clean(who)}</h1>
+ <p>Завершено занять · ${progressTotal()} / 10</p>
+ <div class="records"><div><strong>Розділ</strong><span>Пройдено</span><span>★★★</span></div>
+ ${rows.map(r=>`<div><a href="#${r.l}">${r.label}</a><span>${r.done} / ${r.n}</span><span>${r.exact}</span></div>`).join('')}</div>
+ <p>★★★ · без помилок і підказок</p><h2>Контрольна зміна</h2><p>${grade}</p><p>${description}</p></article>
+ <button id="printReport" class="gold">Друк або PDF ${glyph('report')}</button><button id="copyReport">Скопіювати звіт ${glyph('share')}</button>`+
+ action('#profiles','Змінити профіль','person',false)+menu('me');
+ $('#printReport').onclick=()=>window.print();
+ $('#copyReport').onclick=()=>copyNote(note,$('#copyReport'))
 }
 

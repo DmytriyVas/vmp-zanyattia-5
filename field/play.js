@@ -16,11 +16,11 @@ const games=['','Турнікет · контроль кровотечі','Та�
 const tasks={
  dispatch:['Людина на тротуарі'],
  burn:['Термічний опік'],crush:['Тривале здавлення'],stress:['Контакт в укритті'],
- kit:['Комплектування IFAK','За відомістю видай один справний турнікет і один цілий перев’язувальний пакет. Решту відклади для перевірки.',['Видати в IFAK','Ізолювати'],[['Турнікет • справний',0],['Бинт • розірвана упаковка',1],['Пакет • цілий, чинний',0],['Турнікет • тріснув вороток',1]],'Пошкоджене майно не можна змішувати з готовим до видачі.'],
+ kit:['Огляд майна · IFAK'],
  chem:['Межа чистої зони','Працює спеціалізована команда в ЗІЗ. Перенеси людей і речі на відповідні ділянки.',['Пост деконтамінації','Чистий сектор','Ізоляція речей'],[['Одяг у двох закритих пакетах',2],['Залишки речовини на одязі',0],['Пройдено обробку та контроль',1],['Сумка зі слідами речовини',2]],'Є ризик вторинного забруднення. Не перенось забруднені речі й людей у чистий сектор.'],
  camp:['Розведення потоків','Розташуй людей, питну воду та відходи в пункті прийому.',['Окремий огляд','Зона очікування','Чистий склад','Майданчик відходів'],[['Кашель і гарячка',0],['Закритий бак відходів',3],['Вода в заводській тарі',2],['Здоровий супровід іншої родини',1]],'Розділи потік людей із симптомами й загальний потік. Відходи тримай окремо від запасів.'],
- triage:['START • роздай позначки','Дорослі. Первинне сортування в безпечній зоні. Перемісти картки до секторів.',['I • червоний','II • жовтий','III • зелений'],[['А • не ходить, 36 вдихів/хв',0],['Б • ходить самостійно',2],['В • не ходить, 20/хв, радіальний пульс є, виконує команди',1],['Г • не ходить, 24/хв, радіального пульсу немає',0]],'У цьому сценарії START перевір ходьбу, частоту дихання, перфузію та виконання команд. Понад 30/хв або відсутній радіальний пульс вимагають негайного пріоритету.'],
- repeat:['Повторне сортування','Після зміни стану онови позначки дорослих за START.',['I • червоний','II • жовтий','III • зелений'],[['В • раніше II, тепер не виконує команд, не ходить, дихає',0],['Б • раніше III, тепер не ходить, 34/хв',0],['Д • ходить, стан без змін',2],['Е • не ходить, 22/хв, радіальний пульс є, виконує команди',1]],'Оцінюй поточний стан. Стара позначка не визначає новий пріоритет.'],
+ triage:['Сортування START'],
+ repeat:['Повторний огляд · START'],
  supply:['Поповнення запасів'],water:['Резерв питної води'],meter:['Дозиметр • журнал показів'],splint:['Шина на гомілку'],warm:['Теплоізоляція'],shelter:['Укриття під час аварії'],tempo:['Ритм компресій']
 };
 const aid=['dispatch',1,2,3,4,'tempo',5,6,7,'splint','warm',9,'burn','crush'];
@@ -150,7 +150,8 @@ function start(){
  shell(inCall?'Виклик':title(key),examToken?'Контрольна зміна':inCall?'Симуляція':id===441?'Домедична · № 441':'Заняття '+num(id),examToken?'#check':inCall?'#':'#'+id);
  if(key===8||key==='dispatch'||inCall)return incident();
  if(games[key]||['burn','crush','stress','splint','warm','shelter'].includes(key))return fieldMission();
- if(key==='triage'||key==='repeat')return triage();
+ if(key==='triage'||key==='repeat')return ward();
+ if(key==='kit')return inspectKit();
  if(tasks[key].length>1)return sortGame(tasks[key]);
  if(key==='tempo')return tempo();
  if(key==='meter')return meter();
@@ -186,8 +187,8 @@ function end(desc){
  bindAudio();window.scrollTo(0,0)
 }
 function route(){
- if(typeof fieldMission!=='function'||typeof incident!=='function'||typeof bar!=='function'){
-  if(location.search!=='?v=40')return location.replace('play.html?v=40'+location.hash);
+ if(typeof ward!=='function'||typeof fieldMission!=='function'||typeof incident!=='function'||typeof bar!=='function'){
+  if(location.search!=='?v=41')return location.replace('play.html?v=41'+location.hash);
   root.innerHTML='<p>Не вдалося завантажити сцени. Перевір з’єднання з інтернетом.</p><button id="retry">Спробувати ще раз</button>';
   $('#retry').onclick=()=>location.reload();return
  }
@@ -204,7 +205,9 @@ function route(){
   location.replace('#check');return
  }
  if(a==='call'){inCall=true;id=0;key='live';return start()}
- if(a==='check')checkPanel();
+ if(a==='share')teaching();
+ else if(a==='logbook')logReport();
+ else if(a==='check')checkPanel();
  else if(a==='me')stats();
  else if(a==='lessons')catalog();
  else if(pool(id).length){
@@ -216,12 +219,12 @@ function route(){
 function sortGame([name,goal,targets,items,reason]){
  let selected=null,n=0,ghost;
  $('#goal').textContent=goal;msg('Перетягни картку в сектор або торкнися картки, а потім сектора.');dots(n,items.length);
- $('#board').innerHTML='<div class="slots">'+targets.map((t,i)=>'<button data-zone="'+i+'">'+t+'<em>0</em></button>').join('')+'</div><div class="stock">'+mix(items).map(([t,i])=>'<button data-to="'+i+'">'+kitIcon((key==='kit'?(t.includes('Турнікет')?2:3):key==='chem'?(i===2?12:10):[7,14,11,1][i]))+t+'</button>').join('')+'</div>';
+ $('#board').innerHTML='<div class="slots">'+targets.map((t,i)=>'<button data-zone="'+i+'">'+t+'<em>0</em></button>').join('')+'</div><div class="stock">'+mix(items).map(([t,i])=>'<button data-to="'+i+'">'+kitIcon((key==='chem'?(i===2?12:10):[7,14,11,1][i]))+t+'</button>').join('')+'</div>';
  const clear=()=>{ghost?.remove();ghost=null;document.querySelectorAll("[data-zone]").forEach(z=>z.classList.remove("over"))};stop=clear;
  function select(b){selected?.classList.remove('sel');selected=b;b.classList.add('sel')}
  function drop(z){
   if(!selected)return msg('Вибери картку нижче.');
-  if(z.dataset.zone!==selected.dataset.to){const detail=key==='kit'?(selected.dataset.to==='1'?'Пошкоджене спорядження слід ізолювати.':'За відомістю цей предмет придатний до видачі.'):reason;return msg(detail,true)}
+  if(z.dataset.zone!==selected.dataset.to){return msg(reason,true)}
   selected.disabled=true;selected.textContent='✓ '+z.firstChild.textContent;selected.classList.remove('sel');selected=null;
   const count=z.querySelector('em');count.textContent=+count.textContent+1;
   dots(++n,items.length);msg('Прийнято. Продовжуй розподіл.');
@@ -258,45 +261,6 @@ function meter(){
   timer=setTimeout(()=>{value=(10+Math.floor(Math.random()*70))/100;$('#meter').textContent=value.toFixed(2)+' мкЗв/год';$('.gold').disabled=false;msg('Показ стабільний. Занеси його в журнал.')},1300);
   $('.gold').onclick=()=>{if(Number($('input').value.replace(',','.'))!==value)return msg('Помилка запису. Звір десятковий роздільник і цифри.',true);log.push('АБВ'[n]+' — '+value.toFixed(2));if(++n<3)read();else end('Журнал у мкЗв/год. '+log.join(' · ')+'. Симуляція не визначає безпечність території.')};
  }read()
-}
-function triage(){
- const report=key==='repeat',cases=mix(tasks[key][3]);
- let pos=0;
- const reasons={
-  А:'Частота дихання понад 30 за хвилину. Потрібна негайна допомога.',
-  Б:report?'Стан змінився. Людина вже не ходить і дихає понад 30 разів за хвилину.':'Людина ходить самостійно. Спрямуй її до визначеного місця та переоціни стан.',
-  В:report?'Людина дихає, але перестала виконувати прості команди. Це зміна пріоритету.':'Людина не ходить. Дихання до 30 за хвилину, променевий пульс є, команди виконує.',
-  Г:'Пульс на променевій артерії не визначається. Це ознака недостатньої перфузії.',
-  Д:'Людина може йти. Потрібні нагляд і повторна оцінка.',
-  Е:'Людина не ходить. Дихання до 30 за хвилину, променевий пульс є, команди виконує.'
- };
- const labels=['І · Негайно','ІІ · Відкладено','ІІІ · Легкі'];
- $('#goal').textContent=report?'У пункті збору стан людей змінився. Онови позначки.':'Безпечна зона. Усі четверо дорослих дихають. Проведи сортування.';
- const show=()=>{
-  const [txt,ok]=cases[pos], [who,info]=txt.split(' • ');
-  dots(pos,4);msg('Перетягни позначку на картку або торкнися позначки.');
-  $('#board').innerHTML='<article class="patient"><div class="casehead">'+kitIcon(13)+'<div><small>START  /  '+num(pos+1)+' з 04</small><h2>Постраждалий '+who+'</h2></div></div><p>'+info.replace('радіальн','променев')+'</p><div class="tagzone">Місце для позначки</div></article><div class="tags">'+labels.map((name,i)=>'<button data-p="'+i+'"><span></span>'+name+'</button>').join('')+'</div><div id="explain"></div>';
-  let locked=false;
-  const check=i=>{
-   if(locked)return;
-   const pass=i===ok;locked=pass;
-   const note=reasons[who];
-   const tag=$('.tagzone');tag.textContent=labels[i];tag.className='tagzone t'+i;
-   msg(pass?'Правильно. '+note:'Зміни позначку. '+note,!pass);
-   if(pass){
-    dots(pos+1,4);$('.tags').innerHTML='<button class="gold">'+(pos===3?'Розбір':'Наступна людина')+' →</button>';
-    $('.tags button').onclick=()=>{if(++pos<4)show();else end('Чотирьох людей розподілено. Після зміни стану проведи повторне сортування.')};
-   }
-  };
-  document.querySelectorAll('[data-p]').forEach(b=>{
-   let y=null;
-   b.onpointerdown=e=>{if(!e.isPrimary)return;y=e.clientY;b.setPointerCapture(e.pointerId)};
-   b.onpointermove=e=>{if(y===null)return;b.style.transform='translateY('+Math.min(0,e.clientY-y)+'px)';$('.tagzone').classList.toggle('over',e.clientY<$('.tags').getBoundingClientRect().top)};
-   b.onpointercancel=()=>{y=null;b.style.transform='';$('.tagzone').classList.remove('over')};
-   b.onpointerup=e=>{if(y===null)return;let r=$('.patient').getBoundingClientRect(),tap=Math.abs(e.clientY-y)<10;b.onpointercancel();if(tap||(e.clientY>=r.top&&e.clientY<=r.bottom&&e.clientX>=r.left&&e.clientX<=r.right))check(+b.dataset.p)};
-   b.onclick=e=>{if(e.detail===0)check(+b.dataset.p)};
-  });
- };show()
 }
 function tempo(){
  $('#goal').textContent='Дорослий. 30 натискань у темпі 100–120/хв. На манекені контролюй глибину 5–6 см і повне розправлення грудної клітки.';
