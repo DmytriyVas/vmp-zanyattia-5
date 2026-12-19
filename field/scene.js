@@ -2,12 +2,37 @@
 // Each scene uses a photographic background. Coordinates are percentages of its uncropped frame.
 function frameStyle(i){
  if(i===0)return "background-image:url(field/limb.webp);aspect-ratio:1.5";
+ if(i>=20)return "background-image:url(field/"+mapPhoto(i)+".webp);background-size:201% 201%;background-position:"+((i%4)%2)*100+"% "+Math.floor((i%4)/2)*100+"%";
  if(i<0)return "background-image:url(field/m"+(-i)+".webp);background-size:cover;background-position:center";
  const n=i>9?2:3,p=i>9?i-10:i-1;
  return "background-image:url(field/"+(n===2?"rescue":"study")+".webp);background-size:"+n*100+"%;background-position:"+p%(n)*100/(n-1)+"% "+Math.floor(p/n)*100/(n-1)+"%";
 }
 const loadedScenes=new Set();
-function fieldMission(){
+function watchAsset(node,i){
+ const asset='field/'+mapPhoto(i)+'.webp';
+ if(typeof Image==='undefined'||loadedScenes.has(asset))return;
+ const img=new Image();
+ node.setAttribute('aria-busy','true');
+ const pending=setTimeout(()=>{if(node.isConnected&&node.hasAttribute('aria-busy'))node.setAttribute('data-loading','Завантажую сцену…')},300);
+ img.onload=()=>{clearTimeout(pending);loadedScenes.add(asset);node.removeAttribute('aria-busy');node.removeAttribute('data-loading')};
+ img.onerror=()=>{clearTimeout(pending);if(node.isConnected){
+  stop();$('#board').innerHTML='<div class="retryAsset">Немає зображення. Перевір інтернет.<button id="retryScene">Завантажити ще раз</button></div>';
+  $('#retryScene').onclick=route
+ }};
+ img.src=asset
+}
+function instruction(step,k){
+ if(!examToken||step.kind==='form'||step.kind==='turn'||step.beat)return step.text;
+ if(k===4){
+  return ['Познач місце для натискань.','Почни компресії.','Підготуй прилад до роботи.','Розмісти електрод 1 за схемою АЗД.','Розмісти електрод 2 за схемою АЗД.','Відійди від постраждалого.','Дій за командою АЗД.','Дій після команди АЗД.'][step.at]||step.text
+ }
+ if(k===1)return step.test||step.text;
+ if(k==='splint')return ['Перевір кровообіг перед фіксацією. Утримуй дотик.','Розмісти шину одним рухом уздовж кінцівки.','Визнач місце для дистального ременя.','Повторно перевір кровообіг. Утримуй дотик.'][step.at];
+ if(k==='warm')return step.at?'Накрий постраждалого одним рухом.':'Розгорни килимок під тілом уздовж нижнього краю.';
+ return step.text
+}
+
+function fieldMission(skill=key,finish=end,kind=null){
  root.classList.add('field');
  let action,stage,down,finished=false,preview=false,clock,anim;
  const board=$('#board'),goal=$('#goal'),reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -25,31 +50,20 @@ function fieldMission(){
  }
  function show(step,pass){
   clearTimeout(clock);cancelAnimationFrame(anim);down=null;preview=false;
-  action=step;goal.textContent=step.goal;msg(step.text);dots(step.at,step.total);
+  action=step;goal.textContent=step.goal;msg(instruction(step,skill));dots(step.at,step.total);
   board.innerHTML='<div class="frame '+(step.img===0?'limb':'')+'" style="'+frameStyle(step.img)+'" role="group" aria-label="'+clean(step.label||step.goal)+'">'+
-   (step.overlay||'')+'<div id="clue"></div><i id="finger"></i></div><div class="console"><div class="hud"><span><i></i>'+(step.state||'Практика')+'</span><b id="counter">'+(step.info||'')+'</b></div>'+
+   (step.overlay||'')+'<div id="clue"></div><i id="trail"></i><i id="finger"></i></div><div class="console"><div class="hud"><span><i></i>'+(step.state||'Практика')+'</span><b id="counter">'+(step.info||'')+'</b></div>'+
    (step.controls||'')+
    (examToken||step.noHint?'':'<button class="guide" id="motion">Показати рух</button>')+'</div>';
   stage=$('.frame');
-  const asset=step.img===0?'field/limb.webp':step.img>9?'field/rescue.webp':'field/study.webp';
-  if(typeof Image!=='undefined'&&!loadedScenes.has(asset)){
-   const node=stage,img=new Image();
-   node.setAttribute('aria-busy','true');
-   const pending=setTimeout(()=>{if(node.isConnected&&node.hasAttribute('aria-busy'))node.setAttribute('data-loading','Завантажую сцену…')},350);
-   img.onload=()=>{clearTimeout(pending);loadedScenes.add(asset);node.removeAttribute('aria-busy');node.removeAttribute('data-loading')};
-   img.onerror=()=>{clearTimeout(pending);if(node.isConnected){
-    stop();board.innerHTML='<div class="retryAsset">Не вдалося завантажити зображення. Перевір інтернет.<button id="retryScene">Відкрити вправу заново</button></div>';
-    $('#retryScene').onclick=route
-   }};
-   img.src=asset
-  }
+  watchAsset(stage,step.img);
   const surface=step.pad?$('#pad'):stage, finger=$('#finger');
-  if($('#motion'))$('#motion').onclick=()=>{preview=!preview;$('#clue').innerHTML=preview?hint():'';$('#motion').textContent=preview?'Приховати підказку':'Показати рух';if(preview)msg(step.help||step.text)};
+  if($('#motion'))$('#motion').onclick=()=>{preview=!preview;$('#clue').innerHTML=preview?hint():'';$('#motion').textContent=preview?'Приховати підказку':'Показати рух';if(preview){if(!step.usedHint){step.usedHint=true;coach()}msg(step.help||step.text)}};
   if(step.setup)step.setup(pass);
   if(step.kind==='form')return;
   const showFinger=p=>{finger.style.left=p.x+'%';finger.style.top=p.y+'%';finger.style.display='block'};
   const valid=(p,q,r)=>distance(p,q)<=r;
-  const reset=()=>{down=null;finger.style.display='none';cancelAnimationFrame(anim);if(step.cancel)step.cancel()};
+  const reset=()=>{down=null;finger.style.display='none';if($('#trail'))$('#trail').style.width='0';cancelAnimationFrame(anim);if(step.cancel)step.cancel()};
   const dragAngle=e=>{const r=surface.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)};
   surface.onpointerdown=e=>{
    if(!e.isPrimary||finished||down||e.button!==0||stage.hasAttribute?.('aria-busy'))return;
@@ -72,22 +86,27 @@ function fieldMission(){
    }
    const p=coord(e);showFinger(p);
    if(step.ms&&distance(p,[down.x,down.y])>13)down.lost=true;
-   if(step.move)step.move(down,p)
+   if(step.move)step.move(down,p);
+   else if(step.b&&valid(down,step.a,step.r||12)){
+    const trail=$('#trail');if(!trail)return;
+    const dx=p.x-down.x,dy=(p.y-down.y)/(step.img===0?1.5:1);
+    trail.style.cssText=point(down.x,down.y)+'width:'+Math.hypot(dx,dy)+'%;transform:rotate('+Math.atan2(dy,dx)+'rad)'
+   }
   };
   surface.onpointercancel=reset;
   surface.onpointerup=e=>{
    if(finished||!down||down.ptr!==e.pointerId)return;
    const from=down,p=coord(e),dt=performance.now()-from.t;reset();
    if(step.custom)return step.custom(from,p,dt,pass);
-   if(!valid(from,step.a,step.r||12))return error(step.miss||'Перевір орієнтир. '+step.text);
-   if(step.b&&!valid(p,step.b,step.r2||16))return error(step.short||'Доведи рух до цілі. '+step.text);
+   if(!valid(from,step.a,step.r||12))return error(step.miss||'Перевір орієнтир. '+instruction(step,skill));
+   if(step.b&&!valid(p,step.b,step.r2||16))return error(step.short||'Доведи рух до цілі. '+instruction(step,skill));
    if(!step.b&&(from.lost||!valid(p,step.a,step.r||12)))return error('Дотик змістився. '+step.text);
-   if(step.ms&&dt<step.ms-40)return error('Дочекайся повного кільця. '+step.text);
+   if(step.ms&&dt<step.ms-40)return msg('Дочекайся повного кільця. '+instruction(step,skill));
    pass()
   };
   if(step.pad)stage.onpointerdown=()=>msg(step.text);
  }
- if(key===1)return tourniquet({show,error,pin,point});
+ if(skill===1)return tourniquet({show,error,pin,point,finish,kind});
  const tap=(img,goal,text,x,y,extra={})=>({img,goal,text,a:[x,y],...extra});
  const hold=(img,goal,text,x,y,ms,extra)=>tap(img,goal,text,x,y,{ms,...extra});
  const drag=(img,goal,text,x,y,u,v,extra)=>tap(img,goal,text,x,y,{b:[u,v],...extra});
@@ -95,16 +114,6 @@ function fieldMission(){
  const call=(img,goal,text)=>hold(img,goal,text,16,83,750,{overlay:pin(16,83,'103','phone'),state:'Імітація виклику',info:'0,75 с',miss:'Утримуй зелену кнопку 103. Реального виклику не буде.'});
  const assess=(img,goal,x,y)=>hold(img,goal,'Утримуй палець над грудною кліткою. Спостерігай за диханням до 10 секунд.',x,y,1300,{state:'Дихання',info:'Час у грі скорочено',r:17});
  const stories={
-  8:[[
-   hold(10,'Ти в укритті. Попереду поранений. Підходити небезпечно.','Утримуй зв’язок, щоб попросити про самодопомогу й викликати підтримку.',17,82,950,{overlay:pin(17,82,'Зв’язок','phone'),r:16,miss:'Не залишай укриття під прямою загрозою. Скористайся зв’язком.'}),
-   drag(11,'Поранений відповідає. Пауза в обстрілі ще не означає безпеки.','Передай координати. Перетягни мітку з укриття на пораненого.',14,84,88,21,{overlay:pin(14,84,'⌖','phone'),miss:'Залишайся в укритті. Для передачі точки почни з мітки внизу ліворуч.',short:'Людина біля стіни праворуч угорі. Передай її місце команді.'}),
-   hold(12,'Група перемістила пораненого в укриття. Оглянь на масивну кровотечу.','Знайди пляму, що збільшується, і притисни місце кровотечі.',78,69,1200,{state:'M · Масивна кровотеча',overlay:'<i class="flow thigh"></i>',miss:'Поки триває масивна кровотеча, зосередься на її джерелі.'}),
-   tap(12,'Напарник наклав турнікет, кровотеча зупинилася, час записано.','Торкнись обличчя, щоб звернутися до пораненого й оцінити відповідь.',14,52,{state:'A · Дихальні шляхи'}),
-   {...assess(12,'Відповідає чітко. Перевір рухи грудної клітки й ознаки поранень.',34,62),state:'R · Дихання'},
-   hold(12,'Дихає рівномірно. Ран грудей не видно. Перевір інші кровотечі та стан кровообігу.','Кровотеч більше немає. Утримуй дотик на зап’ястку неушкодженої руки.',57,87,1050,{state:'C · Кровообіг',r:15}),
-   sweep(12,'Пульс слабкий. Людина на ношах, голову оглянуто. Запобігай втратам тепла.','Проведи термоковдру від плечей до ніг. Обличчя й турнікет лиши відкритими.',24,62,70,66,'rescue'),
-   hold(13,'Бригада прибула. Повторно перевірено дихання й зупинку кровотечі.','Утримуй зв’язок для передачі механізму травми, ушкоджень, стану, проведених дій і часу.',17,83,850,{overlay:pin(17,83,'Звіт','phone'),state:'H · Тепло і травма голови'})
-  ],'Пораненого передано бригаді. Повернися до М при новій масивній кровотечі. Окремо відпрацюй турнікет у наступній вправі.'],
   2:[[
    hold(1,'Навчальний блок імітує глибоку рану пахової ділянки. Місце безпечне, 103 викликано, рукавички на руках.','Притисни джерело масивної кровотечі й утримуй до заповнення кільця.',52,57,950),
    ...[1,2,3].map(i=>drag(1,'Тиск не допоміг. Працюй гемостатичною марлею, утримуючи тиск на джерело.','Веди марлю від пальців углиб порожнини. Щільно заповни її від дна.',31,39,52,57,{r:16,r2:12,state:'Тампонування',info:i+' / 3 рухи у грі',overlay:'<i class="gauze" style="width:'+((i-1)*6)+'%"></i>'})),
@@ -133,12 +142,12 @@ function fieldMission(){
    tap(4,'Стороннє тіло вийшло. Чоловік говорить і дихає. Припини поштовхи.','Торкнись обличчя, щоб перевірити відповідь і продовжити спостереження.',84,36,{miss:'Перешкоду усунуто, поштовхи вже не потрібні. Перевір контакт.'})
   ],'Прохідність відновилася після третього поштовху. Якщо до 5 поштовхів по спині не допомогли, у цього дорослого виконай до 5 абдомінальних і чергуй. При втраті свідомості переходь до СЛР.'],
   6:[[
-   assess(5,'Місце безпечне. Дорослий не реагує. Ознак травми немає. Дихальні шляхи відкриті.',31,49),
-   call(5,'Дихає нормально. Повідом диспетчера про непритомність.','Утримуй кнопку виклику. Увімкни гучний зв’язок.'),
-   drag(5,'Ти біля нижнього краю кадру. Дальня рука вгорі.','Відведи ближню руку під прямим кутом до тулуба долонею догори.',48,68,22,90),
-   drag(5,'Ближню руку відведено. Тепер підтримай голову.','Веди тильну сторону дальньої кисті до ближньої щоки.',48,34,10,53),
-   drag(5,'Тримай кисть біля щоки. Зігни дальню ногу в коліні, постав стопу на опору.','Потягни дальнє коліно до себе, щоб повернути людину на бік.',68,42,64,79),
-   hold(5,'Людина вже на боці. Кадр показує початкові орієнтири. Верхня нога зігнута.','Познач голову для обережного розгинання. Спрямуй рот донизу й контролюй дихання.',9,48,900)
+   assess(20,'Місце безпечне. Дорослий не реагує. Ознак травми немає. Дихальні шляхи відкриті.',31,49),
+   call(20,'Дихає нормально. Повідом диспетчера про непритомність.','Утримуй кнопку виклику. Увімкни гучний зв’язок.'),
+   drag(20,'Ти біля нижнього краю кадру. Дальня рука вгорі.','Відведи ближню руку під прямим кутом до тулуба долонею догори.',51,64,22,87),
+   drag(20,'Ближню руку відведено. Тепер підтримай голову.','Веди тильну сторону дальньої кисті до ближньої щоки.',49,31,11,50),
+   drag(20,'Тримай кисть біля щоки. Зігни дальню ногу в коліні, постав стопу на опору.','Потягни дальнє коліно до себе, щоб повернути людину на бік.',68,42,64,79),
+   hold(21,'Людина вже на боці. Верхня нога зігнута.','Познач голову для обережного розгинання. Спрямуй рот донизу й контролюй дихання.',13,43,900)
   ],'Стеж за диханням до прибуття бригади. Якщо нормальне дихання зникне, поверни людину на спину на тверду поверхню й починай СЛР.'],
   7:[[
    call(6,'Місце безпечне. Кровотечу зупинено. Жінка бліда, шкіра холодна, слабкість.','Утримуй кнопку 103, щоб повідомити про підозру на шок.'),
@@ -168,14 +177,14 @@ function fieldMission(){
    tap(9,'Двері закрито. Тримайся подалі від вікон.','Знайди радіо для офіційних сповіщень.',15,88,{r:15})
   ],'Залишайся в укритті й стеж за офіційними вказівками. Калію йодид приймай лише за офіційним розпорядженням.'],
   burn:[[
-   tap(0,'Невеликий термічний опік плеча дорослого. Умовне позначення на руці. Джерело тепла усунуто, 103 викликано.','Познач ділянку опіку.',36,45,{r:14}),
-   hold(0,'Опік менший за долоню. Прикраси й вільний одяг прибрано. Прилиплу тканину не відривай.','Утримуй потік прохолодної води над опіком. У грі 4 секунди імітують 20 хвилин.',36,45,4000,{r:15,overlay:'<i class="water"></i>',state:'Охолодження без льоду'}),
-   drag(0,'Охолодження завершено. Зігрівай решту тіла.','Перенеси чисту неприлипаючу пов’язку на охолоджену ділянку без тиску.',71,80,36,45,{overlay:pin(71,80,'Пов’язка','seal')})
+   tap(26,'Невеликий термічний опік передпліччя після розлитого чаю. Джерело тепла усунуто, 103 викликано.','Познач ділянку опіку.',43,56,{r:14}),
+   hold(26,'Опік менший за долоню. Прикраси й вільний одяг прибрано. Прилиплу тканину не відривай.','Утримуй потік прохолодної води над опіком. У грі 4 секунди імітують 20 хвилин.',43,56,4000,{r:15,overlay:'<i class="water"></i>',state:'Охолодження без льоду'}),
+   drag(26,'Охолодження завершено. Зігрівай решту тіла.','Перенеси чисту неприлипаючу пов’язку на охолоджену ділянку без тиску.',71,80,43,56,{overlay:pin(71,80,'Пов’язка','seal')})
   ],'Малий опік охолоджено і прикрито. Не використовуй лід чи олію, не проколюй пухирі.'],
   crush:[[
-   call(7,'Нога затиснута в авто. Відомо, що минуло 25 хв. Безпосередньої загрози для життя від місця події немає.','Виклич ЕМД і рятувальників, передай тривалість стискання.'),
-   hold(7,'Бригада прямує до вас. Постраждалий відповідає.','Утримуй зв’язок із постраждалим через вікно правого авто. Не звільняй ногу самостійно.',83,44,1100,{r:17}),
-   call(7,'Людина стала сонливою, дихання збережене.','Повторно зв’яжися з диспетчером і передай зміну стану.')
+   call(27,'Нога затиснута в авто. Відомо, що минуло 25 хв. Безпосередньої загрози для життя від місця події немає.','Виклич ЕМД і рятувальників, передай тривалість стискання.'),
+   hold(27,'Бригада прямує до вас. Постраждалий відповідає.','Утримуй зв’язок із постраждалим через вікно авто. Не звільняй ногу самостійно.',61,41,1100,{r:17}),
+   call(27,'Людина стала сонливою, дихання збережене.','Повторно зв’яжися з диспетчером і передай зміну стану.')
   ],'За тривалого здавлення в цій безпечній ситуації чекай на рятувальників. Стеж за диханням і свідомістю.'],
   stress:[[
    hold(12,'Укриття. Фізичні загрози вже усунено. Поранений тремтить і розгублений.','Звернися спокійно, представся і запитай дозволу бути поруч. Утримуй значок розмови.',18,83,900,{overlay:pin(18,83,'Контакт','phone')}),
@@ -183,55 +192,126 @@ function fieldMission(){
    drag(12,'Поранений просить покликати напарника.','Проведи від пораненого до члена команди, щоб передати прохання за згодою.',13,53,60,23,{r:16})
   ],'Контакт встановлений. Повідомляй тільки відоме, уникай обіцянок і продовжуй стежити за фізичним станом.']
  };
- const [steps,summary]=stories[key];let index=0;
+ const [steps,summary]=stories[skill];
+ if(kind&&skill===6){steps.splice(0,2);steps[0].goal='Дихання нормальне, травми немає. Свідок викликає 103. Ти біля нижнього краю кадру.'}
+ if(skill===4){
+  const shock=kind?kind!=='change':(examToken?data('exam',{}).shock!==false:data('aedNext',true));
+  if(!shock){
+   steps.splice(6,1);
+   steps[6].goal='АЗД не рекомендує розряд. Нормальне дихання не відновилося.';
+   steps[6].text='Відразу віднови СЛР. Виконай перше натискання.';
+   steps[6].miss='Без команди АЗД розряд не виконують. Віднови натискання по центру грудної клітки.'
+  }
+  steps[0].goal='Дорослий без нормального дихання. Свідок телефонує 103. Далі працюй на тренувальному манекені.';
+  steps[2].r=5;steps[2].miss='АЗД ще не ввімкнений. Кнопка розряду не запускає прилад.';
+  if(shock)steps[6].r=5;
+  steps[3].miss='Перенось електрод за білу наліпку знизу ліворуч.';
+  steps[4].miss=steps[3].miss
+ }
+ let index=recall.subStep||0;
+ if(index>=steps.length)index=0;
  function next(){
   if(finished)return;
-  if(index===steps.length)return end(summary);
-  const step=steps[index];step.at=index;step.total=steps.length;
+  if(index===steps.length){
+   if(skill===4&&!kind&&!examToken)put('aedNext',!data('aedNext',true));
+   return finish(summary)
+  }
+  remember({subStep:index});const step=steps[index];step.at=index;step.total=steps.length;
   if(step.beat){
    const times=[];step.info='0 / 30';step.state='Компресії';
+   step.controls='<div class="intervals"></div>';
+   if(!examToken)step.controls+='<button class="guide" id="pacemaker" aria-pressed="false">Метроном · 110/хв</button>';
+   let metronome;const prior=stop;stop=()=>{clearInterval(metronome);prior()};
+   step.setup=()=>{if(!examToken)$('#pacemaker').onclick=()=>{
+    const on=!metronome;
+    if(on){
+     coach();metronome=setInterval(()=>{const m=$('#pacemaker');if(m?.animate)m.animate([{background:'#97ffcb',color:'#092920'},{background:'#263443'}],{duration:375});tickSound('beat')},60000/110)
+    }else{clearInterval(metronome);metronome=null}
+    $('#pacemaker').textContent=on?'Метроном працює · Вимкнути':'Метроном · 110/хв';
+    $('#pacemaker').setAttribute('aria-pressed',String(on))
+   }};
    step.custom=(from,p,dt,pass)=>{
     if(distance(from,step.a)>step.r||distance(p,step.a)>step.r)return error('Руки змістилися від центру грудної клітки.');
     const t=performance.now();times.push(t);
     const n=times.length,j=Math.max(0,n-6),bpm=n>1?Math.round((n-1-j)*60000/(t-times[j])):0;
     $('#counter').textContent=n+' / 30';
+    const dt2=times[n-1]-times[n-2];
+    if(n>1)$('.intervals').insertAdjacentHTML('beforeend','<i class="'+(dt2>=500&&dt2<=600?'good':'off')+'"></i>');
+    if(!reduced&&stage.animate)stage.animate([{filter:'brightness(.84)'},{filter:'brightness(1)'}],{duration:140});
     msg(bpm?bpm+' / хв · '+(bpm<100?'Прискорся':bpm>120?'Сповільнись':'Тримай темп'):'Почали. Дай грудній клітці розправитися.');
     if(n===30){
      const mean=29*60000/(t-times[0]);
-     if(mean<100||mean>120||times.some((v,i)=>i&&v-times[i-1]>1500)){
-      times.length=0;$('#counter').textContent='0 / 30';return error('Темп '+Math.round(mean)+'/хв або довга пауза. Повтори 30 натискань рівно зі швидкістю 100–120/хв.')
+     const good=times.filter((t,i)=>i&&t-times[i-1]>=500&&t-times[i-1]<=600).length;
+     if(Math.round(mean)<100||Math.round(mean)>120||good<17||times.some((v,i)=>i&&v-times[i-1]>1250)){
+      times.length=0;$('.intervals').innerHTML='';$('#counter').textContent='0 / 30';return error('Темп '+Math.round(mean)+'/хв. У цілі '+good+' із 29 інтервалів. Повтори 30 натискань рівно зі швидкістю 100–120/хв.')
      }
-     pass()
+     clearInterval(metronome);metric('СЛР · '+Math.round(mean)+'/хв, у цілі '+good+' із 29 інтервалів');pass()
     }
    }
   }
-  show(step,()=>{index++;navigator.vibrate?.(12);next()})
+  show(step,()=>{index++;tickSound();navigator.vibrate?.(12);next()})
  }
  next()
 }
 
 // Pressure and blood flow are qualitative game states, never a prescription of turns or force.
-function tourniquet({show,error,pin,point}){
+function tourniquet({show,error,pin,point,finish,kind}){
  const now=()=>new Date().toTimeString().slice(0,5);
  const variants=['Один турнікет','Потрібен другий','Після перенесення','Два не допомогли','Пульс зберігся'];
- let mode=examToken?1:users.load('variant',1),second=false,phase='place',rotation=0,flow=true,attempt=0,clock='',recorded=[],moved=false,idx=0;
+ let mode=kind?(kind==='returning'?2:1):examToken?data('exam',{}).catMode??1:users.load('variant',1),second=false,phase='place',rotation=0,flow=true,attempt=0,clock='',recorded=[],moved=false,idx=0;
+ const snap=recall.cat;
+ if(snap)({mode,second,phase,flow,attempt,clock,recorded,moved,idx}=snap);
  const x=()=>second?18:25;
  const cuff=(n,locked)=>'<i class="cuff '+(locked?'locked':'')+'" style="left:'+n+'%"><i></i><em></em><b></b></i>';
  const panel=()=>'<div id="pad" aria-label="Вороток"><div class="strap"><i></i></div><div class="clip"></div><div class="rod"><i></i></div></div>';
  const signs=()=>flow?'Кровотеча триває':'Свіжої крові не видно';
+
+// The player must reassess instead of being sent automatically to the next procedure.
+function chooseCare(step,why,next,advance,extra){
+ const actions={pulse:['heart','Пульс'],turn:['redo','Дотягнути'],second:['bag','Другий CAT'],pressure:['hand','Прямий тиск']};
+ const canTurn=next==='turn';
+ step.kind='form';step.noHint=true;
+ step.text='Обери подальшу дію. Не послаблюй накладений турнікет.';
+ step.goal=why;
+ step.controls='<div class="equipment">'+Object.entries(actions).map(([k,[g,l]])=>`<button class="gear" data-care="${k}">${glyph(g)}<span>${l}</span></button>`).join('')+'</div>'+(examToken?'':'<button id="careTip" class="guide">Підказка інструктора</button>');
+ step.setup=()=>{
+  if(!examToken)$('#careTip').onclick=()=>{coach();msg('Орієнтир · '+actions[next][1]+'. '+why);$('#careTip').disabled=true};
+  document.querySelectorAll('[data-care]').forEach(btn=>btn.onclick=()=>{
+   const k=btn.dataset.care;
+   if(k===next||(canTurn&&k==='second')){
+    tickSound();logAction(why+' · '+actions[k][1]);
+    if(k==='second'){
+     if(clock){recorded.push(clock);clock=''}
+     return extra('Напарник фіксує час першого турнікета. Кровотеча не контрольована.')
+    }
+    if(k==='turn'){attempt++;rotation=0;return advance('turn','Збільш тиск, не послаблюючи турнікет. Контролюй результат.')}
+    if(k==='pressure'){if(clock)recorded.push(clock);return advance('rescue')}
+    return advance('pulse')
+   }
+   if(next==='pulse')return error('Активної кровотечі вже не видно. Спершу перевір ефективність турнікета, перш ніж посилювати тиск.');
+   if(next==='pressure')return error('Обидва турнікети вже на місці й не допомогли. Утримуй прямий тиск на рану. Виклик 103 оновлено.');
+   if(k==='pulse')return error('Ефективного контролю немає. Повторна перевірка пульсу не зупинить кровотечу.');
+   if(k==='pressure')return error('Прямий тиск підтримує напарник. Використай наявний турнікет для надійної зупинки кровотечі.');
+   error('Перший турнікет уже затягнуто до межі. Не знімай його. Є місце для другого вище.')
+  })
+ }
+}
+
  function render(why=''){
+  if(!why&&recall.cat?.phase===phase)why=recall.cat.why||'';
+  remember({cat:{mode,second,phase,flow,attempt,clock,recorded:[...recorded],moved,idx,why}});
   const ready=phase==='place',turning=phase==='turn',two=second||mode===1||mode===2||mode===3||mode===4;
   const full=mode===3||(!second&&mode===1);
   const label=second?'Турнікет 2':'Турнікет 1';
   const hud=()=>'<span class="vitals '+(flow?'red':'')+'">'+signs()+'</span>';
-  const step={img:0,at:Math.min(idx,two?16:7),total:two?17:8,state:label,info:hud(),goal:why||'Рана на плечі. Місце безпечне. 103 викликано. Прямий тиск і тиснуча пов’язка не зупинили кровотечу.',
-   overlay:(second?cuff(25,true):'')+(!ready?cuff(x(),['pulse','time','inspect','rescue'].includes(phase)):'')+'<i class="flow '+(flow?'':'dry')+'"></i>'};
-  const advance=(p,t='')=>{idx++;phase=p;render(t)};
+  const step={img:0,at:Math.min(idx,two?18:8),total:two?19:9,state:label,info:hud(),goal:why||'Рана на плечі. Місце безпечне. 103 викликано. Прямий тиск і тиснуча пов’язка не зупинили кровотечу.',
+   overlay:(second?cuff(25,true):'')+(!ready?cuff(x(),(phase.startsWith('assess-')||['pulse','time','inspect','rescue'].includes(phase))):'')+'<i class="flow '+(flow?'':'dry')+'"></i>'};
+  const advance=(p,t='')=>{tickSound();idx++;phase=p;render(t)};
   const extra=t=>{second=true;attempt=0;rotation=0;flow=true;advance('place',t)};
   const resolved=()=>{if(!second&&mode===2&&!moved){moved=true;flow=true;advance('inspect','Після перенесення на ноші перевір ефективність турнікета ще раз.')}else if(phase!=='inspect')advance('inspect','Перед передачею бригаді повторно оціни рану після переміщення.')};
-  const report=()=>{users.set('variant',[1,2,4,0,3][mode]);end('Час накладання — '+recorded.join(' і ')+'. '+(mode===3?'Кровотечу стримує прямий тиск. Утримуй його до передачі бригаді.':'Кровотечу зупинено. Після переміщень перевіряй знову.')+' Залиш турнікети видимими. Не послаблюй і не знімай їх до огляду медиком. Передай час кожного турнікета.')};
+  const report=()=>{if(!examToken&&!kind)users.set('variant',[1,2,4,0,3][mode]);metric('Турнікет · '+recorded.join(' і '));finish('Час накладання — '+recorded.join(' і ')+'. '+(mode===3?'Кровотечу стримує прямий тиск. Утримуй його до передачі бригаді.':'Кровотечу зупинено. Після переміщень перевіряй знову.')+' Залиш турнікети видимими. Не послаблюй і не знімай їх до огляду медиком. Передай час кожного турнікета.')};
   if(ready){
-   step.text=second?'Перенеси другий турнікет впритул вище першого, у бік тулуба. Перший залишається на місці.':'Перетягни турнікет із нижнього краю на плече на 5–7 см вище рани, у бік тулуба.';
+   step.test=second?'Наклади другий турнікет.':'Наклади турнікет для видимої рани.';step.text=second?'Перенеси другий турнікет впритул вище першого, у бік тулуба. Перший залишається на місці.':'Перетягни турнікет із нижнього краю на плече на 5–7 см вище рани, у бік тулуба.';
    step.overlay+=pin(61,82,'<i></i>CAT '+(second?2:1),'ticket')+pin(14,13,'До тулуба ←','anatomy');
    step.a=[61,82];step.b=[x(),50];step.help='Почни на чорному ремені. Центр смуги має бути між раною і тулубом.';
    step.move=(from,p)=>{if(Math.hypot(from.x-61,from.y-82)<19)$('.ticket').style.cssText=point(p.x,p.y)};
@@ -244,10 +324,12 @@ function tourniquet({show,error,pin,point}){
     if(Math.abs(p.x-x())>(second?4.4:4.8))return error(second?'Ремені не повинні перекриватися. Постав другий поруч з першим ближче до тулуба.':'Для видимої рани орієнтир — 5–7 см вище, не на одязі.');
     advance('pull')
    };
-   if(!second&&!examToken){
+   if(!second&&!examToken&&!kind){
     step.controls='<label class="variant">Сценарій<select id="case">'+variants.map((n,i)=>'<option value="'+i+'" '+(i===mode?'selected':'')+'>'+n+'</option>').join('')+'</select></label>';
     step.setup=()=>{$('#case').onchange=e=>{mode=+e.target.value;users.set('variant',mode);render()}};
    }
+  }else if(phase.startsWith('assess-')){
+   chooseCare(step,why,phase.split('-')[1],advance,extra)
   }else if(phase==='pull'){
    step.goal='Стрічка заведена в пряжку. Вибери слабину й щільно зафіксуй липучку до обертання воротка.';
    step.text='Потягни червоний кінчик ременя вправо до краю кадру.';
@@ -294,7 +376,7 @@ function tourniquet({show,error,pin,point}){
   }else if(phase==='pulse'){
    step.goal='Свіжої крові не видно. У цій вправі ти навчений перевіряти дистальний пульс.';
    step.text='Утримуй дотик на зап’ястку біля основи великого пальця.';
-   step.a=[73,47];step.ms=1200;step.r=13;step.miss='Перейди нижче турнікета, на зап’ясток з боку великого пальця.';
+   step.test='Утримуй дотик у точці перевірки дистального пульсу.';step.a=[73,47];step.ms=1200;step.r=13;step.miss='Перейди нижче турнікета, на зап’ясток з боку великого пальця.';
   }else if(phase==='time'){
    step.goal=why||'Турнікет зафіксовано. Запиши час накладання на видимій стрічці.';
    step.text='Годинник на момент накладання показував '+clock+'. Внеси цей час у форматі ГГХХ.';
@@ -316,19 +398,19 @@ function tourniquet({show,error,pin,point}){
   show(step,()=>{
    if(phase==='pull')return advance('turn');
    if(phase==='secure'){
-    if(!flow)return advance('pulse');
-    if(second){recorded.push(clock);return advance('rescue')}
-    if(!attempt){attempt++;rotation=0;return advance('turn','Кровотеча триває. Додатково затягни перший турнікет без послаблення. Напарник готує другий.')}
-    recorded.push(clock);clock='';return extra('Перший затягнуто до межі. Напарник записав час. Кровотеча триває.')
+    if(!flow)return advance('assess-pulse','Свіжої крові не видно. Ти вмієш перевіряти дистальний пульс.');
+    if(second)return advance('assess-pressure','Два турнікети затягнуті до межі. Активна кровотеча триває.');
+    if(!attempt)return advance('assess-turn','Кровотеча триває. Вороток ще можна дотягнути. Другий турнікет поруч.');
+    return advance('assess-second','Перший турнікет затягнуто до межі, але кров продовжує витікати.');
    }
    if(phase==='pulse'){
     if(mode===4&&!second){
-     if(!attempt){attempt++;rotation=0;return advance('turn','Пульс зберігся, хоча крові не видно. Збільш тиск без послаблення.')}
-     recorded.push(clock);clock='';return extra('Пульс і далі визначається. Напарник записав час. Додай другий турнікет.')
+     if(!attempt)return advance('assess-turn','Крові не видно, пульс на зап’ястку є. Залишається вільний хід воротка.');
+     return advance('assess-second','Вороток затягнуто до межі. Дистальний пульс усе ще визначається.');
     }
     return advance('time','Кровотечу зупинено. Пульсу на зап’ястку немає. Запиши час.')
    }
-   if(phase==='inspect'&&flow)return extra('Кровотеча відновилась. Перший турнікет уже затягнуто до межі. Додай другий.');
+   if(phase==='inspect'&&flow)return advance('assess-second','Кровотеча відновилась. Перший турнікет уже затягнуто до межі.');
    report()
   })
  }

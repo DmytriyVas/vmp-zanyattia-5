@@ -1,0 +1,111 @@
+'use strict';
+// Main screens, device preferences and debrief. No analytics or student data leave the browser.
+const lines={
+ home:'M3 10.5 12 3l9 7.5V21h-6v-7H9v7H3Z',heart:'M3 11C0 4 8 1 12 7c4-6 12-3 9 4l-9 10L3 11M5 12h4l2-3 2 6 2-3h4',
+ chart:'M4 19V9M12 19V4M20 19v-6',arrow:'M4 12h15m-6-6 6 6-6 6',back:'M15 5l-7 7 7 7',check:'m4 12 5 5L20 6',share:'M12 15V2m-5 5 5-5 5 5M6 10H3v11h18V10h-3',
+ play:'M7 5v14l11-7Z',book:'M4 5q3-3 8 0 5-3 8 0v14q-3-3-8 0-5-3-8 0ZM12 5v14',
+ arrowR:'m9 5 7 7-7 7',vol:'M3 9h4l5-4v14l-5-4H3zM16 9q3 3 0 6m3-9q6 6 0 12',mute:'M3 9h4l5-4v14l-5-4H3zm13 1 5 5m0-5-5 5',
+ person:'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21q0-6 8-6t8 6',
+ checkup:'M5 4h14v17H5zM9 3h6v3H9zM8 13l3 3 5-6',
+ pin:'M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13M15 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+ target:'M12 2v5m0 10v5M2 12h5m10 0h5M4 12a8 8 0 1 0 16 0 8 8 0 1 0-16 0',
+ call:'M3 5q0-2 3-2h2l2 6-3 2q2 4 6 6l2-3 6 2v2q0 3-3 3C11 21 3 13 3 5Z',
+ close:'m6 6 12 12M6 18 18 6',redo:'M4 11a8 8 0 1 1 2 7M4 5v6h6',watch:'M3 12a9 9 0 1 1 18 0 9 9 0 1 1-18 0m9-5v5l3 2',
+ hand:'M6 13V6a1.5 1.5 0 0 1 3 0v6-9a1.5 1.5 0 0 1 3 0v9-8a1.5 1.5 0 0 1 3 0v8-6a1.5 1.5 0 0 1 3 0v9q0 7-6 7H9q-3 0-7-10 1-2 4 1Z',
+ search:'M16 16l5 5m-3-10a7 7 0 1 1-14 0 7 7 0 1 1 14 0',
+ airway:'M5 6h11a2 2 0 1 0-2-2M3 11h16a2 2 0 1 1-2 2M6 16h6a2 2 0 1 1-2 2',
+ breath:'M12 2v9l-4 3m4-3 4 3M9 7Q5 5 3 14t6 5V7m6 0q4-2 6 7t-6 5V7',
+ shield:'M12 2l8 3v6q0 7-8 11-8-4-8-11V5ZM8 12l3 3 5-6',signal:'M6 6a9 9 0 0 0 0 12M18 6a9 9 0 0 1 0 12M9 9a4 4 0 0 0 0 6m6-6a4 4 0 0 1 0 6M12 12v9',
+ drop:'M12 2q7 10 7 13a7 7 0 0 1-14 0q0-3 7-13zM9 15q0 2 2 3',
+ bag:'M3 7h18v13H3zM8 7V4h8v3m-4 4v6m-3-3h6',ward:'M4 5h16v15H4ZM7 8h5v9H7zM15 8h2m-2 4h2',
+ radio:'M5 9Q12 2 19 9m-11 3q4-4 8 0m-6 3q2-2 4 0m-2 3v1',
+ turn:'M6 16v-5a6 6 0 0 1 12 0v7m-4-4 4 4 4-4M2 20h9',report:'M4 4h16v13H9l-5 4ZM8 8h8m-8 4h5',cross:'M12 4v16M4 12h16',
+ bolt:'M14 2 4 14h7l-1 8 10-12h-7z',heat:'M5 19q-2-2 0-6t0-7m7 13q-2-2 0-6t0-7m7 13q-2-2 0-6t0-7'
+};
+function glyph(k){return `<svg class="symbol" aria-hidden="true" viewBox="0 0 24 24"><path d="${lines[k]||lines.target}"/></svg>`}
+function brand(){return `<a href="#" class="insignia" aria-label="ВМП та МНС · На головну"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#ff623a"/><path d="M4 18h8l3-9 5 18 3-9h9" stroke="white" stroke-width="3" stroke-linejoin="round" fill="none"/></svg><span>ВМП та МНС<em>by DVas</em></span></a>`}
+function soundButton(){const on=data('audio',false);return `<button class="circle sound" aria-label="Звук" aria-pressed="${on}" title="${on?'Вимкнути звук':'Увімкнути звук'}">${glyph(on?'vol':'mute')}</button>`}
+function who(){return `<a class="profile" href="#profiles" aria-label="Змінити профіль · ${clean(users.name())}">${glyph('person')}<span>${clean(users.name())}</span>${glyph('arrowR')}</a>`}
+function bar(){return `<header class="mast">${brand()}<div>${soundButton()}${who()}</div></header>`}
+function header(label,href='#'){return `<header class="sub"><a class="circle" href="${href}" aria-label="Назад">${glyph('back')}</a><div><small>${label}</small><span>${clean(users.name())}</span></div>${soundButton()}<a class="circle" href="#" aria-label="На головну">${glyph('home')}</a></header>`}
+function menu(which){
+ return '<nav aria-label="Головне меню">'+[['','home','Головна'],['lessons','book','Заняття'],['441','heart','Домедична'],['me','chart','Прогрес']].map(([v,g,t])=>`<a href="#${v}" ${which===v?'aria-current="page"':''}>${glyph(g)}${t}</a>`).join('')+'</nav>'
+}
+let synth;
+function tickSound(type='ok'){
+ if(!data('audio',false))return;
+ try{
+  synth??=new (window.AudioContext||window.webkitAudioContext)();if(synth.state==='suspended')synth.resume();
+  const tone=(f,t,d)=>{const o=synth.createOscillator(),g=synth.createGain(),at=synth.currentTime+t;o.connect(g);g.connect(synth.destination);o.frequency.value=f;g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(.042,at+.008);g.gain.exponentialRampToValueAtTime(.0001,at+d);o.start(at);o.stop(at+d+.02)};
+  if(type==='bad'){tone(205,0,.18);tone(154,.08,.18)}
+  else if(type==='beat')tone(740,0,.065);
+  else if(type==='end')[392,494,587,784].forEach((f,i)=>tone(f,.08*i,.32));
+  else {tone(530,0,.095);tone(685,.05,.12)}
+ }catch{}
+}
+function bindAudio(){
+ const btn=$('.sound');if(!btn)return;
+ btn.onclick=()=>{const on=!data('audio',false);put('audio',on);btn.setAttribute('aria-pressed',String(on));btn.title=on?'Вимкнути звук':'Увімкнути звук';btn.innerHTML=glyph(on?'vol':'mute');tickSound()}
+}
+function hero(img,k,h,p){return `<section class="hero"><img src="field/m${img}.webp" alt=""><small>${k}</small><h1>${h}</h1><p>${p}</p></section>`}
+function action(href,text,icon='arrow',primary=true){return `<a class="btn ${primary?'gold':''}" href="${href}"><span>${text}</span>${glyph(icon)}</a>`}
+function modeLink(){const e=data('exam',null);const state=e?e.results.length===7?e.results.filter(Boolean).length+' / 7 без помилок':'Продовжити · '+e.results.length+' / 7':'7 станцій без підказок';
+ return `<a class="assess" href="#check"><i>${glyph('checkup')}</i><div><b>Контрольна зміна</b><span>${state}</span></div>${glyph('arrowR')}</a>`}
+function sectionHead(h,tag=''){return `<div class="heading"><h2>${h}</h2>${tag}</div>`}
+function progressTotal(){return lessons.filter((l,i)=>passed(i+1)).length}
+function courseTiles(){
+ return lessons.map(([name,img,p,ls],i)=>{
+  const n=ls.filter(k=>credited(i+1,k)).length;
+  return `<a class="tile ${n===ls.length?'cleared':''}" href="#${i+1}"><img loading="lazy" src="field/m${img}.webp" alt=""><div><small>Заняття ${num(i+1)}<span>${n} / ${ls.length}</span></small><b>${name}</b>${track(n,ls.length)}</div>${glyph(n===ls.length?'check':'arrowR')}</a>`
+ }).join('')
+}
+function catalog(){
+ root.innerHTML=bar()+`<section class="bookhead"><small>Навчальна програма</small><h1>Практичні заняття</h1><p>Завершено ${progressTotal()} із 10. Будь-яке заняття можна відкрити одразу.</p>${track(progressTotal(),10)}</section><div class="grid">${courseTiles()}</div>`+disclaimer+menu('lessons')
+}
+function home(){
+ let current=Number(data('lesson',1));
+ if(!pool(current).length||passed(current))current=lessons.findIndex((l,i)=>!passed(i+1))+1||441;
+ let k=pool(current).find(k=>!credited(current,k));
+ const played=all.filter(get).length,active=data('active',null);
+ if(active&&pool(active.l).includes(active.k)){current=active.l;k=active.k}
+ const n=aid.filter(k=>credited(441,k)).length;
+ const choice=data('challenge',null);
+ root.innerHTML=bar()+`<section class="splash">
+ <img src="field/horizon.webp" alt="" fetchpriority="high">
+ <div class="heroText"><small><i></i>Симулятор порятунку</small>
+ <h1>Перші<br>хвилини</h1>
+ <p>Оціни стан людини. Дій. <br>Перевір, чи допомогло.</p>
+ <a class="join" href="#call">${glyph('play')}${choice?'Повернутися до виклику':'Прийняти виклик'}</a></div>
+ <span class="heroTag">${glyph('signal')} ${choice?'Виклик у роботі':'Ситуація навмання'}</span></section>
+ ${played||active?`<a class="resume2" href="${k?dest(k,current):'#me'}"><div><small>${k?(active?'Повернутися до вправи':current===441?'Далі · Домедична допомога':'Далі · Заняття '+num(current)):'Результати'}</small><b>${k?curr(k):'Програму завершено'}</b></div>${glyph('arrow')}</a>`:''}
+ ${sectionHead('Тренування','<a href="#me" class="minor">Мій прогрес '+glyph('arrowR')+'</a>')}
+ <div class="tracks"><a href="#1" class="sector"><img src="field/m8.webp" alt=""><span><small>Військово-медична допомога</small><b>MARCH</b><em>${pool(1).filter(k=>credited(1,k)).length} / ${pool(1).length} вправ</em></span>${glyph('arrowR')}</a>
+ <a href="#441" class="sector aid"><img src="field/m4.webp" alt=""><span><small>Наказ МОЗ № 441</small><b>Домедична допомога</b><em>${n} / ${aid.length} вправ</em></span>${glyph('arrowR')}</a></div>
+ ${modeLink()}
+ ${sectionHead('Практичні заняття','<a href="#lessons" class="minor">'+progressTotal()+' / 10 '+glyph('arrowR')+'</a>')}
+ <div class="grid">${courseTiles()}</div>`+disclaimer+menu('')
+}
+function lessonView(){
+ const civil=id===441,[name,img,p,ls]=civil?['Домедична допомога',4,'Цивільні ситуації. У цьому блоці вправи зараховуються окремо від практичних занять.',aid]:lessons[id-1];
+ const next=ls.find(k=>!credited(id,k)),done=ls.filter(k=>credited(id,k)).length;
+ root.innerHTML=header(civil?'Наказ МОЗ № 441':'Практичне заняття '+num(id),civil?'#':'#lessons')+
+ hero(img,done+' / '+ls.length+' вправ',name,p)+
+ (next?action(dest(next),(done?'Далі · ':'Почати · ')+curr(next),'play'):action('#me','Заняття завершено','check'))+
+ sectionHead('Вправи','<button id="copy" class="minor" aria-label="Скопіювати посилання">Поділитися '+glyph('share')+'</button>')+
+ '<div class="grid">'+ls.map((k,i)=>row(k,i)).join('')+'</div>'+who()+disclaimer+menu(civil?'441':'lessons');
+ $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('#copy').innerHTML='Скопійовано '+glyph('check')}catch{prompt('Скопіюй посилання',location.href)}};
+}
+function stats(){
+ const played=all.filter(get),weak=played.filter(k=>last(k)<3),perfect=played.filter(k=>last(k)===3);
+ const list=a=>a.map(k=>row(k,null,linkFor(k))).join(''),log=data('log',[]);
+ const shifts=log.filter(x=>x.call),success=shifts.filter(x=>x.st===3);
+ root.innerHTML=header('Моя практика')+who()+`<section class="dash"><small>Без помилок в останній спробі</small><h1>${perfect.length}<em> / ${all.length}</em></h1>${track(perfect.length,all.length)}
+ <div><span>Пройдено вправ<b>${played.length}</b></span><span>Виклики без помилок<b>${success.length} / ${shifts.length}</b></span></div></section>`+
+ action('#lessons','Практичні заняття · '+progressTotal()+' / 10','arrowR',false)+action('#441','Домедична допомога · '+aid.filter(k=>credited(441,k)).length+' / '+aid.length,'arrowR',false)+modeLink()+
+ (weak.length?sectionHead('Повтори сьогодні')+'<p>В останній спробі були помилки або підказки. Зірки на картці показують найкращу спробу.</p><div class="grid">'+list(weak)+'</div>':'')+
+ (log.length?sectionHead('Останні спроби')+'<div class="log">'+log.slice(0,8).map(x=>`<a href="${x.call?'#call':dest(x.k,x.l)}"><div><small>${new Date(x.at).toLocaleString('uk-UA',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · ${x.call?'Виклик':x.exam?'Контроль':x.l===441?'Домедична':'Заняття '+num(x.l)}</small><b>${clean(x.name)}</b><p>Помилок — ${x.err} · підказок — ${x.tips}</p></div>${badge(null,x.st)}</a>`).join('')+'</div>':'')+
+ sectionHead('Ще не пройдено')+'<div class="grid">'+(list(all.filter(k=>!get(k)))||'<p>Усі вправи пройдено.</p>')+'</div>'+
+ (perfect.length?sectionHead('Закріплено')+'<div class="grid">'+list(perfect)+'</div>':'')+
+ '<p>Загальний результат враховує останню спробу кожної вправи. Статистика викликів охоплює останні 60 спроб у цьому профілі.</p>'+disclaimer+menu('me');
+}
+

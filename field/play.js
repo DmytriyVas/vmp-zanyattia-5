@@ -8,12 +8,13 @@ const lessons=[
  ['Бойовий стрес і радіаційний захист',11,'Організуй підтримку в укритті й зафіксуй покази приладу.',['stress','meter','shelter']],
  ['Хімічне ураження',12,'Рятувальники вивели людей. Захисти чистий сектор і проведи сортування після деконтамінації.',['chem','triage']],
  ['Гігієна військ',13,'Забезпеч підрозділ водою та розділи чисті й забруднені потоки.',['water','camp']],
- ['Екстрена допомога при НС',4,'Почни реанімацію, працюй з АЗД і розподіли допомогу при масовій події.',[4,'tempo',5,6,'triage']],
+ ['Екстрена допомога при НС',4,'Почни реанімацію, працюй з АЗД і розподіли допомогу при масовій події.',['dispatch',4,'tempo',5,6,'triage']],
  ['Радіаційні та хімічні аварії',14,'Відпрацюй два окремі виклики. Спочатку укриття, потім хімічна аварія.',['shelter','meter','chem']],
  ['Протиепідемічні заходи й евакуація',15,'У пункті прийому перетинаються потоки людей. Розведи їх і повтори сортування.',['camp','triage','repeat']]
 ];
-const games=['','Турнікет · контроль кровотечі','Тампонування та тиск','Поранення грудної клітки','СЛР та електроди АЗД','Обструкція дихальних шляхів','Стабільне бокове положення','Шок і захист від холоду','Зони загрози та MARCH','ДТП · виклик допомоги'];
+const games=['','Турнікет · контроль кровотечі','Тампонування та тиск','Поранення грудної клітки','СЛР та електроди АЗД','Обструкція дихальних шляхів','Стабільне бокове положення','Шок і захист від холоду','Поранений в укритті','ДТП · виклик допомоги'];
 const tasks={
+ dispatch:['Людина на тротуарі'],
  burn:['Термічний опік'],crush:['Тривале здавлення'],stress:['Контакт в укритті'],
  kit:['Комплектування IFAK','За відомістю видай один справний турнікет і один цілий перев’язувальний пакет. Решту відклади для перевірки.',['Видати в IFAK','Ізолювати'],[['Турнікет • справний',0],['Бинт • розірвана упаковка',1],['Пакет • цілий, чинний',0],['Турнікет • тріснув вороток',1]],'Пошкоджене майно не можна змішувати з готовим до видачі.'],
  chem:['Межа чистої зони','Працює спеціалізована команда в ЗІЗ. Перенеси людей і речі на відповідні ділянки.',['Пост деконтамінації','Чистий сектор','Ізоляція речей'],[['Одяг у двох закритих пакетах',2],['Залишки речовини на одязі',0],['Пройдено обробку та контроль',1],['Сумка зі слідами речовини',2]],'Є ризик вторинного забруднення. Не перенось забруднені речі й людей у чистий сектор.'],
@@ -22,7 +23,7 @@ const tasks={
  repeat:['Повторне сортування','Після зміни стану онови позначки дорослих за START.',['I • червоний','II • жовтий','III • зелений'],[['В • раніше II, тепер не виконує команд, не ходить, дихає',0],['Б • раніше III, тепер не ходить, 34/хв',0],['Д • ходить, стан без змін',2],['Е • не ходить, 22/хв, радіальний пульс є, виконує команди',1]],'Оцінюй поточний стан. Стара позначка не визначає новий пріоритет.'],
  supply:['Поповнення запасів'],water:['Резерв питної води'],meter:['Дозиметр • журнал показів'],splint:['Шина на гомілку'],warm:['Теплоізоляція'],shelter:['Укриття під час аварії'],tempo:['Ритм компресій']
 };
-const aid=[1,2,3,4,'tempo',5,6,7,'splint','warm',9,'burn','crush'];
+const aid=['dispatch',1,2,3,4,'tempo',5,6,7,'splint','warm',9,'burn','crush'];
 // Shared device. Only a nickname and practice results, no graded-course records.
 const users=(()=>{
  const memory={};
@@ -72,11 +73,9 @@ const save=(k,v)=>users.record(k,v);
 const title=k=>games[k]||tasks[k][0],mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let id,key,errors,notes,stop=()=>{};
 const names={kit:'Комплектування IFAK',water:'Запас води',camp:'Пункт прийому',supply:'Медичний склад',meter:'Дозиметр',shelter:'Укриття',chem:'Чистий сектор',triage:'Сортування START',repeat:'Повторний огляд',splint:'Іммобілізація',warm:'Теплоізоляція',tempo:'Ритм компресій'};
-const iconMap={stress:7,crush:5,burn:11,1:2,2:3,3:7,4:4,5:8,6:7,7:6,8:12,9:14,kit:1,supply:12,splint:5,warm:6,meter:9,shelter:15,chem:10,water:11,camp:1,triage:13,repeat:16,tempo:4};
+const iconMap={dispatch:4,stress:7,crush:5,burn:11,1:2,2:3,3:7,4:4,5:8,6:7,7:6,8:12,9:14,kit:1,supply:12,splint:5,warm:6,meter:9,shelter:15,chem:10,water:11,camp:1,triage:13,repeat:16,tempo:4};
 const kitIcon=n=>'<span aria-hidden="true" class="item" style="background-position:'+((n-1)%4*100/3)+'% '+Math.floor((n-1)/4)*100/3+'%"></span>';
 const curr=k=>names[k]||title(k);
-const paths={home:'M3 11 12 3l9 8v10h-6v-7H9v7H3z',heart:'M3 11C0 4 8 1 12 7c4-6 12-3 9 4L12 21z M5 12h4l2-3 2 6 2-3h4',chart:'M5 20v-6m7 6V5m7 15V9',arrow:'M5 12h14m-6-6 6 6-6 6',back:'M15 5l-7 7 7 7',check:'m4 12 5 5L20 6',share:'M12 15V2m-5 5 5-5 5 5M6 10H3v11h18V10h-3',play:'M7 4l13 8-13 8z',book:'M12 6C8 4 5 4 2 5v15q5-2 10 0 5-2 10 0V5q-5-1-10 1v14'};
-const glyph=k=>'<svg class="symbol" aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>';
 const data=users.load,put=users.set;
 const all=[...new Set(lessons.flatMap(l=>l[3]))],pool=a=>a===441?aid:lessons[a-1]?.[3]||[];
 const last=k=>data('last_'+k,get(k));
@@ -86,110 +85,133 @@ const credited=(l,k)=>data('session38_'+l+'_'+k,0);
 const passed=l=>pool(l).every(k=>credited(l,k));
 const linkFor=k=>lessons.findIndex(l=>l[3].includes(k))+1;
 const track=(n,max)=>'<div class="track"><b style="width:'+n/max*100+'%"></b></div>';
-const menu=which=>'<nav>'+[['','home','Головна'],['441','heart','Домедична'],['me','chart','Прогрес']].map(([v,g,t])=>'<a href="#'+v+'" '+(which===v?'aria-current="page"':'')+'>'+glyph(g)+t+'</a>').join('')+'</nav>';
-const header=(label,href='#')=>'<header><a class="round" href="'+href+'" aria-label="Назад">'+glyph('back')+'</a><small>'+label+'</small><a class="round" href="#" aria-label="На головну" title="На головну">'+glyph('home')+'</a></header>';
-const hero=(img,k,h,p)=>'<div class="hero"><img src="field/m'+img+'.webp" alt=""><small>'+k+'</small><h1>'+h+'</h1><p>'+p+'</p></div>';
 const disclaimer='<footer>Профілі тренажера діють лише в цьому браузері. Відпрацюй техніку з інструктором на манекені. У реальній надзвичайній ситуації дзвони 103 або 112.<br><a href="sources.html">Джерела й межі вправ</a></footer>';
 const badge=(k,v=get(k))=>v?'<span class="rating" aria-label="'+v+' з 3">'+'★'.repeat(v)+'<i>'+'★'.repeat(3-v)+'</i></span>':glyph('arrow');
 const row=(k,i,l=id)=>'<a class="task" href="'+dest(k,l)+'">'+kitIcon(iconMap[k])+'<div><small>'+(i===null?'ПЗ '+num(l):'Етап '+num(i+1))+((i===null||credited(l,k))&&last(k)&&last(k)<3?' · Повтори':'')+'</small><b>'+title(k)+'</b></div>'+badge(k,i===null?get(k):credited(l,k))+'</a>';
 const clean=t=>String(t).replace(/[&<>"']/g,s=>'&#'+s.charCodeAt(0)+';');
-const who=()=>'<a class="journal switch" href="#profiles"><i></i><span>'+clean(users.name())+'</span>⌄</a>';
-const modeLink=()=>'<a class="aid examLink" href="#check">'+kitIcon(13)+'<div><b>Контрольна зміна</b><small>7 станцій · самоперевірка</small></div>'+glyph('arrow')+'</a>';
 function profiles(){
  const list=users.ids();
  root.innerHTML=header('Спільний телефон','#'+previousMenu)+'<h1>Хто тренується?</h1><p>Зараз грає <b>'+clean(users.name())+'</b>. Обери свій профіль перед початком заняття.</p>'+
  '<form class="panel" id="newPlayer"><label for="nick">Новий профіль</label><input id="nick" autocomplete="off" maxlength="18" placeholder="Псевдонім, наприклад Сокіл 7"><p role="status" id="warn"></p><button class="gold">Створити й почати →</button></form>'+
  list.map((p,i)=>'<button data-profile="'+i+'">'+clean(p.name)+(users.current()===p.id?' ✓':'')+'<small>'+all.filter(k=>users.load('best_'+k,0,p.id)).length+' / '+all.length+'</small></button>').join('')+
- '<button id="guest">Завершити сеанс · Новий гість →</button><p>Новий гість починає з нуля. Профілі залишаються в цьому браузері. Гостьові результати тимчасові, до нового гостя або закриття вкладки.</p><p>Усі, хто має пристрій, можуть відкрити будь-який профіль. Використовуй псевдоніми без персональних даних.</p>'+menu('');
+ '<button id="guest">Завершити сеанс · Новий гість →</button><p>Новий гість починає з нуля. Профілі залишаються в цьому браузері. Гостьові результати тимчасові, до нового гостя або закриття вкладки.</p><p>Профілі на спільному телефоні відкриті всім, хто ним користується. Використовуй псевдоніми без персональних даних.</p>'+menu('');
  const back=()=>{location.hash=previousMenu||''};
  $('#newPlayer').onsubmit=e=>{e.preventDefault();const problem=users.create($('#nick').value);if(problem)$('#warn').textContent=problem;else back()};
  document.querySelectorAll('[data-profile]').forEach(b=>b.onclick=()=>{users.switchTo(list[+b.dataset.profile].id);back()});
  $('#guest').onclick=()=>{users.guest();back()};
 }
-let previousMenu='',examToken='';
+
 function checkPanel(){
  const x=data('exam',null),n=x?.results.length||0,complete=x&&n===x.order.length;
  const count=x?.results.filter(Boolean).length||0;
  const active=x&&!complete,k=active?x.order[n]:null;
- root.innerHTML=header('ВМП та МНС')+who()+hero(8,'Самоперевірка','Контрольна зміна','Сім практичних станцій у випадковому порядку. На кожній можна виправити помилку.')+
+ root.innerHTML=header('ВМП та МНС')+who()+hero(8,'Самоперевірка','Контрольна зміна','Сім станцій навмання. Можна виправляти помилки й повертатися між станціями.')+
  (x?'<div class="panel"><small>'+(complete?'Підсумок':'Пройдено '+n+' / 7')+'</small><h2>'+count+' із 7 без помилок</h2>'+track(n,7)+(complete?'<p>'+(count===7?'Зміну пройдено. Наступний крок — демонстрація навичок інструктору.':'Зміна завершена. Повтори позначені вправи перед новою спробою.')+'</p>':'')+'</div>':'')+
  (active?'<a class="btn gold" href="'+('#station/'+x.token+'/'+k)+'">Станція '+(n+1)+' · '+curr(k)+' →</a>':'<button id="newExam" class="gold">'+(complete?'Нова зміна':'Розпочати зміну')+' →</button>')+
  '<p>Критерій проходження — усі сім станцій без помилок і без демонстрації рухів. Зупинитися можна між станціями. Після помилки повтор зберігає її в поточній зміні.</p>'+
  (x?x.results.map((ok,i)=>'<a class="btn" href="'+dest(x.order[i],linkFor(x.order[i]))+'">'+curr(x.order[i])+'<small>'+(ok?'✓ Готово':'Повтори')+'</small></a>').join(''):'<p>MARCH, турнікет, СЛР з АЗД, сортування START, іммобілізація, теплоізоляція та комплектація IFAK.</p>')+
  '<p>Це навчальна самоперевірка. Вона не дає сертифіката й не підтверджує якість роботи руками.</p>'+menu('me');
- if(!active)$('#newExam').onclick=()=>{put('exam',{token:Date.now().toString(36),results:[],order:mix([8,1,4,'triage','splint','warm','kit'])});route()};
+ if(!active)$('#newExam').onclick=()=>{put('exam',{token:Date.now().toString(36),results:[],shock:Math.random()<.5,catMode:Math.floor(Math.random()*5),order:mix([8,1,4,'triage','splint','warm','kit'])});route()};
 }
-function home(){
- let current=Number(data('lesson',1));if(!pool(current).length||passed(current))current=lessons.findIndex((l,i)=>!passed(i+1))+1||441;
- const played=all.filter(get).length,focus=pool(current).find(k=>!credited(current,k))||all.find(k=>last(k)<3);
- root.innerHTML='<header class="brand"><span><b>✚</b> <span class="signature">ВМП та МНС <em>by DVas</em></span></span>'+who()+'</header>'+
- '<section class="coverart"><div><h1>Тренажер<br>виживання</h1></div><a class="resume" href="'+(focus?dest(focus,pool(current).includes(focus)?current:linkFor(focus)):'#me')+'"><span><small>'+(played?'Продовжити':'Почати тренування')+'</small><b>'+(focus?curr(focus):'Результати')+'</b></span>'+glyph('play')+'</a></section>'+
- '<div class="paths"><a class="aid" href="#1">'+kitIcon(12)+'<div><b>Військово-медична допомога</b><small>MARCH</small></div>'+glyph('arrow')+'</a><a class="aid" href="#441">'+kitIcon(4)+'<div><b>Домедична допомога</b><small>№ 441 · '+aid.filter(k=>credited(441,k)).length+' / '+aid.length+' вправ</small></div>'+glyph('arrow')+'</a></div>'+modeLink()+
- '<div class="heading"><h2>Практичні заняття</h2><span>'+lessons.filter((l,i)=>passed(i+1)).length+' / 10</span></div><div class="grid">'+lessons.map(([name,img,p,ls],i)=>{
- const n=ls.filter(k=>credited(i+1,k)).length;
- return '<a class="tile" href="#'+(i+1)+'"><img loading="lazy" src="field/m'+img+'.webp" alt=""><div><small>ПЗ '+num(i+1)+' · '+n+' / '+ls.length+'</small><b>'+name+'</b>'+track(n,ls.length)+'</div>'+(n===ls.length?glyph('check'):glyph('arrow'))+'</a>'
- }).join('')+'</div>'+disclaimer+menu('');
+let previousMenu='',examToken='',attemptId='',tips=0,startedAt=0,recall=null,acting='',inCall=false,logbook=[],metrics=[],wasNested=false;
+function resumeKey(){return 'run_'+(examToken?'assessment_'+examToken:inCall?'call':id)+'_'+key}
+function remember(changes={}){
+ if(!attemptId||acting!==users.current())return;
+ recall={...recall,...changes,tips,errors,notes:[...notes].slice(-10),logbook:logbook.slice(-24),metrics:metrics.slice(-8),start:startedAt};
+ put(attemptId,recall)
 }
-function stats(){
- const played=all.filter(get),weak=played.filter(k=>last(k)<3),perfect=played.filter(k=>last(k)===3);
- const list=a=>a.map(k=>row(k,null,linkFor(k))).join('');
- root.innerHTML=header('Моя практика')+who()+modeLink()+'<a class="btn" href="#">Практичні заняття · '+lessons.filter((l,i)=>passed(i+1)).length+' / 10'+glyph('arrow')+'</a><p>Кожне заняття та блок № 441 зараховуються окремо. Зірки за навички з усіх спроб зберігаються нижче.</p><div class="scorecard"><div class="dial" style="--pct:'+played.length/all.length*100+'%"><b>'+played.length+'<small>із '+all.length+'</small></b></div><div><small>Унікальні вправи</small><h2>'+perfect.length+' на три зірки</h2><p>За останньою спробою</p></div></div>'+
- (weak.length?'<h2>Повтори сьогодні</h2><p>В останній спробі були помилки. На картці видно найкращий результат.</p>'+list(weak):'<p>'+(played.length?'Усі пройдені вправи виконано на три зірки.':'Перша спроба відкриє тут твій результат.')+'</p>')+
- '<a class="btn" href="#441">Домедична допомога · '+aid.filter(k=>credited(441,k)).length+' / '+aid.length+glyph('arrow')+'</a><h2>Ще не пройдено</h2>'+(list(all.filter(k=>!get(k)))||'<p>Усі вправи пройдено.</p>')+(perfect.length?'<h2>Успішно пройдено</h2>'+list(perfect):'')+disclaimer+menu('me');
+function coach(){tips++;remember();tickSound('beat')}
+function logAction(t){if(logbook.at(-1)!==t)logbook.push(t);remember()}
+function metric(t){metrics.push(t);remember()}
+function msg(t,bad=false){
+ const box=$('#msg');box.className=bad?'bad':'';box.textContent=t;
+ if(bad){if(examToken)users.fault(examToken);errors++;notes.add(t);remember();navigator.vibrate?.(35);tickSound('bad')}
+}
+function dots(n,N){
+ $('#dots').innerHTML=Array.from({length:N},(_,i)=>'<i class="'+(i<n?'ok':'')+'"></i>').join('');
+ const meter=$('#advance');if(meter)meter.textContent=Math.min(n+1,N)+' / '+N;
+}
+function restart(){
+ if(examToken)return;
+ put(attemptId,null);
+ if(inCall)put('challenge',null);
+ route()
+}
+function shell(name,sub,back){
+ root.className='active';document.title=name+' · ВМП та МНС by DVas';
+ root.innerHTML=header(sub,back)+`<div class="titled"><h2>${name}</h2><span id="advance"></span></div><div class="dots" id="dots"></div><p id="goal"></p><div id="msg" role="status" aria-live="polite"></div><div id="board"></div>${examToken?'':'<button id="reset">'+glyph('redo')+' Почати заново</button>'}`;
+ if(!examToken)$('#reset').onclick=restart;
+ bindAudio();window.scrollTo(0,0)
+}
+function start(){
+ acting=users.current();attemptId=resumeKey();recall=data(attemptId,null)||{};startedAt=recall.start||Date.now();
+ errors=recall.errors||0;notes=new Set(recall.notes||[]);tips=recall.tips||0;logbook=recall.logbook||[];metrics=recall.metrics||[];
+ if(!examToken&&!inCall)put('active',{k:key,l:id});
+ shell(inCall?'Виклик':title(key),examToken?'Контрольна зміна':inCall?'Симуляція':id===441?'Домедична · № 441':'Заняття '+num(id),examToken?'#check':inCall?'#':'#'+id);
+ if(key===8||key==='dispatch'||inCall)return incident();
+ if(games[key]||['burn','crush','stress','splint','warm','shelter'].includes(key))return fieldMission();
+ if(key==='triage'||key==='repeat')return triage();
+ if(tasks[key].length>1)return sortGame(tasks[key]);
+ if(key==='tempo')return tempo();
+ if(key==='meter')return meter();
+ if(['water','supply'].includes(key))return stocks();
+ return home()
+}
+function end(desc){
+ stop();stop=()=>{};
+ if(!attemptId||acting!==users.current())return;
+ const currentExam=examToken&&data('exam',null);
+ if(currentExam&&currentExam.fault&&!errors){errors++;notes.add('Помилка в попередній частині цієї станції.')}
+ const st=errors===0&&!tips?3:errors<=2?2:1,stamp=Date.now(),name=inCall?callTitle(recall.caseId):title(key);
+ if(!inCall){
+  save(key,st);
+  if(!examToken){put('session38_'+id+'_'+key,Math.max(st,credited(id,key)));put('active',null)}
+  else users.finish(key,!errors&&!tips,examToken)
+ }else{put('challenge',null);put('lastScenario',recall.caseId)}
+ const entry={name,k:key,l:id,err:errors,st,tips,at:stamp,call:inCall,exam:!!examToken};
+ put('log',[entry,...data('log',[])].slice(0,60));put(attemptId,null);attemptId='';
+ const ls=pool(id),idx=ls.indexOf(key),next=[...ls.slice(idx+1),...ls.slice(0,idx)].find(k=>!credited(id,k));
+ root.className='active result';tickSound('end');
+ const back=examToken?'#check':inCall?'#':'#'+id;
+ const headline=st===3?'Самостійно й без помилок':errors?'Є що повторити':'З підказкою';
+ root.innerHTML=header('Розбір',back)+`<section class="recap"><small>${clean(name)}</small><div class="shine">${'★'.repeat(st)}<i>${'★'.repeat(3-st)}</i></div><h1>${headline}</h1>
+ <p>${clean(desc)}</p><div class="counts"><b>Помилок · ${errors}</b><b>Підказок · ${tips}</b></div></section>`+
+ (metrics.length?'<div class="metrics">'+metrics.map(t=>'<span>'+clean(t)+'</span>').join('')+'</div>':'')+
+ (notes.size?sectionHead('Розбір дій')+[...notes].slice(0,6).map(t=>'<div class="lessonNote">'+clean(t)+'</div>').join(''):'')+
+ (logbook.length?'<details><summary>Послідовність дій · '+logbook.length+'</summary><ol>'+logbook.map(t=>'<li>'+clean(t)+'</li>').join('')+'</ol></details>':'')+
+ (examToken?action('#check','До контрольної зміни'):inCall?'<button class="gold" id="again">Новий виклик '+glyph('arrow')+'</button>'+action('#me','Мій прогрес','chart',false):
+ `<button id="redo" class="${st!==3?'gold':''}">Повторити вправу ${glyph('redo')}</button>`+action(next?dest(next):'#'+id,next?'Далі · '+curr(next):'До вправ','arrow',st===3))+
+ action('#','На головну','home',false)+disclaimer;
+ if(!examToken)$(inCall?'#again':'#redo').onclick=route;
+ bindAudio();window.scrollTo(0,0)
 }
 function route(){
- if(typeof fieldMission!=='function'){
-  if(location.search!=='?v=39')return location.replace('play.html?v=39'+location.hash);
+ if(typeof fieldMission!=='function'||typeof incident!=='function'||typeof bar!=='function'){
+  if(location.search!=='?v=40')return location.replace('play.html?v=40'+location.hash);
   root.innerHTML='<p>Не вдалося завантажити сцени. Перевір з’єднання з інтернетом.</p><button id="retry">Спробувати ще раз</button>';
   $('#retry').onclick=()=>location.reload();return
  }
  stop();stop=()=>{};window.scrollTo(0,0);root.className='';
- const [a,t]=location.hash.slice(1).split('/');id=+a;document.title='ВМП та МНС · by DVas';
- examToken='';
- if(a==='profiles')return profiles();
- previousMenu=(lessons[id-1]||id===441)?String(id):(['check','me'].includes(a)?a:'');
- if(a==='check')return checkPanel();
+ const [a,t,k]=location.hash.slice(1).split('/');id=+a;document.title='ВМП та МНС · by DVas';
+ examToken=attemptId='';inCall=wasNested=false;
+ if(a==='profiles'){profiles();bindAudio();return}
+ previousMenu=pool(id).length?String(id):(['check','me','lessons'].includes(a)?a:'');
  if(a==='station'){
   const x=data('exam',null);key=x?.order[x.results.length];
-  if(!x||x.token!==t||!all.includes(key)||String(key)!==location.hash.split('/')[2])return checkPanel();
-  examToken=x.token;id=linkFor(key);return start()
+  if(x&&x.token===t&&all.includes(key)&&String(key)===k){
+   examToken=x.token;id=linkFor(key);return start()
+  }
+  location.replace('#check');return
  }
- if(a==='me')return stats();
- if(!lessons[id-1]&&id!==441)return home();
- const [name,img,p,ls]=id===441?['Домедична допомога',4,'Пройди всі 13 вправ. Результат цього блоку рахується окремо від практичних занять.',aid]:lessons[id-1];
- put('lesson',id);
- key=ls.find(k=>String(k)===t);
- if(key)return start();
- const next=ls.find(k=>!credited(id,k)),done=ls.filter(k=>credited(id,k)).length;
- root.innerHTML=header(id===441?'МОЗ № 441':'Практичне заняття '+num(id))+who()+hero(img,done+' / '+ls.length+' вправ',name,p)+
-
- (next?'<a class="btn gold" href="'+dest(next)+'">'+(done?'Продовжити':'Почати')+glyph('play')+'</a>':'<a href="#me" class="btn gold">Пройдено · До результатів'+glyph('check')+'</a>')+
- '<div class="heading"><h2>Вправи</h2><button class="round" id="copy" aria-label="Скопіювати посилання">'+glyph('share')+'</button></div><div class="grid">'+ls.map((k,i)=>row(k,i)).join('')+'</div>'+
- disclaimer+menu(id===441?'441':'');
- $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('#copy').innerHTML=glyph('check');$('.heading h2').textContent='Посилання скопійовано'}catch{prompt('Скопіюй посилання',location.href)}};
-}
-function msg(t,bad=false){if(bad&&examToken)users.fault(examToken);$('#msg').className=bad?'bad':'';$('#msg').textContent=t;if(bad){errors++;notes.add(t);navigator.vibrate?.(35)}}
-function dots(n,N){$('#dots').innerHTML=Array.from({length:N},(_,i)=>'<i class="'+(i<n?'ok':'')+'"></i>').join('')}
-function start(){
- document.title=title(key)+' · ВМП та МНС by DVas';root.className='active';errors=0;notes=new Set();root.innerHTML=header('Вправа • '+(id===441?'№ 441':'ПЗ '+id),'#'+id)+'<h2>'+title(key)+'</h2><div class="dots" id="dots"></div><p id="goal"></p><div id="msg" aria-live="polite"></div><div id="board"></div><button id="reset">Почати заново ↻</button>';
- $('#reset').onclick=route;
- if(examToken){$('#reset').hidden=true;$('#reset').style.display='none';$('header a').href='#check';$('header small').textContent='Контрольна зміна'}
- if(games[key]||['burn','crush','stress','splint','warm','shelter'].includes(key))return fieldMission();
- if(key==='triage'||key==='repeat')return triage();if(tasks[key].length>1)return sortGame(tasks[key]);
- if(key==='tempo')return tempo();
- if(key==='meter')return meter();
- if(['water','supply'].includes(key))return stocks();
- return home();
-}
-function end(desc){
- stop();stop=()=>{};root.className='active';const st=errors===0?3:errors<=2?2:1;save(key,st);if(!examToken)put('session38_'+id+'_'+key,Math.max(st,credited(id,key)));
- const ls=pool(id),idx=ls.indexOf(key),next=[...ls.slice(idx+1),...ls.slice(0,idx)].find(k=>!credited(id,k));
- root.innerHTML=header('Розбір','#'+id)+'<section class="recap">'+kitIcon(iconMap[key])+'<div class="shine">'+'★'.repeat(st)+'<i>'+'★'.repeat(3-st)+'</i></div><h2>'+title(key)+'</h2><p>'+desc+'</p><b>Помилок за спробу — '+errors+'</b></section>'+[...notes].map(t=>'<div class="lessonNote">'+t+'</div>').join('')+
- '<button id="redo" class="'+(errors?'gold':'')+'">Повторити вправу ↻</button><a class="btn '+(!errors?'gold':'')+'" href="'+(next?dest(next):'#'+id)+'">'+(next?'Далі · '+curr(next):'До вправ')+glyph('arrow')+'</a><a class="btn" href="#">На головну '+glyph('home')+'</a>'+disclaimer;
- if(examToken){
-  users.finish(key,!errors,examToken);
-  $('#redo').style.display='none';$('.recap ~ a.btn').href='#check';$('.recap ~ a.btn').textContent='До контрольної зміни →';$('header a').href='#check';
- }else $('#redo').onclick=route;window.scrollTo(0,0)
+ if(a==='call'){inCall=true;id=0;key='live';return start()}
+ if(a==='check')checkPanel();
+ else if(a==='me')stats();
+ else if(a==='lessons')catalog();
+ else if(pool(id).length){
+  put('lesson',id);key=pool(id).find(x=>String(x)===t);
+  if(key)return start();lessonView()
+ }else home();
+ bindAudio()
 }
 function sortGame([name,goal,targets,items,reason]){
  let selected=null,n=0,ghost;
@@ -281,7 +303,7 @@ function tempo(){
  msg('Торкайся кола. Відлік почнеться з першого дотику.');dots(0,30);
  $('#board').innerHTML='<div class="pacer"><span>100</span><div><i></i></div><span>120</span></div><button class="beat" aria-label="Компресія"><b>0 / 30</b><span>Почати</span></button><div class="pulse"></div><button id="guide" aria-pressed="false">Візуальний метроном · 110/хв</button>';
  const stamps=[];let good=0,fast=0,slow=0,done=false;
- $('#guide').onclick=()=>{const b=$('#guide'),on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));$('.beat').classList.toggle('swing',on);b.textContent=on?'Вимкнути метроном':'Візуальний метроном · 110/хв'};
+ $('#guide').onclick=()=>{const b=$('#guide'),on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));$('.beat').classList.toggle('swing',on);if(on)coach();b.textContent=on?'Вимкнути метроном':'Візуальний метроном · 110/хв'};
  function hit(){
   if(done)return;
   const t=performance.now(),prev=stamps[stamps.length-1];stamps.push(t);const n=stamps.length;
@@ -296,7 +318,7 @@ function tempo(){
    msg(avg<100?'Прискорся · орієнтир 100–120/хв':avg>120?'Сповільнись · орієнтир 100–120/хв':'Темп у межах цілі. Тримай ритм.');
   }
   $('.beat').innerHTML='<b>'+n+' / 30</b><span>'+sub+'</span>';dots(n,30);
-  if(n===30){done=true;let mean=29*60000/Math.max(1,t-stamps[0]);errors=29-good;
+  if(n===30){done=true;let mean=29*60000/Math.max(1,t-stamps[0]);errors+=29-good;metric('Середній темп · '+Math.round(mean)+'/хв');
    if(errors)notes.add('Надто швидких інтервалів — '+fast+', повільних — '+slow+'. '+(fast>slow?'Дай грудній клітці повністю розправитися.':'Використай метроном і зберігай рівні проміжки.'));
    end('Середній темп '+Math.round(mean)+'/хв. У цілі — '+good+' із 29 інтервалів. У реальній ситуації продовжуй СЛР. Екран не вимірює глибину натискань.')}
  }
