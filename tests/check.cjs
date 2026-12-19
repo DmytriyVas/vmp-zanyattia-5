@@ -31,7 +31,9 @@ function complete({slip=false,reload=false,wrong=false,tip=false,early=false}={}
   assert(step,ctx.location.hash);
   assert(++i<70,ctx.location.hash+' : '+step.text+' '+find('#msg').textContent);
   if(reload&&i%3===0){open(ctx.location.hash);assert(step)}
-  if(step.tool){
+  if(step.entry){
+   find('#stamp input').value=step.entry;find('#stamp').onsubmit({preventDefault:noop})
+  }else if(step.tool){
    if(tip&&!checked){find('#helpCall').onclick();checked=true}
    gear(step.tool);move(step.zone,step.swipe||step.zone,step.ms||70)
   }else if(step.kind==='turn')turn();
@@ -54,7 +56,7 @@ function complete({slip=false,reload=false,wrong=false,tip=false,early=false}={}
  return last
 }
 assert.equal(run('lessons.length'),10);
-assert.equal(run('all.length'),25);
+assert.equal(run('all.length'),26);
 for(const id of [1,2,3,4,5,6,7,8,9,10,441,'me','check','profiles','lessons']){
  open('#'+id);const html=find('#play').innerHTML;
  assert(html.includes('На головну'));assert(!/march\.html|practicum|урок|z\d+\.html/i.test(html));
@@ -169,7 +171,7 @@ assert(run("data('exam').results.length===7 && data('exam').results.every(Boolea
 console.log('passed 7-station exam from start to finish');
 
 
-open('#calls');assert.equal(run('caseDeck.length'),9);
+open('#calls');assert.equal(run('caseDeck.length'),10);
 for(const c of run('caseDeck.map(x=>x[0])')){
  open('#call/'+c);
  assert.equal(run('recall.caseId'),c);const result=complete({reload:true});
@@ -184,5 +186,52 @@ open('#profiles/call/thrust');find('#nick').value='Сокіл 3';find('#newPlaye
 assert.equal(ctx.location.hash,'call/thrust');open('#call/thrust');assert.equal(run('recall.stage'),0);assert.equal(run('users.name()'),'Сокіл 3');
 enter('tempo');for(let j=0;j<30;j++){tick+=545;find('.beat').onpointerdown(evt([50,50]))}
 assert.equal(run("data('log')[0].st"),3);assert.equal(run("data('log')[0].k"),'tempo');
-console.log('passed all 9 direct calls, switching phones between students, and rhythm exercise');
+console.log('passed all 10 direct calls, switching phones between students, and rhythm exercise');
+
+
+// Play every required task via its own controls from an empty profile, with no credit stubs.
+run("users.create('Перевірка 4')");
+let countCompleted=0;
+for(const l of [1,2,3,4,5,6,7,8,9,10,441]){
+ for(const k of run('pool('+l+')')){
+  open('#'+l+'/'+k);assert.equal(run('credited(id,key)'),0);
+  if(step)complete({reload:true});
+  else if(k==='kit')doKit(false);
+  else if(k==='triage'||k==='repeat')doWard(false);
+  else if(k==='tempo'){
+   for(let j=0;j<30;j++){tick+=545;find('.beat').onpointerdown(evt([50,50]))}
+  }else if(k==='chem'||k==='camp'){
+   const ids=k==='chem'?[0,1,1,2,0,2]:[0,2,3,1,0,2];
+   for(let i=0;i<6;i++)boardButton('area',ids[run('recall.order['+i+']')])
+  }else if(k==='meter'){
+   for(let i=0;i<3;i++){
+    find('#readDose').onclick();for(let j=0;j<3;j++)lastTimer();
+    find('#doseForm input').value=find('#value').textContent;find('#doseForm').onsubmit({preventDefault:noop})
+   }
+  }else if(k==='supply'||k==='water'){
+   const each=k==='water'?3:2,{count,have,change}=run('recall.job');
+   for(const delta of [count*each-have,each*change]){
+    for(let j=0;j<Math.abs(delta);j++)boardButton(delta<0?'minus':'plus',2);
+    find('#dispatchLoad').onclick()
+   }
+  }else assert.fail(k);
+  assert.equal(run('credited(id,key)'),3,l+'/'+k);
+  assert.equal(run('data("log")[0].k'),k);countCompleted++
+ }
+ assert(run('passed('+l+')'));
+}
+assert.equal(countCompleted,50);
+assert.equal(run('progressTotal()'),10);
+assert.equal(run('all.filter(get).length'),26);
+assert.equal(run('aid.length'),15);
+console.log('passed full simulated course · 50/50 completed through controls, 26 skills, 10 sessions, 15 civilian tasks');
+for(const mode of [0,1,2]){
+ run("put('packRound',"+mode+")");enter(2);
+ move(step.a,step.a,step.ms);
+ for(let j=0;j<3;j++)move(step.a,step.b);
+ assert.equal(step.ms,mode===1?10000:3000);move(step.a,step.a,200);
+ assert.equal(run('errors'),1);
+ open(ctx.location.hash);assert.equal(run('errors'),1);run('restart()');complete({reload:true})
+}
+console.log('passed packing variants, short pressure detection, new attempt and resume');
 

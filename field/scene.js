@@ -7,6 +7,10 @@ function frameStyle(i){
  const n=i>9?2:3,p=i>9?i-10:i-1;
  return "background-image:url(field/"+(n===2?"rescue":"study")+".webp);background-size:"+n*100+"%;background-position:"+p%(n)*100/(n-1)+"% "+Math.floor(p/n)*100/(n-1)+"%";
 }
+function gestureDemo(a,b){
+ if(!b)return '';
+ return `<i class="demonstrate" style="--fromX:${a[0]}%;--fromY:${a[1]}%;--toX:${b[0]}%;--toY:${b[1]}%"></i>`
+}
 const loadedScenes=new Set();
 function watchAsset(node,i){
  const asset='field/'+mapPhoto(i)+'.webp';
@@ -46,7 +50,7 @@ function fieldMission(skill=key,finish=end,kind=null){
   const {a,b,kind}=action;
   if(kind==='turn')return pin(50,50,'↻','spinCue');
   const x=b?b[0]-a[0]:0,y=b?(b[1]-a[1])/(action.img===0?1.5:1):0;
-  return pin(...a,b?'1':'◎','tip')+(b?'<i class="line" style="'+point(...a)+'width:'+Math.hypot(x,y)+'%;transform:rotate('+Math.atan2(y,x)+'rad)"></i>'+pin(...b,'2','tip'):'')
+  return gestureDemo(a,b)+pin(...a,b?'1':'◎','tip')+(b?'<i class="line" style="'+point(...a)+'width:'+Math.hypot(x,y)+'%;transform:rotate('+Math.atan2(y,x)+'rad)"></i>'+pin(...b,'2','tip'):'')
  }
  function show(step,pass){
   clearTimeout(clock);cancelAnimationFrame(anim);down=null;preview=false;
@@ -72,7 +76,8 @@ function fieldMission(skill=key,finish=end,kind=null){
    if(step.kind==='turn')return;
    showFinger(down);
    if(step.ms){
-    const ring=()=>{if(!down)return;const f=Math.min(1,(performance.now()-down.t)/step.ms);finger.style.setProperty('--arc',f*360+'deg');if(f<1)anim=requestAnimationFrame(ring);else navigator.vibrate?.(12)};
+    const ring=()=>{if(!down)return;const f=Math.min(1,(performance.now()-down.t)/step.ms);finger.style.setProperty('--arc',f*360+'deg');
+     if(step.essential)$('#counter').textContent=Math.ceil((1-f)*step.ms/1000)+' с у грі';if(f<1)anim=requestAnimationFrame(ring);else navigator.vibrate?.(12)};
     ring()
    }
   };
@@ -101,6 +106,7 @@ function fieldMission(skill=key,finish=end,kind=null){
    if(!valid(from,step.a,step.r||12))return error(step.miss||'Перевір орієнтир. '+instruction(step,skill));
    if(step.b&&!valid(p,step.b,step.r2||16))return error(step.short||'Доведи рух до цілі. '+instruction(step,skill));
    if(!step.b&&(from.lost||!valid(p,step.a,step.r||12)))return error('Дотик змістився. '+step.text);
+   if(step.essential&&dt<step.ms-40)return error('Тиск перервано. Віднови його та утримуй без відриву до завершення відліку.');
    if(step.ms&&dt<step.ms-40)return msg('Дочекайся повного кільця. '+instruction(step,skill));
    pass()
   };
@@ -113,13 +119,43 @@ function fieldMission(skill=key,finish=end,kind=null){
  const sweep=(img,goal,text,x,y,u,v,cls)=>drag(img,goal,text,x,y,u,v,{overlay:'<i class="cloth '+cls+'"></i>',move:(from,p)=>{$('.cloth').style.width=Math.max(6,Math.min(v-x,p.x-x))+'%'},cancel:()=>{$('.cloth').style.width='7%'}});
  const call=(img,goal,text)=>hold(img,goal,text,16,83,750,{overlay:pin(16,83,'103','phone'),state:'Імітація виклику',info:'0,75 с',miss:'Утримуй зелену кнопку 103. Реального виклику не буде.'});
  const assess=(img,goal,x,y)=>hold(img,goal,'Утримуй палець над грудною кліткою. Спостерігай за диханням до 10 секунд.',x,y,1300,{state:'Дихання',info:'Час у грі скорочено',r:17});
+ // The training block shows a junctional wound. Personnel and materials change across attempts.
+ function packing(){
+  const mode=recall.packing??data('packRound',0)%3;
+  remember({packing:mode});
+  const fill=n=>`<i class="gauze" style="width:${n}%"></i>`;
+  const wet=fill(22)+'<i class="seep"></i>';
+  const steps=[hold(1,'Безпечно, рукавички на руках. Свідок телефонує 103. На тренувальному блоці імітація масивної кровотечі в паху.','Притисни джерело кровотечі й утримуй до повного кільця.',52,57,1000,{r:13})];
+  function pack(second,plain){
+   const material=plain?'марлевий бинт':'гемостатична марля',minutes=plain?10:3;
+   for(let j=0;j<3;j++){
+    const w=j*6;
+    steps.push(drag(1,(second?'Повторне тампонування. ':'Помічник пояснив дії постраждалому. ')+'Матеріал — '+material+'. Зберігай тиск на джерело.',
+     'Веди матеріал від пальців углиб рани. Щільно заповни порожнину від дна.',31,39,52,57,
+     {r:16,r2:11,state:second?'Повторно':'Тампонування',info:(j+1)+' / 3 рухи у грі',overlay:fill(w),
+      move:(a,p)=>{if(Math.hypot(a.x-31,a.y-39)<16)$('.gauze').style.width=w+Math.min(6,Math.max(0,(p.x-31)*.29))+'%'},
+      cancel:()=>$('.gauze').style.width=w+'%'}))
+   }
+   steps.push(hold(1,'Рана заповнена. Зараз використано '+(plain?'звичайний марлевий бинт. Потрібно 10 хвилин':'гемостатичну марлю. Потрібно 3 хвилини')+' прямого тиску.',
+     'Притискай без перерви. У цій вправі 1 секунда імітує хвилину.',52,57,minutes*1000,
+     {overlay:fill(22),state:'Прямий тиск',info:minutes+' хв у сценарії',r:13,essential:true,log:material+' · '+minutes+' хв тиску'}));
+   steps.push(tap(1,'Час тиску минув. Оціни, чи не просочується кров.','Торкнися марлі для огляду, не виймаючи її.',52,57,{overlay:fill(22),r:14}))
+  }
+  pack(false,mode===1);
+  if(mode===0){
+   steps.push(hold(1,'Кров просочується крізь матеріал. Напарник передав нову марлю для повторного тампонування.','Негайно віднови прямий тиск. Помічник готує перев’язувальний матеріал.',52,57,1000,{overlay:wet,state:'Кровотеча триває',log:'Виявлено просочування крові. Тиск відновлено.'}));
+   pack(true,false)
+  }
+  if(mode===2){
+   steps.push(hold(1,'Кровотеча триває. Повторне тампонування неможливе, іншого матеріалу немає. Бригада вже поруч.','Максимально притискай рану без перерви до передачі бригаді. У грі утримуй 4 секунди.',52,57,4000,{overlay:wet,essential:true,state:'Тиск до передачі',log:'Прямий тиск до передачі бригаді.'}));
+   return [steps,'Тиск підтримано до передачі бригаді. Якщо кровотеча триває і є можливість, виконай повторне тампонування.']
+  }
+  steps.push(drag(1,'Ознак активної кровотечі немає. Не виймай матеріал.','Перенеси пов’язку на заповнену рану. Далі стеж за станом.',85,20,52,57,{overlay:fill(22)+pin(85,20,'Пов’язка','seal'),r:15,log:'Контроль кровотечі та фіксація пов’язки.'}));
+  return [steps,'Активна кровотеча зупинена. Контролюй рану після переміщення та передай бригаді, яким матеріалом її затампоновано.']
+ }
+
+
  const stories={
-  2:[[
-   hold(1,'Навчальний блок імітує глибоку рану пахової ділянки. Місце безпечне, 103 викликано, рукавички на руках.','Притисни джерело масивної кровотечі й утримуй до заповнення кільця.',52,57,950),
-   ...[1,2,3].map(i=>drag(1,'Тиск не допоміг. Працюй гемостатичною марлею, утримуючи тиск на джерело.','Веди марлю від пальців углиб порожнини. Щільно заповни її від дна.',31,39,52,57,{r:16,r2:12,state:'Тампонування',info:i+' / 3 рухи у грі',overlay:'<i class="gauze" style="width:'+((i-1)*6)+'%"></i>'})),
-   hold(1,'Рана щільно заповнена. Для цього гемостатика потрібні 3 хв прямого тиску. Для звичайної марлі — 10 хв.','Притискай без перерви. У грі 3 секунди імітують 3 хвилини.',52,57,3000,{overlay:'<i class="gauze" style="width:22%"></i>'}),
-   tap(1,'Час тиску минув. Перевір, чи не просочується кров.','Торкнись марлі для огляду без виймання.',52,57,{overlay:'<i class="gauze" style="width:22%"></i>'})
-  ],'Кровотеча припинилася. Зафіксуй пов’язкою та контролюй стан. При поновленні кровотечі повтори тампонування за можливості або підтримуй прямий тиск до прибуття бригади.'],
   3:[[
    tap(2,'Безпечне місце, рукавички, 103 викликано. Постраждалий при свідомості. Чути свист із рани.','Знайди поранення на одязі для огляду. Рану грудної клітки не тампонують.',86,80,{r:14}),
    drag(2,'Одяг прибрано з ділянки рани, шкіру витерто. Другого отвору немає. Постраждалий робить максимально можливий видих.','Перенеси оклюзійну наліпку знизу ліворуч на проєкцію рани.',18,80,84,79,{overlay:pin(18,80,'Наліпка','phone')}),
@@ -146,8 +182,8 @@ function fieldMission(skill=key,finish=end,kind=null){
   ],'Стеж за диханням до прибуття бригади. Якщо нормальне дихання зникне, поверни людину на спину на тверду поверхню й починай СЛР.'],
   7:[[
    call(6,'Місце безпечне. Кровотечу зупинено. Жінка бліда, шкіра холодна, слабкість.','Утримуй кнопку 103, щоб повідомити про підозру на шок.'),
-   assess(6,'Жінка при свідомості, лежить на спині. Рухати її не потрібно.',36,78),
-   hold(6,'Дихання збережене. Ковдра вже на місці.','Утримуй край ковдри біля плеча, щоб закріпити її, не закриваючи обличчя.',47,71,950,{r:18}),
+   assess(6,'Жінка при свідомості, лежить на спині. Травми немає. Дихання в цьому положенні не погіршилося.',36,78),
+   hold(6,'Дихання збережене. Напарник підклав валик під ноги до рівня підборіддя й одяг під голову. Дихати так само легко.','Утримуй край ковдри біля плеча, щоб закріпити її, не закриваючи обличчя.',47,71,950,{r:18}),
    tap(6,'Вона знову звертається до тебе.','Торкнись обличчя для повторної перевірки свідомості.',24,54,{r:16})
   ],'Підтримуй контакт і тепло. Контролюй стан, при змінах повторно телефонуй 103. Не давай їсти або пити.'],
   9:[[
@@ -173,7 +209,7 @@ function fieldMission(skill=key,finish=end,kind=null){
   ],'Залишайся в укритті й стеж за офіційними вказівками. Калію йодид приймай лише за офіційним розпорядженням.'],
   burn:[[
    tap(26,'Невеликий термічний опік передпліччя після розлитого чаю. Джерело тепла усунуто, 103 викликано.','Познач ділянку опіку.',43,56,{r:14}),
-   hold(26,'Опік менший за долоню. Прикраси й вільний одяг прибрано. Прилиплу тканину не відривай.','Утримуй потік прохолодної води над опіком. У грі 4 секунди імітують 20 хвилин.',43,56,4000,{r:15,overlay:'<i class="water"></i>',state:'Охолодження без льоду'}),
+   hold(26,'Опік менший за долоню. Прикраси й вільний одяг прибрано. Прилиплу тканину не відривай.','Промивай водою кімнатної температури щонайменше 20 хвилин. У грі утримуй 4 секунди.',43,56,4000,{r:15,overlay:'<i class="water"></i>',state:'Охолодження без льоду'}),
    drag(26,'Охолодження завершено. Зігрівай решту тіла.','Перенеси чисту неприлипаючу пов’язку на охолоджену ділянку без тиску.',71,80,43,56,{overlay:pin(71,80,'Пов’язка','seal')})
   ],'Малий опік охолоджено і прикрито. Не використовуй лід чи олію, не проколюй пухирі.'],
   crush:[[
@@ -187,7 +223,7 @@ function fieldMission(skill=key,finish=end,kind=null){
    drag(12,'Поранений просить покликати напарника.','Проведи від пораненого до члена команди, щоб передати прохання за згодою.',13,53,60,23,{r:16})
   ],'Контакт встановлений. Повідомляй тільки відоме, уникай обіцянок і продовжуй стежити за фізичним станом.']
  };
- const [steps,summary]=stories[skill];
+ const [steps,summary]=skill===2?packing():stories[skill];
  if(kind&&skill===6){steps.splice(0,2);steps[0].goal='Дихання нормальне, травми немає. Свідок викликає 103. Ти біля нижнього краю кадру.'}
  if(skill===4){
   const shock=kind?!['change','collapse'].includes(kind):(examToken?data('exam',{}).shock!==false:data('aedNext',true));
@@ -208,6 +244,7 @@ function fieldMission(skill=key,finish=end,kind=null){
  function next(){
   if(finished)return;
   if(index===steps.length){
+   if(skill===2)put('packRound',(recall.packing+1)%3);
    if(skill===4&&!kind&&!examToken)put('aedNext',!data('aedNext',true));
    return finish(summary)
   }
@@ -244,7 +281,7 @@ function fieldMission(skill=key,finish=end,kind=null){
     }
    }
   }
-  show(step,()=>{index++;tickSound();navigator.vibrate?.(12);next()})
+  show(step,()=>{if(step.log)logAction(step.log);index++;tickSound();navigator.vibrate?.(12);next()})
  }
  next()
 }

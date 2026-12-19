@@ -283,3 +283,19 @@ main textarea{color:#fff;background:#181f28;min-height:132px;max-width:100%;widt
  .ward .observed span{font-size:12px;padding:4px 8px}
 }
 
+
+/* Controls retain contrast during tap, hover, and keyboard focus. */
+.active #board .equipment button.gear[aria-pressed="true"]{background:#ff885f;color:#241508;border-color:#ffb088;box-shadow:0 0 0 2px #ff875a38;transition:none}
+.active #board .equipment button.gear[aria-pressed="true"] .symbol{color:#241508}
+.active .console .guide[aria-pressed="true"],button#guide[aria-pressed="true"]{background:#b4f7d6;color:#0e2820}
+body #play button.gold:not(:disabled):hover,body #play .btn.gold:hover{background:#ff966b;color:#180e0b}
+.gear{touch-action:manipulation}
+#board .frame .sceneReadout{max-width:80%}
+.frame .demonstrate{position:absolute;left:var(--fromX);top:var(--fromY);z-index:5;display:block;width:32px;height:32px;transform:translate(-50%,-50%);border:2px solid #fff;background:#ff8549d9;box-shadow:0 0 0 7px #ffffff3d,0 6px 14px #0008;border-radius:50%;animation:teach 1.95s cubic-bezier(.3,.07,.34,1) infinite;pointer-events:none}
+@keyframes teach{0%{opacity:0}13%,24%{opacity:1;left:var(--fromX);top:var(--fromY)}76%,86%{opacity:1;left:var(--toX);top:var(--toY)}97%,100%{opacity:0;left:var(--toX);top:var(--toY)}}
+.frame .seep{position:absolute;width:17%;aspect-ratio:1;left:52%;top:57%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,#640108 11%,#9c130af5 29%,#83110299 59%,transparent 72%);border-radius:38% 55% 47% 43%;mix-blend-mode:multiply;animation:soak 2s ease-out both}
+.frame .gauze{background:repeating-linear-gradient(75deg,#faf7ec55,#83645633 1px,transparent 2px),repeating-linear-gradient(-19deg,#f6e9d7,#d4cab6 3px);box-shadow:inset 2px 2px 12px #63362e66,0 3px 5px #50100066}
+@keyframes soak{from{scale:.45}to{scale:1.06}}
+#board .tablePatch{position:absolute;bottom:3%;right:2%;width:24%;height:31%;border-radius:14px;background:#131c23f5;border:1px solid #fff4;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#e5e7e9;font-size:11px;gap:8px;font-style:normal;font-weight:700}
+@media(prefers-reduced-motion:reduce){.frame .demonstrate{display:none}.frame .seep{animation:none}}
+

@@ -8,13 +8,13 @@ const lessons=[
  ['Бойовий стрес і радіаційний захист',11,'Організуй підтримку в укритті й зафіксуй покази приладу.',['stress','meter','shelter']],
  ['Хімічне ураження',12,'Рятувальники вивели людей. Захисти чистий сектор і проведи сортування після деконтамінації.',['chem','triage']],
  ['Гігієна військ',13,'Забезпеч підрозділ водою та розділи чисті й забруднені потоки.',['water','camp']],
- ['Екстрена допомога при НС',4,'Почни реанімацію, працюй з АЗД і розподіли допомогу при масовій події.',['dispatch',4,'tempo',5,6,'triage']],
+ ['Екстрена допомога при НС',4,'Розпізнай небезпечні зміни стану, почни СЛР за показаннями та проведи сортування при масовій події.',['dispatch',4,'tempo',5,6,'stroke','triage']],
  ['Радіаційні та хімічні аварії',14,'Відпрацюй два окремі виклики. Спочатку укриття, потім хімічна аварія.',['shelter','meter','chem']],
  ['Протиепідемічні заходи й евакуація',15,'У пункті прийому перетинаються потоки людей. Розведи їх і повтори сортування.',['camp','triage','repeat']]
 ];
 const games=['','Турнікет · контроль кровотечі','Тампонування та тиск','Поранення грудної клітки','СЛР та електроди АЗД','Обструкція дихальних шляхів','Стабільне бокове положення','Шок і захист від холоду','Поранений в укритті','ДТП · виклик допомоги'];
 const tasks={
- dispatch:['Людина на тротуарі'],
+ stroke:['Підозра на інсульт'],dispatch:['Людина на тротуарі'],
  burn:['Термічний опік'],crush:['Тривале здавлення'],stress:['Контакт в укритті'],
  kit:['Огляд майна · IFAK'],
  chem:['Межа чистої зони'],
@@ -23,7 +23,7 @@ const tasks={
  repeat:['Повторний огляд · START'],
  supply:['Поповнення запасів'],water:['Резерв питної води'],meter:['Дозиметр • журнал показів'],splint:['Шина на гомілку'],warm:['Теплоізоляція'],shelter:['Укриття під час аварії'],tempo:['Ритм компресій']
 };
-const aid=['dispatch',1,2,3,4,'tempo',5,6,7,'splint','warm',9,'burn','crush'];
+const aid=['dispatch',1,2,3,4,'tempo',5,6,7,'splint','warm',9,'burn','crush','stroke'];
 // Shared device. Only a nickname and practice results, no graded-course records.
 const users=(()=>{
  const memory={};
@@ -73,7 +73,7 @@ const save=(k,v)=>users.record(k,v);
 const title=k=>games[k]||tasks[k][0],mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let id,key,errors,notes,stop=()=>{};
 const names={kit:'Комплектування IFAK',water:'Запас води',camp:'Пункт прийому',supply:'Медичний склад',meter:'Дозиметр',shelter:'Укриття',chem:'Чистий сектор',triage:'Сортування START',repeat:'Повторний огляд',splint:'Іммобілізація',warm:'Теплоізоляція',tempo:'Ритм компресій'};
-const iconMap={dispatch:4,stress:7,crush:5,burn:11,1:2,2:3,3:7,4:4,5:8,6:7,7:6,8:12,9:14,kit:1,supply:12,splint:5,warm:6,meter:9,shelter:15,chem:10,water:11,camp:1,triage:13,repeat:16,tempo:4};
+const iconMap={stroke:14,dispatch:4,stress:7,crush:5,burn:11,1:2,2:3,3:7,4:4,5:8,6:7,7:6,8:12,9:14,kit:1,supply:12,splint:5,warm:6,meter:9,shelter:15,chem:10,water:11,camp:1,triage:13,repeat:16,tempo:4};
 const kitIcon=n=>'<span aria-hidden="true" class="item" style="background-position:'+((n-1)%4*100/3)+'% '+Math.floor((n-1)/4)*100/3+'%"></span>';
 const curr=k=>names[k]||title(k);
 const data=users.load,put=users.set;
@@ -148,7 +148,7 @@ function start(){
  errors=recall.errors||0;notes=new Set(recall.notes||[]);tips=recall.tips||0;logbook=recall.logbook||[];metrics=recall.metrics||[];
  if(!examToken&&!inCall)put('active',{k:key,l:id});
  shell(inCall?'Виклик':title(key),examToken?'Контрольна зміна':inCall?'Симуляція':id===441?'Домедична · № 441':'Заняття '+num(id),examToken?'#check':inCall?'#':'#'+id);
- if(key===8||key===5||key==='dispatch'||inCall)return incident();
+ if(key===8||key===5||key==='dispatch'||key==='stroke'||inCall)return incident();
  if(games[key]||['burn','crush','stress','splint','warm','shelter'].includes(key))return fieldMission();
  if(key==='triage'||key==='repeat')return ward();
  if(key==='kit')return inspectKit();
@@ -196,7 +196,7 @@ function end(desc){
 }
 function route(){
  if(typeof caseBook!=='function'||typeof depot!=='function'||typeof ward!=='function'||typeof fieldMission!=='function'||typeof incident!=='function'||typeof bar!=='function'){
-  if(location.search!=='?v=43')return location.replace('play.html?v=43'+location.hash);
+  if(location.search!=='?v=44')return location.replace('play.html?v=44'+location.hash);
   root.innerHTML='<p>Не вдалося завантажити сцени. Перевір з’єднання з інтернетом.</p><button id="retry">Спробувати ще раз</button>';
   $('#retry').onclick=()=>location.reload();return
  }
@@ -231,9 +231,10 @@ function route(){
 function tempo(){
  $('#goal').textContent='Дорослий. 30 натискань у темпі 100–120/хв. На манекені контролюй глибину 5–6 см і повне розправлення грудної клітки.';
  msg('Торкайся кола. Відлік почнеться з першого дотику.');dots(0,30);
- $('#board').innerHTML='<div class="pacer"><span>100</span><div><i></i></div><span>120</span></div><button class="beat" aria-label="Компресія"><b>0 / 30</b><span>Почати</span></button><div class="pulse"></div><button id="guide" aria-pressed="false">Візуальний метроном · 110/хв</button>';
- const stamps=[];let good=0,fast=0,slow=0,done=false;
- $('#guide').onclick=()=>{const b=$('#guide'),on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));$('.beat').classList.toggle('swing',on);if(on)coach();b.textContent=on?'Вимкнути метроном':'Візуальний метроном · 110/хв'};
+ $('#board').innerHTML='<div class="pacer"><span>100</span><div><i></i></div><span>120</span></div><button class="beat" aria-label="Компресія"><b>0 / 30</b><span>Почати</span></button><div class="pulse"></div><button id="guide" aria-pressed="false">Метроном · 110/хв</button>';
+ const stamps=[];let good=0,fast=0,slow=0,done=false,pacer;
+ stop=()=>clearInterval(pacer);
+ $('#guide').onclick=()=>{const b=$('#guide'),on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));$('.beat').classList.toggle('swing',on);clearInterval(pacer);if(on){coach();pacer=setInterval(()=>tickSound('beat'),60000/110)}b.textContent=on?'Вимкнути метроном':'Метроном · 110/хв'};
  function hit(){
   if(done)return;
   const t=performance.now(),prev=stamps[stamps.length-1];stamps.push(t);const n=stamps.length;

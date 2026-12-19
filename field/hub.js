@@ -163,8 +163,9 @@ const caseDeck=[
  ['returning',24,'Перенесення на ношах','Треба підготувати пораненого до передачі.'],
  ['cough',40,'Обідня перерва','За сусіднім столиком почувся кашель.'],
  ['backblow',41,'За сусіднім столиком','Відвідувач раптово схопився за горло.'],
- ['thrust',42,'У кафе','Ти підійшов до столика. Чоловік ще говорить.'],
- ['collapse',43,'Складний виклик','Відвідувач не може вдихнути. Помічник поруч.']
+ ['thrust',40,'У кафе','Ти підійшов до столика. Чоловік ще говорить.'],
+ ['collapse',42,'Складний виклик','Відвідувач не може вдихнути. Помічник поруч.'],
+ ['stroke',44,'Виклик додому','Під час розмови жінці раптом стало зле.']
 ];
 function caseBook(){
  const n=caseDeck.filter(([k])=>data('caseBest_'+k,0)).length;
@@ -173,7 +174,7 @@ function caseBook(){
  action('#call',data('challenge',null)?'Повернутися до виклику':'Виклик навмання','play')+
  caseDeck.map(([k,img,name,text],i)=>{
   const st=data('caseBest_'+k,0),resume=data('run_call_live_'+k,null);
-  return (i===0||i===3||i===5?sectionHead(i===0?'Місто':i===3?'MARCH':'Кафе'): '')+
+  return (i===0||i===3||i===5||i===9?sectionHead(i===0?'Місто':i===3?'MARCH':i===9?'Удома':'Кафе'): '')+
    `<div class="caseLine"><a href="#call/${k}"><i style="${frameStyle(img)}"></i><div><small>${resume?'Продовжити':st?'Найкраще · '+'★'.repeat(st):'Виклик '+num(i+1)}</small><b>${name}</b><p>${text}</p></div></a><button class="circle" aria-label="Скопіювати · ${name}" data-mission="${k}">${glyph('share')}</button></div>`
  }).join('')+disclaimer+menu('');
  document.querySelectorAll('[data-mission]').forEach(b=>b.onclick=()=>copyNote(location.href.split(/[?#]/)[0]+'#call/'+b.dataset.mission,b))
