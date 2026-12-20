@@ -306,3 +306,39 @@ body #play button.gold:not(:disabled):hover,body #play .btn.gold:hover{backgroun
 .result .change div{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:14px;margin-top:9px;font-variant-numeric:tabular-nums}
 .result .change b{color:#ffb494;font-weight:650}
 
+
+/* Hands-on AED panel. Controls remain 48px even on a narrow viewport. */
+.resus.withUnit .hud{display:none}
+.aedUnit{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;align-items:center;gap:9px;border:2px solid #191918;padding:8px;border-radius:20px;background:linear-gradient(135deg,#e8b441,#d38a19 75%,#ac6705);box-shadow:inset 0 2px 1px #fff6,0 3px 0 #131615;position:relative}
+.aedUnit button{width:52px;height:52px;min-height:52px;border:3px solid #1f241f;border-radius:50%;padding:0;justify-content:center;margin:0;box-shadow:inset 0 2px 2px #fff3,0 3px 0 #372912;background:linear-gradient(#237f66,#10382f)}
+.aedUnit #shock{border-radius:17px;background:linear-gradient(#633e25,#45270f);color:#cb9677}
+.aedUnit[data-step="on"] #power{background:linear-gradient(#35b982,#137d51)}
+.aedUnit[data-step="shock"] #shock{background:#f84f0b;color:#fff;animation:readyShock .92s ease-in-out infinite alternate}
+@keyframes readyShock{to{box-shadow:0 0 0 4px #fff8,0 0 20px #f00}}
+.active #board .aedUnit button .symbol{width:25px;height:25px;stroke-width:2.35}
+.aedLCD{min-height:57px;background:linear-gradient(160deg,#c6d8bb,#aebfa4);color:#1d291f;display:grid;align-content:center;text-align:center;border:4px solid #222526;box-shadow:inset 2px 2px 4px #0005;border-radius:9px;padding:4px 1px;line-height:1.12}
+.aedLCD b{font-size:15px;letter-spacing:-.02em;line-height:1.13}
+.aedLCD small{font-size:9px;letter-spacing:.04em;color:#35422e;display:block;margin-bottom:3px}
+.aedUnit[data-step=on] .aedLCD{filter:brightness(.7) saturate(.5)}
+.aedLCD.hot{background:#ffe3ba}
+#clearTeam{margin:11px 0 0;justify-content:center;gap:10px;font-size:15px;min-height:48px}
+.resus .frame .electrode{background:linear-gradient(155deg,#f4f4f2,#d6e0e4);border:1px solid #535c64;outline:1px solid #fffd;box-shadow:inset 0 0 0 2px #abc6cf,0 3px 6px #0008;aspect-ratio:.76;width:13%;border-radius:19%;transform:translate(-50%,-50%) rotate(-17deg);padding:0;display:grid;place-items:center;text-shadow:none;color:#253237}
+.resus .frame .electrode.e2:not(.loose){transform:translate(-50%,-50%) rotate(19deg)}
+.resus .frame .electrode b{display:grid;place-items:center;border-radius:50%;background:#176880;color:#fff;font-size:12px;width:47%;aspect-ratio:1}
+.resus .frame .electrode i{position:absolute;bottom:6%;width:57%;height:7%;border-top:1px solid #80929a;border-bottom:1px solid #80929a}
+.resus .frame .electrode.loose{outline:2px solid #ffba68;transform:translate(-50%,-50%) rotate(7deg);width:15%;z-index:4}
+.resus .frame .cable{position:absolute;height:9%;left:15%;top:27%;border:solid 2px #e0e8e9;border-top:0;border-radius:0 0 85% 65%;filter:drop-shadow(1px 2px 1px #050606aa);transform-origin:0 0}
+.resus .frame #wire2{border-color:#f2b848;height:11%}
+.cadence{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;margin:9px 3px 4px}
+.cadence strong{font-size:15px;font-variant-numeric:tabular-nums;text-align:right;min-width:64px}
+.cadence .lane{background:#4a555d;height:7px;border-radius:20px;position:relative}
+.cadence i,.cadence b{position:absolute;top:0;border-radius:10px}
+.cadence i{background:#61dab0;height:7px;left:33.333%;width:33.333%}
+.cadence b{width:4px;height:17px;margin-top:-5px;left:50%;background:#fff;transition:left .13s linear;box-shadow:0 1px 4px #04080c}
+@media(max-width:819px){
+ .active.resus .frame{max-width:min(100%,max(236px,calc(100svh - 423px)))}
+ .active.resus #goal{min-height:2.7em}.active.resus #msg{min-height:58px}
+}
+@media(max-width:359px){.aedUnit{gap:5px}.aedLCD b{font-size:13px}.aedLCD small{font-size:8px}.aedUnit{padding:6px}}
+@media(prefers-reduced-motion:reduce){.aedUnit[data-step="shock"] #shock{animation:none}.cadence b{transition:none}}
+

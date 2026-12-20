@@ -104,7 +104,7 @@ function stats(){
  <div><span>Пройдено вправ<b>${played.length}</b></span><span>Виклики без помилок<b>${success.length} / ${shifts.length}</b></span></div></section>`+
  action('#logbook','Мій звіт','report',false)+action('#lessons','Практичні заняття · '+progressTotal()+' / 10','arrowR',false)+action('#441','Домедична допомога · '+aid.filter(k=>credited(441,k)).length+' / '+aid.length,'arrowR',false)+modeLink()+
  (weak.length?sectionHead('Повтори сьогодні')+'<p>В останній спробі були помилки або підказки. Зірки на картці показують найкращу спробу.</p><div class="grid">'+list(weak)+'</div>':'')+
- (log.length?sectionHead('Останні спроби')+'<p>Відкрий спробу, щоб переглянути розбір і повторити ситуацію. Розбір доступний для 12 останніх нових спроб.</p>'+'<div class="log">'+log.slice(0,12).map(x=>`<a href="${reviewLink(x)}"><div><small>${new Date(x.at).toLocaleString('uk-UA',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · ${x.call?'Виклик':x.exam?'Контроль':x.l===441?'Домедична':'Заняття '+num(x.l)}</small><b>${clean(x.name)}</b><p>Помилок — ${x.err} · підказок — ${x.tips}${x.details?' · Розбір':' · До вправи'}</p></div>${badge(null,x.st)}</a>`).join('')+'</div>':'')+
+ (log.length?sectionHead('Останні спроби')+'<p>Відкрий спробу, щоб переглянути розбір і повторити ситуацію. Тут зберігаються 12 останніх розборів на цьому пристрої.</p>'+'<div class="log">'+log.slice(0,12).map(x=>`<a href="${reviewLink(x)}"><div><small>${new Date(x.at).toLocaleString('uk-UA',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · ${x.call?'Виклик':x.exam?'Контроль':x.l===441?'Домедична':'Заняття '+num(x.l)}</small><b>${clean(x.name)}</b><p>Помилок — ${x.err} · підказок — ${x.tips}${x.details?' · Розбір':' · До вправи'}</p></div>${badge(null,x.st)}</a>`).join('')+'</div>':'')+
  sectionHead('Ще не пройдено')+'<div class="grid">'+(list(all.filter(k=>!get(k)))||'<p>Усі вправи пройдено.</p>')+'</div>'+
  (perfect.length?sectionHead('Закріплено')+'<div class="grid">'+list(perfect)+'</div>':'')+
  '<p>Загальний результат враховує останню спробу кожної вправи. Статистика викликів охоплює останні 60 спроб у цьому профілі.</p>'+disclaimer+menu('me');
@@ -214,7 +214,7 @@ function recapBody(x){
  const {name,st,err,tips,details:d}=x;
  const heading=st===3?'Самостійно й без помилок':err?'Є що повторити':'З підказкою';
  const comparison=d.previous?`<div class="change"><small>Попередня спроба → ця спроба</small><div><b>Помилки　${d.previous.err} → ${err}</b><b>Підказки　${d.previous.tips} → ${tips}</b></div></div>`:'';
- return `<section class="recap"><small>${clean(name)}</small><div class="shine">${'★'.repeat(st)}<i>${'★'.repeat(3-st)}</i></div><h1>${heading}</h1>
+ return `<section class="recap"><small>${clean(name)}</small><div class="shine" aria-label="Оцінка ${st} з 3">${'★'.repeat(st)}<i>${'★'.repeat(3-st)}</i></div><h1>${heading}</h1>
  <p>${clean(d.desc)}</p><div class="counts"><b>Помилок · ${err}</b><b>Підказок · ${tips}</b></div></section>`+comparison+
  (d.metrics.length?'<div class="metrics">'+d.metrics.map(t=>'<span>'+clean(t)+'</span>').join('')+'</div>':'')+
  (d.notes.length?sectionHead('Що варто виправити')+d.notes.map(t=>'<div class="lessonNote">'+clean(t)+'</div>').join(''):'')+

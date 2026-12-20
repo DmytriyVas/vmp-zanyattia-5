@@ -36,6 +36,9 @@ function complete({slip=false,reload=false,wrong=false,tip=false,early=false}={}
   }else if(step.tool){
    if(tip&&!checked){find('#helpCall').onclick();checked=true}
    gear(step.tool);move(step.zone,step.swipe||step.zone,step.ms||70)
+  }else if(step.device){
+   if(step.device==='clear'){find('#clearTeam').onclick();lastTimer()}
+   else find(step.device==='on'?'#power':'#shock').onclick()
   }else if(step.kind==='turn')turn();
   else if(step.kind==='form'&&step.controls?.includes('data-care')){
    const phase=run('recall.cat.phase').split('-')[1],select=k=>group('[data-care]').find(e=>e.dataset.care===k).onclick();
@@ -261,4 +264,29 @@ run('users.switchTo(users.ids().at(-2).id)');
 for(let i=0;i<13;i++){enter('tempo');for(let j=0;j<30;j++){tick+=545;find('.beat').onpointerdown(evt([50,50]))}}
 assert.equal(run("data('log').filter(x=>x.details).length"),12);assert(!run('reviewById("'+original.at+'")'));
 console.log('passed local debrief, repeat variant and comparison, existing run preserved, exam isolation, profile isolation and retention');
+
+
+// The device arrives even if the trainee's first 30 compressions missed the tempo.
+function reachAnalysis(shock,tempo=545){
+ run("put('aedNext',"+shock+")");enter(4);move(step.a);
+ for(let j=0;j<30;j++)move(step.a,step.a,tempo);
+ assert.equal(step.device,'on');find('#power').onclick();
+ for(let i=0;i<2;i++)move(step.a,step.b);
+ assert.equal(step.device,'clear');
+}
+reachAnalysis(true,360);
+assert.equal(run('errors'),1);assert(run('recall.rhythmDrill'));
+find('#clearTeam').onclick();
+const during=evt([50,64]);
+find('.frame').onpointerdown(during);assert.equal(run('errors'),2);
+find('.frame').onpointerup(during);lastTimer();assert.equal(step.device,'shock');
+find('.frame').onpointerdown(during);find('#shock').onclick();
+assert.equal(step.device,'shock');find('.frame').onpointerup(during);
+find('#shock').onclick();move(step.a);
+assert(find('#play').innerHTML.includes('Відпрацювати ритм'));
+reachAnalysis(false);
+find('#clearTeam').onclick();lastTimer();assert(!step.device);
+find('#shock').onclick();assert.equal(run('errors'),1);move(step.a);
+assert.equal(run("data('log')[0].err"),1);
+console.log('passed AED hand contact, interrupted analysis, safe shock and no shock, prompt AED despite bad cadence');
 

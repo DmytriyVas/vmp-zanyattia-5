@@ -26,7 +26,7 @@ function watchAsset(node,i){
  img.src=asset
 }
 function instruction(step,k){
- if(!examToken||step.kind==='form'||step.kind==='turn'||step.beat)return step.text;
+ if(!examToken||step.kind==='form'||step.kind==='turn'||step.beat||step.state==='СЛР')return step.text;
  if(k===4){
   return ['Познач місце для натискань.','Почни компресії.','Підготуй прилад до роботи.','Розмісти електрод 1 за схемою АЗД.','Розмісти електрод 2 за схемою АЗД.','Відійди від постраждалого.','Дій за командою АЗД.','Дій після команди АЗД.'][step.at]||step.text
  }
@@ -60,6 +60,8 @@ function fieldMission(skill=key,finish=end,kind=null){
    (step.controls||'')+
    (examToken||step.noHint?'':'<button class="guide" id="motion">Показати рух</button>')+'</div>';
   stage=$('.frame');
+  root.classList.toggle('resus',skill===4);
+  root.classList.toggle('withUnit',!!step.controls?.includes('aedUnit'));
   watchAsset(stage,step.img);
   const surface=step.pad?$('#pad'):stage, finger=$('#finger');
   if($('#motion'))$('#motion').onclick=()=>{preview=!preview;$('#clue').innerHTML=preview?hint():'';$('#motion').textContent=preview?'Приховати підказку':'Показати рух';if(preview){if(!step.usedHint){step.usedHint=true;coach()}msg(step.help||step.text)}};
@@ -155,6 +157,111 @@ function fieldMission(skill=key,finish=end,kind=null){
  }
 
 
+
+ // The pictured device and the enlarged controls both operate the same simulator.
+ function aedSequence(shock){
+  const placement=[[34,53],[79,76]];
+  const shell=(state,line,urgent=false)=>`<div class="aedUnit" data-step="${state}">
+   <button id="power" aria-label="Живлення АЗД"><svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v9M7 5a9 9 0 1 0 10 0"/></svg></button>
+   <div class="aedLCD ${urgent?'hot':''}" aria-live="polite"><small>АЗД · ТРЕНАЖЕР</small><b id="lcdText">${line}</b></div>
+   <button id="shock" aria-label="Розряд">${glyph('bolt')}</button>
+   </div>`;
+  function cable(i,x,y){
+   const dx=x-15,dy=y-27;
+   return `<i id="wire${i}" class="cable" style="width:${Math.hypot(dx,dy)}%;transform:rotate(${Math.atan2(dy,dx)}rad)"></i>`
+  }
+  const patch=(i,x,y,loose)=>cable(i,x,y)+pin(x,y,'<b>'+i+'</b><i></i>','electrode e'+i+(loose?' loose':''));
+  function placed(n){return placement.slice(0,n).map(([x,y],j)=>patch(j+1,x,y,false)).join('')}
+  const front=(mode,line,goal,text,extra={})=>{
+   const step={img:3,kind:'form',device:mode,state:'АЗД',goal,text,noHint:true,
+    controls:shell(mode,line,mode==='shock'),overlay:placed(mode==='on'?0:2),...extra};
+   step.setup=pass=>{
+    let locked=false,analysing=false;
+    const contacts=new Set();
+    const go=()=>{if(!locked&&!finished){locked=true;clearTimeout(clock);pass()}};
+    const inactive=()=>error(mode==='on'?'Увімкни прилад перед застосуванням.':'Прилад працює. Не вимикай його до передачі бригаді.');
+    const noShock=()=>error(mode==='on'?'Спочатку ввімкни АЗД.':'Потрібна команда приладу. Не натискай кнопку розряду завчасно.');
+    $('#power').onclick=mode==='on'?go:inactive;
+    $('#shock').onclick=mode==='shock'?go:noShock;
+    const contact=e=>{
+     if(locked)return;
+     const p=coord(e);
+     if(p.x<17&&p.y>34&&p.y<63){
+      if(p.y<49.5)$('#power').onclick();else $('#shock').onclick();
+      return
+     }
+     if(mode==='clear'){
+      contacts.add(e.pointerId);stage.setPointerCapture(e.pointerId);
+      clearTimeout(clock);
+      if(analysing)$('#lcdText').textContent='Рух · пауза';
+      error('Контакт заважає аналізу. Відпусти манекен і переконайся, що всі відійшли.');return
+     }
+     if(mode==='shock'){
+      contacts.add(e.pointerId);stage.setPointerCapture(e.pointerId);
+      return error('Контакт із людиною небезпечний під час розряду. Відійди й перевір інших.')
+     }
+     msg('Кнопки приладу збільшено на панелі керування.')
+    };
+    stage.onpointerdown=contact;
+    if(mode==='clear'){
+     const analyze=()=>{
+      if(locked||finished||!analysing||contacts.size)return;
+      $('#lcdText').textContent='Аналіз ритму';
+      msg('Тримайся осторонь. Прилад аналізує ритм.');
+      clearTimeout(clock);clock=setTimeout(go,2200)
+     };
+     $('#clearTeam').onclick=()=>{
+      if(contacts.size)return error('Відпусти манекен перед аналізом.');
+      if(analysing)return;
+      analysing=true;$('#clearTeam').disabled=true;$('#clearTeam').textContent='Усі відійшли';tickSound('beat');analyze()
+     };
+     stage.onpointerup=stage.onpointercancel=stage.onlostpointercapture=e=>{if(contacts.delete(e.pointerId))analyze()};
+    }else if(mode==='shock'){
+     $('#shock').onclick=()=>contacts.size?error('Контакт триває. Розряд заблоковано.'):go();
+     stage.onpointerup=stage.onpointercancel=stage.onlostpointercapture=e=>contacts.delete(e.pointerId)
+    }
+   };
+   return step
+  };
+  const pads=placement.map(([x,y],q)=>{
+   const i=q+1,label=q?'Другий електрод':'Перший електрод';
+   return drag(3,q?'Напарник продовжує компресії. Перший електрод на місці.':'Груди оголені й сухі. Напарник продовжує компресії. Орієнтуйся на схему приладу.',
+    q?'Перенеси другий електрод на лівий бік грудної клітки під пахву.':'Перенеси перший електрод під праву ключицю людини.',
+    12,85,x,y,{state:'Електроди',info:i+' / 2',r:14,r2:q?11:10,overlay:placed(q)+patch(i,12,85,true),
+     controls:shell('pads','Електрод '+i+' / 2'),log:label+' наклеєно.',miss:'Візьми білий електрод унизу ліворуч.',
+     short:'Контактна пластина зміщена. Звір положення зі схемою й повтори.',
+     move:(from,p)=>{
+      if(Math.hypot(from.x-12,from.y-85)>14)return;
+      $('.loose').style.cssText=point(p.x,p.y);
+      const dx=p.x-15,dy=p.y-27;
+      $('#wire'+i).style.cssText='width:'+Math.hypot(dx,dy)+'%;transform:rotate('+Math.atan2(dy,dx)+'rad)'
+     },
+     cancel:()=>{$('.loose').style.cssText=point(12,85);$('#wire'+i).style.cssText='width:58.1%;transform:rotate(1.622rad)'},
+     setup:()=>{
+      $('#power').onclick=()=>error('АЗД вже працює. Не вимикай його.');
+      $('#shock').onclick=()=>error('Прилад ще не проаналізував ритм. Приклей обидва електроди.')
+     }
+    })
+  });
+  const clear=front('clear','Відійти','Електроди наклеєно. АЗД просить усіх відійти для аналізу ритму.','Дай команду напарнику. Переконайся, що ніхто не торкається людини.',{log:'Команда відійшла. АЗД проаналізував ритм.'});
+  clear.controls+='<button id="clearTeam">'+glyph('vol')+' Відійти від постраждалого</button>';
+  const restart=tap(3,shock?'Розряд виконано. Людина без ознак життя.':'Розряд не рекомендовано. Нормальне дихання не відновилося.',
+   'Негайно віднови СЛР. Зроби перше натискання по центру грудної клітки.',51,69,
+   {r:10,controls:shell('resume',shock?'Продовжити СЛР':'Без розряду'),overlay:placed(2),
+    state:'СЛР',miss:'Без нової команди АЗД розряд не виконують. Віднови компресії.',
+    log:'Компресії відновлено.',setup:()=>{
+     $('#power').onclick=()=>error('Продовжуй СЛР, залиш АЗД ввімкненим.');
+     $('#shock').onclick=()=>error('Немає команди на розряд. Негайно віднови СЛР.')
+    }});
+  return [
+   front('on','Вимкнено','Напарник продовжує компресії. Принесли автоматичний зовнішній дефібрилятор.','Підготуй прилад до роботи. Керуйся його командами.',{log:'АЗД увімкнено без перерви у компресіях.'}),
+   ...pads,clear,
+   ...(shock?[front('shock','Розряд','АЗД рекомендує розряд. Перевір, що ніхто не торкається людини.','Вголос попередь присутніх. Виконай команду приладу.',{log:'За командою АЗД виконано розряд.'})]:[]),
+   restart
+  ]
+ }
+
+
  const stories={
   3:[[
    tap(2,'Безпечне місце, рукавички, 103 викликано. Постраждалий при свідомості. Чути свист із рани.','Знайди поранення на одязі для огляду. Рану грудної клітки не тампонують.',86,80,{r:14}),
@@ -165,12 +272,6 @@ function fieldMission(skill=key,finish=end,kind=null){
   4:[[
    tap(3,'Безпечно. Дорослий не реагує, нормального дихання немає. Свідок телефонує 103 і несе АЗД.','Визнач місце компресій у центрі грудної клітки на нижній половині грудини.',51,69,{r:9,miss:'Змісти руки до середини грудної клітки на нижню половину грудини.'}),
    tap(3,'Працюй без вдихів у цьому сценарії, захисної маски немає. Глибина на манекені 5–6 см із повним розправленням.','Зроби серію натискань по центру в темпі 100–120/хв.',51,69,{r:12,beat:30}),
-   tap(3,'Напарник продовжує компресії. Автоматичний зовнішній дефібрилятор поруч.','Увімкни АЗД зеленою кнопкою і слухай його команди.',6,46,{r:9}),
-   drag(3,'Оголена грудна клітка суха. Керуйся схемами на електродах.','Перенеси перший електрод знизу ліворуч під праву ключицю людини.',12,85,34,53,{overlay:pin(12,85,'1','seal'),r2:10}),
-   drag(3,'Напарник продовжує натискання, поки наклеюєш електроди.','Другий електрод веди на лівий бік грудної клітки під пахву.',12,85,79,76,{overlay:pin(34,53,'1','seal')+pin(12,85,'2','seal'),r2:12}),
-   {img:3,kind:'form',goal:'АЗД аналізує ритм. Усі відійшли.',text:'Відпусти екран. Не торкайся постраждалого під час аналізу.',overlay:pin(34,53,'1','seal')+pin(79,76,'2','seal'),state:'Аналіз ритму',setup(pass){const wait=()=>{clearTimeout(clock);clock=setTimeout(pass,2200)};stage.onpointerdown=()=>{clearTimeout(clock);error('Контакт заважає аналізу. Відпусти екран.')};stage.onpointerup=stage.onpointercancel=wait;wait()}},
-   tap(3,'АЗД рекомендує розряд. Вголос попередь присутніх і переконайся, що ніхто не торкається людини.','Натисни помаранчеву кнопку розряду на АЗД.',6,53,{r:8,overlay:pin(34,53,'1','seal')+pin(79,76,'2','seal')}),
-   tap(3,'Розряд виконано. Негайно віднови СЛР.','Зроби перше натискання по центру грудної клітки.',51,69,{r:10,overlay:pin(34,53,'1','seal')+pin(79,76,'2','seal')})
   ],'СЛР відновлено. Продовжуй за командами АЗД до появи явних ознак життя, передачі бригаді, виснаження чи небезпеки. За наявності навичок і засобів захисту чергуй 30 компресій із 2 вдихами.'],
   6:[[
    assess(20,'Місце безпечне. Дорослий не реагує. Ознак травми немає. Дихальні шляхи відкриті.',31,49),
@@ -228,17 +329,8 @@ function fieldMission(skill=key,finish=end,kind=null){
  if(skill===4){
   const shock=recall.shock??(kind?!['change','collapse'].includes(kind):(examToken?data('exam',{}).shock!==false:data('aedNext',true)));
   remember({shock});
-  if(!shock){
-   steps.splice(6,1);
-   steps[6].goal='АЗД не рекомендує розряд. Нормальне дихання не відновилося.';
-   steps[6].text='Відразу віднови СЛР. Виконай перше натискання.';
-   steps[6].miss='Без команди АЗД розряд не виконують. Віднови натискання по центру грудної клітки.'
-  }
   steps[0].goal='Дорослий без нормального дихання. Свідок телефонує 103. Далі працюй на тренувальному манекені.';
-  steps[2].r=5;steps[2].miss='АЗД ще не ввімкнений. Кнопка розряду не запускає прилад.';
-  if(shock)steps[6].r=5;
-  steps[3].miss='Перенось електрод за білу наліпку знизу ліворуч.';
-  steps[4].miss=steps[3].miss
+  steps.push(...aedSequence(shock))
  }
  let index=recall.subStep||0;
  if(index>=steps.length)index=0;
@@ -252,7 +344,7 @@ function fieldMission(skill=key,finish=end,kind=null){
   remember({subStep:index});const step=steps[index];step.at=index;step.total=steps.length;
   if(step.beat){
    const times=[];step.info='0 / 30';step.state='Компресії';
-   step.controls='<div class="intervals"></div>';
+   step.controls='<div class="cadence"><div class="lane"><i></i><b></b></div><strong id="pace">— / хв</strong></div><div class="intervals"></div>';
    if(!examToken)step.controls+='<button class="guide" id="pacemaker" aria-pressed="false">Метроном · 110/хв</button>';
    let metronome;const prior=stop;stop=()=>{clearInterval(metronome);prior()};
    step.setup=()=>{if(!examToken)$('#pacemaker').onclick=()=>{
@@ -268,16 +360,21 @@ function fieldMission(skill=key,finish=end,kind=null){
     const t=performance.now();times.push(t);
     const n=times.length,j=Math.max(0,n-6),bpm=n>1?Math.round((n-1-j)*60000/(t-times[j])):0;
     $('#counter').textContent=n+' / 30';
+    $('#pace').textContent=bpm?bpm+' / хв':'— / хв';
+    if(n>1)$('.cadence b').style.left=Math.max(0,Math.min(100,(bpm-80)*100/60))+'%';
     const dt2=times[n-1]-times[n-2];
     if(n>1)$('.intervals').insertAdjacentHTML('beforeend','<i class="'+(dt2>=500&&dt2<=600?'good':'off')+'"></i>');
-    if(!reduced&&stage.animate)stage.animate([{filter:'brightness(.84)'},{filter:'brightness(1)'}],{duration:140});
+    if(!reduced&&stage.animate)stage.animate([{boxShadow:'inset 0 0 0 3px '+(n===1||dt2>=500&&dt2<=600?'#82efc8':'#ff8763')},{boxShadow:'inset 0 0 0 1px transparent'}],{duration:260});
     msg(bpm?bpm+' / хв · '+(bpm<100?'Прискорся':bpm>120?'Сповільнись':'Тримай темп'):'Почали. Дай грудній клітці розправитися.');
     if(n===30){
      const mean=29*60000/(t-times[0]);
      const good=times.filter((t,i)=>i&&t-times[i-1]>=500&&t-times[i-1]<=600).length;
      if(Math.round(mean)<100||Math.round(mean)>120||good<17||times.some((v,i)=>i&&v-times[i-1]>1250)){
-      times.length=0;$('.intervals').innerHTML='';$('#counter').textContent='0 / 30';return error('Темп '+Math.round(mean)+'/хв. У цілі '+good+' із 29 інтервалів. Повтори 30 натискань рівно зі швидкістю 100–120/хв.')
+      // The arrival of the AED always advances the scenario, even with imperfect rhythm.
+      error('Темп '+Math.round(mean)+'/хв. У цілі '+good+' із 29 інтервалів. Окремо відпрацюй ритм 100–120/хв.');
+      remember({rhythmDrill:true})
      }
+     logAction('Виконано 30 компресій. Напарник продовжив натискання.');
      clearInterval(metronome);metric('СЛР · '+Math.round(mean)+'/хв, у цілі '+good+' із 29 інтервалів');pass()
     }
    }

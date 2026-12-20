@@ -182,6 +182,7 @@ function end(desc){
  (examToken?action('#check','До контрольної зміни'):inCall?'<button class="gold" id="again">Повторити цей виклик '+glyph('redo')+'</button>'+action('#calls','Усі виклики','signal',false):
  `<button id="redo" class="${st!==3?'gold':''}">Повторити цю ситуацію ${glyph('redo')}</button>`+action(next?dest(next):'#'+id,next?'Далі · '+curr(next):'До вправ','arrow',st===3))+
  (!examToken&&!inCall&&[1,2,4,5,8,'stroke','dispatch','meter','triage','repeat','kit','supply','water'].includes(key)?'<button id="fresh">Нова спроба '+glyph('redo')+'</button>':'')+
+ (!examToken&&recall.rhythmDrill?action(dest('tempo',id===441?441:8),'Відпрацювати ритм','heart',false):'')+
  (examToken?'':action('#profiles/'+(inCall?'call/'+recall.caseId:id+'/'+key),'Передати телефон','person',false))+
  action('#','На головну','home',false)+disclaimer;
  if(!examToken&&!inCall&&$('#fresh'))$('#fresh').onclick=()=>{
@@ -194,7 +195,7 @@ function end(desc){
 }
 function route(){
  if(typeof saveDebrief!=='function'||typeof caseBook!=='function'||typeof depot!=='function'||typeof ward!=='function'||typeof fieldMission!=='function'||typeof incident!=='function'||typeof bar!=='function'){
-  if(location.search!=='?v=45')return location.replace('play.html?v=45'+location.hash);
+  if(location.search!=='?v=46')return location.replace('play.html?v=46'+location.hash);
   root.innerHTML='<p>Не вдалося завантажити сцени. Перевір з’єднання з інтернетом.</p><button id="retry">Спробувати ще раз</button>';
   $('#retry').onclick=()=>location.reload();return
  }
