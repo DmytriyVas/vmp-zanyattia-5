@@ -235,3 +235,30 @@ for(const mode of [0,1,2]){
 }
 console.log('passed packing variants, short pressure detection, new attempt and resume');
 
+
+run("users.create('Лелека 45');put('variant',2)");
+enter(1);const original=complete({slip:true});
+assert.equal(original.details.seed.initialMode,2);
+open('#me');assert(find('#play').innerHTML.includes('#review/'+original.at));
+open('#review/'+original.at);assert(find('#play').innerHTML.includes('Вороток розкрутився'));
+open('#1/1');move(step.a,step.b);const normalRun=run('attemptId');
+assert.equal(run('recall.cat.phase'),'pull');
+open('#repeat/'+original.at);
+assert.equal(run('errors'),0);assert.equal(run('recall.cat.mode'),2);
+assert.equal(run('recall.cat.phase'),'place');
+const fix=complete({reload:true});assert.equal(fix.details.previous.err,1);
+assert.equal(fix.err,0);assert(find('#play').innerHTML.includes('Помилки　1 → 0'));
+assert.equal(run('data('+JSON.stringify(normalRun)+').cat.phase'),'pull');
+open('#call/stroke');const stroke=complete({reload:true});
+open('#repeat/'+stroke.at);assert.equal(run('recall.onset'),stroke.details.seed.onset);assert.equal(run('recall.arm'),stroke.details.seed.arm);complete();
+run("put('exam',{token:'verify45',results:[],order:[4],shock:false})");open('#station/verify45/4');
+const station=complete();assert.equal(station.details.seed.shock,false);
+open('#repeat/'+station.at);assert.equal(run('recall.shock'),false);complete();
+assert.equal(run('credited(8,4)'),0);assert.equal(run("data('exam').results.length"),1);
+run("users.create('Беркут 45')");open('#review/'+original.at);
+assert(find('#play').innerHTML.includes('Спроба недоступна'));assert(!find('#play').innerHTML.includes('Вороток'));
+run('users.switchTo(users.ids().at(-2).id)');
+for(let i=0;i<13;i++){enter('tempo');for(let j=0;j<30;j++){tick+=545;find('.beat').onpointerdown(evt([50,50]))}}
+assert.equal(run("data('log').filter(x=>x.details).length"),12);assert(!run('reviewById("'+original.at+'")'));
+console.log('passed local debrief, repeat variant and comparison, existing run preserved, exam isolation, profile isolation and retention');
+

@@ -113,7 +113,7 @@ function incident(){
   if(done)logAction(done);
   i=index;remember({stage:i,nested:false,subStep:0,cat:null,tempoResult:null});
   if(i>=parts.length){
-   if(!inCall&&!examToken&&kind!=='stroke'){const n=cafe?'missions5':mil?'missions8':'missionsC';put(n,data(n,0)+1)}
+   if(!repeating&&!inCall&&!examToken&&kind!=='stroke'){const n=cafe?'missions5':mil?'missions8':'missionsC';put(n,data(n,0)+1)}
    if(kind==='stroke'){
     metric('Перші ознаки · '+recall.onset);
     return end('Бригада отримала інформацію про епізод. При раптових ознаках інсульту потрібна екстрена допомога, навіть якщо стан швидко покращився. До огляду не давай їсти й пити.')

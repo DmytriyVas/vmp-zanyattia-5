@@ -226,7 +226,8 @@ function fieldMission(skill=key,finish=end,kind=null){
  const [steps,summary]=skill===2?packing():stories[skill];
  if(kind&&skill===6){steps.splice(0,2);steps[0].goal='Дихання нормальне, травми немає. Свідок викликає 103. Ти біля нижнього краю кадру.'}
  if(skill===4){
-  const shock=kind?!['change','collapse'].includes(kind):(examToken?data('exam',{}).shock!==false:data('aedNext',true));
+  const shock=recall.shock??(kind?!['change','collapse'].includes(kind):(examToken?data('exam',{}).shock!==false:data('aedNext',true)));
+  remember({shock});
   if(!shock){
    steps.splice(6,1);
    steps[6].goal='АЗД не рекомендує розряд. Нормальне дихання не відновилося.';
@@ -244,8 +245,8 @@ function fieldMission(skill=key,finish=end,kind=null){
  function next(){
   if(finished)return;
   if(index===steps.length){
-   if(skill===2)put('packRound',(recall.packing+1)%3);
-   if(skill===4&&!kind&&!examToken)put('aedNext',!data('aedNext',true));
+   if(skill===2&&!repeating)put('packRound',(recall.packing+1)%3);
+   if(skill===4&&!kind&&!examToken&&!repeating)put('aedNext',!data('aedNext',true));
    return finish(summary)
   }
   remember({subStep:index});const step=steps[index];step.at=index;step.total=steps.length;
@@ -290,7 +291,7 @@ function fieldMission(skill=key,finish=end,kind=null){
 function tourniquet({show,error,pin,point,finish,kind}){
  const now=()=>new Date().toTimeString().slice(0,5);
  const variants=['Один турнікет','Потрібен другий','Після перенесення','Два не допомогли','Пульс зберігся'];
- let mode=kind?(kind==='returning'?2:1):examToken?data('exam',{}).catMode??1:users.load('variant',1),second=false,phase='place',rotation=0,flow=true,attempt=0,clock='',recorded=[],moved=false,idx=0;
+ let mode=kind?(kind==='returning'?2:1):examToken?data('exam',{}).catMode??1:recall.initialMode??users.load('variant',1),second=false,phase='place',rotation=0,flow=true,attempt=0,clock='',recorded=[],moved=false,idx=0;
  const snap=recall.cat;
  if(snap)({mode,second,phase,flow,attempt,clock,recorded,moved,idx}=snap);
  const x=()=>second?18:25;
@@ -354,7 +355,7 @@ function chooseCare(step,why,next,advance,extra){
     return finish('Кровотеча зупинена, час зафіксовано.')
    }
    if(!second&&mode===2&&!moved){moved=true;flow=true;advance('inspect','Після перенесення на ноші перевір ефективність турнікета ще раз.')}else if(phase!=='inspect')advance('inspect','Перед передачею бригаді повторно оціни рану після переміщення.')};
-  const report=()=>{if(!examToken&&!kind)users.set('variant',[1,2,4,0,3][mode]);metric('Турнікет · '+recorded.join(' і '));finish('Час накладання — '+recorded.join(' і ')+'. '+(mode===3?'Кровотечу стримує прямий тиск. Утримуй його до передачі бригаді.':'Кровотечу зупинено. Після переміщень перевіряй знову.')+' Залиш турнікети видимими. Не послаблюй і не знімай їх до огляду медиком. Передай час кожного турнікета.')};
+  const report=()=>{if(!examToken&&!kind&&!repeating)users.set('variant',[1,2,4,0,3][mode]);metric('Турнікет · '+recorded.join(' і '));finish('Час накладання — '+recorded.join(' і ')+'. '+(mode===3?'Кровотечу стримує прямий тиск. Утримуй його до передачі бригаді.':'Кровотечу зупинено. Після переміщень перевіряй знову.')+' Залиш турнікети видимими. Не послаблюй і не знімай їх до огляду медиком. Передай час кожного турнікета.')};
   if(ready){
    step.test=second?'Наклади другий турнікет.':'Наклади турнікет для видимої рани.';step.text=second?'Перенеси другий турнікет впритул вище першого, у бік тулуба. Перший залишається на місці.':'Перетягни турнікет із нижнього краю на плече на 5–7 см вище рани, у бік тулуба.';
    step.overlay+=pin(61,82,'<span>CAT '+(second?2:1)+'</span>','ticket')+pin(14,13,'До тулуба ←','anatomy');
@@ -369,7 +370,7 @@ function chooseCare(step,why,next,advance,extra){
     if(Math.abs(p.x-x())>(second?4.4:4.8))return error(second?'Ремені не повинні перекриватися. Постав другий поруч з першим ближче до тулуба.':'Для видимої рани орієнтир — 5–7 см вище, не на одязі.');
     logAction(second?'Другий турнікет впритул вище першого.':'Видима рана. Турнікет на плечі ближче до тулуба.');advance('pull')
    };
-   if(!second&&!examToken&&!kind){
+   if(!second&&!examToken&&!kind&&!repeating){
     step.controls='<label class="variant">Сценарій<select id="case">'+variants.map((n,i)=>'<option value="'+i+'" '+(i===mode?'selected':'')+'>'+n+'</option>').join('')+'</select></label>';
     step.setup=()=>{$('#case').onchange=e=>{mode=+e.target.value;users.set('variant',mode);render()}};
    }

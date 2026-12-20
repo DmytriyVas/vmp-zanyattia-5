@@ -113,8 +113,8 @@ function checkPanel(){
  '<p>Це навчальна самоперевірка. Вона не дає сертифіката й не підтверджує якість роботи руками.</p>'+menu('me');
  if(!active)$('#newExam').onclick=()=>{put('exam',{token:Date.now().toString(36),results:[],shock:Math.random()<.5,catMode:Math.floor(Math.random()*5),order:mix([8,1,4,'triage','splint','warm','kit'])});route()};
 }
-let previousMenu='',examToken='',attemptId='',tips=0,startedAt=0,recall=null,acting='',inCall=false,logbook=[],metrics=[],wasNested=false;
-function resumeKey(){return 'run_'+(examToken?'assessment_'+examToken:inCall?'call':id)+'_'+key}
+let repeating=null,previousMenu='',examToken='',attemptId='',tips=0,startedAt=0,recall=null,acting='',inCall=false,logbook=[],metrics=[],wasNested=false;
+function resumeKey(){if(repeating)return "run_repeat_"+repeating.at;return 'run_'+(examToken?'assessment_'+examToken:inCall?'call':id)+'_'+key}
 function remember(changes={}){
  if(!attemptId||acting!==users.current())return;
  recall={...recall,...changes,tips,errors,notes:[...notes].slice(-10),logbook:logbook.slice(-24),metrics:metrics.slice(-8),start:startedAt};
@@ -139,14 +139,14 @@ function restart(){
 }
 function shell(name,sub,back){
  root.className='active';document.title=name+' · ВМП та МНС by DVas';
- root.innerHTML=header(sub,back)+`<div class="titled"><h2>${name}</h2><span id="advance"></span></div><div class="dots" id="dots"></div><p id="goal"></p><div id="msg" role="status" aria-live="polite"></div><div id="board"></div>${examToken?'':'<button id="reset">'+glyph('redo')+' Почати заново</button>'}`;
+ root.innerHTML=header(repeating?'Повтор':sub,repeating?'#review/'+repeating.at:back)+`<div class="titled"><h2>${name}</h2><span id="advance"></span></div><div class="dots" id="dots"></div><p id="goal"></p><div id="msg" role="status" aria-live="polite"></div><div id="board"></div>${examToken?'':'<button id="reset">'+glyph('redo')+' Почати заново</button>'}`;
  if(!examToken)$('#reset').onclick=restart;
  bindAudio();window.scrollTo(0,0)
 }
 function start(){
- acting=users.current();attemptId=resumeKey();recall=data(attemptId,null)||{};startedAt=recall.start||Date.now();
+ acting=users.current();attemptId=resumeKey();recall=data(attemptId,null)||{...repeating?.details.seed};startedAt=recall.start||Date.now();
  errors=recall.errors||0;notes=new Set(recall.notes||[]);tips=recall.tips||0;logbook=recall.logbook||[];metrics=recall.metrics||[];
- if(!examToken&&!inCall)put('active',{k:key,l:id});
+ if(!examToken&&!inCall&&!repeating)put('active',{k:key,l:id});
  shell(inCall?'Виклик':title(key),examToken?'Контрольна зміна':inCall?'Симуляція':id===441?'Домедична · № 441':'Заняття '+num(id),examToken?'#check':inCall?'#':'#'+id);
  if(key===8||key===5||key==='dispatch'||key==='stroke'||inCall)return incident();
  if(games[key]||['burn','crush','stress','splint','warm','shelter'].includes(key))return fieldMission();
@@ -166,43 +166,47 @@ function end(desc){
  const st=errors===0&&!tips?3:errors<=2?2:1,stamp=Date.now(),name=inCall?callTitle(recall.caseId):title(key);
  if(!inCall){
   save(key,st);
-  if(!examToken){put('session38_'+id+'_'+key,Math.max(st,credited(id,key)));put('active',null)}
-  else users.finish(key,!errors&&!tips,examToken)
+  if(examToken)users.finish(key,!errors&&!tips,examToken);
+  else if(!repeating?.exam&&!repeating?.practice){put('session38_'+id+'_'+key,Math.max(st,credited(id,key)));if(!repeating)put('active',null)}
  }else{
   if(key==='live')put('challenge',null);
   put('lastScenario',recall.caseId);
   put('caseBest_'+recall.caseId,Math.max(st,data('caseBest_'+recall.caseId,0)));
  }
- const entry={name,k:key,l:id,err:errors,st,tips,at:stamp,scenario:inCall?recall.caseId:null,call:inCall,exam:!!examToken};
- put('log',[entry,...data('log',[])].slice(0,60));put(attemptId,null);attemptId='';
+ const entry={name,k:key,l:id,err:errors,st,tips,at:stamp,scenario:inCall?recall.caseId:null,call:inCall,exam:!!examToken,practice:!!(repeating?.exam||repeating?.practice)};
+ const saved=saveDebrief(entry,desc);put(attemptId,null);attemptId='';
  const ls=pool(id),idx=ls.indexOf(key),next=[...ls.slice(idx+1),...ls.slice(0,idx)].find(k=>!credited(id,k));
  root.className='active result';tickSound('end');
  const back=examToken?'#check':inCall?'#':'#'+id;
- const headline=st===3?'Самостійно й без помилок':errors?'Є що повторити':'З підказкою';
- root.innerHTML=header('Розбір',back)+`<section class="recap"><small>${clean(name)}</small><div class="shine">${'★'.repeat(st)}<i>${'★'.repeat(3-st)}</i></div><h1>${headline}</h1>
- <p>${clean(desc)}</p><div class="counts"><b>Помилок · ${errors}</b><b>Підказок · ${tips}</b></div></section>`+
- (metrics.length?'<div class="metrics">'+metrics.map(t=>'<span>'+clean(t)+'</span>').join('')+'</div>':'')+
- (notes.size?sectionHead('Розбір дій')+[...notes].slice(0,6).map(t=>'<div class="lessonNote">'+clean(t)+'</div>').join(''):'')+
- (logbook.length?'<details><summary>Послідовність дій · '+logbook.length+'</summary><ol>'+logbook.map(t=>'<li>'+clean(t)+'</li>').join('')+'</ol></details>':'')+
+ root.innerHTML=header('Розбір',back)+recapBody(saved)+
  (examToken?action('#check','До контрольної зміни'):inCall?'<button class="gold" id="again">Повторити цей виклик '+glyph('redo')+'</button>'+action('#calls','Усі виклики','signal',false):
- `<button id="redo" class="${st!==3?'gold':''}">Повторити вправу ${glyph('redo')}</button>`+action(next?dest(next):'#'+id,next?'Далі · '+curr(next):'До вправ','arrow',st===3))+
+ `<button id="redo" class="${st!==3?'gold':''}">Повторити цю ситуацію ${glyph('redo')}</button>`+action(next?dest(next):'#'+id,next?'Далі · '+curr(next):'До вправ','arrow',st===3))+
+ (!examToken&&!inCall&&[1,2,4,5,8,'stroke','dispatch','meter','triage','repeat','kit','supply','water'].includes(key)?'<button id="fresh">Нова спроба '+glyph('redo')+'</button>':'')+
  (examToken?'':action('#profiles/'+(inCall?'call/'+recall.caseId:id+'/'+key),'Передати телефон','person',false))+
  action('#','На головну','home',false)+disclaimer;
+ if(!examToken&&!inCall&&$('#fresh'))$('#fresh').onclick=()=>{
+  if(repeating)location.hash=dest(key,id);else route()
+ };
  if(!examToken)$(inCall?'#again':'#redo').onclick=()=>{
-  if(inCall&&key==='live')location.hash='call/'+recall.caseId;
-  else route()
+  location.hash='repeat/'+saved.at
  };
  bindAudio();window.scrollTo(0,0)
 }
 function route(){
- if(typeof caseBook!=='function'||typeof depot!=='function'||typeof ward!=='function'||typeof fieldMission!=='function'||typeof incident!=='function'||typeof bar!=='function'){
-  if(location.search!=='?v=44')return location.replace('play.html?v=44'+location.hash);
+ if(typeof saveDebrief!=='function'||typeof caseBook!=='function'||typeof depot!=='function'||typeof ward!=='function'||typeof fieldMission!=='function'||typeof incident!=='function'||typeof bar!=='function'){
+  if(location.search!=='?v=45')return location.replace('play.html?v=45'+location.hash);
   root.innerHTML='<p>Не вдалося завантажити сцени. Перевір з’єднання з інтернетом.</p><button id="retry">Спробувати ще раз</button>';
   $('#retry').onclick=()=>location.reload();return
  }
  stop();stop=()=>{};window.scrollTo(0,0);root.className='';
  const [a,t,k]=location.hash.slice(1).split('/');id=+a;document.title='ВМП та МНС · by DVas';
- examToken=attemptId='';inCall=wasNested=false;
+ examToken=attemptId='';inCall=wasNested=false;repeating=null;
+ if(a==='review'||a==='repeat'){
+  const x=reviewById(t);
+  if(a==='review'||!x){historicalReview(x);bindAudio();return}
+  repeating=x;inCall=x.call;id=x.l;key=inCall?'live_'+x.scenario:x.k;
+  return start()
+ }
  if(a==='profiles'){
   const same=t==='call'&&Object.hasOwn(incidents,k)||pool(+t).some(v=>String(v)===k);
   profiles(same?t+'/'+k:'');bindAudio();return

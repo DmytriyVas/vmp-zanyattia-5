@@ -299,3 +299,10 @@ body #play button.gold:not(:disabled):hover,body #play .btn.gold:hover{backgroun
 #board .tablePatch{position:absolute;bottom:3%;right:2%;width:24%;height:31%;border-radius:14px;background:#131c23f5;border:1px solid #fff4;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#e5e7e9;font-size:11px;gap:8px;font-style:normal;font-weight:700}
 @media(prefers-reduced-motion:reduce){.frame .demonstrate{display:none}.frame .seep{animation:none}}
 
+
+.result .reviewAt{font-size:13px;text-align:center;margin:9px 0 12px;color:#b7c5d2}
+.result .change{padding:15px 14px;background:#19252c;border:1px solid #ffffff12;border-radius:17px;margin:12px 0}
+.result .change small{font-size:10px;color:#d0dbe5;letter-spacing:.08em}
+.result .change div{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:14px;margin-top:9px;font-variant-numeric:tabular-nums}
+.result .change b{color:#ffb494;font-weight:650}
+

@@ -104,7 +104,7 @@ function stats(){
  <div><span>Пройдено вправ<b>${played.length}</b></span><span>Виклики без помилок<b>${success.length} / ${shifts.length}</b></span></div></section>`+
  action('#logbook','Мій звіт','report',false)+action('#lessons','Практичні заняття · '+progressTotal()+' / 10','arrowR',false)+action('#441','Домедична допомога · '+aid.filter(k=>credited(441,k)).length+' / '+aid.length,'arrowR',false)+modeLink()+
  (weak.length?sectionHead('Повтори сьогодні')+'<p>В останній спробі були помилки або підказки. Зірки на картці показують найкращу спробу.</p><div class="grid">'+list(weak)+'</div>':'')+
- (log.length?sectionHead('Останні спроби')+'<div class="log">'+log.slice(0,8).map(x=>`<a href="${x.call?(Object.hasOwn(incidents,x.scenario)?'#call/'+x.scenario:'#call'):dest(x.k,x.l)}"><div><small>${new Date(x.at).toLocaleString('uk-UA',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · ${x.call?'Виклик':x.exam?'Контроль':x.l===441?'Домедична':'Заняття '+num(x.l)}</small><b>${clean(x.name)}</b><p>Помилок — ${x.err} · підказок — ${x.tips}</p></div>${badge(null,x.st)}</a>`).join('')+'</div>':'')+
+ (log.length?sectionHead('Останні спроби')+'<p>Відкрий спробу, щоб переглянути розбір і повторити ситуацію. Розбір доступний для 12 останніх нових спроб.</p>'+'<div class="log">'+log.slice(0,12).map(x=>`<a href="${reviewLink(x)}"><div><small>${new Date(x.at).toLocaleString('uk-UA',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · ${x.call?'Виклик':x.exam?'Контроль':x.l===441?'Домедична':'Заняття '+num(x.l)}</small><b>${clean(x.name)}</b><p>Помилок — ${x.err} · підказок — ${x.tips}${x.details?' · Розбір':' · До вправи'}</p></div>${badge(null,x.st)}</a>`).join('')+'</div>':'')+
  sectionHead('Ще не пройдено')+'<div class="grid">'+(list(all.filter(k=>!get(k)))||'<p>Усі вправи пройдено.</p>')+'</div>'+
  (perfect.length?sectionHead('Закріплено')+'<div class="grid">'+list(perfect)+'</div>':'')+
  '<p>Загальний результат враховує останню спробу кожної вправи. Статистика викликів охоплює останні 60 спроб у цьому профілі.</p>'+disclaimer+menu('me');
@@ -178,5 +178,58 @@ function caseBook(){
    `<div class="caseLine"><a href="#call/${k}"><i style="${frameStyle(img)}"></i><div><small>${resume?'Продовжити':st?'Найкраще · '+'★'.repeat(st):'Виклик '+num(i+1)}</small><b>${name}</b><p>${text}</p></div></a><button class="circle" aria-label="Скопіювати · ${name}" data-mission="${k}">${glyph('share')}</button></div>`
  }).join('')+disclaimer+menu('');
  document.querySelectorAll('[data-mission]').forEach(b=>b.onclick=()=>copyNote(location.href.split(/[?#]/)[0]+'#call/'+b.dataset.mission,b))
+}
+
+
+// Store just the starting conditions. Never seed a replay with a previous student's actions.
+function practiceSeed(state,k){
+ const seed={};
+ for(const prop of ['caseId','arm','onset','rounds','batch','packing','shock','order','job','readings'])
+  if(Object.hasOwn(state,prop))seed[prop]=state[prop];
+ if(k===1&&state.cat)seed.initialMode=state.cat.mode;
+ return seed
+}
+function saveDebrief(entry,desc){
+ const history=data('log',[]);
+ // Monotonic even for two fast finishes on the same clock tick.
+ entry.at=Math.max(entry.at,(Number(history[0]?.at)||0)+1);
+ const drop=history[11];
+ if(drop?.details)put('run_repeat_'+drop.at,null);
+ const details={desc,notes:[...notes].slice(0,6),metrics:metrics.slice(-8),actions:logbook.slice(-24),seed:practiceSeed(recall,key)};
+ if(repeating)details.previous={err:repeating.err,tips:repeating.tips};
+ const allEntries=[{...entry,details},...history].slice(0,60);
+ for(const old of allEntries.slice(12))delete old.details;
+ if(!put('log',allEntries))put('log',allEntries.map(({details,...short})=>short));
+ return allEntries[0]
+}
+function reviewLink(x){
+ if(x.details)return '#review/'+x.at;
+ return x.call?(Object.hasOwn(incidents,x.scenario)?'#call/'+x.scenario:'#call'):dest(x.k,x.l)
+}
+function reviewById(t){
+ return data('log',[]).find(x=>x.details&&String(x.at)===t&&
+  (x.call?Object.hasOwn(incidents,x.scenario):pool(x.l).includes(x.k)))
+}
+function recapBody(x){
+ const {name,st,err,tips,details:d}=x;
+ const heading=st===3?'Самостійно й без помилок':err?'Є що повторити':'З підказкою';
+ const comparison=d.previous?`<div class="change"><small>Попередня спроба → ця спроба</small><div><b>Помилки　${d.previous.err} → ${err}</b><b>Підказки　${d.previous.tips} → ${tips}</b></div></div>`:'';
+ return `<section class="recap"><small>${clean(name)}</small><div class="shine">${'★'.repeat(st)}<i>${'★'.repeat(3-st)}</i></div><h1>${heading}</h1>
+ <p>${clean(d.desc)}</p><div class="counts"><b>Помилок · ${err}</b><b>Підказок · ${tips}</b></div></section>`+comparison+
+ (d.metrics.length?'<div class="metrics">'+d.metrics.map(t=>'<span>'+clean(t)+'</span>').join('')+'</div>':'')+
+ (d.notes.length?sectionHead('Що варто виправити')+d.notes.map(t=>'<div class="lessonNote">'+clean(t)+'</div>').join(''):'')+
+ (d.actions.length?'<details><summary>Послідовність дій · '+d.actions.length+'</summary><ol>'+d.actions.map(t=>'<li>'+clean(t)+'</li>').join('')+'</ol></details>':'')
+}
+function historicalReview(x){
+ root.className='active result';
+ if(!x){
+  root.innerHTML=header('Розбір','#me')+'<h2>Спроба недоступна</h2><p>Розбори зберігаються в профілі на пристрої, де ти тренувався.</p>'+action('#me','До моїх спроб');return
+ }
+ const status=x.exam?'Контрольна зміна':x.call?'Виклик':x.l===441?'Домедична допомога':'Заняття '+num(x.l);
+ const resume=data('run_repeat_'+x.at,null);
+ root.innerHTML=header('Розбір','#me')+`<p class="reviewAt">${status} · ${new Date(x.at).toLocaleString('uk-UA',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</p>`+
+ recapBody(x)+action('#repeat/'+x.at,resume?'Продовжити повтор':'Повторити цю ситуацію','redo')+
+ (x.exam?'<p>Це окреме тренування. Результат контрольної зміни зберігається.</p>':'')+
+ action('#me','Мій прогрес','chart',false)+action('#','На головну','home',false)
 }
 
