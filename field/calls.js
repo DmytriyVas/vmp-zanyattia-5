@@ -38,12 +38,67 @@ function cafeCase(kind,step){
 }
 
 
+// The volunteer and equipment are photographed in matched pairs. Gestures reveal
+// the fitted gear, with each fastening retained separately across interruptions.
+const fieldNames={trail:'Падіння на стежці',forest:'До приїзду рятувальників'};
+function outdoorCase(kind,step){
+ if(kind==='forest'){
+  const kit=['contact','look','cpr','report'],gear=['mat','heat','turn','friction'];
+  step(50,'Вітер стих. Турист при свідомості, дихає нормально, одяг сухий. 103 на зв’язку. Спорядження в червоній сумці.','look',[85,32,13],450,'Знайди й відкрий червону сумку біля ніг.','Знайдено утеплювальний килимок і термопокривало.','Холодний камінь',{tools:kit,why:'Турист відповідає. Знайди спорядження для захисту від холоду.'});
+  step(50,'Травм немає. Помічник обережно підтримує туриста. Розгорни під ним захист від холодної поверхні.','mat',[12,65,16],0,'Веди килимок під тілом від голови до стоп по нижньому краю.','Під тілом розгорнуто килимок.','На камені',{swipe:[90,65,16],reveal:'pad',tools:gear,why:'Утепли поверхню під людиною. Одна ковдра зверху не захистить від холодного каменю.'});
+  step(50,'Килимок на місці. Турист тремтить. Збережи тепло, залиш обличчя відкритим.','heat',[23,52,10],0,'Проведи покривало від плечей до взуття.','Тіло вкрите від плечей до стоп. Обличчя відкрите.','Ізоляція знизу',{swipe:[91,52,14],reveal:'foil',tools:gear,why:'Потрібне термопокривало. Не розтирай кінцівки.'});
+  step(51,'Поки чекаєте на бригаду, турист перестав підтримувати розмову. Перевір реакцію.','contact',[22,46,16],700,'Звернися до нього, торкнися плеча.','Турист відкриває очі, відповідає із затримкою.','Стало тихо',{tools:kit,why:'Перевір реакцію на голос і дотик. Саме мовчання не означає зупинку кровообігу.'});
+  step(51,'Відкриває очі на голос. Мляво відповідає. Оціни рухи грудної клітки.','breath',[32,50,13],1200,'Утримуй дотик над грудною кліткою. Оціни нормальність дихання протягом не більш як 10 секунд.','Дихання рівне. Сонливість наростає.','Реагує на голос',{tools:['water','breath','cpr','friction'],why:'Спостерігай за диханням. Через сонливість небезпечно давати пити.'});
+  step(51,'Дихає рівно, але став сонливим. Бригада ще в дорозі.','notify',[50,48,72],550,'Знову зв’яжися з 103 та повідом про зміну стану.','Диспетчер отримав оновлення. Нагляд триває.','Зміна стану',{critical:true,tools:['water','friction','notify','cpr'],why:'Погіршення потребує повторного зв’язку з диспетчером. Не залишай людину саму.'});
+  return
+ }
+ const initial=['pulse','brace','cat','straighten'],checks=['strip','pulse','straighten','report'];
+ const pulse=[87,43,10];
+ step(48,'Закрита травма середини гомілки. Безпечно, 103 викликано. Ти навчений шинування. Напарник підтримує ногу в зручному положенні.','pulse',pulse,1050,'Перевір пульс на тилі стопи до накладання шини. Утримуй дотик.','До фіксації пульс на стопі є.','Кровотечі немає',{tools:initial,why:'До фіксації перевір пульс нижче місця травми. Не випрямляй ногу й не накладай турнікет.'});
+ step(48,'Пульс на стопі є. Зафіксуй гомілку в наявному положенні з опорою для обох суміжних суглобів.','brace',[12,56,16],0,'Проведи шину від стегна до п’яти через коліно та гомілковостопний суглоб.','Шина підтримує обидва суміжні суглоби.','Ногу підтримують',{reveal:'brace',swipe:[89,56,15],tools:initial,why:'Є м’яка довга шина. Збережи положення ноги, не тисни на місце травми.'});
+ const first=recall.firstStrap||'top',other=first==='top'?'ankle':'top';
+ for(const [n,band] of [first,other].entries()){
+  const top=band==='top',x=top?13:71;
+  step(48,n?'Закріпи вільний кінець шини. Стеж за натягом.':'Зафіксуй шину вище й нижче травми. Почни з будь-якого ременя.','strip',[x,39,11],0,'Тягни ремінь униз поперек ноги до застібки. Відпусти в зеленій зоні.','Ремінь на '+(top?'стегні':'гомілці')+' застебнуто.','Фіксація · '+n+' / 2',{band,first:!n,swipe:[x,62,12],tools:checks,why:'Закріпи обидва ремені шини подалі від місця травми. Не стягуй ногу надмірно.'})
+ }
+ step(49,'Обидва ремені закріплено. Перевір, як фіксація вплинула на кровообіг.','pulse',pulse,1050,'Знову знайди пульс на тилі стопи.','Після фіксації '+(recall.tight?'пульс на стопі не визначається.':'пульс на стопі збережений.'),'Після фіксації',{tools:checks,why:'Повторно перевір пульс там, де перевіряв до накладання шини.'});
+ if(recall.tight){
+  const where=recall.tight==='top'?'на стегні':'над щиколоткою',x=recall.tight==='top'?13:71;
+  step(49,'Стопа блідне, пульс зник. Помічник підтримує кінцівку. Бригада ще в дорозі.','notify',[50,50,74],450,'Доручи помічнику негайно повідомити 103 про зміну стану.','Повідомлено диспетчера про зникнення пульсу.','Пульс зник',{critical:true,tools:['cat','notify','straighten','heat'],why:'Негайно повідом про погіршення. Не змінюй положення кінцівки.'});
+  step(49,'Помічник говорить із 103. Надмірно затягнуто ремінь шини '+where+'. Виправ його натяг за вказівкою диспетчера.','adjust',[x,61,12],0,'Поверни застібку ременя шини вгору. Шину й кінцівку підтримують.','Тиск ременя шини зменшено. Положення ноги збережено.','Ремінь шини',{swipe:[x,39,12],tools:['straighten','adjust','report','cat'],critical:true,why:'Скоригуй лише перетягнутий ремінь шини. Це не кровоспинний турнікет.'});
+  step(49,'Після корекції колір стопи відновлюється. Перевір результат.','pulse',pulse,1050,'Знову перевір пульс на тилі стопи.','Після корекції пульс знову визначається.','Повторна оцінка',{tools:checks,why:'Після будь-якої зміни фіксації повторно перевір дистальний пульс.'})
+ }
+ step(49,'Пульс на стопі є. Напарник вкрив постраждалого. Прибула бригада.','report',[50,50,72],500,'Передай дані про травму, фіксацію і всі перевірки пульсу.','Передано дані до та після фіксації.','Бригада поруч',{tools:checks,why:'Кінцівку зафіксовано. Розкажи бригаді про травму та динаміку пульсу.'})
+}
+function displayFitting(part){
+ const reveal=(img,cls)=>`<div class="fitPhoto ${cls}" style="${frameStyle(img)}"></div>`;
+ if(part.reveal==='pad')return reveal(51,'pad previewFit');
+ if(part.reveal==='foil')return reveal(51,'pad')+reveal(51,'previewFit');
+ if(part.reveal==='brace')return reveal(49,'support previewFit');
+ if(!part.band)return '';
+ return reveal(49,'support')+(part.first?'':reveal(49,recall.firstStrap==='ankle'?'distal':'proximal'))+
+ '<i class="loose topBand"></i><i class="loose footBand"></i><div class="tension"><span>Натяг</span><b></b></div>'
+}
+function drawFitting(part,start,p){
+ if(part.reveal)$('.previewFit')?.style.setProperty('--extent',Math.min(100,Math.max(0,p[0]+5))+'%');
+ if(!part.band)return;
+ const span=Math.max(0,p[1]-start[1]);
+ const offset=start[0]<40?13:71;
+ const slider=$('.tension');
+ slider.style.setProperty('--force',Math.min(100,span*2.4)+'%');
+ slider.querySelector('span').textContent=span<16?'Слабко':span<=33?'Достатньо':'Надмірно';
+ $('.frame').style.setProperty('--side',offset+'%');
+ $('.frame').style.setProperty('--length',Math.min(40,span+3)+'%')
+}
+
 const incidents={
+ ...fieldNames,
  ...cafeNames,stroke:'Раптова зміна вдома',
  stable:'Людина на тротуарі',arrest:'Біля вокзалу',change:'Зміна стану',shelter:'Поранений в укритті',returning:'Повторна кровотеча'
 };
 const callTitle=k=>incidents[k]||'Виклик';
 function mapPhoto(i){
+ if(i>=48&&i<=51)return 'responder';
  if(i>=44&&i<=47)return 'flat';
  if(i>=36&&i<=39)return 'basecamp';
  if(i>=40&&i<=43)return 'cafe';
@@ -58,6 +113,7 @@ function buildCase(kind){
  const military=['shelter','returning'].includes(kind),change=kind==='change',stable=kind==='stable'||change;
  const flow=[];
  const step=(photo,goal,tool,zone,ms,help,log,state,extra={})=>flow.push({photo,goal,tool,zone,ms,help,log,state,...extra});
+ if(fieldNames[kind]){outdoorCase(kind,step);return flow}
  if(kind==='stroke'){strokeCase(step);return flow}
  if(cafeNames[kind]){cafeCase(kind,step);return flow}
  if(military){
@@ -89,7 +145,8 @@ function buildCase(kind){
  step(22,'Свідок викликає 103, інша людина несе АЗД. Нормального дихання немає, людина на спині. Захисної маски для вдихів немає.','cpr',[50,60,16],0,'Почни компресії на нижній половині грудини. Далі працюй на тренувальному манекені.','Розпочато СЛР. Продовження на тренувальному манекені.','Немає нормального дихання',{tools:['turn','breath','cpr','air'],critical:true,skill:4,why:'Зволікання з початком СЛР небезпечне. Негайно почни натискання в центрі грудної клітки.'});
  return flow
 }
-const toolsOfCare={water:['drop','Дати воду'],remove:['arrow','Відсунути'],cancel:['close','Скасувати'],
+const toolsOfCare={
+ mat:['mat','Килимок'],friction:['hand','Розтерти'],brace:['brace','Шина'],straighten:['arrow','Випрямити'],strip:['strip','Ремінь'],adjust:['strip','Послабити'],water:['drop','Дати воду'],remove:['arrow','Відсунути'],cancel:['close','Скасувати'],
  coach:['airway','Кашель'],talk:['report','Пояснити'],strike:['hand','Спина'],abdomen:['target','Живіт'],lower:['turn','Опустити'],notify:['call','103'],
  contact:['hand','Реакція'],radio:['signal','Зв’язок'],look:['search','Огляд'],pressure:['hand','Тиск'],mark:['pin','Позначка'],call:['call','103 · АЗД'],air:['airway','Відкрити ДШ'],breath:['breath','Дихання'],pulse:['heart','Пульс'],cpr:['heart','СЛР'],turn:['turn','На бік'],back:['turn','На спину'],heat:['heat','Ковдра'],report:['report','Передати'],cat:['bag','Турнікет']};
 function incident(){
@@ -98,21 +155,31 @@ function incident(){
   const pool=inCall?Object.keys(incidents).filter(k=>k!==data('lastScenario','')):key===8?['shelter','returning']:['arrest','stable','change'];
   kind=pool[Math.floor(Math.random()*pool.length)];
   if(!inCall&&!examToken)kind=key==='stroke'?'stroke':key===5?['thrust','cough','backblow','collapse'][data('missions5',0)%4]:key===8?(data('missions8',0)%2?'returning':'shelter'):['stable','arrest','change'][data('missionsC',0)%3];
+  if(key==='splint'||key==='warm')kind=key==='splint'?'trail':'forest';
   if(inCall&&key!=='live')kind=key.slice(5);
   remember({caseId:kind,stage:0})
  }
  if(inCall&&key==='live')put('challenge',kind);
- const parts=buildCase(kind),mil=['shelter','returning'].includes(kind);
+ let parts=buildCase(kind);const mil=['shelter','returning'].includes(kind);
  let i=recall.stage||0,disposed=false,tool='',held,raf,preview=false,ghost;
  const cafe=!!cafeNames[kind];
- const stageName=kind==='stroke'?'Виклик додому':cafe?'Подія в кафе':mil?'Поранений в укритті':'Людина на тротуарі';
+ const stageName=fieldNames[kind]?fieldNames[kind]:kind==='stroke'?'Виклик додому':cafe?'Подія в кафе':mil?'Поранений в укритті':'Людина на тротуарі';
  function cancel(){const path=$('#swipePath');if(path)path.style.width='0';cancelAnimationFrame(raf);held=null;ghost?.remove();ghost=null;const ring=$('#contactRing');if(ring)ring.style.display='none'}
  function leave(){disposed=true;cancel()}
  function continueTo(index,done=''){
   cancel();if(disposed)return;
   if(done)logAction(done);
   i=index;remember({stage:i,nested:false,subStep:0,cat:null,tempoResult:null});
+  if(kind==='trail')parts=buildCase(kind);
   if(i>=parts.length){
+   if(kind==='trail'){
+    metric(recall.tight?'Пульс відновився після корекції':'Пульс збережений');
+    return end('Шинування виконуй лише після відповідного навчання. Контролюй дистальний пульс до й після фіксації. Про погіршення негайно повідом 103. Корекція ременя шини не стосується кровоспинного турнікета.')
+   }
+   if(kind==='forest'){
+    metric('Повторний зв’язок із 103');
+    return end('Людину ізольовано від каменю й укрито. Забезпеч тепло та постійний нагляд. Якщо стан погіршується, повторно виклич ЕМД і дотримуйся вказівок диспетчера.')
+   }
    if(!repeating&&!inCall&&!examToken&&kind!=='stroke'){const n=cafe?'missions5':mil?'missions8':'missionsC';put(n,data(n,0)+1)}
    if(kind==='stroke'){
     metric('Перші ознаки · '+recall.onset);
@@ -150,6 +217,7 @@ function incident(){
   const btn=k=>`<button type="button" class="gear" data-gear="${k}" aria-pressed="false">${glyph(toolsOfCare[k][0])}<span>${toolsOfCare[k][1]}</span></button>`;
   const options=part.tools;
   $('#board').innerHTML=`<div class="frame" role="group" aria-label="Інтерактивна сцена" style="${frameStyle(frame)}">
+   ${displayFitting(part)}
    ${frame===46&&part.tool!=='remove'?'<i class="tablePatch">'+glyph('call')+'103<br>На зв’язку</i>':''}
    ${frame===25&&recall.catTimes?.length===2?'<i class="backupBand"></i>':''}
    ${frame===25&&recall.catTimes?.length?'<div class="timeCard">'+recall.catTimes.map((t,j)=>'Т'+(j+1)+' · '+clean(t)).join('　')+'</div>':''}
@@ -160,6 +228,10 @@ function incident(){
    ${examToken?'':'<button id="helpCall" class="guide">Підказка інструктора</button>'}</div>`;
   const view=$('.frame'),ring=$('#contactRing');
   watchAsset(view,frame);
+  if(part.band){
+   view.classList.add('fitting');
+   if(!part.first)view.classList.add(part.band==='top'?'upperOnly':'lowerOnly')
+  }
   if(part.entry){
    msg('Введи час появи ознак у форматі ГГХХ. Виклик уже здійснено.');
    $('.console').innerHTML='<form id="stamp"><input inputmode="numeric" autocomplete="off" maxlength="5" placeholder="ГГХХ" aria-label="Час появи ознак"><button class="gold">Занести в картку</button></form>';
@@ -171,7 +243,7 @@ function incident(){
   }
   const neutral=part.swipe?'Обери дію й виконай рух на зображенні.':'Обери дію внизу й застосуй на зображенні.';
   msg(neutral);
-  const advice=()=>tool==='remove'?'Проведи від склянки вправо.':tool==='strike'?'Проведи між лопатками вгору.':tool==='abdomen'?'Проведи вгору від живота.':tool==='lower'?'Проведи вниз від плечей.':part.ms?'Утримуй на сцені, поки замкнеться кільце.':'Торкнися потрібної ділянки на сцені.';
+  const advice=()=>part.band&&tool==='strip'?'Веди ремінь униз до зеленого сектора натягу.':part.swipe&&fieldNames[kind]?'Проведи по сцені від початку до кінця руху.':tool==='remove'?'Проведи від склянки вправо.':tool==='strike'?'Проведи між лопатками вгору.':tool==='abdomen'?'Проведи вгору від живота.':tool==='lower'?'Проведи вниз від плечей.':part.ms?'Утримуй на сцені, поки замкнеться кільце.':'Торкнися потрібної ділянки на сцені.';
   const choose=v=>{
    tool=v;document.querySelectorAll('.gear').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.gear===v)));
    if(preview&&tool!==part.tool){preview=false;$('#callClue').innerHTML=''}
@@ -200,8 +272,24 @@ function incident(){
     if(tool==='cpr'&&part.tool==='back')return fail('На боці не вдасться виконати якісні компресії. Негайно поверни на спину.');
     return fail(part.why)
    }
+   if(part.band){
+    const slot=p[0]<40?'top':'ankle',x=slot==='top'?13:71;
+    if(!part.first&&part.band!==slot)return fail('Цей ремінь уже закріплено. Потрібен інший кінець шини.');
+    if(!inside(p,[x,39,12])||Math.abs(to[0]-x)>13)return fail('Веди ремінь поперек ноги. Середина гомілки травмована, залиш її вільною.');
+    const travel=to[1]-p[1];
+    if(travel<16)return fail('Ремінь не зафіксований. Під час переміщення шина зміститься. Спробуй знову.');
+    if(travel>33){
+     if(recall.tight)return fail('Другий ремінь теж натягнуто надмірно. Зменш натяг до фіксації.');
+     remember({tight:slot});
+     fail('Ремінь перетягнуто. Є ризик порушення кровообігу.');
+     logAction('Надмірний натяг ременя '+(slot==='top'?'на стегні.':'над щиколоткою.'))
+    }
+    if(part.first)remember({firstStrap:slot});
+    return continueTo(i+1,'Закріплено ремінь '+(slot==='top'?'на стегні.':'над щиколоткою.'))
+   }
+   if(part.reveal==='foil'&&p[0]<14)return fail('Обличчя має бути відкритим. Почни від плечей.');
    if(!inside(p,part.zone))return fail('Дія обрана правильно, але ділянка інша. '+(examToken?'Спробуй ще раз.':part.help));
-   if(part.swipe&&(!inside(to,part.swipe)||(part.tool==='remove'?to[0]-p[0]<8:(to[1]-p[1])*Math.sign(part.swipe[1]-part.zone[1])<10)))return fail('Рух незавершений. '+part.help);
+   if(part.swipe&&(!inside(to,part.swipe)||(part.reveal?to[0]-p[0]<40:part.tool==='remove'?to[0]-p[0]<8:(to[1]-p[1])*Math.sign(part.swipe[1]-part.zone[1])<10)))return fail('Рух незавершений. '+part.help);
    if(part.skill)return skill(part.skill);
    if(i===2&&kind==='arrest'&&recall.called){logAction(part.log);return continueTo(4,'Свідок викликає 103 і організовує доставку АЗД.')}
    continueTo(i+1,part.log)
@@ -224,14 +312,20 @@ function incident(){
   view.onpointermove=e=>{if(!held||e.pointerId!==held.id)return;
    const p=here(e);
    if(part.swipe){
+    if(part.tool===tool&&(part.band||part.reveal))drawFitting(part,held.p,p);
     const dx=p[0]-held.p[0],dy=p[1]-held.p[1];
     $('#swipePath').style.cssText=`left:${held.p[0]}%;top:${held.p[1]}%;width:${Math.hypot(dx,dy)}%;transform:rotate(${Math.atan2(dy,dx)}rad)`;return
    }
    if(Math.hypot(p[0]-held.p[0],p[1]-held.p[1])>13){cancel();msg('Дотик змістився. '+advice())}};
-  view.onpointercancel=cancel;
+  function release(){
+   cancel();
+   if(part.reveal)$('.previewFit')?.style.setProperty('--extent','0%');
+   if(part.band){view.style.setProperty('--length','0%');$('.tension').style.setProperty('--force','0%');$('.tension span').textContent='Натяг'}
+  }
+  view.onpointercancel=release;
   view.onpointerup=e=>{
    if(!held||held.id!==e.pointerId||disposed)return;
-   const {p,t}=held;cancel();
+   const {p,t}=held;release();
    if(performance.now()-t+55<part.ms){msg(advice());return}
    accept(p,here(e))
   };
@@ -244,7 +338,7 @@ function incident(){
    const [x,y]=part.zone;
    choose(part.tool);msg(part.help+' '+advice());
    $('#callClue').innerHTML=`<i class="pin tip" style="left:${x}%;top:${y}%">◎</i>`;
-   if(part.swipe)$('#callClue').innerHTML+=gestureDemo(part.zone,part.swipe)+`<i class="pin tip" style="left:${part.swipe[0]}%;top:${part.swipe[1]}%">${part.tool==='remove'?'→':part.swipe[1]>y?'↓':'↑'}</i>`;
+   if(part.swipe)$('#callClue').innerHTML+=gestureDemo(part.zone,part.swipe)+`<i class="pin tip" style="left:${part.swipe[0]}%;top:${part.swipe[1]}%">${part.reveal||part.tool==='remove'?'→':part.swipe[1]>y?'↓':'↑'}</i>`;
    $('#helpCall').textContent='Підказку використано'
   }
  }

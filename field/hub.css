@@ -342,3 +342,22 @@ body #play button.gold:not(:disabled):hover,body #play .btn.gold:hover{backgroun
 @media(max-width:359px){.aedUnit{gap:5px}.aedLCD b{font-size:13px}.aedLCD small{font-size:8px}.aedUnit{padding:6px}}
 @media(prefers-reduced-motion:reduce){.aedUnit[data-step="shock"] #shock{animation:none}.cadence b{transition:none}}
 
+
+/* Equipment is revealed on the same photo, keeping the foot available for checks. */
+.fitPhoto,.fitting:after,.loose,.tension{position:absolute;pointer-events:none}
+.fitPhoto{inset:0;background-repeat:no-repeat}
+.fitPhoto.previewFit{width:100%;clip-path:inset(0 calc(100% - var(--extent,0%)) 0 0)}
+.fitPhoto.support{mask-image:linear-gradient(to right,#000 6%,transparent 9% 16%,#000 19% 65%,transparent 68% 75%,#000 78%)}
+.fitPhoto.proximal{clip-path:inset(0 73% 0 0)}
+.fitPhoto.distal{clip-path:inset(0 0 0 59%)}
+.fitPhoto.pad{clip-path:polygon(4% 55%,16% 60%,36% 67%,94% 60%,99% 58%,98% 70%,2% 70%)}
+.fitPhoto.pad.previewFit{mask-image:linear-gradient(to right,#000 var(--extent,0%),transparent var(--extent,0%))}
+.loose,.fitting:after{background:repeating-linear-gradient(90deg,#131c20 0 1px,#222e32 1px 2px);width:9%;left:13%;transform:translateX(-50%);top:27%;height:14%;border-radius:8%;box-shadow:inset 0 -4px #dfab62,0 2px 4px #0008}
+.loose.footBand{left:71%}
+.upperOnly .footBand,.lowerOnly .topBand{display:none}
+.frame.fitting:after{content:"";top:39%;left:var(--side,13%);height:var(--length,0%);z-index:2}
+.tension{bottom:6%;left:10%;width:80%;padding:9px 15px 13px;background:#0a121be6;border-radius:12px;box-shadow:0 3px 14px #0004;color:white;font-weight:650;font-size:12px;text-align:center}
+.tension b{position:relative;display:block;height:6px;margin-top:8px;border-radius:10px;background:linear-gradient(to right,#82909e 0 38.4%,#78e8b5 38.4% 79.2%,#fb754d 79.2% 100%)}
+.tension b:after{content:'';position:absolute;left:var(--force,0%);width:4px;height:16px;top:-5px;transform:translateX(-2px);border-radius:2px;background:white;box-shadow:0 1px 3px #000}
+.fitting #swipePath{opacity:.2}
+

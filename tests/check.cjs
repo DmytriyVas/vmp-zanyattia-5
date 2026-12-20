@@ -25,7 +25,7 @@ function turn(){
  pad.onpointerup(evt([90,50]));
 }
 function gear(k){const b=group('[data-gear]').find(e=>e.dataset.gear===k);assert(b,k);b.onclick()}
-function complete({slip=false,reload=false,wrong=false,tip=false,early=false}={}){
+function complete({expectStars,slip=false,reload=false,wrong=false,tip=false,early=false}={}){
  let i=0,failed=false,clocks=0,decisions=0,checked=false;
  while(!find('#play').innerHTML.includes('class="recap"')){
   assert(step,ctx.location.hash);
@@ -54,7 +54,7 @@ function complete({slip=false,reload=false,wrong=false,tip=false,early=false}={}
  }
  assert(find('#play').innerHTML.includes('На головну'));
  const last=run("data('log')[0]");
- assert.equal(last.st,failed||checked?2:3);
+ assert.equal(last.st,expectStars??(failed||checked?2:3));
  if(last.k===1)assert(decisions>0);
  return last
 }
@@ -174,7 +174,7 @@ assert(run("data('exam').results.length===7 && data('exam').results.every(Boolea
 console.log('passed 7-station exam from start to finish');
 
 
-open('#calls');assert.equal(run('caseDeck.length'),10);
+open('#calls');assert.equal(run('caseDeck.length'),12);
 for(const c of run('caseDeck.map(x=>x[0])')){
  open('#call/'+c);
  assert.equal(run('recall.caseId'),c);const result=complete({reload:true});
@@ -189,7 +189,7 @@ open('#profiles/call/thrust');find('#nick').value='Сокіл 3';find('#newPlaye
 assert.equal(ctx.location.hash,'call/thrust');open('#call/thrust');assert.equal(run('recall.stage'),0);assert.equal(run('users.name()'),'Сокіл 3');
 enter('tempo');for(let j=0;j<30;j++){tick+=545;find('.beat').onpointerdown(evt([50,50]))}
 assert.equal(run("data('log')[0].st"),3);assert.equal(run("data('log')[0].k"),'tempo');
-console.log('passed all 10 direct calls, switching phones between students, and rhythm exercise');
+console.log('passed all 12 direct calls, switching phones between students, and rhythm exercise');
 
 
 // Play every required task via its own controls from an empty profile, with no credit stubs.
@@ -290,3 +290,27 @@ find('#shock').onclick();assert.equal(run('errors'),1);move(step.a);
 assert.equal(run("data('log')[0].err"),1);
 console.log('passed AED hand contact, interrupted analysis, safe shock and no shock, prompt AED despite bad cadence');
 
+
+function applyPart(){
+ gear(step.tool);move(step.zone,step.swipe||step.zone,step.ms||100)
+}
+for(const ankleFirst of [true,false]){
+ open('#call/trail');assert.equal(step.photo,48);
+ applyPart();applyPart();
+ const x=ankleFirst?71:13,other=84-x;
+ gear('strip');move([x,39],[x,50]);assert(step.first);
+ move([x,39],[x,63]);open('#call/trail');
+ assert.equal(step.zone[0],other);assert(!step.first);
+ gear('strip');move([x,39],[x,61]);assert.equal(run('errors'),2);
+ move([other,39],[other,79]);assert.equal(step.photo,49);
+ applyPart();open('#call/trail');assert.equal(step.tool,'notify');
+ applyPart();assert.equal(step.tool,'adjust');assert.equal(step.zone[0],other);
+ applyPart();assert.equal(step.tool,'pulse');applyPart();assert.equal(step.tool,'report');
+ const r=complete({expectStars:1});assert.equal(r.err,3);assert.equal(r.scenario,'trail');
+ open('#repeat/'+r.at);assert.equal(run('recall.tight'),undefined);
+ assert.equal(complete().err,0)
+}
+open('#call/forest');applyPart();applyPart();
+gear('heat');move([13,52],[92,53]);assert.equal(run('errors'),1);
+applyPart();assert.equal(step.photo,51);assert.equal(complete({reload:true,expectStars:2}).err,1);
+console.log('passed both splint strap orders, slack, excess tension, correction, pulse checks, replay and cold exposure');

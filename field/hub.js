@@ -20,6 +20,7 @@ const lines={
  bag:'M3 7h18v13H3zM8 7V4h8v3m-4 4v6m-3-3h6',ward:'M4 5h16v15H4ZM7 8h5v9H7zM15 8h2m-2 4h2',
  radio:'M5 9Q12 2 19 9m-11 3q4-4 8 0m-6 3q2-2 4 0m-2 3v1',
  turn:'M6 16v-5a6 6 0 0 1 12 0v7m-4-4 4 4 4-4M2 20h9',report:'M4 4h16v13H9l-5 4ZM8 8h8m-8 4h5',cross:'M12 4v16M4 12h16',
+ brace:'M3 17h18v3H3zM5 17V8h4v9m6 0V8h4v9M3 11h18',strip:'M3 8h18v8H3zM9 6h6v12H9zM12 12h4',mat:'M7 5h13v14H7a4 4 0 1 1 4-4V9a4 4 0 0 0-8 0v6M7 15h1',
  bolt:'M14 2 4 14h7l-1 8 10-12h-7z',heat:'M5 19q-2-2 0-6t0-7m7 13q-2-2 0-6t0-7m7 13q-2-2 0-6t0-7'
 };
 function glyph(k){return `<svg class="symbol" aria-hidden="true" viewBox="0 0 24 24"><path d="${lines[k]||lines.target}"/></svg>`}
@@ -165,7 +166,9 @@ const caseDeck=[
  ['backblow',41,'За сусіднім столиком','Відвідувач раптово схопився за горло.'],
  ['thrust',40,'У кафе','Ти підійшов до столика. Чоловік ще говорить.'],
  ['collapse',42,'Складний виклик','Відвідувач не може вдихнути. Помічник поруч.'],
- ['stroke',44,'Виклик додому','Під час розмови жінці раптом стало зле.']
+ ['stroke',44,'Виклик додому','Під час розмови жінці раптом стало зле.'],
+ ['trail',48,'Падіння на стежці','У туриста болить гомілка. Поруч напарник із шиною.'],
+ ['forest',50,'На холодному камені','Людина чекає рятувальників. Стан може змінитися.']
 ];
 function caseBook(){
  const n=caseDeck.filter(([k])=>data('caseBest_'+k,0)).length;
@@ -174,7 +177,7 @@ function caseBook(){
  action('#call',data('challenge',null)?'Повернутися до виклику':'Виклик навмання','play')+
  caseDeck.map(([k,img,name,text],i)=>{
   const st=data('caseBest_'+k,0),resume=data('run_call_live_'+k,null);
-  return (i===0||i===3||i===5||i===9?sectionHead(i===0?'Місто':i===3?'MARCH':i===9?'Удома':'Кафе'): '')+
+  return (i===0||i===3||i===5||i===9||i===10?sectionHead(i===10?'На природі':i===0?'Місто':i===3?'MARCH':i===9?'Удома':'Кафе'): '')+
    `<div class="caseLine"><a href="#call/${k}"><i style="${frameStyle(img)}"></i><div><small>${resume?'Продовжити':st?'Найкраще · '+'★'.repeat(st):'Виклик '+num(i+1)}</small><b>${name}</b><p>${text}</p></div></a><button class="circle" aria-label="Скопіювати · ${name}" data-mission="${k}">${glyph('share')}</button></div>`
  }).join('')+disclaimer+menu('');
  document.querySelectorAll('[data-mission]').forEach(b=>b.onclick=()=>copyNote(location.href.split(/[?#]/)[0]+'#call/'+b.dataset.mission,b))
