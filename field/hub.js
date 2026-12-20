@@ -22,6 +22,7 @@ const lines={
  turn:'M6 16v-5a6 6 0 0 1 12 0v7m-4-4 4 4 4-4M2 20h9',report:'M4 4h16v13H9l-5 4ZM8 8h8m-8 4h5',cross:'M12 4v16M4 12h16',
  brace:'M3 17h18v3H3zM5 17V8h4v9m6 0V8h4v9M3 11h18',strip:'M3 8h18v8H3zM9 6h6v12H9zM12 12h4',mat:'M7 5h13v14H7a4 4 0 1 1 4-4V9a4 4 0 0 0-8 0v6M7 15h1',
  car:'M3 16v-5l3-6h12l3 6v5H3zm1-5h16M6 16v3h2v-3m8 0v3h2v-3M6 13h2m8 0h2',hazard:'M12 3 2 21h20zM12 9v5m0 3v.4',ice:'M12 2v20M3 7l18 10M3 17 21 7M9 4l3 3 3-3M9 20l3-3 3 3M3 10l4-1-1-4m12 14-1-4 4-1M6 19l1-4-4-1M21 10l-4-1 1-4',
+ patch:'M4 4h16v16H4zM8 12h8m-4-4v8M15 4V2h3v2',
  bolt:'M14 2 4 14h7l-1 8 10-12h-7z',heat:'M5 19q-2-2 0-6t0-7m7 13q-2-2 0-6t0-7m7 13q-2-2 0-6t0-7'
 };
 function glyph(k){return `<svg class="symbol" aria-hidden="true" viewBox="0 0 24 24"><path d="${lines[k]||lines.target}"/></svg>`}
@@ -172,7 +173,10 @@ const caseDeck=[
  ['forest',50,'На холодному камені','Людина чекає рятувальників. Стан може змінитися.'],
  ['stop',52,'На міській вулиці','Зіткнулися два авто. Над капотом дим.'],
  ['bridge',53,'За містом','Біля мосту фургон зіткнувся з легковиком.'],
- ['kitchen',54,'На кухні','Гарячий чай потрапив на передпліччя.']
+ ['kitchen',54,'На кухні','Гарячий чай потрапив на передпліччя.'],
+ ['single',56,'У майстерні','Чути свист. Постраждалий говорить.'],
+ ['paired',59,'На складі','Одяг пошкоджено. Напарник допомагає з оглядом.'],
+ ['decline',57,'Поки їде бригада','Стеж за диханням після кожної дії.']
 ];
 function caseBook(){
  const n=caseDeck.filter(([k])=>data('caseBest_'+k,0)).length;
@@ -181,7 +185,7 @@ function caseBook(){
  action('#call',data('challenge',null)?'Повернутися до виклику':'Виклик навмання','play')+
  caseDeck.map(([k,img,name,text],i)=>{
   const st=data('caseBest_'+k,0),resume=data('run_call_live_'+k,null);
-  return (i===0||i===3||i===5||i===9||i===10||i===12||i===14?sectionHead(i===12?'На дорозі':i===14?'У побуті':i===10?'На природі':i===0?'Місто':i===3?'MARCH':i===9?'Удома':'Кафе'): '')+
+  return (i===0||i===3||i===5||i===9||i===10||i===12||i===14||i===15?sectionHead(i===15?'Травма грудей':i===12?'На дорозі':i===14?'У побуті':i===10?'На природі':i===0?'Місто':i===3?'MARCH':i===9?'Удома':'Кафе'): '')+
    `<div class="caseLine"><a href="#call/${k}"><i style="${frameStyle(img)}"></i><div><small>${resume?'Продовжити':st?'Найкраще · '+'★'.repeat(st):'Виклик '+num(i+1)}</small><b>${name}</b><p>${text}</p></div></a><button class="circle" aria-label="Скопіювати · ${name}" data-mission="${k}">${glyph('share')}</button></div>`
  }).join('')+disclaimer+menu('');
  document.querySelectorAll('[data-mission]').forEach(b=>b.onclick=()=>copyNote(location.href.split(/[?#]/)[0]+'#call/'+b.dataset.mission,b))

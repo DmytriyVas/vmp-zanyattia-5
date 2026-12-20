@@ -392,3 +392,13 @@ body #play button.gold:not(:disabled):hover,body #play .btn.gold:hover{backgroun
  .active.mission .callPad .frame{max-height:112px}
 }
 
+
+.callPad .dialKeys button{display:flex;align-items:center;justify-content:center;text-align:center}
+.coverPatch,.unseal{position:absolute;pointer-events:none}
+.coverPatch{top:var(--padY,82%);left:var(--padX,16%);width:23%;height:23%;transform:translate(-50%,-50%);z-index:2;border-radius:14%;border:1.5px solid #ffffffb0;box-shadow:0 2px 7px #22190077,inset 0 2px 4px #ffffff82;background:linear-gradient(120deg,#cececf66,#fff7 39%,#ffffff3b 42%,#efe9db73)}
+.coverPatch:before{content:'';display:block;position:absolute;width:19%;height:37%;left:41%;bottom:88%;border-radius:2px;background:linear-gradient(to right,#c85b1e,#fa8638 35%,#eb7728);box-shadow:0 2px 6px #38200855}
+.coverPatch:after{content:'';display:block;position:absolute;inset:33%;border-radius:50%;background:radial-gradient(circle,#ed701f 0 12%,transparent 17% 42%,#f27327 46%),repeating-conic-gradient(#642d0e 0 12deg,#ef7729 13deg 45deg);box-shadow:0 2px 6px #37140288,inset 0 1px 3px #fea663}
+.coverPatch.placed{left:30%;top:63%}
+.unseal{inset:0;clip-path:inset(0 0 calc(100% - var(--lift,0%)) 0)}
+@media (max-width:370px){.mission .gear{font-size:10.5px}.mission .console{padding:7px}.mission .equipment{gap:4px}}
+

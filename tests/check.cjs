@@ -182,7 +182,7 @@ assert(run("data('exam').results.length===7 && data('exam').results.every(Boolea
 console.log('passed 7-station exam from start to finish');
 
 
-open('#calls');assert.equal(run('caseDeck.length'),15);
+open('#calls');assert.equal(run('caseDeck.length'),18);
 for(const c of run('caseDeck.map(x=>x[0])')){
  open('#call/'+c);
  assert.equal(run('recall.caseId'),c);const result=complete({reload:true});
@@ -197,7 +197,7 @@ open('#profiles/call/thrust');find('#nick').value='Сокіл 3';find('#newPlaye
 assert.equal(ctx.location.hash,'call/thrust');open('#call/thrust');assert.equal(run('recall.stage'),0);assert.equal(run('users.name()'),'Сокіл 3');
 enter('tempo');for(let j=0;j<30;j++){tick+=545;find('.beat').onpointerdown(evt([50,50]))}
 assert.equal(run("data('log')[0].st"),3);assert.equal(run("data('log')[0].k"),'tempo');
-console.log('passed all 15 direct calls, switching phones between students, and rhythm exercise');
+console.log('passed all 18 direct calls, switching phones between students, and rhythm exercise');
 
 
 // Play every required task via its own controls from an empty profile, with no credit stubs.
@@ -339,3 +339,23 @@ applyPart();assert.equal(step.photo,55);complete({expectStars:2});
 assert(!/tel:|navigator\.geolocation|window\.open/.test(fs.readFileSync('field/calls.js','utf8')));
 console.log('passed simulated calls, invalid digits, persistent car marks, interrupted cooling and dressing');
 
+
+open('#call/paired');applyPart();applyPart();
+gear('seal');move(step.zone,[30,46]);assert(step.sticker);
+applyPart();applyPart();assert(step.pan);applyPart();assert.equal(step.photo,59);
+applyPart();assert(step.sticker);open('#call/paired');assert.equal(step.photo,59);
+applyPart();assert(step.rearSeal);complete({expectStars:2});
+open('#call/decline');
+for(let i=0;i<6;i++)applyPart();
+assert(step.peeling);applyPart();assert.equal(step.photo,56);assert.equal(step.tool,'breath');
+complete({reload:true});
+assert.deepEqual(Array.from(run('caseDeck.map(c=>c[0])')).sort(),Object.keys(run('incidents')).sort());
+for(const k of run('Object.keys(incidents)')){
+ const steps=run("buildCase('"+k+"')");
+ for(const part of steps){
+  if(part.count||part.dial||part.entry)continue;
+  assert(part.tools.includes(part.tool),k+': missing '+part.tool);
+  assert(part.why,k);for(const t of part.tools)assert(run('toolsOfCare')[t],k+': unknown '+t)
+ }
+}
+console.log('passed second chest wound, deterioration after dressing, tool and library consistency');

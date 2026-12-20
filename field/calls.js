@@ -161,7 +161,46 @@ function showCool(time){
  $('.coolWatch').style.setProperty('--cool',100*f+'%')
 }
 
+// Civilian pathway under order 441. The back view is a camera angle on the
+// training torso, not a prompt to roll an injured person.
+const torsoNames={paired:'Дві поверхні',decline:'Зміна дихання',single:'Виклик у майстерню'};
+function torsoCase(kind,step){
+ const pair=kind==='paired',drop=kind==='decline';
+ const options=['seal','pack','exhale','heat'],watch=['peel','breath','pack','cat'];
+ function dress(rear){
+  const img=rear?59:56,zone=rear?[30,63,10]:[72,54,10];
+  step(img,rear?'На спині є ще один отвір. Людина відповідає. Підготуй її до накладання другої пов’язки.':'Постраждалий у зручному положенні. Чути свист із рани. Є оклюзійна наліпка. Спочатку дай команду постраждалому.','exhale',[50,50,44],500,'Попроси зробити максимально можливий видих. Натисни «Видих» і торкнись грудної клітки.','Перед накладанням пов’язки постраждалого попросили видихнути.',rear?'Спина · другий отвір':'Груди · манекен',{tools:options,why:'Попроси про максимально можливий видих перед накладанням оклюзійної пов’язки. Не тампонуй рану грудей.'});
+  step(img,'Постраждалий видихає. Закрий отвір на тренувальному манекені.','seal',[16,82,13],0,'Перетягни наліпку знизу ліворуч, розмістивши її центр над отвором. Обережно зафіксуй краї.',rear?'Другий отвір на спині закрито.':'На грудях накладено оклюзійну пов’язку.','Видих',{tools:options,swipe:zone,sticker:true,why:'Потрібна оклюзійна пов’язка на відкриту ділянку грудної клітки. Рану не тампонують.'})
+ }
+ step(2,'Ти в безпеці й у рукавичках. 103 викликано. Постраждалому пояснили дії. Знайди, де треба відкрити одяг для огляду.','look',[85,80,14],350,'Познач пляму на футболці внизу праворуч. Далі працюй на манекені.','Одяг відведено від ушкодженої ділянки.','При свідомості',{tools:['heat','look','pack','cat'],why:'Оголити ділянку потрібно для оцінки ушкодження. Не тампонуй рану грудної клітки.'});
+ dress(false);
+ step(57,'Перша наліпка тримається. Як змінився стан людини? Перевір рух грудної клітки.','breath',[51,52,32],1100,'Поспостерігай за диханням після накладання пов’язки.','Одразу після накладання дихання збережене.','Перший контроль',{tools:watch,why:'Перш ніж змінювати пов’язку, оціни стан людини. Перевір дихання.'});
+ step(57,'Постраждалий дихає. Напарник підтримує його. Оглянь інші поверхні. Проведи справа наліво, щоб змінити ракурс камери.','inspectBack',[85,53,15],0,'Обери «Ракурс» і проведи через весь кадр ліворуч. Рухається лише камера.','Оглянуто боки та спину.','Манекен · камера',{tools:['pack','inspectBack','cat','peel'],swipe:[15,53,18],pan:true,why:'Оглянь боки та спину на наявність інших ран. Зміни ракурс, не перевертаючи постраждалого.'});
+ if(pair){
+  dress(true);
+  step(59,'Друга наліпка на місці. Перевір стан після її накладання.','breath',[51,53,34],1100,'Оціни дихальні рухи. Не відклеюй пов’язку за відсутності різкого погіршення.','Після другої наліпки дихання збережене.','Обидві рани закриті',{tools:watch,rearSeal:true,why:'Повторно оцінюй дихання після кожного втручання.'})
+ }else{
+  step(58,'Перевір спину на наявність ще одного отвору. Визнач подальшу дію за тим, що бачиш.','look',[50,52,46],700,'Другого отвору не видно. Виконай огляд, утримуючи дотик на спині.','Інших отворів на спині немає.','Спина · манекен',{tools:['seal','look','peel','pack'],why:'На спині немає іншої рани. Заверши огляд, не накладай зайву наліпку.'})
+ }
+ if(drop){
+  step(57,'Стан раптово різко погіршився. Постраждалому значно важче дихати. Напарник повторно телефонує 103.','peel',[70,43,15],0,'Потягни за помаранчевий край угору. При різкому погіршенні після накладання зніми пов’язку.','Через різке погіршення пов’язку знято. Напарник оновив виклик.','Різке погіршення',{tools:['pack','heat','seal','peel'],swipe:[70,13,16],peeling:true,critical:true,why:'При різкому погіршенні після накладання оклюзійної пов’язки зніми її та повідом 103.'});
+  step(56,'Пов’язку знято. Перевір, як дихає постраждалий.','breath',[50,51,35],1000,'Повторно перевір дихальні рухи.','Після зняття дихання збережене. Диспетчер на зв’язку.','Повторний контроль',{tools:['seal','breath','pack','cat'],why:'Потрібна повторна оцінка стану. Дій за вказівками диспетчера.'})
+ }
+ step(drop?56:57,'Людина розмовляє, дихання збережене. Бригада підходить. Залишайся поруч і передай зміни стану.','report',[50,50,74],500,'Передай кількість ран, виконані дії та результат повторної оцінки.','Бригада отримала відомості про поранення та зміни стану.','Передача бригаді',{tools:['report','pack','cat','peel'],why:'Передай інформацію бригаді й продовжуй нагляд до прийняття постраждалого.'})
+}
+function sealArt(part){
+ if(part.sticker||part.rearSeal)return '<div class="coverPatch '+(part.rearSeal?'placed':'')+'"></div>';
+ if(part.peeling)return '<div class="unseal" style="'+frameStyle(56)+'"></div>';
+ return ''
+}
+function moveSeal(part,p,frame){
+ if(part.sticker){
+  frame.style.setProperty('--padX',p[0]+'%');frame.style.setProperty('--padY',p[1]+'%')
+ }else if(part.peeling)frame.style.setProperty('--lift',Math.max(0,Math.min(100,(44-p[1])*3.4))+'%')
+}
+
 const incidents={
+ ...torsoNames,
  ...streetNames,
  ...fieldNames,
  ...cafeNames,stroke:'Раптова зміна вдома',
@@ -169,6 +208,7 @@ const incidents={
 };
 const callTitle=k=>incidents[k]||'Виклик';
 function mapPhoto(i){
+ if(i>=56&&i<=59)return 'torso';
  if(i>=52&&i<=55)return 'street';
  if(i>=48&&i<=51)return 'responder';
  if(i>=44&&i<=47)return 'flat';
@@ -185,6 +225,7 @@ function buildCase(kind){
  const military=['shelter','returning'].includes(kind),change=kind==='change',stable=kind==='stable'||change;
  const flow=[];
  const step=(photo,goal,tool,zone,ms,help,log,state,extra={})=>flow.push({photo,goal,tool,zone,ms,help,log,state,...extra});
+ if(torsoNames[kind]){torsoCase(kind,step);return flow}
  if(streetNames[kind]){streetCase(kind,step);return flow}
  if(fieldNames[kind]){outdoorCase(kind,step);return flow}
  if(kind==='stroke'){strokeCase(step);return flow}
@@ -219,6 +260,7 @@ function buildCase(kind){
  return flow
 }
 const toolsOfCare={
+ seal:['patch','Наліпка'],pack:['strip','Тампон'],exhale:['airway','Видих'],peel:['redo','Зняти'],inspectBack:['turn','Ракурс'],
  vehicle:['car','Авто'],hazard:['hazard','Загроза'],pinpoint:['pin','Місце'],person:['person','Людина'],enter:['arrow','Підійти'],pullout:['hand','Витягти'],
  faucet:['drop','Вода'],ice:['ice','Лід'],grease:['drop','Олія'],gauze:['cross','Марля'],pressureArm:['hand','Тиск'],
  mat:['mat','Килимок'],friction:['hand','Розтерти'],brace:['brace','Шина'],straighten:['arrow','Випрямити'],strip:['strip','Ремінь'],adjust:['strip','Послабити'],water:['drop','Дати воду'],remove:['arrow','Відсунути'],cancel:['close','Скасувати'],
@@ -230,6 +272,7 @@ function incident(){
   const pool=inCall?Object.keys(incidents).filter(k=>k!==data('lastScenario','')):key===8?['shelter','returning']:['arrest','stable','change'];
   kind=pool[Math.floor(Math.random()*pool.length)];
   if(!inCall&&!examToken)kind=key==='stroke'?'stroke':key===5?['thrust','cough','backblow','collapse'][data('missions5',0)%4]:key===8?(data('missions8',0)%2?'returning':'shelter'):['stable','arrest','change'][data('missionsC',0)%3];
+  if(key===3)kind=['single','paired','decline'][data('chestCalls',0)%3];
   if(key===9||key==='burn')kind=key===9?(data('roadCalls',0)%2?'bridge':'stop'):'kitchen';
   if(key==='splint'||key==='warm')kind=key==='splint'?'trail':'forest';
   if(inCall&&key!=='live')kind=key.slice(5);
@@ -239,7 +282,7 @@ function incident(){
  let parts=buildCase(kind);const mil=['shelter','returning'].includes(kind);
  let i=recall.stage||0,disposed=false,tool='',held,raf,preview=false,ghost;
  const cafe=!!cafeNames[kind];
- const stageName=streetNames[kind]?streetNames[kind]:fieldNames[kind]?fieldNames[kind]:kind==='stroke'?'Виклик додому':cafe?'Подія в кафе':mil?'Поранений в укритті':'Людина на тротуарі';
+ const stageName=torsoNames[kind]?'Травма грудей':streetNames[kind]?streetNames[kind]:fieldNames[kind]?fieldNames[kind]:kind==='stroke'?'Виклик додому':cafe?'Подія в кафе':mil?'Поранений в укритті':'Людина на тротуарі';
  function cancel(){const path=$('#swipePath');if(path)path.style.width='0';cancelAnimationFrame(raf);held=null;ghost?.remove();ghost=null;const ring=$('#contactRing');if(ring)ring.style.display='none'}
  function leave(){disposed=true;cancel()}
  function continueTo(index,done=''){
@@ -248,6 +291,11 @@ function incident(){
   i=index;remember({stage:i,nested:false,subStep:0,cat:null,tempoResult:null});
   if(kind==='trail')parts=buildCase(kind);
   if(i>=parts.length){
+   if(torsoNames[kind]){
+    if(!inCall&&!examToken&&!repeating)put('chestCalls',data('chestCalls',0)+1);
+    metric(kind==='paired'?'Дві пов’язки':kind==='decline'?'Пов’язку знято':'Одна пов’язка');
+    return end('Наказ МОЗ № 441. Попроси зробити максимально можливий видих і наклади оклюзійну пов’язку на кожну рану. Оціни стан. За різкого погіршення зніми пов’язку та повторно виклич ЕМД. Забезпеч постійний нагляд.')
+   }
    if(kind==='kitchen'){
     metric('Охолодження · 20 хв у грі');
     return end('У цьому випадку опік у дорослого невеликий. Промивай водою кімнатної температури щонайменше 20 хвилин. Після охолодження накрий сухою стерильною марлевою пов’язкою без тиску. Міхурів не пошкоджуй. Для великих опіків тактика інша.')
@@ -302,7 +350,7 @@ function incident(){
   const btn=k=>`<button type="button" class="gear" data-gear="${k}" aria-pressed="false">${glyph(toolsOfCare[k][0])}<span>${toolsOfCare[k][1]}</span></button>`;
   const options=part.tools;
   $('#board').innerHTML=`<div class="frame" role="group" aria-label="Інтерактивна сцена" style="${frameStyle(frame)}">
-   ${displayFitting(part)}${streetDisplay(part)}
+   ${displayFitting(part)}${streetDisplay(part)}${sealArt(part)}
    ${frame===46&&part.tool!=='remove'?'<i class="tablePatch">'+glyph('call')+'103<br>На зв’язку</i>':''}
    ${frame===25&&recall.catTimes?.length===2?'<i class="backupBand"></i>':''}
    ${frame===25&&recall.catTimes?.length?'<div class="timeCard">'+recall.catTimes.map((t,j)=>'Т'+(j+1)+' · '+clean(t)).join('　')+'</div>':''}
@@ -330,11 +378,12 @@ function incident(){
   }
   const neutral=part.swipe?'Обери дію й виконай рух на зображенні.':'Обери дію внизу й застосуй на зображенні.';
   msg(neutral);
-  const advice=()=>part.cool?'Утримуй на опіку. 5 с у грі моделюють 20 хв охолодження.':part.cars?'Торкнися кабіни кожного авто.':part.band&&tool==='strip'?'Веди ремінь униз до зеленого сектора натягу.':part.swipe&&fieldNames[kind]?'Проведи по сцені від початку до кінця руху.':tool==='remove'?'Проведи від склянки вправо.':tool==='strike'?'Проведи між лопатками вгору.':tool==='abdomen'?'Проведи вгору від живота.':tool==='lower'?'Проведи вниз від плечей.':part.ms?'Утримуй на сцені, поки замкнеться кільце.':'Торкнися потрібної ділянки на сцені.';
+  const advice=()=>part.sticker?'Перенеси наліпку з лівого нижнього кута на отвір.':part.peeling?'Потягни за край пов’язки догори.':part.pan?'Проведи через кадр справа наліво.':part.cool?'Утримуй на опіку. 5 с у грі моделюють 20 хв охолодження.':part.cars?'Торкнися кабіни кожного авто.':part.band&&tool==='strip'?'Веди ремінь униз до зеленого сектора натягу.':part.swipe&&fieldNames[kind]?'Проведи по сцені від початку до кінця руху.':tool==='remove'?'Проведи від склянки вправо.':tool==='strike'?'Проведи між лопатками вгору.':tool==='abdomen'?'Проведи вгору від живота.':tool==='lower'?'Проведи вниз від плечей.':part.ms?'Утримуй на сцені, поки замкнеться кільце.':'Торкнися потрібної ділянки на сцені.';
   const choose=v=>{
    tool=v;document.querySelectorAll('.gear').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.gear===v)));
    if(preview&&tool!==part.tool){preview=false;$('#callClue').innerHTML=''}
    if(!preview||tool!==part.tool)msg(toolsOfCare[v][1]+' · '+advice());
+   if(torsoNames[kind]&&tool!==part.tool&&!preview)msg(toolsOfCare[v][1]+' · застосуй на сцені.');
    if(tool==='coach')msg('Заохоть кашляти. Звернися до людини, утримуючи дотик на обличчі.');
    if(tool==='talk')msg('Поясни, як допоможеш. Утримуй дотик на обличчі.');
   };
@@ -383,7 +432,12 @@ function incident(){
    }
    if(part.reveal==='foil'&&p[0]<14)return fail('Обличчя має бути відкритим. Почни від плечей.');
    if(!inside(p,part.zone))return fail('Дія обрана правильно, але ділянка інша. '+(examToken?'Спробуй ще раз.':part.help));
-   if(part.swipe&&(!inside(to,part.swipe)||(part.reveal?to[0]-p[0]<40:part.tool==='remove'?to[0]-p[0]<8:(to[1]-p[1])*Math.sign(part.swipe[1]-part.zone[1])<10)))return fail('Рух незавершений. '+part.help);
+   if(part.swipe){
+    const [x,y]=part.zone,dx=part.swipe[0]-x,dy=part.swipe[1]-y;
+    const length=Math.hypot(dx,dy);
+    const travel=((to[0]-p[0])*dx+(to[1]-p[1])*dy)/(length||1);
+    if(!inside(to,part.swipe)||travel<Math.min(.55*length,part.reveal||part.pan?40:10))return fail('Рух незавершений. '+(examToken?'Повтори жест.':part.help))
+   }
    if(part.skill)return skill(part.skill);
    if(i===2&&kind==='arrest'&&recall.called){logAction(part.log);return continueTo(4,'Свідок викликає 103 і організовує доставку АЗД.')}
    continueTo(i+1,part.log)
@@ -411,6 +465,7 @@ function incident(){
   view.onpointermove=e=>{if(!held||e.pointerId!==held.id)return;
    const p=here(e);
    if(part.swipe){
+    if(part.tool===tool&&(part.sticker||part.peeling))moveSeal(part,p,view);
     if(part.tool===tool&&(part.band||part.reveal))drawFitting(part,held.p,p);
     const dx=p[0]-held.p[0],dy=p[1]-held.p[1];
     $('#swipePath').style.cssText=`left:${held.p[0]}%;top:${held.p[1]}%;width:${Math.hypot(dx,dy)}%;transform:rotate(${Math.atan2(dy,dx)}rad)`;return
@@ -422,6 +477,7 @@ function incident(){
     remember({cooled});showCool(cooled);view.classList.remove('runningWater')
    }
    cancel();
+   if(part.sticker||part.peeling)moveSeal(part,part.sticker?part.zone:[70,45],view);
    if(part.reveal)$('.previewFit')?.style.setProperty('--extent','0%');
    if(part.band){view.style.setProperty('--length','0%');$('.tension').style.setProperty('--force','0%');$('.tension span').textContent='Натяг'}
   }
@@ -445,7 +501,7 @@ function incident(){
    const [x,y]=part.cars&&recall.carSide===1?[80,57]:part.zone;
    choose(part.tool);msg(part.help+' '+advice());
    $('#callClue').innerHTML=`<i class="pin tip" style="left:${x}%;top:${y}%">◎</i>`;
-   if(part.swipe)$('#callClue').innerHTML+=gestureDemo(part.zone,part.swipe)+`<i class="pin tip" style="left:${part.swipe[0]}%;top:${part.swipe[1]}%">${part.reveal||part.tool==='remove'?'→':part.swipe[1]>y?'↓':'↑'}</i>`;
+   if(part.swipe)$('#callClue').innerHTML+=gestureDemo(part.zone,part.swipe)+`<i class="pin tip" style="left:${part.swipe[0]}%;top:${part.swipe[1]}%">${part.pan?'←':part.reveal||part.tool==='remove'?'→':part.swipe[1]>y?'↓':'↑'}</i>`;
    $('#helpCall').textContent='Підказку використано'
   }
  }
