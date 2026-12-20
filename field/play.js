@@ -114,7 +114,7 @@ function checkPanel(){
  if(!active)$('#newExam').onclick=()=>{put('exam',{token:Date.now().toString(36),results:[],shock:Math.random()<.5,catMode:Math.floor(Math.random()*5),order:mix([8,1,4,'triage','splint','warm','kit'])});route()};
 }
 let repeating=null,previousMenu='',examToken='',attemptId='',tips=0,startedAt=0,recall=null,acting='',inCall=false,logbook=[],metrics=[],wasNested=false;
-function resumeKey(){if(repeating)return "run_repeat_"+repeating.at;return 'run_'+(examToken?'assessment_'+examToken:inCall?'call':id)+'_'+key}
+function resumeKey(){if(seriesRun)return 'run_series_'+seriesRun.code+'_'+seriesRun.round+'_'+seriesRun.results.length;if(repeating)return "run_repeat_"+repeating.at;return 'run_'+(examToken?'assessment_'+examToken:inCall?'call':id)+'_'+key}
 function remember(changes={}){
  if(!attemptId||acting!==users.current())return;
  recall={...recall,...changes,tips,errors,notes:[...notes].slice(-10),logbook:logbook.slice(-24),metrics:metrics.slice(-8),start:startedAt};
@@ -132,15 +132,16 @@ function dots(n,N){
  const meter=$('#advance');if(meter)meter.textContent=Math.min(n+1,N)+' / '+N;
 }
 function restart(){
- if(examToken)return;
+ if(examToken||seriesRun)return;
  put(attemptId,null);
  if(inCall&&key==='live')put('challenge',null);
  route()
 }
 function shell(name,sub,back){
+ if(seriesRun){sub='Серія · '+(seriesRun.results.length+1)+' / '+seriesRun.keys.length;back=seriesPath(seriesRun.code)}
  root.className='active';document.title=name+' · ВМП та МНС by DVas';
- root.innerHTML=header(repeating?'Повтор':sub,repeating?'#review/'+repeating.at:back)+`<div class="titled"><h2>${name}</h2><span id="advance"></span></div><div class="dots" id="dots"></div><p id="goal"></p><div id="msg" role="status" aria-live="polite"></div><div id="board"></div>${examToken?'':'<button id="reset">'+glyph('redo')+' Почати заново</button>'}`;
- if(!examToken)$('#reset').onclick=restart;
+ root.innerHTML=header(repeating?'Повтор':sub,repeating?'#review/'+repeating.at:back)+`<div class="titled"><h2>${name}</h2><span id="advance"></span></div><div class="dots" id="dots"></div><p id="goal"></p><div id="msg" role="status" aria-live="polite"></div><div id="board"></div>${examToken||seriesRun?'':'<button id="reset">'+glyph('redo')+' Почати заново</button>'}`;
+ if(!examToken&&!seriesRun)$('#reset').onclick=restart;
  bindAudio();window.scrollTo(0,0)
 }
 function start(){
@@ -174,41 +175,50 @@ function end(desc){
   put('caseBest_'+recall.caseId,Math.max(st,data('caseBest_'+recall.caseId,0)));
  }
  const entry={name,k:key,l:id,err:errors,st,tips,at:stamp,scenario:inCall?recall.caseId:null,call:inCall,exam:!!examToken,practice:!!(repeating?.exam||repeating?.practice)};
- const saved=saveDebrief(entry,desc);put(attemptId,null);attemptId='';
+ if(seriesRun)entry.series=seriesRun.code;
+ const saved=saveDebrief(entry,desc);if(seriesRun)finishLeg(saved);put(attemptId,null);attemptId='';
  const ls=pool(id),idx=ls.indexOf(key),next=[...ls.slice(idx+1),...ls.slice(0,idx)].find(k=>!credited(id,k));
  root.className='active result';tickSound('end');
- const back=examToken?'#check':inCall?'#':'#'+id;
+ const back=seriesRun?seriesPath(seriesRun.code):examToken?'#check':inCall?'#':'#'+id;
  root.innerHTML=header('Розбір',back)+recapBody(saved)+
- (examToken?action('#check','До контрольної зміни'):inCall?'<button class="gold" id="again">Повторити цей виклик '+glyph('redo')+'</button>'+action('#calls','Усі виклики','signal',false):
+ (seriesRun?action(back,seriesRun.results.length+1===seriesRun.keys.length?'Підсумок серії':'До наступного виклику','arrow'):examToken?action('#check','До контрольної зміни'):inCall?'<button class="gold" id="again">Повторити цей виклик '+glyph('redo')+'</button>'+action('#calls','Усі виклики','signal',false):
  `<button id="redo" class="${st!==3?'gold':''}">Повторити цю ситуацію ${glyph('redo')}</button>`+action(next?dest(next):'#'+id,next?'Далі · '+curr(next):'До вправ','arrow',st===3))+
- (!examToken&&!inCall&&[1,2,4,5,8,'stroke','dispatch','meter','triage','repeat','kit','supply','water'].includes(key)?'<button id="fresh">Нова спроба '+glyph('redo')+'</button>':'')+
+ (!examToken&&!inCall&&[1,2,3,4,5,8,9,'stroke','dispatch','meter','triage','repeat','kit','supply','water'].includes(key)?'<button id="fresh">Нова спроба '+glyph('redo')+'</button>':'')+
  (!examToken&&recall.rhythmDrill?action(dest('tempo',id===441?441:8),'Відпрацювати ритм','heart',false):'')+
- (examToken?'':action('#profiles/'+(inCall?'call/'+recall.caseId:id+'/'+key),'Передати телефон','person',false))+
+ (examToken||seriesRun?'':action('#profiles/'+(inCall?'call/'+recall.caseId:id+'/'+key),'Передати телефон','person',false))+
  action('#','На головну','home',false)+disclaimer;
  if(!examToken&&!inCall&&$('#fresh'))$('#fresh').onclick=()=>{
   if(repeating)location.hash=dest(key,id);else route()
  };
- if(!examToken)$(inCall?'#again':'#redo').onclick=()=>{
+ if(!examToken&&!seriesRun)$(inCall?'#again':'#redo').onclick=()=>{
   location.hash='repeat/'+saved.at
  };
  bindAudio();window.scrollTo(0,0)
 }
 function route(){
- if(typeof saveDebrief!=='function'||typeof caseBook!=='function'||typeof depot!=='function'||typeof ward!=='function'||typeof fieldMission!=='function'||typeof incident!=='function'||typeof bar!=='function'){
-  if(location.search!=='?v=49')return location.replace('play.html?v=49'+location.hash);
+ if(typeof seriesLobby!=='function'||typeof saveDebrief!=='function'||typeof caseBook!=='function'||typeof depot!=='function'||typeof ward!=='function'||typeof fieldMission!=='function'||typeof incident!=='function'||typeof bar!=='function'){
+  if(location.search!=='?v=50')return location.replace('play.html?v=50'+location.hash);
   root.innerHTML='<p>Не вдалося завантажити сцени. Перевір з’єднання з інтернетом.</p><button id="retry">Спробувати ще раз</button>';
   $('#retry').onclick=()=>location.reload();return
  }
  stop();stop=()=>{};window.scrollTo(0,0);root.className='';
  const [a,t,k]=location.hash.slice(1).split('/');id=+a;document.title='ВМП та МНС · by DVas';
- examToken=attemptId='';inCall=wasNested=false;repeating=null;
+ examToken=attemptId='';inCall=wasNested=false;repeating=seriesRun=null;
  if(a==='review'||a==='repeat'){
   const x=reviewById(t);
   if(a==='review'||!x){historicalReview(x);bindAudio();return}
   repeating=x;inCall=x.call;id=x.l;key=inCall?'live_'+x.scenario:x.k;
   return start()
  }
+ if(a==='builder'||a==='series'||a==='leg'){
+  if(a==='leg')return beginLeg(t,k);
+  if(a==='series')seriesLobby(t);else seriesDraft(t);
+  bindAudio();return
+ }
  if(a==='profiles'){
+  if(t==='series'&&seriesKeys(k).length){
+   previousMenu=t+'/'+k;profiles(previousMenu);bindAudio();return
+  }
   const same=t==='call'&&Object.hasOwn(incidents,k)||pool(+t).some(v=>String(v)===k);
   profiles(same?t+'/'+k:'');bindAudio();return
  }

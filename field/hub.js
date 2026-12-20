@@ -80,6 +80,7 @@ function home(){
  <p>Оціни стан людини. Дій. <br>Перевір, чи допомогло.</p>
  <a class="join" href="#call">${glyph('play')}${choice?'Повернутися до виклику':'Прийняти виклик'}</a></div>
  <span class="heroTag">${glyph('signal')} ${choice?'Виклик у роботі':'Ситуація навмання'}</span></section>
+ ${seriesCard()}
  ${played||active?`<a class="resume2" href="${k?dest(k,current):'#me'}"><div><small>${k?(active?'Повернутися до вправи':current===441?'Далі · Домедична допомога':'Далі · Заняття '+num(current)):'Результати'}</small><b>${k?curr(k):'Програму завершено'}</b></div>${glyph('arrow')}</a>`:''}
  ${sectionHead('Тренування','<a href="#me" class="minor">Мій прогрес '+glyph('arrowR')+'</a>')}
  <div class="tracks"><a href="#1" class="sector"><img src="field/m8.webp" alt=""><span><small>Військово-медична допомога</small><b>MARCH</b><em>${pool(1).filter(k=>credited(1,k)).length} / ${pool(1).length} вправ</em></span>${glyph('arrowR')}</a>
@@ -105,7 +106,7 @@ function stats(){
  const shifts=log.filter(x=>x.call),success=shifts.filter(x=>x.st===3);
  root.innerHTML=header('Моя практика')+who()+`<section class="dash"><small>Без помилок в останній спробі</small><h1>${perfect.length}<em> / ${all.length}</em></h1>${track(perfect.length,all.length)}
  <div><span>Пройдено вправ<b>${played.length}</b></span><span>Виклики без помилок<b>${success.length} / ${shifts.length}</b></span></div></section>`+
- action('#logbook','Мій звіт','report',false)+action('#lessons','Практичні заняття · '+progressTotal()+' / 10','arrowR',false)+action('#441','Домедична допомога · '+aid.filter(k=>credited(441,k)).length+' / '+aid.length,'arrowR',false)+modeLink()+
+ seriesCard(true)+action('#logbook','Мій звіт','report',false)+action('#lessons','Практичні заняття · '+progressTotal()+' / 10','arrowR',false)+action('#441','Домедична допомога · '+aid.filter(k=>credited(441,k)).length+' / '+aid.length,'arrowR',false)+modeLink()+
  (weak.length?sectionHead('Повтори сьогодні')+'<p>В останній спробі були помилки або підказки. Зірки на картці показують найкращу спробу.</p><div class="grid">'+list(weak)+'</div>':'')+
  (log.length?sectionHead('Останні спроби')+'<p>Відкрий спробу, щоб переглянути розбір і повторити ситуацію. Тут зберігаються 12 останніх розборів на цьому пристрої.</p>'+'<div class="log">'+log.slice(0,12).map(x=>`<a href="${reviewLink(x)}"><div><small>${new Date(x.at).toLocaleString('uk-UA',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · ${x.call?'Виклик':x.exam?'Контроль':x.l===441?'Домедична':'Заняття '+num(x.l)}</small><b>${clean(x.name)}</b><p>Помилок — ${x.err} · підказок — ${x.tips}${x.details?' · Розбір':' · До вправи'}</p></div>${badge(null,x.st)}</a>`).join('')+'</div>':'')+
  sectionHead('Ще не пройдено')+'<div class="grid">'+(list(all.filter(k=>!get(k)))||'<p>Усі вправи пройдено.</p>')+'</div>'+
@@ -129,6 +130,7 @@ async function copyNote(content,button){
 function teaching(){
  const rows=courseLinks();
  root.innerHTML=header('Для викладача','#lessons')+`<section class="bookhead"><small>Заняття 01–10 і домедична</small><h1>Посилання для групи</h1><p>Студент відкриває потрібне заняття зі свого телефона. На спільному пристрої спочатку оберіть окремі профілі.</p></section>
+ ${action('#builder','Зібрати серію викликів','signal',false)}
  <button class="gold" id="copyAll">Скопіювати всі 11 посилань ${glyph('share')}</button>
  <div class="linkList">${rows.map(([label,url],i)=>`<div><a href="${url}">${label}</a><button aria-label="Скопіювати · ${label}" data-link="${i}">${glyph('share')}</button></div>`).join('')}</div>`+
  action('#calls','Посилання на окремі виклики','signal',false)+action('#logbook','Відкрити мій звіт','chart',false)+disclaimer+menu('lessons');
@@ -182,7 +184,7 @@ function caseBook(){
  const n=caseDeck.filter(([k])=>data('caseBest_'+k,0)).length;
  root.innerHTML=header('Сценарії')+`<section class="bookhead"><small>Відпрацьовано · ${n} / ${caseDeck.length}</small><h1>Бібліотека викликів</h1>
  <p>Торкнися інструмента, потім застосуй його на сцені. Для тривалих дій утримуй палець до повного кільця. Кожен виклик зберігається окремо від занять.</p>${track(n,caseDeck.length)}</section>`+
- action('#call',data('challenge',null)?'Повернутися до виклику':'Виклик навмання','play')+
+ seriesCard(true)+action('#builder','Зібрати серію для групи','book',false)+action('#call',data('challenge',null)?'Повернутися до виклику':'Виклик навмання','play')+
  caseDeck.map(([k,img,name,text],i)=>{
   const st=data('caseBest_'+k,0),resume=data('run_call_live_'+k,null);
   return (i===0||i===3||i===5||i===9||i===10||i===12||i===14||i===15?sectionHead(i===15?'Травма грудей':i===12?'На дорозі':i===14?'У побуті':i===10?'На природі':i===0?'Місто':i===3?'MARCH':i===9?'Удома':'Кафе'): '')+
@@ -238,8 +240,9 @@ function historicalReview(x){
  }
  const status=x.exam?'Контрольна зміна':x.call?'Виклик':x.l===441?'Домедична допомога':'Заняття '+num(x.l);
  const resume=data('run_repeat_'+x.at,null);
- root.innerHTML=header('Розбір','#me')+`<p class="reviewAt">${status} · ${new Date(x.at).toLocaleString('uk-UA',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</p>`+
- recapBody(x)+action('#repeat/'+x.at,resume?'Продовжити повтор':'Повторити цю ситуацію','redo')+
+ const toSeries=seriesKeys(x.series).length?seriesPath(x.series):null;
+ root.innerHTML=header('Розбір',toSeries||'#me')+`<p class="reviewAt">${status} · ${new Date(x.at).toLocaleString('uk-UA',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</p>`+
+ recapBody(x)+(toSeries?action(toSeries,'До серії','book',false):'')+action('#repeat/'+x.at,resume?'Продовжити повтор':'Повторити цю ситуацію','redo')+
  (x.exam?'<p>Це окреме тренування. Результат контрольної зміни зберігається.</p>':'')+
  action('#me','Мій прогрес','chart',false)+action('#','На головну','home',false)
 }

@@ -2,18 +2,18 @@
 const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
 let tick=0,lastTimer,step;
 const noop=()=>{},nodes={};
-function elem(){return {innerHTML:'',textContent:'',value:'',dataset:{},style:{setProperty:noop},classList:{add:noop,remove:noop,toggle:noop},setPointerCapture:noop,hasPointerCapture:()=>false,setAttribute:noop,hasAttribute:()=>false,insertAdjacentHTML:noop,querySelector:s=>find(s),getBoundingClientRect:()=>({left:0,top:0,width:100,height:100,bottom:100,right:100})}}
+function elem(){return {innerHTML:'',textContent:'',value:'',dataset:{},style:{setProperty:noop},classList:{contains:()=>false,add:noop,remove:noop,toggle:noop},setPointerCapture:noop,hasPointerCapture:()=>false,setAttribute:noop,hasAttribute:()=>false,insertAdjacentHTML:noop,querySelector:s=>find(s),getBoundingClientRect:()=>({left:0,top:0,width:100,height:100,bottom:100,right:100})}}
 const find=s=>nodes[s]??=elem(),groups={};
 function group(sel){
  if(sel==='.gear')sel='[data-gear]';const prop=sel.match(/^\[data-(\w+)\]$/)?.[1];if(!prop)return [];
- const tags=[...find('#board').innerHTML.matchAll(new RegExp('data-'+prop+'="(.*?)"','g'))].map(x=>x[1]);
+ const tags=[...find(['pick','set'].includes(prop)?'#play':'#board').innerHTML.matchAll(new RegExp('data-'+prop+'="(.*?)"','g'))].map(x=>x[1]);
  if(!groups[sel]||groups[sel].map(e=>e.dataset[prop]).join()!==tags.join())groups[sel]=tags.map(v=>({...elem(),dataset:{[prop]:v}}));
  return groups[sel]
 }
 function storage(){const a={};return {getItem:k=>a[k],setItem:(k,v)=>a[k]=v,removeItem:k=>delete a[k]}}
 const ctx=vm.createContext({console,document:{querySelector:find,querySelectorAll:group},navigator:{},localStorage:storage(),sessionStorage:storage(),location:{href:'https://example.test/play.html?v=41#share',hash:'',replace(v){this.hash=v}},window:{addEventListener:noop,scrollTo:noop},performance:{now:()=>tick},setTimeout:fn=>lastTimer=fn,clearTimeout:noop,clearInterval:noop,cancelAnimationFrame:noop,requestAnimationFrame:noop,observe:s=>step=s});
 const run=s=>vm.runInContext(s,ctx);
-run(['hub','calls','scene','ward','logistics','play'].map(n=>fs.readFileSync('field/'+n+'.js','utf8')).join('\n').replace('action=step;','observe(step);action=step;').replace('const part=parts[i];','const part=parts[i];observe(part);'));
+run(['hub','calls','scene','ward','logistics','series','play'].map(n=>fs.readFileSync('field/'+n+'.js','utf8')).join('\n').replace('action=step;','observe(step);action=step;').replace('const part=parts[i];','const part=parts[i];observe(part);'));
 const open=hash=>{ctx.location.hash=hash;step=null;run('route()')};
 const evt=([clientX,clientY])=>({clientX,clientY,isPrimary:true,pointerId:1,button:0});
 function move(a,b=a,d=30){
@@ -342,8 +342,8 @@ console.log('passed simulated calls, invalid digits, persistent car marks, inter
 
 open('#call/paired');applyPart();applyPart();
 gear('seal');move(step.zone,[30,46]);assert(step.sticker);
-applyPart();applyPart();assert(step.pan);applyPart();assert.equal(step.photo,59);
-applyPart();assert(step.sticker);open('#call/paired');assert.equal(step.photo,59);
+applyPart();applyPart();assert(step.pan);applyPart();assert.equal(step.photo,59);assert.equal(step.tool,'mark');
+applyPart();applyPart();assert(step.sticker);open('#call/paired');assert.equal(step.photo,59);
 applyPart();assert(step.rearSeal);complete({expectStars:2});
 open('#call/decline');
 for(let i=0;i<6;i++)applyPart();
@@ -359,3 +359,37 @@ for(const k of run('Object.keys(incidents)')){
  }
 }
 console.log('passed second chest wound, deterioration after dressing, tool and library consistency');
+
+const assignment='stop.trail.kitchen';
+open('#builder');assert.equal(group('[data-pick]').length,18);
+const pick=k=>group('[data-pick]').find(b=>b.dataset.pick===k).onclick();
+pick('stop');pick('change');pick('trail');pick('kitchen');pick('change');
+find('#previewSet').onclick();assert.equal(ctx.location.hash,'#series/'+assignment);
+assert.equal(run('groupUrl("stop.trail.kitchen")'),'https://example.test/play.html#series/'+assignment);
+for(const bogus of ['constructor','__proto__','toString','stop.stop','stop%23','stop.','.','','notacase']){
+ open('#series/'+bogus);assert(find('#play').innerHTML.includes('Неповне посилання'))
+}
+open('#profiles/series/'+assignment);find('#nick').value='Ліс 01';
+find('#newPlayer').onsubmit({preventDefault:noop});assert.equal(ctx.location.hash,'series/'+assignment);
+const leg=i=>'#leg/'+assignment+'/1-'+i;
+open(leg(2));assert.equal(ctx.location.hash,'#series/'+assignment);
+open('#call/stop');dial(103);applyPart();assert(step.cars);
+open(leg(0));assert(step.dial);assert(!find('#play').innerHTML.includes('id="reset"'));
+dial(112);assert.equal(run('recall.stage'),1);
+open('#');assert(find('#play').innerHTML.includes('#series/'+assignment));
+const who=run('users.current()');
+run("users.create('Ліс 02')");open(leg(0));assert(step.dial);complete({reload:true});
+assert.equal(run('readSeries("stop.trail.kitchen").results.length'),1);
+run('users.switchTo('+JSON.stringify(who)+')');
+open(leg(0));assert.equal(run('recall.stage'),1);complete({reload:true});
+open('#call/stop');assert(step.cars);assert.equal(run('recall.dialed'),'103');
+open(leg(1));complete({reload:true,tip:true});
+open(leg(2));complete({reload:true});
+open('#series/'+assignment);assert(find('#play').innerHTML.includes('Серію завершено'));
+const score=run('seriesText(readSeries("stop.trail.kitchen"))');
+assert(score.includes('2 / 3'));assert(score.includes('Ліс 01'));assert(!score.includes('Ліс 02'));
+find('#anotherSeries').onclick();
+assert.equal(run('readSeries("stop.trail.kitchen").round'),2);
+open(leg(0));assert.equal(ctx.location.hash,'#series/'+assignment);
+console.log('passed assignment creation, ordered play, two profiles, resume, report, round isolation and invalid links');
+
