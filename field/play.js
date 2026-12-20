@@ -148,8 +148,8 @@ function start(){
  errors=recall.errors||0;notes=new Set(recall.notes||[]);tips=recall.tips||0;logbook=recall.logbook||[];metrics=recall.metrics||[];
  if(!examToken&&!inCall&&!repeating)put('active',{k:key,l:id});
  shell(inCall?'Виклик':title(key),examToken?'Контрольна зміна':inCall?'Симуляція':id===441?'Домедична · № 441':'Заняття '+num(id),examToken?'#check':inCall?'#':'#'+id);
- if(key===8||key===5||key==='dispatch'||key==='stroke'||key==='splint'||key==='warm'||inCall)return incident();
- if(games[key]||['burn','crush','stress','shelter'].includes(key))return fieldMission();
+ if(key===8||key===5||key==='dispatch'||key==='stroke'||key===9||key==='burn'||key==='splint'||key==='warm'||inCall)return incident();
+ if(games[key]||['crush','stress','shelter'].includes(key))return fieldMission();
  if(key==='triage'||key==='repeat')return ward();
  if(key==='kit')return inspectKit();
  if(['chem','camp'].includes(key))return depot();
@@ -195,7 +195,7 @@ function end(desc){
 }
 function route(){
  if(typeof saveDebrief!=='function'||typeof caseBook!=='function'||typeof depot!=='function'||typeof ward!=='function'||typeof fieldMission!=='function'||typeof incident!=='function'||typeof bar!=='function'){
-  if(location.search!=='?v=47')return location.replace('play.html?v=47'+location.hash);
+  if(location.search!=='?v=48')return location.replace('play.html?v=48'+location.hash);
   root.innerHTML='<p>Не вдалося завантажити сцени. Перевір з’єднання з інтернетом.</p><button id="retry">Спробувати ще раз</button>';
   $('#retry').onclick=()=>location.reload();return
  }

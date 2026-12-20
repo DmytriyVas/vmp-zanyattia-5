@@ -361,3 +361,34 @@ body #play button.gold:not(:disabled):hover,body #play .btn.gold:hover{backgroun
 .tension b:after{content:'';position:absolute;left:var(--force,0%);width:4px;height:16px;top:-5px;transform:translateX(-2px);border-radius:2px;background:white;box-shadow:0 1px 3px #000}
 .fitting #swipePath{opacity:.2}
 
+
+/* The dialler is internal to the exercise. There is no telephone or location API. */
+.mission #board .callPad .frame{width:100%;max-width:100%;min-width:0;aspect-ratio:2.55;background-size:201% 510%!important;background-position-y:27%!important}
+.callPad{padding-bottom:6px}
+.roadAddress,.identified,.coolWatch,.stream{position:absolute;pointer-events:none}
+.roadAddress{display:flex;align-items:center;justify-content:center;gap:7px;inset:auto 8px 8px;background:#0b131eed;color:white;font-weight:650;font-size:clamp(12px,3.3vw,14px);line-height:1.2;border-radius:10px;padding:9px 6px;box-shadow:0 1px 12px #1018194d}
+.active #board .roadAddress svg.symbol{color:#f5bc80;width:16px;height:16px}
+.padScreen{display:flex;align-items:center;justify-content:space-between;width:92%;max-width:350px;padding:4px 9px;margin:2px auto;font-size:15px;color:#b6c8d8}
+.padScreen output{color:white;letter-spacing:.14em;font-size:27px;font-weight:650;font-variant-numeric:tabular-nums}
+.dialKeys{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:92%;max-width:350px;margin:0 auto 6px}
+.dialKeys button{padding:0;margin:0;min-height:clamp(44px,6.3svh,56px);font-size:22px;border-radius:24px;background:linear-gradient(#2e3d4b,#27333f);border:1px solid #ffffff15;box-shadow:0 2px 3px #0003;font-variant-numeric:tabular-nums;touch-action:manipulation}
+.dialKeys [data-digit=undo]{background:transparent;border:none;box-shadow:none}
+.dialKeys [data-digit=ok]{background:#74e4b4;color:#081d15}
+.dialKeys button:active{background:#ffbb78;color:#1e1b14}
+.callPad .guide{min-height:44px;margin:0 auto;width:92%;display:flex;align-items:center;justify-content:center;font-size:13px;padding:6px;color:#cedae4;background:transparent;border:none}
+.identified{top:55%;transform:translate(-50%,-50%);border:2px solid white;background:#083029d9;box-shadow:0 3px 9px #0005;border-radius:50%;font:700 20px/38px sans-serif;width:42px;text-align:center;color:#70ffd6}
+.coolWatch{left:8%;bottom:5%;width:84%;background:#07131bed;color:white;font-variant-numeric:tabular-nums;display:flex;padding:10px 13px;align-items:center;justify-content:space-between;font-size:13px;border:1px solid #ffffff33;border-radius:12px;overflow:hidden}
+.coolWatch b{font-size:19px}.coolWatch i{position:absolute;left:0;bottom:0;width:var(--cool);height:4px;background:#86e5ff}
+.stream{width:4.4%;height:35%;left:47%;top:25%;transform-origin:50% 0;transform:rotate(4deg);background:linear-gradient(90deg,#fff9,#d4f4ff33 22%,#d1f1ffa1 50%,#ade7ff30 70%,#fffd);border-radius:20%;filter:drop-shadow(2px 3px 4px #16334255);opacity:.56}
+.stream:after{content:'';position:absolute;left:-120%;width:310%;height:11%;bottom:-4%;border-radius:50%;background:radial-gradient(ellipse,#eaffffb8,transparent 70%);box-shadow:inset 0 1px #efffff66}
+.runningWater .stream{opacity:1}
+@media(prefers-reduced-motion:no-preference){.runningWater .stream:after{animation:waterRipple .48s infinite}}
+@keyframes waterRipple{from{transform:scale(.8)}to{transform:scale(1.7);opacity:0}}
+@media(max-height:740px) and (max-width:510px){
+ .active.mission .frame{max-width:min(100%,max(236px,calc(100svh - 426px)));min-width:0;margin:auto}
+ .active.mission #goal{font-size:13px;line-height:1.32}
+ .active.mission #msg{font-size:13px;line-height:1.28;padding:9px 12px}
+ .active.mission .gear{min-height:59px;font-size:11px}
+ .active.mission .callPad .frame{max-height:112px}
+}
+

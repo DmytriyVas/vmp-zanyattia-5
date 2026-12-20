@@ -24,6 +24,9 @@ function turn(){
  for(let i=0;i<=32;i++)pad.onpointermove(evt([50+40*Math.cos(i/5),50+40*Math.sin(i/5)]));
  pad.onpointerup(evt([90,50]));
 }
+function dial(value){
+ for(const v of [...String(value),'ok'])group('[data-digit]').find(e=>e.dataset.digit===v).onclick()
+}
 function gear(k){const b=group('[data-gear]').find(e=>e.dataset.gear===k);assert(b,k);b.onclick()}
 function complete({expectStars,slip=false,reload=false,wrong=false,tip=false,early=false}={}){
  let i=0,failed=false,clocks=0,decisions=0,checked=false;
@@ -33,6 +36,11 @@ function complete({expectStars,slip=false,reload=false,wrong=false,tip=false,ear
   if(reload&&i%3===0){open(ctx.location.hash);assert(step)}
   if(step.entry){
    find('#stamp input').value=step.entry;find('#stamp').onsubmit({preventDefault:noop})
+  }else if(step.dial||step.count){
+   if(tip&&!checked){find('#helpCall').onclick();checked=true}
+   dial(step.count||112)
+  }else if(step.cars){
+   gear('vehicle');if(!run('recall.carSide'))move([25,54]);move([80,55])
   }else if(step.tool){
    if(tip&&!checked){find('#helpCall').onclick();checked=true}
    gear(step.tool);move(step.zone,step.swipe||step.zone,step.ms||70)
@@ -174,7 +182,7 @@ assert(run("data('exam').results.length===7 && data('exam').results.every(Boolea
 console.log('passed 7-station exam from start to finish');
 
 
-open('#calls');assert.equal(run('caseDeck.length'),12);
+open('#calls');assert.equal(run('caseDeck.length'),15);
 for(const c of run('caseDeck.map(x=>x[0])')){
  open('#call/'+c);
  assert.equal(run('recall.caseId'),c);const result=complete({reload:true});
@@ -189,7 +197,7 @@ open('#profiles/call/thrust');find('#nick').value='Сокіл 3';find('#newPlaye
 assert.equal(ctx.location.hash,'call/thrust');open('#call/thrust');assert.equal(run('recall.stage'),0);assert.equal(run('users.name()'),'Сокіл 3');
 enter('tempo');for(let j=0;j<30;j++){tick+=545;find('.beat').onpointerdown(evt([50,50]))}
 assert.equal(run("data('log')[0].st"),3);assert.equal(run("data('log')[0].k"),'tempo');
-console.log('passed all 12 direct calls, switching phones between students, and rhythm exercise');
+console.log('passed all 15 direct calls, switching phones between students, and rhythm exercise');
 
 
 // Play every required task via its own controls from an empty profile, with no credit stubs.
@@ -314,3 +322,20 @@ open('#call/forest');applyPart();applyPart();
 gear('heat');move([13,52],[92,53]);assert.equal(run('errors'),1);
 applyPart();assert.equal(step.photo,51);assert.equal(complete({reload:true,expectStars:2}).err,1);
 console.log('passed both splint strap orders, slack, excess tension, correction, pulse checks, replay and cold exposure');
+
+open('#call/bridge');
+dial('000');assert(step.dial);assert.equal(run('errors'),1);
+dial(103);assert.equal(run('recall.dialed'),'103');applyPart();
+gear('vehicle');move([83,51]);move([83,51]);assert.equal(run('errors'),2);
+open('#call/bridge');assert.equal(run('recall.carSide'),2);
+gear('vehicle');move([22,54]);applyPart();applyPart();assert.equal(step.count,2);
+dial(1);assert.equal(run('errors'),3);dial(2);complete({expectStars:1});
+open('#call/kitchen');applyPart();applyPart();assert(step.cool);
+gear('ice');move(step.zone);assert.equal(run('errors'),1);assert(!run('recall.cooled'));
+gear('faucet');move(step.zone,step.zone,2000);assert.equal(run('recall.cooled'),2000);
+open('#call/kitchen');assert.equal(find('#elapsedCool').textContent,'08:00');
+move(step.zone,step.zone,3000);assert.equal(step.tool,'gauze');
+applyPart();assert.equal(step.photo,55);complete({expectStars:2});
+assert(!/tel:|navigator\.geolocation|window\.open/.test(fs.readFileSync('field/calls.js','utf8')));
+console.log('passed simulated calls, invalid digits, persistent car marks, interrupted cooling and dressing');
+

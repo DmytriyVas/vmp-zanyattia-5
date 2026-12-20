@@ -91,13 +91,85 @@ function drawFitting(part,start,p){
  $('.frame').style.setProperty('--length',Math.min(40,span+3)+'%')
 }
 
+const streetNames={stop:'ДТП біля зупинки',bridge:'Зіткнення за містом',kitchen:'На кухні'};
+function streetCase(kind,step){
+ if(kind==='kitchen'){
+  const tools=['faucet','ice','grease','gauze'];
+  step(54,'Дорослий розлив гарячий чай. Небезпеку усунено, прикраси знято, 103 викликано. Знайди уражену ділянку.','look',[45,62,13],250,'Оглянь почервоніння посередині передпліччя.','Невеликий опік передпліччя.','Дорослий у свідомості',{tools:['heat','look','cat','pressureArm'],why:'Немає кровотечі. Визнач місце й розмір опіку.'});
+  step(54,'Опік менший за долоню. Поруч кран із водою кімнатної температури. Подбай про шкіру.','faucet',[78,35,14],500,'Відкрий кран праворуч. Місцево охолоди опік водою кімнатної температури.','Відкрито воду кімнатної температури.','Шкіра почервоніла',{tools,why:'Охолоди опік водою кімнатної температури. Лід і жир можуть зашкодити. Пов’язку накладають після охолодження.'});
+  step(54,'Вода тече. Утримуй палець на опіку під струменем. Стеж за годинником. Час у грі прискорено.','faucet',[47,61,14],5000,'У грі 5 секунд відповідають 20 хвилинам. У житті промивай щонайменше 20 хвилин.','Опік промито водою протягом 20 умовних хвилин.','Охолодження',{cool:true,tools,why:'Заверши охолодження водою. Не прикладай лід і не нанось жир.'});
+  step(54,'Минуло 20 хвилин. Воду вимкнено. Решта тіла в теплі. Накрий ділянку без тиску.','gauze',[45,61,15],600,'Розмісти суху стерильну марлеву пов’язку на охолодженій ділянці.','Накладено суху стерильну марлеву пов’язку без тиску.','Вода вимкнена',{tools:['pressureArm','ice','gauze','grease'],why:'Захисти ушкоджену шкіру сухою стерильною марлевою пов’язкою без тиску.'});
+  step(55,'Пов’язка лежить вільно. Стан стабільний. Бригада приймає постраждалого.','report',[48,53,66],450,'Повідом про гарячий чай, час охолодження й пов’язку.','Інформацію передано.','Стан стабільний',{tools:['pressureArm','report','grease','ice'],why:'Не тисни на опік. Передай, що сталося та як допомагали.'});
+  return
+ }
+ const town=kind==='stop',img=town?52:53;
+ const address=town?'м. Діброва, вул. Паркова, 14':'Дорога Діброва — Гай, 18-й км';
+ const mark=town?'синя зупинка':'червоний міст';
+ const rpc=['pinpoint','hazard','vehicle','person'];
+ step(img,'Ти в безпечному місці. Два авто зіткнулися, є постраждалі. Наближатися небезпечно. Виклич екстрену медичну допомогу.','dial',[50,50,80],0,'Набери 103 або 112 і торкнися зеленої слухавки.','Виклик прийнято.','Симуляція',{tools:[],address,dial:true});
+ step(img,'Диспетчер уточнює місце ДТП. Знайди на фото орієнтир поруч із дорогою та передай адресу з навігатора.','pinpoint',town?[26,34,20]:[87,33,16],450,'Познач орієнтир на фото. Це '+mark+'.','Передано місце події · '+address+', '+mark+'.','Диспетчер на лінії',{tools:rpc,address,why:'Вкажи розташування та видимий орієнтир. Лишайся в безпечному місці.'});
+ step(img,'Диспетчер просить описати зіткнення. Познач обидві машини по черзі. Залишайся на місці.','vehicle',[23,57,19],0,'Обери «Авто». Торкнися кабіни кожного авто.','Повідомлено про два пошкоджені авто.','Авто · 0 / 2',{tools:rpc,cars:true,why:'Потрібна кількість машин. Відміть кожну на зображенні.'});
+ step(img,'Що загрожує тим, хто наблизиться? Познач небезпеку для людей на місці події.','hazard',town?[59,32,20]:[45,78,18],400,town?'Покажи дим над капотом.':'Познач уламки на дорозі перед машинами.',town?'Диспетчер знає про дим із моторного відсіку.':'Передано, що на дорозі є уламки.','Рух триває',{tools:rpc,why:'Використай позначку небезпеки. Не виходь на дорогу.'});
+ const blocked=town?'сріблястому авто':'білому фургоні';
+ step(img,'Свідок повідомляє, що у '+blocked+' заблоковано людину. Покажи, де саме потрібні рятувальники.','person',town?[84,53,16]:[23,48,17],450,'Познач кабіну в '+blocked+'.','Передано, що в '+blocked+' заблоковано людину. Потрібні рятувальники.','Одна людина заблокована',{tools:rpc,why:'Повідом про заблоковану людину. Самостійно не заходь у небезпечну зону.'});
+ step(img,'Про одного заблокованого вже відомо. До тебе '+(town?'підійшли ще двоє травмованих пасажирів':'підійшов ще один травмований водій')+'. Передай загальну відому кількість постраждалих.','count',[50,50,70],0,'Додай заблоковану людину й травмованих, які вийшли.','Відомих постраждалих · '+(town?3:2)+'.','Зв’язок триває',{tools:[],count:town?3:2,address});
+ step(img,'Диспетчер отримав дані. Свідок зустріне служби. З безпечного місця підтримуй зв’язок і виконуй вказівки.','report',[50,50,72],600,'Підтвердь дані диспетчеру. Передай зміни стану.','Забезпечено зв’язок та зустріч служб на безпечній ділянці.','Допомога в дорозі',{tools:['enter','report','cancel','pullout'],why:'Зона небезпечна. Не підходь до машин і не намагайся вивільнити людину самотужки.'})
+}
+function streetDisplay(part){
+ const nav=part.address?`<div class="roadAddress">${glyph('pin')}${part.address}</div>`:'';
+ if(part.dial||part.count)return nav;
+ if(part.cars)return '<div id="carMarks"></div>';
+ if(part.cool)return '<div class="stream"></div><div class="coolWatch"><span>Ігровий час</span><b id="elapsedCool">00:00</b><i></i></div>';
+ return nav
+}
+// This pad accepts only digits in memory. It never initiates calls, messages or network requests.
+function simulatedDial(part,done){
+ const phone=!!part.dial;
+ let value='',hinted=false;
+ const label=phone?'Виклик у грі':'Кількість людей';
+ const btn=x=>`<button data-digit="${x}" aria-label="${x==='undo'?'Стерти цифру':x==='ok'?phone?'Зателефонувати в грі':'Передати кількість':x}">${x==='undo'?glyph('back'):x==='ok'?glyph(phone?'call':'checkup'):x}</button>`;
+ $('#board').innerHTML=`<div class="callPad"><div class="frame" style="${frameStyle(part.photo)}" role="group" aria-label="ДТП, вид із безпечного місця">${streetDisplay(part)}</div>
+ <div class="padScreen"><small>${label}</small><output id="phoneNumber" aria-live="polite">—</output></div>
+ <div class="dialKeys">${[1,2,3,4,5,6,7,8,9,'undo',0,'ok'].map(btn).join('')}</div>
+ ${examToken?'':'<button id="helpCall" class="guide">Підказка інструктора</button>'}</div>`;
+ watchAsset($('.frame'),part.photo);
+ msg(phone?'Це навчальний набір номера. Справжнього дзвінка не буде.':'Введи число й натисни зелену кнопку. Дані лише для гри.');
+ document.querySelectorAll('[data-digit]').forEach(b=>b.onclick=()=>{
+  const v=b.dataset.digit;
+  if(v==='undo')value=value.slice(0,-1);
+  else if(v==='ok'){
+   if(!value)return msg('Спершу введи цифри.');
+   if(phone?['103','112'].includes(value):value===String(part.count)){
+    if(phone){remember({dialed:value});metric('Виклик · '+value)}
+    else metric('Постраждалих · '+value);
+    return done(part.log)
+   }
+   msg(phone?'У цій вправі потрібен номер екстреної медичної допомоги або єдиної служби порятунку.':'Перерахуй усіх відомих постраждалих, зокрема заблоковану людину.',true);value=''
+  }else if(value.length<(phone?3:2))value+=v;
+  $('#phoneNumber').textContent=value||'—';tickSound('beat')
+ });
+ if(!examToken)$('#helpCall').onclick=()=>{if(!hinted)coach();hinted=true;msg(part.help)}
+}
+function drawCars(which){
+ const cars=$('#carMarks');if(!cars)return;
+ cars.innerHTML=which?`<i class="identified" style="left:${which===1?23:80}%">✓</i>`:'';
+ const state=$('.sceneReadout');if(state&&which)state.innerHTML='<i></i>Авто · 1 / 2'
+}
+function showCool(time){
+ const f=Math.min(1,time/5000),s=Math.floor(f*1200);
+ $('#elapsedCool').textContent=num(Math.floor(s/60))+':'+num(s%60);
+ $('.coolWatch').style.setProperty('--cool',100*f+'%')
+}
+
 const incidents={
+ ...streetNames,
  ...fieldNames,
  ...cafeNames,stroke:'Раптова зміна вдома',
  stable:'Людина на тротуарі',arrest:'Біля вокзалу',change:'Зміна стану',shelter:'Поранений в укритті',returning:'Повторна кровотеча'
 };
 const callTitle=k=>incidents[k]||'Виклик';
 function mapPhoto(i){
+ if(i>=52&&i<=55)return 'street';
  if(i>=48&&i<=51)return 'responder';
  if(i>=44&&i<=47)return 'flat';
  if(i>=36&&i<=39)return 'basecamp';
@@ -113,6 +185,7 @@ function buildCase(kind){
  const military=['shelter','returning'].includes(kind),change=kind==='change',stable=kind==='stable'||change;
  const flow=[];
  const step=(photo,goal,tool,zone,ms,help,log,state,extra={})=>flow.push({photo,goal,tool,zone,ms,help,log,state,...extra});
+ if(streetNames[kind]){streetCase(kind,step);return flow}
  if(fieldNames[kind]){outdoorCase(kind,step);return flow}
  if(kind==='stroke'){strokeCase(step);return flow}
  if(cafeNames[kind]){cafeCase(kind,step);return flow}
@@ -146,6 +219,8 @@ function buildCase(kind){
  return flow
 }
 const toolsOfCare={
+ vehicle:['car','Авто'],hazard:['hazard','Загроза'],pinpoint:['pin','Місце'],person:['person','Людина'],enter:['arrow','Підійти'],pullout:['hand','Витягти'],
+ faucet:['drop','Вода'],ice:['ice','Лід'],grease:['drop','Олія'],gauze:['cross','Марля'],pressureArm:['hand','Тиск'],
  mat:['mat','Килимок'],friction:['hand','Розтерти'],brace:['brace','Шина'],straighten:['arrow','Випрямити'],strip:['strip','Ремінь'],adjust:['strip','Послабити'],water:['drop','Дати воду'],remove:['arrow','Відсунути'],cancel:['close','Скасувати'],
  coach:['airway','Кашель'],talk:['report','Пояснити'],strike:['hand','Спина'],abdomen:['target','Живіт'],lower:['turn','Опустити'],notify:['call','103'],
  contact:['hand','Реакція'],radio:['signal','Зв’язок'],look:['search','Огляд'],pressure:['hand','Тиск'],mark:['pin','Позначка'],call:['call','103 · АЗД'],air:['airway','Відкрити ДШ'],breath:['breath','Дихання'],pulse:['heart','Пульс'],cpr:['heart','СЛР'],turn:['turn','На бік'],back:['turn','На спину'],heat:['heat','Ковдра'],report:['report','Передати'],cat:['bag','Турнікет']};
@@ -155,6 +230,7 @@ function incident(){
   const pool=inCall?Object.keys(incidents).filter(k=>k!==data('lastScenario','')):key===8?['shelter','returning']:['arrest','stable','change'];
   kind=pool[Math.floor(Math.random()*pool.length)];
   if(!inCall&&!examToken)kind=key==='stroke'?'stroke':key===5?['thrust','cough','backblow','collapse'][data('missions5',0)%4]:key===8?(data('missions8',0)%2?'returning':'shelter'):['stable','arrest','change'][data('missionsC',0)%3];
+  if(key===9||key==='burn')kind=key===9?(data('roadCalls',0)%2?'bridge':'stop'):'kitchen';
   if(key==='splint'||key==='warm')kind=key==='splint'?'trail':'forest';
   if(inCall&&key!=='live')kind=key.slice(5);
   remember({caseId:kind,stage:0})
@@ -163,7 +239,7 @@ function incident(){
  let parts=buildCase(kind);const mil=['shelter','returning'].includes(kind);
  let i=recall.stage||0,disposed=false,tool='',held,raf,preview=false,ghost;
  const cafe=!!cafeNames[kind];
- const stageName=fieldNames[kind]?fieldNames[kind]:kind==='stroke'?'Виклик додому':cafe?'Подія в кафе':mil?'Поранений в укритті':'Людина на тротуарі';
+ const stageName=streetNames[kind]?streetNames[kind]:fieldNames[kind]?fieldNames[kind]:kind==='stroke'?'Виклик додому':cafe?'Подія в кафе':mil?'Поранений в укритті':'Людина на тротуарі';
  function cancel(){const path=$('#swipePath');if(path)path.style.width='0';cancelAnimationFrame(raf);held=null;ghost?.remove();ghost=null;const ring=$('#contactRing');if(ring)ring.style.display='none'}
  function leave(){disposed=true;cancel()}
  function continueTo(index,done=''){
@@ -172,6 +248,14 @@ function incident(){
   i=index;remember({stage:i,nested:false,subStep:0,cat:null,tempoResult:null});
   if(kind==='trail')parts=buildCase(kind);
   if(i>=parts.length){
+   if(kind==='kitchen'){
+    metric('Охолодження · 20 хв у грі');
+    return end('У цьому випадку опік у дорослого невеликий. Промивай водою кімнатної температури щонайменше 20 хвилин. Після охолодження накрий сухою стерильною марлевою пов’язкою без тиску. Міхурів не пошкоджуй. Для великих опіків тактика інша.')
+   }
+   if(kind==='stop'||kind==='bridge'){
+    if(!inCall&&!examToken&&!repeating)put('roadCalls',data('roadCalls',0)+1);
+    return end('Диспетчер отримав адресу, орієнтир, інформацію про небезпеку та постраждалих. Залишайся в безпечному місці й виконуй його вказівки. Дзвінок у тренажері умовний.')
+   }
    if(kind==='trail'){
     metric(recall.tight?'Пульс відновився після корекції':'Пульс збережений');
     return end('Шинування виконуй лише після відповідного навчання. Контролюй дистальний пульс до й після фіксації. Про погіршення негайно повідом 103. Корекція ременя шини не стосується кровоспинного турнікета.')
@@ -213,11 +297,12 @@ function incident(){
   stop=leave;tool='';preview=false;
   root.classList.add('field','mission');dots(i,parts.length);
   $('#goal').textContent=part.goal;
+  if(part.dial||part.count)return simulatedDial(part,message=>continueTo(i+1,message));
   const frame=part.photo;
   const btn=k=>`<button type="button" class="gear" data-gear="${k}" aria-pressed="false">${glyph(toolsOfCare[k][0])}<span>${toolsOfCare[k][1]}</span></button>`;
   const options=part.tools;
   $('#board').innerHTML=`<div class="frame" role="group" aria-label="Інтерактивна сцена" style="${frameStyle(frame)}">
-   ${displayFitting(part)}
+   ${displayFitting(part)}${streetDisplay(part)}
    ${frame===46&&part.tool!=='remove'?'<i class="tablePatch">'+glyph('call')+'103<br>На зв’язку</i>':''}
    ${frame===25&&recall.catTimes?.length===2?'<i class="backupBand"></i>':''}
    ${frame===25&&recall.catTimes?.length?'<div class="timeCard">'+recall.catTimes.map((t,j)=>'Т'+(j+1)+' · '+clean(t)).join('　')+'</div>':''}
@@ -228,6 +313,8 @@ function incident(){
    ${examToken?'':'<button id="helpCall" class="guide">Підказка інструктора</button>'}</div>`;
   const view=$('.frame'),ring=$('#contactRing');
   watchAsset(view,frame);
+  if(part.cars)drawCars(recall.carSide);
+  if(part.cool)showCool(recall.cooled||0);
   if(part.band){
    view.classList.add('fitting');
    if(!part.first)view.classList.add(part.band==='top'?'upperOnly':'lowerOnly')
@@ -243,7 +330,7 @@ function incident(){
   }
   const neutral=part.swipe?'Обери дію й виконай рух на зображенні.':'Обери дію внизу й застосуй на зображенні.';
   msg(neutral);
-  const advice=()=>part.band&&tool==='strip'?'Веди ремінь униз до зеленого сектора натягу.':part.swipe&&fieldNames[kind]?'Проведи по сцені від початку до кінця руху.':tool==='remove'?'Проведи від склянки вправо.':tool==='strike'?'Проведи між лопатками вгору.':tool==='abdomen'?'Проведи вгору від живота.':tool==='lower'?'Проведи вниз від плечей.':part.ms?'Утримуй на сцені, поки замкнеться кільце.':'Торкнися потрібної ділянки на сцені.';
+  const advice=()=>part.cool?'Утримуй на опіку. 5 с у грі моделюють 20 хв охолодження.':part.cars?'Торкнися кабіни кожного авто.':part.band&&tool==='strip'?'Веди ремінь униз до зеленого сектора натягу.':part.swipe&&fieldNames[kind]?'Проведи по сцені від початку до кінця руху.':tool==='remove'?'Проведи від склянки вправо.':tool==='strike'?'Проведи між лопатками вгору.':tool==='abdomen'?'Проведи вгору від живота.':tool==='lower'?'Проведи вниз від плечей.':part.ms?'Утримуй на сцені, поки замкнеться кільце.':'Торкнися потрібної ділянки на сцені.';
   const choose=v=>{
    tool=v;document.querySelectorAll('.gear').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.gear===v)));
    if(preview&&tool!==part.tool){preview=false;$('#callClue').innerHTML=''}
@@ -272,6 +359,13 @@ function incident(){
     if(tool==='cpr'&&part.tool==='back')return fail('На боці не вдасться виконати якісні компресії. Негайно поверни на спину.');
     return fail(part.why)
    }
+   if(part.cars){
+    const side=inside(p,[23,56,20])?1:inside(p,[80,56,20])?2:0;
+    if(!side)return fail('Познач кабіну автомобіля. Це допоможе не порахувати одну машину двічі.');
+    if(recall.carSide===side)return fail('Цю машину вже позначено.');
+    if(!recall.carSide){remember({carSide:side});drawCars(side);return msg('Одне авто є. Познач інше.')}
+    return continueTo(i+1,part.log)
+   }
    if(part.band){
     const slot=p[0]<40?'top':'ankle',x=slot==='top'?13:71;
     if(!part.first&&part.band!==slot)return fail('Цей ремінь уже закріплено. Потрібен інший кінець шини.');
@@ -299,10 +393,15 @@ function incident(){
    if(!tool){msg(neutral);return}
    view.setPointerCapture(e.pointerId);
    const p=here(e);held={p,t:performance.now(),id:e.pointerId};
+   if(part.cool&&part.tool===tool&&inside(p,part.zone)){
+    held.cool=true;view.classList.add('runningWater')
+   }
    ring.style.cssText='display:block;left:'+p[0]+'%;top:'+p[1]+'%';
    function advance(){
     if(!held)return;
-    const f=Math.min(1,(performance.now()-held.t)/Math.max(1,part.ms));ring.style.setProperty('--r',f*360+'deg');
+    const duration=performance.now()-held.t+(held.cool?recall.cooled||0:0);
+    if(held.cool)showCool(duration);
+    const f=Math.min(1,duration/Math.max(1,part.cool&&!held.cool?250:part.ms));ring.style.setProperty('--r',f*360+'deg');
     if(f<1)raf=requestAnimationFrame(advance);
     else if(part.ms)navigator.vibrate?.(18)
    }
@@ -316,8 +415,12 @@ function incident(){
     const dx=p[0]-held.p[0],dy=p[1]-held.p[1];
     $('#swipePath').style.cssText=`left:${held.p[0]}%;top:${held.p[1]}%;width:${Math.hypot(dx,dy)}%;transform:rotate(${Math.atan2(dy,dx)}rad)`;return
    }
-   if(Math.hypot(p[0]-held.p[0],p[1]-held.p[1])>13){cancel();msg('Дотик змістився. '+advice())}};
+   if(Math.hypot(p[0]-held.p[0],p[1]-held.p[1])>13){release();msg('Дотик змістився. '+advice())}};
   function release(){
+   if(held?.cool){
+    const cooled=Math.min(5000,(recall.cooled||0)+performance.now()-held.t);
+    remember({cooled});showCool(cooled);view.classList.remove('runningWater')
+   }
    cancel();
    if(part.reveal)$('.previewFit')?.style.setProperty('--extent','0%');
    if(part.band){view.style.setProperty('--length','0%');$('.tension').style.setProperty('--force','0%');$('.tension span').textContent='Натяг'}
@@ -325,17 +428,21 @@ function incident(){
   view.onpointercancel=release;
   view.onpointerup=e=>{
    if(!held||held.id!==e.pointerId||disposed)return;
-   const {p,t}=held;release();
+   const {p,t,cool}=held;release();
+   if(part.cool){
+    if(cool&&recall.cooled+30<part.ms)return msg('Охолодження перервано. Продовжуй до 20 хвилин ігрового часу.');
+    return accept(p,here(e))
+   }
    if(performance.now()-t+55<part.ms){msg(advice());return}
    accept(p,here(e))
   };
   document.querySelectorAll('.gear').forEach(el=>{
    el.onclick=()=>choose(el.dataset.gear);
   });
-  if(part.swipe&&parts[i-1]?.tool===part.tool)choose(part.tool);
+  if((part.swipe||part.cool)&&parts[i-1]?.tool===part.tool)choose(part.tool);
   if(!examToken)$('#helpCall').onclick=()=>{
    if(!preview){coach();preview=true}
-   const [x,y]=part.zone;
+   const [x,y]=part.cars&&recall.carSide===1?[80,57]:part.zone;
    choose(part.tool);msg(part.help+' '+advice());
    $('#callClue').innerHTML=`<i class="pin tip" style="left:${x}%;top:${y}%">◎</i>`;
    if(part.swipe)$('#callClue').innerHTML+=gestureDemo(part.zone,part.swipe)+`<i class="pin tip" style="left:${part.swipe[0]}%;top:${part.swipe[1]}%">${part.reveal||part.tool==='remove'?'→':part.swipe[1]>y?'↓':'↑'}</i>`;
