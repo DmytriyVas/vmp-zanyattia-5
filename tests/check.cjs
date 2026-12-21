@@ -2,7 +2,7 @@
 const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
 let tick=0,lastTimer,step;
 const noop=()=>{},nodes={};
-function elem(){return {innerHTML:'',textContent:'',value:'',dataset:{},style:{setProperty:noop},classList:{contains:()=>false,add:noop,remove:noop,toggle:noop},setPointerCapture:noop,hasPointerCapture:()=>false,setAttribute:noop,hasAttribute:()=>false,insertAdjacentHTML:noop,querySelector:s=>find(s),getBoundingClientRect:()=>({left:0,top:0,width:100,height:100,bottom:100,right:100})}}
+function elem(){return {innerHTML:'',textContent:'',value:'',dataset:{},style:{setProperty:noop},classList:{contains:()=>false,add:noop,remove:noop,toggle:noop},setPointerCapture:noop,hasPointerCapture:()=>false,setAttribute:noop,hasAttribute:()=>false,insertAdjacentHTML:noop,remove:noop,querySelector:s=>find(s),getBoundingClientRect:()=>({left:0,top:0,width:100,height:100,bottom:100,right:100})}}
 const find=s=>nodes[s]??=elem(),groups={};
 function group(sel){
  if(sel==='.gear')sel='[data-gear]';const prop=sel.match(/^\[data-(\w+)\]$/)?.[1];if(!prop)return [];
@@ -13,7 +13,7 @@ function group(sel){
 function storage(){const a={};return {getItem:k=>a[k],setItem:(k,v)=>a[k]=v,removeItem:k=>delete a[k]}}
 const ctx=vm.createContext({console,document:{querySelector:find,querySelectorAll:group},navigator:{},localStorage:storage(),sessionStorage:storage(),location:{href:'https://example.test/play.html?v=41#share',hash:'',replace(v){this.hash=v}},window:{addEventListener:noop,scrollTo:noop},performance:{now:()=>tick},setTimeout:fn=>lastTimer=fn,clearTimeout:noop,clearInterval:noop,cancelAnimationFrame:noop,requestAnimationFrame:noop,observe:s=>step=s});
 const run=s=>vm.runInContext(s,ctx);
-run(['hub','calls','motion','scene','ward','logistics','guide','series','play'].map(n=>fs.readFileSync('field/'+n+'.js','utf8')).join('\n').replace('action=step;','observe(step);action=step;').replace('const part=parts[i];','const part=parts[i];observe(part);'));
+run(['hub','calls','motion','scene','ward','logistics','guide','series','rescue','max','play'].map(n=>fs.readFileSync('field/'+n+'.js','utf8')).join('\n').replace('action=step;','observe(step);action=step;').replace('const part=parts[i];','const part=parts[i];observe(part);'));
 // Original proficiency suite runs in independent mode. The exercise below
 // also tests the default setting of a newly created profile.
 let forceSolo=true;
@@ -446,3 +446,45 @@ open('#station/guide/8');
 assert(!run('training()'));assert(!/learnMove|helpCall/.test(find('#board').innerHTML));
 assert(!run('recall.guided'));complete();
 console.log('passed guided play in all 18 calls without gear selection, direct radio hold, mid-run switch, saved mode and unassisted exam');
+
+// Independent state probes for the new post-application simulator.
+const D=run('rescueLab');
+for(const kind of D.states){
+ const q=D.create(kind,true,'23:59'),perform=(verb,arg)=>D.act(q,verb,arg);
+ perform('hint');assert.equal(q.tips,0);
+ perform('transfer');assert(!q.done);assert(q.mistakes.length);
+ perform('look');perform('feel');
+ if(kind==='move'){
+  perform('transfer');assert(q.moved);assert.equal(q.wound,null);assert.equal(q.pulse,null);
+  assert(D.status(q).blood);perform('look');perform('feel')
+ }
+ if(kind==='pulse'){assert(!q.wound);assert(q.pulse)}
+ if(kind==='tighten'||kind==='pulse'){
+  perform('turn');assert.equal(q.wound,null);assert.equal(q.pulse,null);
+  perform('look');perform('feel')
+ }else if(kind!=='stable'){
+  perform('turn');assert(!q.turned);
+  for(const x of [45,65,26,4])assert(perform('place',x).bad);
+  assert(perform('place',18).ok);perform('second');perform('look');perform('feel');
+  if(kind==='pressure'){
+   perform('interrupt');assert(!q.done);perform('press');assert(q.pressure)
+  }else{
+   perform('transfer');assert(!q.done);
+   perform('clock','1212');assert(!q.secondTime);perform('clock','0001');assert(q.secondTime)
+  }
+ }
+ perform('transfer');assert(q.done,kind)
+}
+for(const kind of ['tighten','pulse']){
+ const q=D.create(kind);D.act(q,'second');D.act(q,'clock','1422');D.act(q,'feel');D.act(q,'look');D.act(q,'transfer');
+ assert(q.done);assert.equal(q.mistakes.length,0)
+}
+const mxHit=id=>find('#mx_'+id).onclick();
+run("users.create('Макс 1')");
+open('#max');assert(find('#play').innerHTML.includes('squeeze'));find('#boardDemo').onclick();find('#swapDemo').onclick();
+open('#max/bleed');mxHit('look');lastTimer();assert(run("data('mxRun').wound"));
+run("users.create('Макс 2')");open('#max/bleed');assert.equal(run("data('mxRun').wound"),null);
+mxHit('turn');for(let j=0;j<3;j++)mxHit('arc');mxHit('lock');mxHit('look');lastTimer();mxHit('feel');lastTimer();mxHit('transfer');
+assert.equal(run("data('mxRun',null)"),null);assert.equal(run("data('mxLog')[0].mistakes.length"),0);
+open('#max/solo');assert(!find('#play').innerHTML.includes('mx_hint'));
+console.log('passed six open simulations, alternative actions, movement, pulse, interrupted pressure, handover, midnight and shared-device profiles');
