@@ -181,8 +181,9 @@ function end(desc){
  root.className='active result';tickSound('end');
  const back=seriesRun?seriesPath(seriesRun.code):examToken?'#check':inCall?'#':'#'+id;
  root.innerHTML=header('Розбір',back)+recapBody(saved)+
- (seriesRun?action(back,seriesRun.results.length+1===seriesRun.keys.length?'Підсумок серії':'До наступного виклику','arrow'):examToken?action('#check','До контрольної зміни'):inCall?'<button class="gold" id="again">Повторити цей виклик '+glyph('redo')+'</button>'+action('#calls','Усі виклики','signal',false):
- `<button id="redo" class="${st!==3?'gold':''}">Повторити цю ситуацію ${glyph('redo')}</button>`+action(next?dest(next):'#'+id,next?'Далі · '+curr(next):'До вправ','arrow',st===3))+
+ (!examToken&&!seriesRun&&recall.guided?'<button id="tryAlone" class="gold">Повторити самостійно '+glyph('target')+'</button>':'')+
+ (seriesRun?action(back,seriesRun.results.length+1===seriesRun.keys.length?'Підсумок серії':'До наступного виклику','arrow'):examToken?action('#check','До контрольної зміни'):inCall?'<button class="'+(recall.guided?'':'gold')+'" id="again">Повторити цей виклик '+glyph('redo')+'</button>'+action('#calls','Усі виклики','signal',false):
+ `<button id="redo" class="${st!==3&&!recall.guided?'gold':''}">Повторити цю ситуацію ${glyph('redo')}</button>`+action(next?dest(next):'#'+id,next?'Далі · '+curr(next):'До вправ','arrow',st===3))+
  (!examToken&&!inCall&&[1,2,3,4,5,8,9,'stroke','dispatch','meter','triage','repeat','kit','supply','water'].includes(key)?'<button id="fresh">Нова спроба '+glyph('redo')+'</button>':'')+
  (!examToken&&recall.rhythmDrill?action(dest('tempo',id===441?441:8),'Відпрацювати ритм','heart',false):'')+
  (examToken||seriesRun?'':action('#profiles/'+(inCall?'call/'+recall.caseId:id+'/'+key),'Передати телефон','person',false))+
@@ -190,14 +191,19 @@ function end(desc){
  if(!examToken&&!inCall&&$('#fresh'))$('#fresh').onclick=()=>{
   if(repeating)location.hash=dest(key,id);else route()
  };
+ if(!examToken&&!seriesRun&&recall.guided)$('#tryAlone').onclick=()=>{
+  // Only this repeat is unassisted. Keep the next lesson in the student's preferred mode.
+  put('run_repeat_'+saved.at,{...saved.details.seed,soloRepeat:true});
+  location.hash='repeat/'+saved.at
+ };
  if(!examToken&&!seriesRun)$(inCall?'#again':'#redo').onclick=()=>{
   location.hash='repeat/'+saved.at
  };
  bindAudio();window.scrollTo(0,0)
 }
 function route(){
- if(typeof sceneSupport!=='function'||typeof cueMarkup!=='function'||typeof seriesLobby!=='function'||typeof saveDebrief!=='function'||typeof caseBook!=='function'||typeof depot!=='function'||typeof ward!=='function'||typeof fieldMission!=='function'||typeof incident!=='function'||typeof bar!=='function'){
-  if(location.search!=='?v=52')return location.replace('play.html?v=52'+location.hash);
+ if(typeof formGuide!=='function'||typeof sceneSupport!=='function'||typeof cueMarkup!=='function'||typeof seriesLobby!=='function'||typeof saveDebrief!=='function'||typeof caseBook!=='function'||typeof depot!=='function'||typeof ward!=='function'||typeof fieldMission!=='function'||typeof incident!=='function'||typeof bar!=='function'){
+  if(location.search!=='?v=53')return location.replace('play.html?v=53'+location.hash);
   root.innerHTML='<p>Не вдалося завантажити сцени. Перевір з’єднання з інтернетом.</p><button id="retry">Спробувати ще раз</button>';
   $('#retry').onclick=()=>location.reload();return
  }
@@ -246,12 +252,13 @@ function route(){
 function tempo(){
  $('#goal').textContent='Дорослий. 30 натискань у темпі 100–120/хв. На манекені контролюй глибину 5–6 см і повне розправлення грудної клітки.';
  msg('Торкайся кола. Відлік почнеться з першого дотику.');dots(0,30);
- $('#board').innerHTML='<div class="pacer"><span>100</span><div><i></i></div><span>120</span></div><button class="beat" aria-label="Компресія"><b>0 / 30</b><span>Почати</span></button><div class="pulse"></div><button id="guide" aria-pressed="false">Метроном · 110/хв</button>';
+ $('#board').innerHTML='<div class="pacer"><span>100</span><div><i></i></div><span>120</span></div><button class="beat awaitBeat" aria-label="Компресія"><b>0 / 30</b><span>Почати</span></button><div class="pulse"></div><button id="guide" aria-pressed="false">Метроном · 110/хв</button>';
  const stamps=[];let good=0,fast=0,slow=0,done=false,pacer;
  stop=()=>clearInterval(pacer);
  $('#guide').onclick=()=>{const b=$('#guide'),on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));$('.beat').classList.toggle('swing',on);clearInterval(pacer);if(on){coach();pacer=setInterval(()=>tickSound('beat'),60000/110)}b.textContent=on?'Вимкнути метроном':'Метроном · 110/хв'};
  function hit(){
   if(done)return;
+  $('.beat').classList.remove('awaitBeat');
   const t=performance.now(),prev=stamps[stamps.length-1];stamps.push(t);const n=stamps.length;
   let sub='Тримай ритм';
   if(n>1){

@@ -35,6 +35,7 @@ function depot(){
    ${places.map(([name,x,y],j)=>`<button data-area="${j}" style="left:${x}%;top:${y}%">${name}<i>${counts[j]}</i></button>`).join('')}
    </div><div class="console"><div class="cargo">${kitIcon(icon)}<b>${label}</b>${glyph('pin')}</div></div>`;
   const frame=$('.frame'),cargo=$('.cargo');watchAsset(frame,img);
+  nudgeTask();
   let start=null,active=false;
   function place(j){
    if(active||frame.hasAttribute('aria-busy'))return;
@@ -57,11 +58,12 @@ function depot(){
   cargo.onpointerdown=e=>{if(!e.isPrimary)return;start=[e.clientX,e.clientY];cargo.setPointerCapture(e.pointerId)};
   cargo.onpointermove=e=>{
    if(!start)return;
+   cargo.classList.remove('liftCard');
    cargo.style.transform=`translate(${e.clientX-start[0]}px,${e.clientY-start[1]}px) scale(.82)`;
    targets.forEach((b,j)=>b.classList.toggle('lit',j===nearest(e)))
   };
   cargo.onpointercancel=()=>{start=null;cargo.style.transform='';targets.forEach(b=>b.classList.remove('lit'))};
-  cargo.onpointerup=e=>{if(!start)return;const j=nearest(e);cargo.onpointercancel();if(j>=0)place(j)}
+  cargo.onpointerup=e=>{if(!start)return;const j=nearest(e);cargo.onpointercancel();if(j>=0)place(j);else msg('Потягни картку вгору до назви сектора. Можна просто натиснути назву на фото.')}
  }
  draw()
 }
@@ -82,6 +84,8 @@ function shipment(){
    <div class="console"><div class="loads">${amounts.map((v,i)=>`<div><button data-minus="${i}" aria-label="Вилучити ${v} ${unit}">−</button><span>${water?['Каністра','Бутель','Пляшка'][i]:['Коробка','Набір','Пакет'][i]} · ${v} ${unit}</span><b id="piece${i}"></b><button data-plus="${i}" aria-label="Додати ${v} ${unit}">+</button></div>`).join('')}</div>
    <button id="dispatchLoad" class="gold">${round?'Відправити вантаж':'Звірити відомість'} ${glyph('arrow')}</button></div>`;
   watchAsset($('.frame'),img);
+  const loading=round&&job.change<0?'minus':'plus';
+  if(!examToken)document.querySelectorAll('[data-'+loading+']').forEach(b=>b.classList.add('startLoad'));
   const update=()=>{
    $('#sum').textContent=total()+' '+unit;
    packed.forEach((v,i)=>$('#piece'+i).textContent='× '+v);
@@ -92,6 +96,7 @@ function shipment(){
    const i=+b.dataset[dir],inc=dir==='plus'?1:-1;
    if(inc>0&&total()+amounts[i]>80)return msg('Місця більше немає. Звір вантаж із заявкою.');
    if(inc<0&&!packed[i])return;
+   document.querySelectorAll('[data-'+loading+']').forEach(b=>b.classList.remove('startLoad'));
    packed[i]+=inc;tickSound('beat');update();
    if($('#msg').className==='bad')msg('Відомість змінено. Звір кількість із поточною заявкою.')
   });
@@ -125,14 +130,16 @@ function meter(){
    <div class="journal">${['А','Б','В'].map((n,i)=>`<span>${n} <b>${log[i]?fmt(log[i]):'—'}</b></span>`).join('')}</div>
    <form id="doseForm"><input autocomplete="off" inputmode="decimal" maxlength="5" placeholder="0,00" aria-label="Показ приладу"><button class="gold">Записати</button></form></div>`;
   const v=readings[log.length];
+  focusPart('#readDose');
   $('#readDose').onclick=()=>{
+   focusPart('#readDose',false);
    $('#readDose').disabled=true;$('#signal').textContent='ВИМІРЮВАННЯ';
    tickSound('beat');msg('Дочекайся сигналу «Стабільно». Проміжний показ може змінитися.');
    const seq=[v+3,v-2,v+1,v];let i=0;
    function read(){
     $('#value').textContent=fmt(seq[i++]);
     if(i<seq.length){timer=setTimeout(read,480);return}
-    stable=true;tickSound();$('#signal').textContent='СТАБІЛЬНО';
+    stable=true;formGuide('#doseForm',t=>t.length>=4);tickSound();$('#signal').textContent='СТАБІЛЬНО';
     msg('Внеси показ у мкЗв/год з точністю до сотих.')
    }
    read()

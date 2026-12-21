@@ -56,7 +56,7 @@ function ward(){
    <div class="observed">${seen.slice(0,stage).map(x=>'<span>'+x+'</span>').join('')}${done?'<b class="priority t'+tag+'">'+wardTags[tag]+'</b>':''}</div>
    </div><div class="console">${done?'<button id="further" class="gold">'+(pos===3?'Завершити зміну':'Наступна людина')+glyph('arrow')+'</button>':
    `<div class="equipment">${wardTests.map((title,j)=>`<button class="gear" data-test="${j}" ${j<stage?'disabled':''}>${glyph(j<stage?'check':['person','breath','heart','hand'][j])}<span>${title}</span></button>`).join('')}</div>
-   <div class="ribbons">${wardTags.map((title,i)=>`<button data-ribbon="${i}" class="t${i}">${title}</button>`).join('')}</div>${examToken?'':'<button class="guide" id="helpWard">Підказка інструктора</button>'}`}</div>`;
+   <div class="ribbons">${wardTags.map((title,i)=>`<button data-ribbon="${i}" class="t${i}">${title}</button>`).join('')}</div>${examToken?'':'<button class="guide" id="helpWard">Підказка інструктора</button>'}${modeControl()}`}</div>`;
   const frame=$('.frame');watchAsset(frame,p.img);
   msg(done?reason:stage?seen[stage-1]+'. Продовж огляд або прикріпи позначку.':'Почни огляд кнопками під фото. Коли вистачить даних, перенеси позначку на людину.');
   if(done){
@@ -71,16 +71,19 @@ function ward(){
   }
   const hint=()=>ready?reason:help[stage];
   if(!examToken)$('#helpWard').onclick=()=>{coach();msg(hint())};
+  wardSupport({stage,ready,seen,help,draw});
   document.querySelectorAll('[data-test]').forEach(b=>b.onclick=()=>{
    if(frame.hasAttribute('aria-busy'))return;
    const j=+b.dataset.test;
    if(j<stage||done)return;
+   markTraining();
    if(ready)return msg('Вже є достатня ознака для визначення пріоритету. Подальші перевірки затримують допомогу.',true);
    if(j!==stage)return msg(examToken?'Порушено послідовність START.':hint(),true);
    stage++;tickSound();draw()
   });
   document.querySelectorAll('[data-ribbon]').forEach(b=>moveLabel(b,frame,()=>{
    if(done||frame.hasAttribute('aria-busy'))return;
+   markTraining();
    if(!ready)return msg('Передчасна позначка. '+(examToken?'Огляд неповний.':hint()),true);
    if(+b.dataset.ribbon!==tag)return msg(name+' · '+(examToken?'Переглянь пріоритет за ознаками.':reason),true);
    done=true;logAction(name+prev+' → '+wardTags[tag]+'. '+seen.join(' · '));tickSound();draw()
@@ -102,22 +105,32 @@ function inspectKit(){
   msg(done?findings[j]:examined?'Перемісти предмет до аптечки або відклади окремо.':'Утримуй палець на предметі й веди по фото для збільшення.');
   $('#board').innerHTML=`<div class="frame inspection" style="${frameStyle(img)}" role="group" aria-label="Огляд · ${label}">
    <div class="sceneReadout"><i></i>${label}</div><div id="lens" style="${frameStyle(img)}"></div>
+   ${!examToken&&!done&&!examined?inspectCue():''}
    ${done?'<div class="observed"><b class="priority t'+(damaged?0:2)+'">'+(damaged?'Вилучено':'В аптечці')+'</b></div>':''}</div>
    <div class="console">${done?'<button class="gold" id="further">'+(pos===3?'Завершити перевірку':'Наступний предмет')+glyph('arrow')+'</button>':
     '<div class="bins"><button data-bin="0">'+kitIcon(12)+'До аптечки</button><button data-bin="1">'+glyph('target')+'Відкласти</button></div>'}
     <div class="packed">${batch.map((i,k)=>`<span class="${k<pos+Number(done)?(i%2?'fail':'pass'):k===pos?'now':''}">${num(k+1)}</span>`).join('')}</div></div>`;
   const frame=$('.frame'),lens=$('#lens');watchAsset(frame,img);
+  function bins(){
+   if(done)return;
+   focusPart('.bins',examined);
+   if(examined){
+    frame.classList.add('looked');
+    nameGesture('Оглянь предмет під лупою. Потім натисни «До аптечки» або «Відкласти».','search')
+   }else if(!examToken)nameGesture('Затисни предмет на фото й веди пальцем. Над пальцем з’явиться лупа.','search')
+  }
+  bins();
   let active=false;
   const magnify=e=>{
    if(!active)return;
    const b=frame.getBoundingClientRect(),x=Math.max(0,Math.min(1,(e.clientX-b.left)/b.width)),y=Math.max(0,Math.min(1,(e.clientY-b.top)/b.height)),s=b.width*1.68;
    lens.style.cssText=frameStyle(img)+`;display:block;left:${Math.max(20,Math.min(80,x*100))}%;top:${y<.36?y*100+20:y*100-19}%;background-size:${s*2}px ${s*2}px;background-position:${62-s*(x+j%2)}px ${62-s*(y+Math.floor(j/2))}px`;
    if(!examined&&y>.15&&y<.86&&x>.05&&x<.96){
-    examined=true;remember({examined});msg('Після огляду обери місце для предмета.')
+    examined=true;remember({examined});frame.classList.add('looked')
    }
   };
   frame.onpointerdown=e=>{if(e.isPrimary&&!frame.hasAttribute('aria-busy')){active=true;frame.setPointerCapture(e.pointerId);magnify(e)}};
-  frame.onpointermove=magnify;frame.onpointerup=frame.onpointercancel=()=>{active=false;lens.style.display='none'};
+  frame.onpointermove=magnify;frame.onpointerup=frame.onpointercancel=()=>{active=false;lens.style.display='none';bins()};
   if(done){$('#further').onclick=()=>{
    if(pos===3){metric('До видачі · 2');metric('Вилучено · 2');end('Відібрано два предмети за відомістю. Це частина аптечки. Візуального огляду недостатньо для повної перевірки турнікета.');return}
    pos++;examined=done=false;draw()

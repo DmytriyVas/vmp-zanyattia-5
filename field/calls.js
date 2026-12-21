@@ -133,7 +133,7 @@ function simulatedDial(part,done){
  <div class="dialKeys">${[1,2,3,4,5,6,7,8,9,'undo',0,'ok'].map(btn).join('')}</div>
  ${examToken?'':'<button id="helpCall" class="guide">Підказка інструктора</button>'}</div>`;
  watchAsset($('.frame'),part.photo);
- msg(phone?'Це навчальний набір номера. Справжнього дзвінка не буде.':'Введи число й натисни зелену кнопку. Дані лише для гри.');
+ msg(phone?'Набери номер і натисни зелену слухавку. Справжнього дзвінка не буде.':'Введи число й натисни зелену кнопку. Дані лише для гри.');
  document.querySelectorAll('[data-digit]').forEach(b=>b.onclick=()=>{
   const v=b.dataset.digit;
   if(v==='undo')value=value.slice(0,-1);
@@ -146,6 +146,7 @@ function simulatedDial(part,done){
    }
    msg(phone?'У цій вправі потрібен номер екстреної медичної допомоги або єдиної служби порятунку.':'Перерахуй усіх відомих постраждалих, зокрема заблоковану людину.',true);value=''
   }else if(value.length<(phone?3:2))value+=v;
+  focusPart('[data-digit="ok"]',phone?value.length===3:!!value);
   $('#phoneNumber').textContent=value||'—';tickSound('beat')
  });
  if(!examToken)$('#helpCall').onclick=()=>{if(!hinted)coach();hinted=true;msg(part.help)}
@@ -374,6 +375,7 @@ function incident(){
   if(part.entry){
    msg('Введи час появи ознак у форматі ГГХХ. Виклик уже здійснено.');
    $('.console').innerHTML='<form id="stamp"><input inputmode="numeric" autocomplete="off" maxlength="5" placeholder="ГГХХ" aria-label="Час появи ознак"><button class="gold">Занести в картку</button></form>';
+   formGuide('#stamp',v=>v.replace(/\D/g,'').length>=4);
    $('#stamp').onsubmit=e=>{
     e.preventDefault();
     if($('#stamp input').value.replace(':','')!==part.entry.replace(':',''))return msg('Звір час появи ознак зі свідченням рідних.',true);
@@ -458,10 +460,7 @@ function incident(){
     $('.equipment')?.animate?.([{opacity:.6},{opacity:1}],{duration:350});return
    }
    if(held)return;
-   if(training()){
-    markTraining();
-    if($('#msg').className!=='moveText')nameGesture(pointerAdvice(part),toolsOfCare[part.tool][0])
-   }
+   if(training())markTraining();
    showPress(view,true);
    view.setPointerCapture(e.pointerId);
    const p=here(e);held={p,t:performance.now(),id:e.pointerId};
@@ -484,6 +483,7 @@ function incident(){
   view.onpointermove=e=>{if(!held||e.pointerId!==held.id)return;
    const p=here(e);
    if(part.swipe){
+    if(part.tool===tool)activeDrop(view,part,held.p,p);
     if(part.tool===tool&&(part.sticker||part.peeling))moveSeal(part,p,view);
     if(part.tool===tool&&(part.band||part.reveal))drawFitting(part,held.p,p);
     const dx=p[0]-held.p[0],dy=p[1]-held.p[1];
@@ -491,7 +491,7 @@ function incident(){
    }
    if(Math.hypot(p[0]-held.p[0],p[1]-held.p[1])>13){release();msg('Дотик змістився. '+advice())}};
   function release(){
-   showPress(view,false);
+   showPress(view,false);view.classList.remove('atTarget');
    if(held?.cool){
     const cooled=Math.min(5000,(recall.cooled||0)+performance.now()-held.t);
     remember({cooled});showCool(cooled);view.classList.remove('runningWater')
@@ -515,7 +515,10 @@ function incident(){
     }
     msg('Зарано відпущено. Утримуй '+secondsLabel(part.ms)+' до заповнення кільця.');return
    }
-   accept(p,here(e))
+   const to=here(e);
+   if(training()&&part.swipe&&Math.hypot(to[0]-p[0],to[1]-p[1])<3)
+    return msg('Затисни початок стрілки. Веди палець до другого кола, потім відпусти.');
+   accept(p,to)
   };
   document.querySelectorAll('.gear').forEach(el=>{
    el.onclick=()=>choose(el.dataset.gear);

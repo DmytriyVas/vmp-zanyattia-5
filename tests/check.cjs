@@ -422,7 +422,18 @@ find('#learnMove').onclick();assert(find('#clue').innerHTML.includes('cueEnd'));
 move(step.a,step.b);move(step.a,step.b);assert.equal(step.kind,'turn');
 find('#pad').onpointerdown(evt([50,50]));
 assert(find('#msg').textContent.includes('краю кола'));assert.equal(run('errors'),0);
-assert(complete({expectStars:2}).guided);
+const guidedRecord=complete({expectStars:2});assert(guidedRecord.guided);
+assert(find('#play').innerHTML.includes('Повторити самостійно'));find('#tryAlone').onclick();
+open('#repeat/'+guidedRecord.at);assert(!run('training()'));assert(!find('#clue').innerHTML);
+assert(!complete({expectStars:3,reload:true}).guided);
+assert(run("data('showGestures')"));
+for(const k of ['kit','triage','repeat']){
+ enter(k);
+ if(k==='kit'){assert(find('#board').innerHTML.includes('lensCue'));doKit(false)}
+ else{assert(find('#board').innerHTML.includes('learnMove'));doWard(false)}
+ assert.equal(run("data('log')[0].st"),k==='kit'?3:2)
+}
+console.log('passed technical controls, guided sorting and independent replay without changing profile preferences');
 for(const k of [2,4,6,7]){
  enter(k);assert(step);assert(find('#clue').innerHTML.includes('moveCue'));
  const result=complete({expectStars:2});assert(result.guided);assert.equal(result.err,0)

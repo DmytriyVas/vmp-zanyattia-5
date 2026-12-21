@@ -57,6 +57,7 @@ function fieldMission(skill=key,finish=end,kind=null){
   watchAsset(stage,step.img);
   const surface=step.pad?$('#pad'):stage, finger=$('#finger');
   if(step.setup)step.setup(pass);
+  if(step.controls?.includes('id="stamp"'))formGuide('#stamp',v=>v.replace(/\D/g,'').length>=4);
   sceneSupport(step,stage,skill);
   if(step.kind==='form')return;
   const showFinger=p=>{finger.style.left=p.x+'%';finger.style.top=p.y+'%';finger.style.display='block'};
@@ -111,7 +112,7 @@ function fieldMission(skill=key,finish=end,kind=null){
    if(step.ms&&dt<step.ms-40)return msg('Тримай палець '+secondsLabel(step.ms)+', доки кільце не заповниться.');
    pass()
   };
-  if(step.pad)stage.onpointerdown=()=>msg(step.text);
+  if(step.pad)stage.onpointerdown=()=>msg('Обертай вороток на круглому диску з пунктиром.');
  }
  if(skill===1)return tourniquet({show,error,pin,point,finish,kind});
  const tap=(img,goal,text,x,y,extra={})=>({img,goal,text,a:[x,y],...extra});
@@ -330,6 +331,7 @@ function fieldMission(skill=key,finish=end,kind=null){
    }};
    step.custom=(from,p,dt,pass)=>{
     if(distance(from,step.a)>step.r||distance(p,step.a)>step.r)return error('Руки змістилися від центру грудної клітки.');
+    if(navigator.vibrate&&training())navigator.vibrate(7);
     stage.classList.add('working');
     const t=performance.now();times.push(t);
     const n=times.length,j=Math.max(0,n-6),bpm=n>1?Math.round((n-1-j)*60000/(t-times[j])):0;
@@ -461,7 +463,7 @@ function chooseCare(step,why,next,advance,extra){
   }else if(turning){
    step.goal=why||'Крути вороток до зупинки кровотечі. Кількість рухів у грі умовна.';
    step.text='Веди пальцем по колу навколо осі воротка внизу. Стеж за кровотечею.';
-   step.guidance='Затисни край воротка в колі під фото. Обертай до сигналу «Відпусти».';step.controls=panel();step.kind='turn';step.pad=true;step.noHint=true;
+   step.guidance='Затисни край воротка на круглому диску. Обертай до сигналу «Відпусти».';step.controls=panel();step.kind='turn';step.pad=true;step.noHint=true;
    let direction=0;
    const limit=(attempt?0.83:1.42)*Math.PI;
    step.rotate=d=>{

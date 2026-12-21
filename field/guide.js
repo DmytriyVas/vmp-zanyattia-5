@@ -1,7 +1,7 @@
 'use strict';
 // Gesture cues are drawn in the source image's coordinate space. They never
 // receive pointer events or synthesize input. The actual task still validates it.
-const training=()=>!examToken&&data('showGestures',true);
+const training=()=>!examToken&&!recall?.soloRepeat&&data('showGestures',true);
 const secondsLabel=ms=>String(Math.ceil(ms/100)/10).replace('.',',')+' с';
 function markTraining(){
  if(training()&&!recall.guided)remember({guided:true})
@@ -16,6 +16,7 @@ function bindMode(refresh){
  if(examToken)return;
  const set=v=>{
   if(training()===v)return;
+  if(recall.soloRepeat)remember({soloRepeat:false});
   put('showGestures',v);tickSound('beat');refresh()
  };
  $('#learnMove').onclick=()=>set(true);
@@ -131,7 +132,7 @@ function sceneSupport(step,stage,skill){
    msg(instruction(step,skill));return
   }
   const devicePrompt={
-   on:'Натисни зелену кнопку живлення на панелі АЗД під фото.',
+   on:'Натисни зелену кнопку живлення на панелі АЗД.',
    clear:'Натисни «Відійти від постраждалого». До завершення аналізу не торкайся манекена.',
    shock:'Попередь усіх уголос, переконайся у відсутності контакту й натисни помаранчеву кнопку розряду.'
   };
@@ -154,5 +155,59 @@ function showAim(stage,step,p){
  const scale=step.img===0?1.5:1;
  const valid=step.containsTarget?step.containsTarget(p):Math.hypot((p.x-step.b[0])*scale,p.y-step.b[1])<=(step.r2||16);
  stage.classList.toggle('atTarget',valid)
+}
+
+
+// Station controls. These merely identify interactive surfaces and the next
+// input. The learner still chooses quantities, sorting tags and destinations.
+function focusPart(selector,on=true){
+ const node=$(selector);
+ node?.classList.toggle('nextInput',!!on&&!examToken);
+}
+function formGuide(id,ready=t=>!!t){
+ if(examToken)return ()=>{};
+ const input=$(id+' input');
+ const sync=()=>{
+  const ok=ready(input.value.trim());
+  focusPart(id+' input',!ok);
+  focusPart(id+' button',ok);
+ };
+ input.oninput=sync;sync();
+ return sync
+}
+function inspectCue(){
+ return cueMarkup({from:[32,53],to:[73,53],name:'Веди лупу',more:'lensCue'})
+}
+function wardSupport({stage,ready,seen,help,draw}){
+ if(examToken)return;
+ bindMode(draw);
+ if(!training())return;
+ $('#helpWard').hidden=true;
+ if(!ready){
+  const b=$('[data-test="'+stage+'"]');
+  b?.classList.add('cueButton');
+  nameGesture('Натисни «'+wardTests[stage]+'». '+help[stage],['person','breath','heart','hand'][stage])
+ }else{
+  focusPart('.ribbons');
+  nameGesture(seen[stage-1]+'. Обери пріоритет за ознаками. Торкнись кольорової стрічки або перетягни її на фото.','hand')
+ }
+}
+function nudgeTask(){
+ if(examToken)return;
+ const card=$('.cargo');
+ card.classList.add('liftCard');
+ card.onanimationend=()=>card.classList.remove('liftCard')
+}
+function activeDrop(view,part,p,to){
+ if(!training()||!part.swipe)return;
+ const [x,y,r]=part.swipe;
+ const dx=x-part.zone[0],dy=y-part.zone[1],dist=Math.hypot(dx,dy);
+ const travel=((to[0]-p[0])*dx+(to[1]-p[1])*dy)/(dist||1);
+ let ok=Math.hypot(to[0]-x,to[1]-y)<=r&&travel>=Math.min(.55*dist,part.reveal||part.pan?40:10);
+ if(part.band){
+  const anchor=p[0]<40?13:71,stretch=to[1]-p[1];
+  ok=Math.abs(to[0]-anchor)<=13&&stretch>=16&&stretch<=33
+ }
+ view.classList.toggle('atTarget',ok)
 }
 
