@@ -13,7 +13,7 @@ function group(sel){
 function storage(){const a={};return {getItem:k=>a[k],setItem:(k,v)=>a[k]=v,removeItem:k=>delete a[k]}}
 const ctx=vm.createContext({console,document:{querySelector:find,querySelectorAll:group},navigator:{},localStorage:storage(),sessionStorage:storage(),location:{href:'https://example.test/play.html?v=41#share',hash:'',replace(v){this.hash=v}},window:{addEventListener:noop,scrollTo:noop},performance:{now:()=>tick},setTimeout:fn=>lastTimer=fn,clearTimeout:noop,clearInterval:noop,cancelAnimationFrame:noop,requestAnimationFrame:noop,observe:s=>step=s});
 const run=s=>vm.runInContext(s,ctx);
-run(['hub','calls','motion','scene','ward','logistics','guide','series','rescue','max','play'].map(n=>fs.readFileSync('field/'+n+'.js','utf8')).join('\n').replace('action=step;','observe(step);action=step;').replace('const part=parts[i];','const part=parts[i];observe(part);'));
+run(['hub','calls','motion','scene','ward','logistics','guide','series','rescue','breath','max','play'].map(n=>fs.readFileSync('field/'+n+'.js','utf8')).join('\n').replace('action=step;','observe(step);action=step;').replace('const part=parts[i];','const part=parts[i];observe(part);'));
 // Original proficiency suite runs in independent mode. The exercise below
 // also tests the default setting of a newly created profile.
 let forceSolo=true;
@@ -488,3 +488,21 @@ mxHit('turn');for(let j=0;j<3;j++)mxHit('arc');mxHit('lock');mxHit('look');lastT
 assert.equal(run("data('mxRun',null)"),null);assert.equal(run("data('mxLog')[0].mistakes.length"),0);
 open('#max/solo');assert(!find('#play').innerHTML.includes('mx_hint'));
 console.log('passed six open simulations, alternative actions, movement, pulse, interrupted pressure, handover, midnight and shared-device profiles');
+
+const airway=run('airLab');
+assert(airway.breathing('change',false));assert(!airway.breathing('change',true));
+assert.equal(airway.lift(airway.pattern('silent'),.44),0);
+assert(airway.lift(airway.pattern('gasp'),1.43)>.95);
+assert.equal(airway.lift(airway.pattern('gasp'),4),0);
+const beatsAt=interval=>airway.rhythm(Array.from({length:30},(_,i)=>i*interval));
+assert(beatsAt(500).passed&&beatsAt(600).passed);assert(!beatsAt(480).passed&&!beatsAt(660).passed);
+open('#max/breath');find('#beginAir').onclick();
+find('#forwardAir').onclick();find('#forwardAir').onclick();find('#goAir').onclick();
+tick+=5200;find('#side').onclick();find('#followAir').onclick();
+tick+=5400;find('#startCPR').onclick();
+for(let t=0;t<30;t++){tick+=540;find('#model').onpointerdown(evt([50,50]));find('#model').onpointerup(evt([50,50]))}
+lastTimer();assert.equal(run("data('mxLog')[0].name"),'Дихання');
+assert.equal(run("data('mxLog')[0].mistakes.length"),0);
+assert(find('#play').innerHTML.includes('29 з 29'));
+open('#max/duty');find('#beginAir').onclick();find('#startCPR').onclick();assert(run("data('mxLog')[0].solo"));assert(run("data('mxLog')[0].mistakes.length"));
+console.log('passed breath comparison, deterioration, supervised and independent decisions, 30 compressions and rhythm limits');

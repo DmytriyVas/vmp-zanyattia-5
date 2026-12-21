@@ -60,12 +60,13 @@ function fieldMission(skill=key,finish=end,kind=null){
   if(step.controls?.includes('id="stamp"'))formGuide('#stamp',v=>v.replace(/\D/g,'').length>=4);
   sceneSupport(step,stage,skill);
   const film=step.cinema&&typeof equipmentMovie!=='undefined'?equipmentMovie.band(stage,step.cinema):null;
+  const chest=step.beat&&typeof equipmentMovie?.resus==='function'?equipmentMovie.resus(stage):null;
   const dial=film&&step.pad?equipmentMovie.windlass(surface):null;
   step.showTurn=(angle,f)=>{film?.turn(angle,f);dial?.turn(angle,f)};
   if(step.kind==='form')return;
   const showFinger=p=>{finger.style.left=p.x+'%';finger.style.top=p.y+'%';finger.style.display='block'};
   const valid=(p,q,r)=>distance(p,q)<=r;
-  const reset=()=>{film?.release();dial?.release();down=null;showPress(surface,false);stage.classList.remove('atTarget');finger.style.display='none';if($('#trail'))$('#trail').style.width='0';cancelAnimationFrame(anim);if(step.cancel)step.cancel()};
+  const reset=()=>{chest?.release();film?.release();dial?.release();down=null;showPress(surface,false);stage.classList.remove('atTarget');finger.style.display='none';if($('#trail'))$('#trail').style.width='0';cancelAnimationFrame(anim);if(step.cancel)step.cancel()};
   const dragAngle=e=>{const r=surface.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)};
   surface.onpointerdown=e=>{
    if(!e.isPrimary||finished||down||e.button!==0||stage.hasAttribute?.('aria-busy'))return;
@@ -79,6 +80,7 @@ function fieldMission(skill=key,finish=end,kind=null){
    surface.setPointerCapture(e.pointerId);
    down={...coord(e),t:performance.now(),ptr:e.pointerId,angle:dragAngle(e),rad:0};
    if(step.kind==='turn')return;
+   if(chest&&valid(down,step.a,step.r))chest.impact((step.completedHits||0)+1);
    showFinger(down);
    if(step.ms){
     const ring=()=>{if(!down)return;const f=Math.min(1,(performance.now()-down.t)/step.ms);finger.style.setProperty('--arc',f*360+'deg');updatePress(stage,f);
@@ -269,7 +271,7 @@ function fieldMission(skill=key,finish=end,kind=null){
  const stories={
   4:[[
    tap(3,'Безпечно. Дорослий не реагує, нормального дихання немає. Свідок телефонує 103 і несе АЗД.','Визнач місце компресій у центрі грудної клітки на нижній половині грудини.',51,69,{r:9,miss:'Змісти руки до середини грудної клітки на нижню половину грудини.'}),
-   tap(3,'Працюй без вдихів у цьому сценарії, захисної маски немає. Глибина на манекені 5–6 см із повним розправленням.','Зроби серію натискань по центру в темпі 100–120/хв.',51,69,{r:12,beat:30}),
+   tap(3,'Працюй без вдихів у цьому сценарії, захисної маски немає. Глибина на манекені 5–6 см із повним розправленням.','Зроби серію натискань по центру в темпі 100–120/хв.',51,69,{r:12,beat:30,guidance:'Торкайся рук на манекені 100–120 разів за хвилину. Між дотиками відпускай палець.'}),
   ],'СЛР відновлено. Продовжуй за командами АЗД до появи явних ознак життя, передачі бригаді, виснаження чи небезпеки. За наявності навичок і засобів захисту чергуй 30 компресій із 2 вдихами.'],
   6:[[
    assess(20,'Місце безпечне. Дорослий не реагує. Ознак травми немає. Дихальні шляхи відкриті.',31,49),
@@ -339,7 +341,7 @@ function fieldMission(skill=key,finish=end,kind=null){
     stage.classList.add('working');
     const t=performance.now();times.push(t);
     const n=times.length,j=Math.max(0,n-6),bpm=n>1?Math.round((n-1-j)*60000/(t-times[j])):0;
-    $('#counter').textContent=n+' / 30';
+    step.completedHits=n;$('#counter').textContent=n+' / 30';
     $('#pace').textContent=bpm?bpm+' / хв':'— / хв';
     if(n>1)$('.cadence b').style.left=Math.max(0,Math.min(100,(bpm-80)*100/60))+'%';
     const dt2=times[n-1]-times[n-2];

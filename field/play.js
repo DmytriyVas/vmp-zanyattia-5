@@ -202,8 +202,8 @@ function end(desc){
  bindAudio();window.scrollTo(0,0)
 }
 function route(){
- if(typeof rescueLab==='undefined'||typeof maxPage!=='function'||typeof formGuide!=='function'||typeof sceneSupport!=='function'||typeof cueMarkup!=='function'||typeof seriesLobby!=='function'||typeof saveDebrief!=='function'||typeof caseBook!=='function'||typeof depot!=='function'||typeof ward!=='function'||typeof fieldMission!=='function'||typeof incident!=='function'||typeof bar!=='function'){
-  if(location.search!=='?v=55')return location.replace('play.html?v=55'+location.hash);
+ if(typeof breathPage!=='function'||typeof rescueLab==='undefined'||typeof maxPage!=='function'||typeof formGuide!=='function'||typeof sceneSupport!=='function'||typeof cueMarkup!=='function'||typeof seriesLobby!=='function'||typeof saveDebrief!=='function'||typeof caseBook!=='function'||typeof depot!=='function'||typeof ward!=='function'||typeof fieldMission!=='function'||typeof incident!=='function'||typeof bar!=='function'){
+  if(location.search!=='?v=56')return location.replace('play.html?v=56'+location.hash);
   root.innerHTML='<p>Не вдалося завантажити сцени. Перевір з’єднання з інтернетом.</p><button id="retry">Спробувати ще раз</button>';
   $('#retry').onclick=()=>location.reload();return
  }

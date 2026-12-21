@@ -80,7 +80,7 @@ function home(){
  <p>Оціни стан людини. Дій. <br>Перевір, чи допомогло.</p>
  <a class="join" href="#call">${glyph('play')}${choice?'Повернутися до виклику':'Прийняти виклик'}</a></div>
  <span class="heroTag">${glyph('signal')} ${choice?'Виклик у роботі':'Ситуація навмання'}</span></section>
- ${maxCard()}
+ <div class="mxShelves">${maxCard()}${airCard()}</div>
  ${seriesCard()}
  ${played||active?`<a class="resume2" href="${k?dest(k,current):'#me'}"><div><small>${k?(active?'Повернутися до вправи':current===441?'Далі · Домедична допомога':'Далі · Заняття '+num(current)):'Результати'}</small><b>${k?curr(k):'Програму завершено'}</b></div>${glyph('arrow')}</a>`:''}
  ${sectionHead('Тренування','<a href="#me" class="minor">Мій прогрес '+glyph('arrowR')+'</a>')}
@@ -97,7 +97,7 @@ function lessonView(){
  root.innerHTML=header(civil?'Наказ МОЗ № 441':'Практичне заняття '+num(id),civil?'#':'#lessons')+
  hero(img,done+' / '+ls.length+' вправ',name,p)+
  (next?action(dest(next),(done?'Далі · ':'Почати · ')+curr(next),'play'):action('#me','Заняття завершено','check'))+
- (ls.includes(1)?maxCard():'')+
+ (ls.includes(1)?maxCard():'')+(ls.includes(4)?airCard():'')+
  sectionHead('Вправи','<button id="copy" class="minor" aria-label="Скопіювати посилання">Поділитися '+glyph('share')+'</button>')+
  '<div class="grid">'+ls.map((k,i)=>row(k,i)).join('')+'</div>'+who()+disclaimer+menu(civil?'441':'lessons');
  $('#copy').onclick=()=>copyNote(courseLinks()[id===441?10:id-1][1],$('#copy'));

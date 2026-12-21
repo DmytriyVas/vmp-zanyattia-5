@@ -2,6 +2,9 @@
 // The instructor is present on the bench and in debriefs only during solo runs.
 const maxFace=(n=0)=>'<i class="maxFace f'+n+'" role="img" aria-label="Інструктор Макс"></i>';
 const maxBox=(text,n=1)=>'<div class="maxBox">'+maxFace(n)+'<div><small>Макс · інструктор</small><p>'+clean(text)+'</p></div></div>';
+function airCard(){
+ return `<a class="maxCard airCard" href="#max/breath">${maxFace(1)}<span><small>Макс · тренувальний манекен</small><b>Один вдих — і все?</b><em>Дихання · рішення · ритм СЛР</em></span>${glyph('arrowR')}</a>`
+}
 function maxCard(){
  const resume=data('mxRun',null)||data('mxSelf',null);
  return `<a class="maxCard" href="#max">${maxFace()}<span><small>Зміна з Максом</small><b>${resume?'Продовжити симуляцію':'Чи спрацював турнікет?'}</b><em>Демонстрація · практика · розбір</em></span>${glyph('arrowR')}</a>`
@@ -69,7 +72,7 @@ function maxPage(tab){
    <div class="mxLinks">${action('#max/bleed',practice?'Продовжити практику':'Одразу до практики','play',false)}
    ${action('#max/solo',exam?'Продовжити самостійно':'Самостійний виклик','target',false)}</div>
    <button id="tellMe" class="mxLink" aria-pressed="${!!data('mxVoice',false)}">${data('mxVoice',false)?'Вимкнути голос Макса':'Увімкнути голос Макса'}</button>
-   <div id="mxHistory"></div>`);
+   ${airCard()}<div id="mxHistory"></div>`);
   voiceControl();historyView();
   const slider=el('#squeeze');
   let wasClosed=false;
@@ -94,7 +97,7 @@ function maxPage(tab){
   slider.oninput();el('#boardDemo').onclick=demo
  }
  function demo(){
-  const line='Два однакові турнікети. В одного є фотографія для звіту, в іншого — результат. Глянь, що відбувається нижче ременя.';
+  const line='Турнікет на місці. Гарно стоїть, хоч на обкладинку. А тепер порівняй три випадки. Що з раною і пульсом?';
   page(`<small>Майстерня · 2 з 2</small><h1>Що перевіряємо?</h1>${maxBox(line,1)}
   <div class="mxDemo"><div id="labArm" class="mxArm"><div class="mxLeak"></div><i class="mxPulse"></i></div>
    <div class="mxRead"><span>Рана<b id="mxBleed"></b></span><span>Пульс на зап’ястку<b id="mxWrist"></b></span></div>
@@ -120,9 +123,10 @@ function maxPage(tab){
  }
  function historyView(){
   const records=data('mxLog',[]);if(!records.length)return;
-  el('#mxHistory').innerHTML='<h2>Останні зміни</h2>'+records.slice(0,5).map(r=>`<details><summary>${r.solo?'Самостійно':'З Максом'} · ${r.mistakes.length?'До повтору':r.tips?'З підказкою':'Без помилок'} · ${clean(r.when)}</summary><p>${clean(r.lesson)}</p>${trace(r)}</details>`).join('')
+  el('#mxHistory').innerHTML='<h2>Останні зміни</h2>'+records.slice(0,5).map(r=>`<details><summary>${clean(r.name||'Кровотеча')} · ${r.solo?'Самостійно':'З Максом'} · ${r.mistakes.length?'До повтору':r.tips?'З підказкою':'Без помилок'} · ${clean(r.when)}</summary><p>${clean(r.lesson)}</p>${trace(r)}</details>`).join('')
  }
  function trace(a){return '<ol>'+a.events.map(s=>'<li>'+clean(s)+'</li>').join('')+'</ol>'}
+ if(tab==='breath'||tab==='duty'){breathPage(tab==='duty');return}
  if(tab!=='bleed'&&tab!=='solo'){intro();return}
  const solo=tab==='solo',resume=solo?'mxSelf':'mxRun',who=users.current();
  const saved=data(resume,null);
@@ -202,7 +206,7 @@ function maxPage(tab){
       <div class="mxClock">Т1　${a.stamp}${a.extra?'　 Т2　'+(a.secondTime||'—'):''}</div><div class="mxLeak"></div>
       <i class="mxPulse"></i><i class="mxGlass"></i>
       <div id="mxResult"></div></div>
-     <div class="mxRead">${observations}</div>
+     <div class="mxRead">${mode==='turn'?'<span>Рана<b>Зміна натягу</b></span><span>Пульс на зап’ястку<b>Оцінити знову</b></span>':observations}</div>
    </div><div class="mxActions">${messageUI}<div class="mxPanel">${controls[mode]}</div>${buttons}
     <div id="mxJournal" hidden></div>
    </div></section>`);

@@ -3,7 +3,7 @@
 // of the background. Coordinates match the pointer surface, including resize.
 const equipmentMovie=(()=>{
  const pi=Math.PI,half=pi/2,clamp=v=>Math.min(1,Math.max(0,v)),ease=v=>1-(1-clamp(v))**3;
- const idle={press(){},drag(){},turn(){},release(){},dispose(){}};
+ const idle={impact(){},press(){},drag(){},turn(){},release(){},dispose(){}};
  const reduce=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  function paint(ctx){
   const c=ctx;
@@ -45,7 +45,7 @@ const equipmentMovie=(()=>{
    if(disposed||!canvas.isConnected)return;
    if(document.hidden){raf=requestAnimationFrame(frame);return}
    const t=Math.max(0,time-born);
-   if(time-last<=(opts.down||t<1100?29:75)){raf=requestAnimationFrame(frame);return}
+   if(time-last<=(opts.down||t<1100||kind==='compress'&&t-opts.updated<470?29:75)){raf=requestAnimationFrame(frame);return}
    last=time;
    c.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);c.clearRect(0,0,W,H);
    c.save();
@@ -60,6 +60,7 @@ const equipmentMovie=(()=>{
   frame(born);
   host.classList.add(kind+'Ready');
   return {
+   impact(count){opts.down=true;opts.impact={count,t:performance.now()-born};wake()},
    press(f){opts.down=true;opts.progress=f;wake()},
    drag(x,y){opts.down=true;opts.at=[x*W/100,y*H/100];wake()},
    turn(angle,progress){opts.angle=angle;opts.progress=progress;opts.down=true;wake()},
@@ -300,7 +301,7 @@ const equipmentMovie=(()=>{
      if(!set&&phase==='clip'){
       for(let l of [-14,10])rect(x+l,247,5,19,2,'#303338','#dad3b9',1);
       rect(x-14,262,29,5,2,'#24282a','#e3d5aa',1);
-      dot(x+Math.cos(rot)*length*.49,193+Math.sin(rot)*length*.49,5,5,'#f69743')
+      dot(x+Math.cos(rot)*length*.49*(contact?1:Math.sign(Math.cos(rot))||1),193+Math.sin(rot)*length*.49*(contact?1:Math.sign(Math.cos(rot))||1),5,5,'#f69743')
      }
     }
     if(closed)clasp(x);
@@ -319,5 +320,122 @@ const equipmentMovie=(()=>{
    }
   })
  }
- return {radio,band,windlass}
+
+ // Isolated, side-on resuscitation trainer. A valid contact drives the
+ // chest plate, hands and return spring together. Depth is illustrative
+ // and never measured or used for grading on a touch screen.
+ function resus(host,observation=null){
+  return movie(host,600,600,'compress',(c,d,s)=>{
+   const {grad,dot,line,text,rect,shade,screw}=d;
+   function contour(a,fill,edge,w=1){
+    c.beginPath();
+    for(const p of a){
+     if(p.length===2)c.lineTo(...p);else if(p.length===4)c.quadraticCurveTo(...p);else c.bezierCurveTo(...p)
+    }
+    c.closePath();c.fillStyle=fill;c.fill();if(edge){c.lineWidth=w;c.strokeStyle=edge;c.stroke()}
+   }
+   function arm(back,z){
+    c.save();c.translate(back?281:326,373+z);c.scale(back?.91:1,back?.94:1);
+    c.rotate(back?-.045:.055);
+    // Sleeve, elastic cuff and the two surfaces of a nitrile glove.
+    const shell=grad(-63,0,125,0,'#0d1823','#172939','#3c586a','#223341','#101e2c');
+    contour([[-57,-520],[-54,-192],[-61,-170,-51,-155],[-58,-132,-47,-123],[-42,-101,-31,-98],[35,-98],[52,-114,45,-131],[64,-153,51,-166],[65,-187,59,-206],[65,-520]],shell,'#111f2a',2);
+    for(let j=0;j<6;j++){
+     c.beginPath();c.moveTo(-51,-210+15*j);c.quadraticCurveTo(10,-185+13*j,46,-200+14*j);
+     c.strokeStyle=j%2?'#060d175c':'#8299a120';c.lineWidth=j%2?5:3;c.stroke()
+    }
+    const stripe=grad(-55,0,113,0,'#4b311f','#b3542e','#ff9c47','#cf5526','#883a1f');
+    rect(-55,-274,116,45,7,stripe);
+    rect(-55,-262,116,19,1,grad(-55,0,116,0,'#404d53','#b2bab6','#e7e3c8','#818c8b','#3f4a52'));
+    const glove=grad(-44,0,90,0,'#073855','#116282','#49abcd','#1c7299','#073854');
+    contour([[-43,-128],[-33,-81,-37,-53],[-47,-28,-34,-20],[30,-14],[26,-86,43,-128]],glove,'#072a43',2);
+    rect(-46,-137,91,14,6,glove,'#0b4e70',2);
+    for(const [x,y,k] of [[-33,-113,35],[-28,-92,22],[5,-118,31],[-9,-83,38],[12,-62,16]]){
+     line(x,y,x+k,y+8,'#082d4390',2);line(x+1,y-2,x+k,y+6,'#9edaf755',1)
+    }
+    if(!back){
+     contour([[-35,-51],[-50,-25,-60,-24,-67,-18],[-89,-4,-74,17,-46,19],[7,22],[26,19,39,13,40,1],[43,-11,37,-33,29,-47],[2,-19,-5,-29,-35,-51]],grad(-39,-40,0,60,'#1e789d','#3794b9','#2283b0','#0b4f76','#0a3452'),'#072f46',1.8);
+     for(let j=0;j<4;j++){
+      const dx=-67+j*18;
+      c.save();c.translate(dx,-5-Math.sin(j*.9)*6);
+      c.rotate(.38-.05*j);
+      rect(-10,-7,20,29+j,10,grad(-10,0,20,0,'#0b3a5a','#3387a8','#145e86','#0e385b'),'#0a3e5b',1);
+      line(-5,5,6,6,'#0a314c8f',1.3);c.restore()
+     }
+     contour([[26,-29],[10,-31,-11,-33,-25,-21],[-42,-15,-67,-25,-74,-10],[-89,15,-70,24,-53,17],[-40,8,-17,9,-3,4],[8,0,35,10,37,-14]],grad(0,-32,5,53,'#389ec4','#247ea4','#174e70','#093450'),'#124969',1.3);
+     line(-63,-6,-42,-8,'#97dafa80',1.8)
+    }else{
+     contour([[-35,-35],[-54,-21,-58,11,-41,31],[-36,48,-4,50,25,45],[88,34],[92,10,60,-8,24,-21],[15,-38]],grad(-26,-31,36,81,'#166381','#257fa2','#0f587f','#062c42'),'#082639',2);
+     for(let i=0;i<4;i++){
+      c.save();c.translate(26+i*10,15+3*i);c.rotate(-.67+i*.12);
+      rect(0,-10,63-7*i,22,10,grad(0,-10,0,22,'#42a3c7','#197195','#0b3c5c'),'#092b45',1.6);c.restore()
+     }
+    }
+    c.restore()
+   }
+   function torso(z){
+    const surface=414+z;
+    shade(12,.6,3,10);rect(13,495,583,45,18,'#101820');shade();
+    rect(9,493,590,28,11,grad(0,494,0,28,'#72949e','#293943','#13222c'),'#050a0f',3);
+    // The airway model is rigid, supported on the same base as the thorax.
+    const beige=grad(55,367,16,127,'#e8ceac','#d6b792','#a9896a','#765a42','#4a3225');
+    contour([[122,430],[183,448,210,435,253,416],[242,484],[142,475]],beige,'#402e25',2);
+    contour([[36,455],[9,423,36,374,72,372],[78,370,85,356,91,355],[99,355,99,369,106,369],[117,361,122,379,137,374],[151,369,159,377,154,394],[148,421,154,427,167,447],[161,467,117,479,86,489],[60,493,44,475,36,455]],beige,'#47362e',2);
+    line(107,373,118,379,'#6e4637',2.3);line(59,380,71,379,'#765d48',2);
+    dot(92,426,16,13,'#997554');dot(90,425,12,10,'#d8b38d');dot(92,426,6,5,'#7d5d42');
+    rect(197,419,397,83,28,grad(0,420,0,85,'#495058','#161c23','#282e35','#0d141b'),'#101213',3);
+    for(let i=0;i<3;i++)rect(241,438+18*i,251,15,6,grad(0,438+18*i,0,14,'#12181e','#46515a','#151b21'));
+    const skin=grad(0,372,0,127,'#ecd3b3','#d7b591','#b08b6b','#8e6c52','#624735');
+    contour([[180,454],[165,405,191,380,223,386],[246,388,248,surface,290,surface],[325,surface],[364,surface,380,390,442,397],[499,401,566,398,581,430],[593,450,582,483,544,485],[492,484],[454,451,403,surface+32,324,surface+28],[273,surface+26,252,478,231,482],[202,488,185,471,180,454]],skin,'#73553d',2);
+    dot(220,434,45,44,grad(197,390,18,95,'#dfc09d','#b39173','#64442f'));
+    dot(220,434,32,32,grad(195,410,30,53,'#736052','#222d34','#101b25'));
+    dot(220,434,23,23,'#2e383f');screw(220,434,10);
+    rect(496,448,66,24,7,'#382f28');text('BLS',529,465,15,'#e5c9aa','monospace');
+    if(!observation)dot(304,surface+3,47+z*.35,7,'#43281faa')
+   }
+   let hits=0,impulse=-1000;
+   return t=>{
+    if(s.impact){hits=s.impact.count;impulse=s.impact.t;s.impact=null}
+
+    const elapsed=t-impulse;
+    const cycle=elapsed<130?ease(elapsed/130):1-ease((elapsed-130)/260);
+    const pressure=s.reduced?+s.down:s.down?ease(elapsed/110):cycle;
+    const z=pressure*42;
+    rect(0,0,600,600,0,grad(0,0,500,600,'#263948','#0d1c29','#1c2c36','#08121a'));
+    for(let i=0;i<13;i++){line(0,240+i*24,600,240+i*24,'#8abece0a');line(i*70,0,i*70-40,600,'#8abece0a')}
+    rect(0,456,600,144,0,grad(0,456,0,144,'#27353b','#1b272a','#0e191e'));
+    for(let i=0;i<11;i++)line(i*82,456,i*94-80,600,'#00000036',2);
+    if(observation){
+     const f=observation();
+     c.save();c.translate(-20,-96);c.scale(1.065,1.12);torso(-32*f.amplitude);c.restore();
+     // The trail is movement of the practice model, never ECG or vital signs.
+     if(f.history){
+      rect(28,70,544,154,20,'#0b141de0','#ffffff22',2);
+      text('РУХ ГРУДНОЇ КЛІТКИ',184,110,18,'#cddce2');
+      for(let i=0;i<=10;i++)line(51+i*49.8,125,51+i*49.8,203,'#677f8b3f');
+      line(51,192,548,192,'#6085937a',1);
+      c.beginPath();
+      f.history.forEach((y,i)=>c.lineTo(51+i*2.49,192-y*64));
+      c.strokeStyle='#87e5d2';c.lineJoin='round';c.lineWidth=3.5;c.stroke();
+      const j=f.history.length-1;
+      if(j>=0)dot(51+j*2.49,192-f.history[j]*64,5,5,'#e4fff5')
+     }
+     return f.moving
+    }
+    arm(true,z);torso(z);arm(false,z);
+    // A lightweight timing display, deliberately separate from the
+    // training mannequin. No inferred vital signs or measured force.
+    rect(18,24,144,104,17,'#0b141de0','#ffffff28',2);
+    text('НАТИСКАННЯ',90,53,14,'#b1c4ca');
+    text(String(hits).padStart(2,'0')+' / 30',90,101,28,'#c7ffed','monospace');
+    rect(511,94,46,205,22,'#0a141be0','#ffffff30',2);
+    for(let j=0;j<10;j++)rect(520,110+j*18,28,13,4,j<Math.round(pressure*10)?'#73e7bc':'#50677380');
+    text('РУХ',534,80,15,'#bdd1d5');
+    rect(150,542,300,42,18,'#0b161bdc','#ffffff23');
+    text(s.down?'Відпусти палець':hits?'Натискай у ритмі':'Торкайся рук',300,570,19,s.down?'#ffc183':'#e5f9f9');
+    return !s.down&&elapsed<420||s.down&&elapsed<150
+   }
+  })
+ }
+ return {radio,band,windlass,resus}
 })();
