@@ -487,6 +487,10 @@ run("users.create('Макс 2')");open('#max/bleed');assert.equal(run("data('mxR
 mxHit('turn');for(let j=0;j<3;j++)mxHit('arc');mxHit('lock');mxHit('look');lastTimer();mxHit('feel');lastTimer();mxHit('transfer');
 assert.equal(run("data('mxRun',null)"),null);assert.equal(run("data('mxLog')[0].mistakes.length"),0);
 open('#max/solo');assert(!find('#play').innerHTML.includes('mx_hint'));
+const replayKind=run("data('mxSelf').kind");
+mxHit('transfer');assert.equal(run("data('mxSelf',null)"),null);assert(!run("data('mxLog')[0].done"));
+find('#retryMx').onclick();assert.equal(run("data('mxSelf').kind"),replayKind);assert.equal(run("data('mxSelf').mistakes.length"),0);
+open('#share');assert(find('#play').innerHTML.includes('#max/duty'));
 console.log('passed six open simulations, alternative actions, movement, pulse, interrupted pressure, handover, midnight and shared-device profiles');
 
 const airway=run('airLab');

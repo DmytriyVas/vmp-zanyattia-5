@@ -87,7 +87,7 @@ function breathPage(solo=false){
    <div class="airModel" id="model"><div id="airSignal" role="status">Спостерігай…</div></div>
    <div class="airProgress"><i></i></div>
    <div id="airInfo" role="status"></div>
-   <div class="airOptions">${quiz?'<button id="side">На бік і нагляд</button><button id="startCPR">Почати СЛР</button>':'<button class="gold" id="forwardAir">Пропустити показ</button>'}</div>
+   <div class="airOptions">${quiz?'<button id="side">'+(again?'Продовжити нагляд':'На бік і нагляд')+'</button><button id="startCPR">Почати СЛР</button>':'<button class="gold" id="forwardAir">Пропустити показ</button>'}</div>
    <p class="mxSmall">${quiz?'Можна діяти одразу, щойно розпізнаєш стан. Оцінюй дихання не довше 10 секунд.':'Крива показує рух грудної клітки. Звук доступний через значок динаміка.'}</p>`);
   const start=performance.now();
   const time=()=>Math.min(10,Math.max(0,(performance.now()-start)/1000));
@@ -137,12 +137,13 @@ function breathPage(solo=false){
     tries.push(why);return retry(why)
    }
    if(!side){compress();return}
+   if(again){moves.push('Дихання лишилося нормальним. Продовжено нагляд.');finish();return}
    show(`<h2>Стабільне бокове положення</h2><p>Команда повернула людину на бік. Виклик підтверджено. Стеж за диханням і повторно перевіряй його кожні 3–5 хвилин, при зміні стану — негайно.</p>
     <button id="followAir" class="gold">Перевірити стан повторно</button>
     <p class="mxSmall">Час між оглядами у грі скорочено.</p>`);
    $('#followAir').onclick=()=>{
     moves.push('Після повороту організовано повторний огляд.');
-    if(again){moves.push('Під час наступного огляду дихання не змінилось. Продовжено нагляд.');finish();return}
+
     again=true;watch()
    }
   }

@@ -78,8 +78,8 @@ function home(){
  <div class="heroText"><small><i></i>Симулятор порятунку</small>
  <h1>Перші<br>хвилини</h1>
  <p>Оціни стан людини. Дій. <br>Перевір, чи допомогло.</p>
- <a class="join" href="#call">${glyph('play')}${choice?'Повернутися до виклику':'Прийняти виклик'}</a></div>
- <span class="heroTag">${glyph('signal')} ${choice?'Виклик у роботі':'Ситуація навмання'}</span></section>
+ <a class="join" href="${choice?'#call':'#max'}" >${glyph('play')}${choice?'Повернутися до виклику':'Почати з Максом'}</a></div>
+ <span class="heroTag">${glyph('signal')} ${choice?'Виклик у роботі':'З інструктором'}</span></section>
  <div class="mxShelves">${maxCard()}${airCard()}</div>
  ${seriesCard()}
  ${played||active?`<a class="resume2" href="${k?dest(k,current):'#me'}"><div><small>${k?(active?'Повернутися до вправи':current===441?'Далі · Домедична допомога':'Далі · Заняття '+num(current)):'Результати'}</small><b>${k?curr(k):'Програму завершено'}</b></div>${glyph('arrow')}</a>`:''}
@@ -130,14 +130,18 @@ async function copyNote(content,button){
  }
 }
 function teaching(){
- const rows=courseLinks();
+ const rows=courseLinks(),base=location.href.split(/[?#]/)[0];
+ const labLinks=[['Кровотеча · з Максом','#max'],['Кровотеча · самостійно','#max/solo'],['Дихання й СЛР · з Максом','#max/breath'],['Дихання й СЛР · самостійно','#max/duty']].map(([name,hash])=>[name,base+hash]);
  root.innerHTML=header('Для викладача','#lessons')+`<section class="bookhead"><small>Заняття 01–10 і домедична</small><h1>Посилання для групи</h1><p>Студент відкриває потрібне заняття зі свого телефона. На спільному пристрої спочатку оберіть окремі профілі.</p></section>
+ <h2>Симуляції</h2>
+ <div class="linkList">${labLinks.map(([label,url],i)=>`<div><a href="${url}">${label}</a><button aria-label="Скопіювати · ${label}" data-link="${rows.length+i}">${glyph('share')}</button></div>`).join('')}</div>
+ <h2>Програма занять</h2>
  ${action('#builder','Зібрати серію викликів','signal',false)}
  <button class="gold" id="copyAll">Скопіювати всі 11 посилань ${glyph('share')}</button>
  <div class="linkList">${rows.map(([label,url],i)=>`<div><a href="${url}">${label}</a><button aria-label="Скопіювати · ${label}" data-link="${i}">${glyph('share')}</button></div>`).join('')}</div>`+
  action('#calls','Посилання на окремі виклики','signal',false)+action('#logbook','Відкрити мій звіт','chart',false)+disclaimer+menu('lessons');
  $('#copyAll').onclick=()=>copyNote(rows.map(row=>row.join('\n')).join('\n\n'),$('#copyAll'));
- document.querySelectorAll('[data-link]').forEach(b=>b.onclick=()=>copyNote(rows[+b.dataset.link][1],b))
+ document.querySelectorAll('[data-link]').forEach(b=>b.onclick=()=>copyNote(rows.concat(labLinks)[+b.dataset.link][1],b))
 }
 function logReport(){
  const x=data('exam',null),date=new Date().toLocaleDateString('uk-UA'),rows=courseLinks().map(([label],i)=>{

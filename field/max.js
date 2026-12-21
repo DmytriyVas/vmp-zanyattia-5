@@ -39,7 +39,7 @@ function maxPage(tab){
   const b=el('#tellMe');if(!b)return;
   b.onclick=()=>{
    const on=!data('mxVoice',false);put('mxVoice',on);b.setAttribute('aria-pressed',String(on));
-   if(on){speak(el('.maxBox p')?.textContent||'Привіт. Я Макс.',true);
+   if(on){speak(el('#maxTalk')?.textContent||el('.maxBox p')?.textContent||'Привіт. Я Макс.',true);
     if(!voice){put('mxVoice',false);b.setAttribute('aria-pressed','false');b.textContent='На пристрої немає локального українського голосу';return}
    }else quiet();
    b.textContent=on?'Вимкнути голос Макса':'Увімкнути голос Макса'
@@ -145,28 +145,35 @@ function maxPage(tab){
   const result=D.act(a,verb,value);
   keep();if(result.bad)tickSound('bad');else tickSound();
   if(a.done)return resultView();
+  if(solo&&verb==='transfer'&&result.bad)return resultView(result.text);
   if(result.ok){mode='pull';return draw(result.text)}
   mode='main';newBand=false;
   draw(result.text,result.bad,verb==='hint');
   if(verb==='hint')speak(result.text)
  }
- function resultView(){
-  const lesson=D.suggest(a);
+ function resultView(stopped=''){
+  const lesson=stopped?stopped+' '+D.suggest(a):D.suggest(a);
   const r={...a,lesson,when:new Date().toLocaleString('uk-UA',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
   put('mxLog',[r,...data('mxLog',[])].slice(0,12));put(resume,null);put('mxLast',a.kind);
   if(!solo)put('mxTraining',data('mxTraining',0)+1);
-  const title=a.mistakes.length?'Контроль відновлено':solo?'Самостійна зміна завершена':'Бригада прийняла';
-  const box=a.mistakes.length?'Розберімо, де стало складно. У повторі я зміню умови. Стеж за ознаками, а не за порядком кнопок.':'Оце вже робота. Тепер ти можеш пояснити напарнику, чому зупинився саме тут.';
+  const title=stopped?'Контроль не підтверджено':a.mistakes.length?'Контроль відновлено':solo?'Самостійна зміна завершена':'Бригада прийняла';
+  const box=stopped?'Ставлю сцену на паузу. Що ти вже перевірив, а що просто припустив? Зазирни у свої дії й повтори цей самий випадок.':a.mistakes.length?'Розберімо, де стало складно. У повторі я зміню умови. Стеж за ознаками, а не за порядком кнопок.':'Оце вже робота. Тепер ти можеш пояснити напарнику, чому зупинився саме тут.';
   page(`<small>Розбір · ${clean(users.name())}</small><h1>${title}</h1>${maxBox(box,a.mistakes.length?2:3)}
    <p class="mxAnswer">${clean(lesson)}</p>
-   ${a.mistakes.map(m=>'<p class="mxMiss">'+clean(m)+'</p>').join('')}
+   ${a.mistakes.filter(m=>m!==stopped).map(m=>'<p class="mxMiss">'+clean(m)+'</p>').join('')}
    <details><summary>Твої дії · ${a.events.length}　Підказки · ${a.tips}</summary>${trace(a)}</details>
-   <button id="anotherMx" class="gold">${solo?'Інша ситуація':'Спробувати самостійно'} ${glyph('arrow')}</button>
+   ${stopped?'<button id="retryMx" class="gold">Повторити цей випадок</button>':''}
+   <button id="anotherMx" class="${stopped?'':'gold'}">${solo?'Інша ситуація':'Спробувати самостійно'} ${glyph('arrow')}</button>
    ${action('#max','До майстерні','redo',false)}
    ${action('#profiles/max/'+tab,'Передати телефон','person',false)}
    <p class="mxSmall">Цей розбір стосується рішень у грі. Силу натягу та техніку перевіряють на очному занятті.</p>`);
   el('#anotherMx').onclick=()=>{if(solo)route();else location.hash='#max/solo'};
-  tickSound('end');speak(box);window.scrollTo(0,0)
+  if(stopped)el('#retryMx').onclick=()=>{
+   if(users.current()!==who)return;
+   a=D.create(a.kind,true,a.stamp);mode='main';newBand=false;keep();quiet();draw();window.scrollTo(0,0)
+  };
+  else tickSound('end');
+  speak(box+' '+lesson);window.scrollTo(0,0)
  }
 
 
@@ -184,7 +191,7 @@ function maxPage(tab){
     ${tool('place',a.extra?'Обидва на руці':'Другий CAT','bag',a.extra?'disabled':'')}
     ${tool('press','Прямий тиск','hand')}
     ${tool('clock','Час','report')}</div>
-    <button class="gold" id="mx_transfer">Повідомити про контроль бригаді ${glyph('arrow')}</button>`,
+    <button class="gold" id="mx_transfer">${solo?'Підтверджую контроль · доповісти':'Повідомити про контроль бригаді'} ${glyph('arrow')}</button>`,
    place:'<p>Перенеси запасний турнікет із нижнього краю на руку. Ліворуч — тулуб.</p>',
    pull:'<p>Потягни червоний кінець стрічки вправо. Вибери слабину.</p>',
    turn:`<div class="mxRotary"><div id="mxWheel" aria-label="Обертання воротка" role="group"><span></span></div><div>
@@ -199,7 +206,7 @@ function maxPage(tab){
   const chip=(n,v,yes,no)=>`<span>${n}<b>${v===null?'Не перевірено':v?yes:no}</b></span>`;
   const observations=chip('Рана',a.wound,'Свіжа кров','Без свіжої крові')+chip('Пульс на зап’ястку',a.pulse,'Є','Не визначається');
   const messageUI=hint?maxBox(prompt,1):`<div role="status" id="mxMsg" class="${bad?'no':''}">${clean(prompt)}</div>`;
-  const buttons=`<div class="mxFooter">${base?solo?'<small>Без підказок</small>':'<button id="mx_hint">'+maxFace(1)+'Запитати Макса</button>':'<button id="mx_back">'+glyph('back')+' До інструментів</button>'}<button id="mx_log">${glyph('report')} Журнал</button></div>`;
+  const buttons=`<div class="mxFooter">${base?solo?'<small>Доповідь завершує оцінку</small>':'<button id="mx_hint">'+maxFace(1)+'Запитати Макса</button>':'<button id="mx_back">'+glyph('back')+' До інструментів</button>'}<button id="mx_log">${glyph('report')} Журнал</button></div>`;
   page(`<div class="mxHeading"><h2>Контроль кровотечі</h2><small>${solo?'Самостійно':'Практика'}</small></div>
    <section class="mxGame"><div class="mxVisual">
      <div id="mxLimb" class="mxArm ${st.blood?'leaking':''} ${mode}">
