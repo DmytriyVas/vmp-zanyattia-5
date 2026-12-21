@@ -68,3 +68,52 @@
  .frame .moveCue .cueMotion{opacity:.85;transform:translate(4px,5px) rotate(-15deg)}
  .moveCue .cueStart i{--sweep:68%}
 }
+
+/* Precision gestures, equipment and live feedback. */
+#board .guide[hidden],#board [hidden].equipment{display:none!important}
+.frame .moveCue.compactCue{--touch:37px}
+.frame .moveCue.compactCue .cueEnd{--touch:29px}
+.compactCue .cueLabel{padding:6px 9px}
+.compactCue .cueLabel.above{transform:translate(-50%,calc(-100% - 26px))}
+.frame.atTarget .moveCue .cueEnd{background:#66fabb45;border:3px solid #82ffbc;box-shadow:0 0 0 4px #16392c77,0 0 22px #73ffbdba;transform:translate(-50%,-50%) scale(1.12)}
+.frame.atTarget .cueEnd:after{content:"✓";display:block;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:white;font:800 18px/1 system-ui;text-shadow:0 1px 3px #000}
+#board button.cueButton:not(:disabled){position:relative;color:#fff2df;border-color:#ffbf91;outline:2px solid #ffae68;outline-offset:2px;animation:focusEquipment 2.2s infinite;z-index:2}
+#board button.cueButton:not(:disabled) .symbol{color:inherit}
+#board #power.cueButton{color:#ebfff9;outline-color:#9cf7ce}
+#board .gear.cueButton{background:linear-gradient(#64402c,#472d23)}
+@keyframes focusEquipment{0%,100%{box-shadow:0 0 0 1px #ffbd7a00}44%{box-shadow:0 0 0 6px #ffb27133,0 0 16px #ff955342}}
+#pad .wheelGuide{position:absolute;display:none;inset:0;pointer-events:none;color:#fff;z-index:6}
+#pad.wheelActive .wheelGuide{display:block}
+.wheelGuide .orbitRing,.wheelGuide .rotator{position:absolute;inset:11%;border-radius:50%}
+.wheelGuide .orbitRing{border:2px dashed #ffe4bfbf;filter:drop-shadow(0 1px 2px #000)}
+.orbitRing:before,.orbitRing:after{content:"";position:absolute;left:47%;width:13px;height:13px;border-style:solid;border-width:4px 4px 0 0;border-color:#ffac68;top:-8px;transform:rotate(45deg)}
+.orbitRing:after{top:auto;bottom:-8px;transform:rotate(-135deg)}
+.rotator{animation:followWheel 3.8s linear infinite}
+.rotator i{position:absolute;right:0;top:50%;width:30px;height:30px;border-radius:50%;border:2px solid #fff;background:#fc924cbf;transform:translate(50%,-50%);box-shadow:0 1px 8px #000}
+.active #board .rotator .cueHand{position:absolute;top:50%;left:50%;margin:-4px 0 0 -12px;transform-origin:12px 4px;animation:followWheel 3.8s linear infinite reverse}
+@keyframes followWheel{to{transform:rotate(360deg)}}
+.wheelGuide span{position:absolute;left:50%;top:50%;font-size:12px;font-weight:700;background:#10151bf2;box-shadow:0 1px 6px #0008;border:1px solid #ffffff2e;white-space:nowrap;padding:6px 9px;transform:translate(-50%,-50%);border-radius:12px}
+#pad.hasContact .rotator,#pad.hasContact .wheelGuide span,#pad.hasContact .orbitRing{display:none}
+#pad.finishedTurn:before{background:#95f5c9}
+#pad.finishedTurn:after{content:"Відпусти ✓";display:grid;place-content:center;font-size:13px;font-weight:700;color:#152920;border:none;inset:39% 18%;border-radius:14px;background:#a1e9c8;z-index:8}
+#pad.finishedTurn .wheelGuide{display:none}
+.frame.working .cueStart:before,.frame.working .cueMotion,.frame.working .cueLabel{display:none}
+.frame.working .cueStart{width:47px;height:47px;border:2px solid #ffdbc6b0}
+.frame.working .cueStart:after{background:#fff7}
+#board .console #pad+.practiceMode{margin-top:12px}
+.active.field #board .console .practiceMode{max-width:460px}
+@media(max-width:819px){
+ .active.field.teaching:not(.mission) .frame:not(.limb){min-width:0;max-width:min(100%,max(216px,calc(100svh - 380px)));margin:auto}
+ .active.field.resus.teaching:not(.mission) .frame{max-width:min(100%,max(206px,calc(100svh - 440px)))}
+ .active.field.resus.teaching:not(.mission):has(#pacemaker) .frame,.active.field.resus.teaching:not(.mission):has(#clearTeam) .frame{max-width:min(100%,max(206px,calc(100svh - 485px)))}
+ .active.field.teaching:not(.mission) .console{padding:10px}
+ .active.field:has(#pad) #pad{width:min(100%,234px,max(165px,calc(100svh - 570px)))}
+}
+@media(max-height:720px) and (max-width:819px){
+ .active.field:has(#pad) #goal{font-size:13px;line-height:1.25}
+ .active.field:has(#pad) #msg{font-size:13px;padding:7px 10px}
+ .active.field:has(#pad) .frame.limb{max-width:min(100%,max(232px,calc(100svh - 395px)));margin:auto}
+}
+@media(prefers-reduced-motion:reduce){
+ .wheelGuide .rotator,.active #board .rotator .cueHand,#board button.cueButton:not(:disabled){animation:none}
+}

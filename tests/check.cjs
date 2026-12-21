@@ -416,6 +416,20 @@ for(const k of run('Object.keys(incidents)')){
  open('#call/'+k);const result=complete({direct:true,reload:true,expectStars:2});
  assert(result.guided);assert.equal(result.err,0);assert.equal(result.tips,0)
 }
+enter(1);assert(run('training()'));assert(find('#clue').innerHTML.includes('moveCue'));
+find('#soloMove').onclick();assert(!find('#clue').innerHTML);
+find('#learnMove').onclick();assert(find('#clue').innerHTML.includes('cueEnd'));
+move(step.a,step.b);move(step.a,step.b);assert.equal(step.kind,'turn');
+find('#pad').onpointerdown(evt([50,50]));
+assert(find('#msg').textContent.includes('краю кола'));assert.equal(run('errors'),0);
+assert(complete({expectStars:2}).guided);
+for(const k of [2,4,6,7]){
+ enter(k);assert(step);assert(find('#clue').innerHTML.includes('moveCue'));
+ const result=complete({expectStars:2});assert(result.guided);assert.equal(result.err,0)
+}
+enter(1);find('#soloMove').onclick();assert(!complete({expectStars:3}).guided);
+enter(1);assert(!run('training()'));find('#learnMove').onclick();
+console.log('passed guided skills, independent restart, windlass centre recovery and mode persistence');
 run("put('exam',{token:'guide',results:[],order:[8]})");
 open('#station/guide/8');
 assert(!run('training()'));assert(!/learnMove|helpCall/.test(find('#board').innerHTML));

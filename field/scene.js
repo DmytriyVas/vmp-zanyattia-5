@@ -36,7 +36,7 @@ function instruction(step,k){
 
 function fieldMission(skill=key,finish=end,kind=null){
  root.classList.add('field');
- let action,stage,down,finished=false,preview=false,clock,anim;
+ let action,stage,down,finished=false,clock,anim;
  const board=$('#board'),goal=$('#goal'),reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  stop=()=>{finished=true;clearTimeout(clock);cancelAnimationFrame(anim);down=null};
  const point=(x,y)=>'left:'+x+'%;top:'+y+'%;';
@@ -44,39 +44,40 @@ function fieldMission(skill=key,finish=end,kind=null){
  const distance=(p,q)=>Math.hypot((p.x-q[0])*(action.img===0?1.45:1),p.y-q[1]);
  const coord=e=>{const r=stage.getBoundingClientRect();return {x:100*(e.clientX-r.left)/r.width,y:100*(e.clientY-r.top)/r.height}};
  const error=t=>{msg(t,true);if(stage){stage.classList.remove('miss');void stage.offsetWidth;stage.classList.add('miss')}};
- function hint(){
-  const {a,b,kind}=action;
-  if(kind==='turn')return pin(50,50,'↻','spinCue');
-  const x=b?b[0]-a[0]:0,y=b?(b[1]-a[1])/(action.img===0?1.5:1):0;
-  return gestureDemo(a,b)+pin(...a,b?'1':'◎','tip')+(b?'<i class="line" style="'+point(...a)+'width:'+Math.hypot(x,y)+'%;transform:rotate('+Math.atan2(y,x)+'rad)"></i>'+pin(...b,'2','tip'):'')
- }
  function show(step,pass){
-  clearTimeout(clock);cancelAnimationFrame(anim);down=null;preview=false;
+  clearTimeout(clock);cancelAnimationFrame(anim);down=null;
   action=step;goal.textContent=step.goal;msg(instruction(step,skill));dots(step.at,step.total);if(step.section)$("#advance").textContent=step.section;
   board.innerHTML='<div class="frame '+(step.img===0?'limb':'')+'" style="'+frameStyle(step.img)+'" role="group" aria-label="'+clean(step.label||step.goal)+'">'+
    (step.overlay||'')+'<div id="clue"></div><i id="trail"></i><i id="finger"></i></div><div class="console"><div class="hud"><span><i></i>'+(step.state||'Практика')+'</span><b id="counter">'+(step.info||'')+'</b></div>'+
-   (step.controls||'')+
+   (step.controls||'')+modeControl()+
    (examToken||step.noHint?'':'<button class="guide" id="motion">Показати рух</button>')+'</div>';
   stage=$('.frame');
   root.classList.toggle('resus',skill===4);
   root.classList.toggle('withUnit',!!step.controls?.includes('aedUnit'));
   watchAsset(stage,step.img);
   const surface=step.pad?$('#pad'):stage, finger=$('#finger');
-  if($('#motion'))$('#motion').onclick=()=>{preview=!preview;$('#clue').innerHTML=preview?hint():'';$('#motion').textContent=preview?'Приховати підказку':'Показати рух';if(preview){if(!step.usedHint){step.usedHint=true;coach()}msg(step.help||step.text)}};
   if(step.setup)step.setup(pass);
+  sceneSupport(step,stage,skill);
   if(step.kind==='form')return;
   const showFinger=p=>{finger.style.left=p.x+'%';finger.style.top=p.y+'%';finger.style.display='block'};
   const valid=(p,q,r)=>distance(p,q)<=r;
-  const reset=()=>{down=null;finger.style.display='none';if($('#trail'))$('#trail').style.width='0';cancelAnimationFrame(anim);if(step.cancel)step.cancel()};
+  const reset=()=>{down=null;showPress(surface,false);stage.classList.remove('atTarget');finger.style.display='none';if($('#trail'))$('#trail').style.width='0';cancelAnimationFrame(anim);if(step.cancel)step.cancel()};
   const dragAngle=e=>{const r=surface.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)};
   surface.onpointerdown=e=>{
    if(!e.isPrimary||finished||down||e.button!==0||stage.hasAttribute?.('aria-busy'))return;
+   if(step.kind==='turn'){
+    const rect=surface.getBoundingClientRect();
+    if(Math.hypot((e.clientX-rect.left)/rect.width-.5,(e.clientY-rect.top)/rect.height-.5)<.16){
+     msg('Візьмися за кінець воротка. Веди палець по краю кола.');return
+    }
+   }
+   markTraining();showPress(surface,true);
    surface.setPointerCapture(e.pointerId);
    down={...coord(e),t:performance.now(),ptr:e.pointerId,angle:dragAngle(e),rad:0};
    if(step.kind==='turn')return;
    showFinger(down);
    if(step.ms){
-    const ring=()=>{if(!down)return;const f=Math.min(1,(performance.now()-down.t)/step.ms);finger.style.setProperty('--arc',f*360+'deg');
+    const ring=()=>{if(!down)return;const f=Math.min(1,(performance.now()-down.t)/step.ms);finger.style.setProperty('--arc',f*360+'deg');updatePress(stage,f);
      if(step.essential)$('#counter').textContent=Math.ceil((1-f)*step.ms/1000)+' с у грі';if(f<1)anim=requestAnimationFrame(ring);else navigator.vibrate?.(12)};
     ring()
    }
@@ -89,7 +90,7 @@ function fieldMission(skill=key,finish=end,kind=null){
     if(Math.abs(delta)<1.6)step.rotate(delta);
     return
    }
-   const p=coord(e);showFinger(p);
+   const p=coord(e);showFinger(p);showAim(stage,step,p);
    if(step.ms&&distance(p,[down.x,down.y])>13)down.lost=true;
    if(step.move)step.move(down,p);
    else if(step.b&&valid(down,step.a,step.r||12)){
@@ -107,7 +108,7 @@ function fieldMission(skill=key,finish=end,kind=null){
    if(step.b&&!valid(p,step.b,step.r2||16))return error(step.short||'Доведи рух до цілі. '+instruction(step,skill));
    if(!step.b&&(from.lost||!valid(p,step.a,step.r||12)))return error('Дотик змістився. '+step.text);
    if(step.essential&&dt<step.ms-40)return error('Тиск перервано. Віднови його та утримуй без відриву до завершення відліку.');
-   if(step.ms&&dt<step.ms-40)return msg('Дочекайся повного кільця. '+instruction(step,skill));
+   if(step.ms&&dt<step.ms-40)return msg('Тримай палець '+secondsLabel(step.ms)+', доки кільце не заповниться.');
    pass()
   };
   if(step.pad)stage.onpointerdown=()=>msg(step.text);
@@ -329,6 +330,7 @@ function fieldMission(skill=key,finish=end,kind=null){
    }};
    step.custom=(from,p,dt,pass)=>{
     if(distance(from,step.a)>step.r||distance(p,step.a)>step.r)return error('Руки змістилися від центру грудної клітки.');
+    stage.classList.add('working');
     const t=performance.now();times.push(t);
     const n=times.length,j=Math.max(0,n-6),bpm=n>1?Math.round((n-1-j)*60000/(t-times[j])):0;
     $('#counter').textContent=n+' / 30';
@@ -373,13 +375,15 @@ function chooseCare(step,why,next,advance,extra){
  const actions={pulse:['heart','Пульс'],turn:['redo','Дотягнути'],second:['bag','Другий CAT'],pressure:['hand','Прямий тиск']};
  const canTurn=next==='turn';
  step.kind='form';step.noHint=true;
+ step.primary='[data-care="'+next+'"]';
+ step.guidance='Торкнися кнопки «'+actions[next][1]+'» під фото. Не послаблюй накладений турнікет.';
  step.text='Обери подальшу дію. Не послаблюй накладений турнікет.';
  step.goal=why;
  step.controls='<div class="equipment">'+Object.entries(actions).map(([k,[g,l]])=>`<button class="gear" data-care="${k}">${glyph(g)}<span>${l}</span></button>`).join('')+'</div>'+(examToken?'':'<button id="careTip" class="guide">Підказка інструктора</button>');
  step.setup=()=>{
   if(!examToken)$('#careTip').onclick=()=>{coach();msg('Орієнтир · '+actions[next][1]+'. '+why);$('#careTip').disabled=true};
   document.querySelectorAll('[data-care]').forEach(btn=>btn.onclick=()=>{
-   const k=btn.dataset.care;
+   markTraining();const k=btn.dataset.care;
    if(k===next||(canTurn&&k==='second')){
     tickSound();logAction(why+' · '+actions[k][1]);
     if(k==='second'){
@@ -428,7 +432,10 @@ function chooseCare(step,why,next,advance,extra){
   if(ready){
    step.test=second?'Наклади другий турнікет.':'Наклади турнікет для видимої рани.';step.text=second?'Перенеси другий турнікет впритул вище першого, у бік тулуба. Перший залишається на місці.':'Перетягни турнікет із нижнього краю на плече на 5–7 см вище рани, у бік тулуба.';
    step.overlay+=pin(61,82,'<span>CAT '+(second?2:1)+'</span>','ticket')+pin(14,13,'До тулуба ←','anatomy');
-   step.a=[61,82];step.b=[x(),50];step.help='Почни на чорному ремені. Центр смуги має бути між раною і тулубом.';
+   step.a=[61,82];step.b=[x(),50];
+   step.cueName='Візьми CAT';
+   step.containsTarget=p=>p.y>=34&&p.y<=66&&Math.abs(p.x-x())<=(second?4.4:4.8);
+   step.help='Почни на чорному ремені. Центр смуги має бути між раною і тулубом.';
    step.move=(from,p)=>{if(Math.hypot(from.x-61,from.y-82)<19)$('.ticket').style.cssText=point(p.x,p.y)};
    step.cancel=()=>$('.ticket').style.cssText=point(61,82);
    step.custom=(from,p,dt,pass)=>{
@@ -449,15 +456,16 @@ function chooseCare(step,why,next,advance,extra){
    step.goal='Стрічка заведена в пряжку. Вибери слабину й щільно зафіксуй липучку до обертання воротка.';
    step.text='Потягни червоний кінчик ременя вправо до краю кадру.';
    step.overlay+='<i id="tail" style="left:'+x()+'%"></i>';
-   step.a=[x()+17,52];step.b=[86,52];step.r=18;step.r2=20;step.short='Стрічка провисає. Так вороток може вичерпати хід без зупинки кровотечі. Потягни щільніше.';
+   step.cueName='Тягни →';step.a=[x()+17,52];step.b=[86,52];step.r=18;step.r2=20;step.short='Стрічка провисає. Так вороток може вичерпати хід без зупинки кровотечі. Потягни щільніше.';
    step.move=(from,p)=>{$('#tail').style.width=Math.max(17,p.x-x())+'%'};step.cancel=()=>$('#tail').style.width='17%';
   }else if(turning){
    step.goal=why||'Крути вороток до зупинки кровотечі. Кількість рухів у грі умовна.';
    step.text='Веди пальцем по колу навколо осі воротка внизу. Стеж за кровотечею.';
-   step.controls=panel();step.kind='turn';step.pad=true;step.noHint=true;
+   step.guidance='Затисни край воротка в колі під фото. Обертай до сигналу «Відпусти».';step.controls=panel();step.kind='turn';step.pad=true;step.noHint=true;
    let direction=0;
    const limit=(attempt?0.83:1.42)*Math.PI;
    step.rotate=d=>{
+    if(rotation>=limit)return;
     if(!direction&&Math.abs(d)>.005)direction=Math.sign(d);
     rotation=Math.min(limit,Math.max(0,rotation+d*direction));
     $('.rod').style.transform='rotate('+rotation*direction+'rad)';
@@ -466,6 +474,7 @@ function chooseCare(step,why,next,advance,extra){
     flow=rotation<limit||full;
     $('.flow').classList.toggle('dry',!flow);
     $('#counter').innerHTML=hud();
+    if(rotation>=limit){$('#pad').classList.add('finishedTurn');navigator.vibrate?.(22)}
     if(rotation>=limit)msg(flow?'Вороток дійшов до межі, кров іде. Зафіксуй його й продовжуй допомогу.':'Кровотечі не видно. Зафіксуй вороток.');
    };
    step.custom=()=>{
@@ -476,6 +485,8 @@ function chooseCare(step,why,next,advance,extra){
    step.goal='Вороток натягнутий. Якщо не вкласти його в кліпсу, він розкрутиться.';
    step.text='Веди позначений кінець воротка на руці в кліпсу внизу ременя.';
    step.overlay+='<i class="lockEnd" style="'+point(x()+15,48)+'"></i><i class="latch" style="'+point(x(),65)+'"></i>';
+   step.cueName='До кліпси';
+   step.containsTarget=p=>Math.hypot((p.x-x())*1.4,p.y-65)<=13;
    step.a=[x()+15,48];step.b=[x(),65];step.r=16;step.r2=13;
    step.move=(a,p)=>{
     const dx=(p.x-x()),dy=(p.y-48)/1.5;
@@ -493,7 +504,7 @@ function chooseCare(step,why,next,advance,extra){
   }else if(phase==='secure'){
    step.goal='Вороток у кліпсі. Закрий фіксувальну стрічку, не послаблюючи натяг.';
    step.text='Проведи білу стрічку через кліпсу зліва направо.';
-   step.overlay+=pin(x()-7,61,'TIME','tape');step.a=[x()-7,61];step.b=[x()+9,61];step.r=15;
+   step.cueName='Тягни →';step.overlay+=pin(x()-7,61,'TIME','tape');step.a=[x()-7,61];step.b=[x()+9,61];step.r=15;
    step.r2=13;step.move=(a,p)=>{$('.tape').style.left=p.x+'%'};step.cancel=()=>$('.tape').style.left=x()-7+'%';
   }else if(phase==='pulse'){
    step.goal='Свіжої крові не видно. У цій вправі ти навчений перевіряти дистальний пульс.';

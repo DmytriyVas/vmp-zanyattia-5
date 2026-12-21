@@ -97,5 +97,62 @@ function incidentCue(p){
  if(p.tool==='remove')to=[99,81];
  const badge=p.tool==='notify'||p.tool==='report'||p.tool==='call'?'<i class="callObject" style="'+pointVars(from)+'">'+glyph(p.tool==='report'?'report':'call')+'</i>':'';
  const extra=p.cars&&!recall.carSide?'<i class="secondCar" style="left:80%;top:57%"></i>':'';
- return badge+extra+cueMarkup({from,to,ms:p.ms,name:p.photo===10?'Рація · тримай':p.band?'Тягни вниз':p.tool==='remove'?'Посунь →':p.cool?'Тримай 5 с':''})
+ return badge+extra+cueMarkup({from,to,ms:p.ms,name:p.photo===10?'Рація · '+secondsLabel(p.ms):p.band?'Тягни вниз':p.tool==='remove'?'Посунь →':p.cool?'Тримай 5 с':''})
 }
+// One mapping for the handheld equipment, the body scenes and the enlarged
+// windlass. Keep running counters and the AED analysis intact on mode changes.
+function wheelGraphic(){
+ return `<div class="wheelGuide" aria-hidden="true"><div class="orbitRing"></div><div class="rotator"><i>${fingerIcon()}</i></div><span>Крути по колу</span></div>`
+}
+function sceneSupport(step,stage,skill){
+ if(examToken)return;
+ const manually=()=>step.kind!=='form'&&step.kind!=='turn'&&!step.noHint;
+ const controls={on:'#power',shock:'#shock',clear:'#clearTeam'};
+ const control=controls[step.device]||step.primary||null;
+ const cue=$('#clue');
+ const pad=step.pad?$('#pad'):null;
+ function sceneCue(){
+  if(!step.a)return '';
+  const subset=step.img===0;
+  return cueMarkup({from:step.a,to:step.b,ms:step.ms,ratio:subset?1.5:1,beat:step.beat,
+   name:step.cueName||'',more:(subset?'compactCue ':'')+(step.beat?'rhythmCue':'')})
+ }
+ function sync(){
+  const guided=training();
+  root.classList.toggle('teaching',guided);
+  $('#learnMove').setAttribute('aria-pressed',String(guided));
+  $('#soloMove').setAttribute('aria-pressed',String(!guided));
+  if(manually())$('#motion').hidden=guided;
+  if(step.primary)$('#careTip').hidden=guided;
+  if(control)$(control)?.classList.toggle('cueButton',guided);
+  if(pad)pad.classList.toggle('wheelActive',guided);
+  cue.innerHTML=guided?sceneCue():'';
+  if(!guided){
+   msg(instruction(step,skill));return
+  }
+  const devicePrompt={
+   on:'Натисни зелену кнопку живлення на панелі АЗД під фото.',
+   clear:'Натисни «Відійти від постраждалого». До завершення аналізу не торкайся манекена.',
+   shock:'Попередь усіх уголос, переконайся у відсутності контакту й натисни помаранчеву кнопку розряду.'
+  };
+  const text=devicePrompt[step.device]||step.guidance||step.text;
+  nameGesture(text,step.beat?'heart':step.pad?'redo':step.device==='shock'?'bolt':'hand')
+ }
+ if(pad)pad.insertAdjacentHTML('beforeend',wheelGraphic());
+ if(control)$(control)?.addEventListener?.('click',markTraining,{capture:true});
+ if(step.device)stage.addEventListener?.('pointerdown',markTraining,{capture:true});
+ bindMode(sync);sync();
+ if(manually())$('#motion').onclick=()=>{
+  if(!step.usedHint){step.usedHint=true;coach()}
+  cue.innerHTML=sceneCue();
+  $('#motion').textContent='Показати ще раз';
+  msg(step.help||step.text)
+ }
+}
+function showAim(stage,step,p){
+ if(!step.b||!training())return;
+ const scale=step.img===0?1.5:1;
+ const valid=step.containsTarget?step.containsTarget(p):Math.hypot((p.x-step.b[0])*scale,p.y-step.b[1])<=(step.r2||16);
+ stage.classList.toggle('atTarget',valid)
+}
+
