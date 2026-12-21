@@ -59,10 +59,13 @@ function fieldMission(skill=key,finish=end,kind=null){
   if(step.setup)step.setup(pass);
   if(step.controls?.includes('id="stamp"'))formGuide('#stamp',v=>v.replace(/\D/g,'').length>=4);
   sceneSupport(step,stage,skill);
+  const film=step.cinema&&typeof equipmentMovie!=='undefined'?equipmentMovie.band(stage,step.cinema):null;
+  const dial=film&&step.pad?equipmentMovie.windlass(surface):null;
+  step.showTurn=(angle,f)=>{film?.turn(angle,f);dial?.turn(angle,f)};
   if(step.kind==='form')return;
   const showFinger=p=>{finger.style.left=p.x+'%';finger.style.top=p.y+'%';finger.style.display='block'};
   const valid=(p,q,r)=>distance(p,q)<=r;
-  const reset=()=>{down=null;showPress(surface,false);stage.classList.remove('atTarget');finger.style.display='none';if($('#trail'))$('#trail').style.width='0';cancelAnimationFrame(anim);if(step.cancel)step.cancel()};
+  const reset=()=>{film?.release();dial?.release();down=null;showPress(surface,false);stage.classList.remove('atTarget');finger.style.display='none';if($('#trail'))$('#trail').style.width='0';cancelAnimationFrame(anim);if(step.cancel)step.cancel()};
   const dragAngle=e=>{const r=surface.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)};
   surface.onpointerdown=e=>{
    if(!e.isPrimary||finished||down||e.button!==0||stage.hasAttribute?.('aria-busy'))return;
@@ -93,6 +96,7 @@ function fieldMission(skill=key,finish=end,kind=null){
    }
    const p=coord(e);showFinger(p);showAim(stage,step,p);
    if(step.ms&&distance(p,[down.x,down.y])>13)down.lost=true;
+   if(step.move&&film)film.drag(p.x,p.y);
    if(step.move)step.move(down,p);
    else if(step.b&&valid(down,step.a,step.r||12)){
     const trail=$('#trail');if(!trail)return;
@@ -365,6 +369,7 @@ function tourniquet({show,error,pin,point,finish,kind}){
  const now=()=>new Date().toTimeString().slice(0,5);
  const variants=['Один турнікет','Потрібен другий','Після перенесення','Два не допомогли','Пульс зберігся'];
  let mode=kind?(kind==='returning'?2:1):examToken?data('exam',{}).catMode??1:recall.initialMode??users.load('variant',1),second=false,phase='place',rotation=0,flow=true,attempt=0,clock='',recorded=[],moved=false,idx=0;
+ let lastAngle=0;
  const snap=recall.cat;
  if(snap)({mode,second,phase,flow,attempt,clock,recorded,moved,idx}=snap);
  const x=()=>second?18:25;
@@ -417,6 +422,7 @@ function chooseCare(step,why,next,advance,extra){
   const step={img:0,at:progress,total:7,section,state:label,info:hud(),goal:why||(kind?'Укриття. Допомогу викликано. Оголене плече, джерело масивної кровотечі видно.':'Рана на плечі. Місце безпечне. 103 викликано. Прямий тиск і тиснуча пов’язка не зупинили кровотечу.'),
    overlay:(second?cuff(25,true):'')+(!ready?cuff(x(),(phase.startsWith('assess-')||['pulse','time','inspect','rescue'].includes(phase))):'')+'<i class="flow '+(flow?'':'dry')+'"></i>'+
     (recorded.length?'<div class="timeCard">'+recorded.map((t,i)=>'Т'+(i+1)+' · '+clean(t)).join('　')+'</div>':'')};
+  step.cinema={phase,second,flow,slipped:turning&&why.includes('вислизнув'),angle:lastAngle};
   const advance=(p,t='')=>{tickSound();idx++;phase=p;render(t)};
   const extra=t=>{second=true;attempt=0;rotation=0;flow=true;advance('place',t)};
   const resolved=()=>{
@@ -470,6 +476,7 @@ function chooseCare(step,why,next,advance,extra){
     if(rotation>=limit)return;
     if(!direction&&Math.abs(d)>.005)direction=Math.sign(d);
     rotation=Math.min(limit,Math.max(0,rotation+d*direction));
+    lastAngle=rotation*direction;step.showTurn(lastAngle,rotation/limit);
     $('.rod').style.transform='rotate('+rotation*direction+'rad)';
     $('#pad').style.setProperty('--turn',rotation/limit*360+'deg');
     $('.limb .cuff:not(.locked) em').style.rotate=(rotation*direction)+'rad';

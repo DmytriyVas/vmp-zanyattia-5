@@ -68,7 +68,7 @@ function pointerAdvice(p){
  if(p.sticker)return 'Перетягни наліпку до отвору. Сумісти помаранчевий центр із раною.';
  if(p.peeling)return 'Потягни за помаранчевий язичок угору, щоб зняти наліпку.';
  if(p.pan)return 'Проведи пальцем справа наліво, щоб оглянути спину манекена.';
- if(p.photo===10)return 'Затисни рацію. Запроси підтримку й доручи пораненому самодопомогу.';
+ if(p.photo===10)return 'Затисни помаранчеву клавішу рації. Запроси підтримку й доручи пораненому самодопомогу.';
  if(p.photo===11)return 'Торкнися позначки пораненого, щоб передати групі його місце.';
  if(p.photo===25&&p.tool==='pulse')return 'Затисни позначку на зап’ястку здорової руки й перевір пульс.';
  if(p.photo===25&&p.tool==='look')return 'Утримуй палець біля рани. Перевір, чи знову не з’явилася кров.';
@@ -93,12 +93,12 @@ function pointerAdvice(p){
 function incidentCue(p){
  // Anchor the cue on the radio body. Keep display coordinates separate from
  // the validated input area.
- const from=p.cars&&recall.carSide===1?[80,57]:p.photo===10?[34,63]:p.zone;
+ const from=p.cars&&recall.carSide===1?[80,57]:p.photo===10?[35,67]:p.zone;
  let to=p.swipe;
  if(p.tool==='remove')to=[99,81];
  const badge=p.tool==='notify'||p.tool==='report'||p.tool==='call'?'<i class="callObject" style="'+pointVars(from)+'">'+glyph(p.tool==='report'?'report':'call')+'</i>':'';
  const extra=p.cars&&!recall.carSide?'<i class="secondCar" style="left:80%;top:57%"></i>':'';
- return badge+extra+cueMarkup({from,to,ms:p.ms,name:p.photo===10?'Рація · '+secondsLabel(p.ms):p.band?'Тягни вниз':p.tool==='remove'?'Посунь →':p.cool?'Тримай 5 с':''})
+ return badge+extra+cueMarkup({from,to,ms:p.ms,name:p.photo===10?'Рація · '+secondsLabel(p.ms):p.band?'Тягни вниз':p.tool==='remove'?'Посунь →':p.cool?'Тримай '+secondsLabel(Math.max(1,p.ms-(recall.cooled||0))):''})
 }
 // One mapping for the handheld equipment, the body scenes and the enlarged
 // windlass. Keep running counters and the AED analysis intact on mode changes.

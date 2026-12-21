@@ -161,3 +161,18 @@
  #board .nextInput,#board .startLoad:not(:disabled),#board .cargo.liftCard,#board .beat.awaitBeat:after{animation:none}
 }
 
+
+/* Runtime equipment layers are inert. If Canvas is unavailable the original
+   touch surface, hardware elements and hit tests stay usable. */
+#board .equipmentFilm{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none!important;user-select:none;z-index:2}
+#board .equipmentFilm.wind{border-radius:50%;z-index:1}
+#board .frame.radioReady .sceneReadout,#board .frame.bandReady .timeCard,#board .frame.bandReady .anatomy{z-index:4}
+#board .frame.bandReady :is(.ticket,.cuff,.latch,.tape,.lockEnd,#tail),#board #pad.windReady :is(.strap,.rod,.clip){visibility:hidden}
+#board .frame.bandReady .flow{z-index:1}
+#board .frame[aria-busy] .equipmentFilm{opacity:.25}
+#board .frame .cueLabel{width:max-content;max-width:min(122px,96%);white-space:nowrap}
+#board .frame .cueLabel b{white-space:nowrap}
+#board .frame.radioReady .cueLabel{transform:translate(-68%,calc(-100% - 31px))}
+#board .frame.radioReady .cueLabel b{font-size:12px}
+#board .frame.radioReady.hasContact .cueLabel b{font-size:0}
+

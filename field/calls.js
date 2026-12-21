@@ -366,6 +366,7 @@ function incident(){
    ${examToken||training()?'':'<button id="helpCall" class="guide">Показати цей крок</button>'}</div>`;
   const view=$('.frame'),ring=$('#contactRing');
   watchAsset(view,frame);
+  const movie=part.tool==='radio'&&typeof equipmentMovie!=='undefined'?equipmentMovie.radio(view):null;
   if(part.cars)drawCars(recall.carSide);
   if(part.cool)showCool(recall.cooled||0);
   if(part.band){
@@ -474,6 +475,7 @@ function incident(){
     if(held.cool)showCool(duration);
     const f=Math.min(1,duration/Math.max(1,part.cool&&!held.cool?250:part.ms));ring.style.setProperty('--r',f*360+'deg');
     if(part.ms)updatePress(view,f);
+    if(movie&&tool==='radio'&&inside(p,part.zone))movie.press(f);
     if(f<1)raf=requestAnimationFrame(advance);
     else if(part.ms)navigator.vibrate?.(18)
    }
@@ -491,10 +493,12 @@ function incident(){
    }
    if(Math.hypot(p[0]-held.p[0],p[1]-held.p[1])>13){release();msg('Дотик змістився. '+advice())}};
   function release(){
-   showPress(view,false);view.classList.remove('atTarget');
+   movie?.release();showPress(view,false);view.classList.remove('atTarget');
    if(held?.cool){
     const cooled=Math.min(5000,(recall.cooled||0)+performance.now()-held.t);
-    remember({cooled});showCool(cooled);view.classList.remove('runningWater')
+    remember({cooled});showCool(cooled);
+    const badge=view.querySelector('.cueLabel b');
+    if(badge&&cooled<part.ms)badge.textContent='Ще '+secondsLabel(part.ms-cooled);view.classList.remove('runningWater')
    }
    cancel();
    if(part.sticker||part.peeling)moveSeal(part,part.sticker?part.zone:[70,45],view);
