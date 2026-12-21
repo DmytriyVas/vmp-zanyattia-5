@@ -164,7 +164,7 @@ function end(desc){
  if(!attemptId||acting!==users.current())return;
  const currentExam=examToken&&data('exam',null);
  if(currentExam&&currentExam.fault&&!errors){errors++;notes.add('Помилка в попередній частині цієї станції.')}
- const st=errors===0&&!tips?3:errors<=2?2:1,stamp=Date.now(),name=inCall?callTitle(recall.caseId):title(key);
+ const st=errors===0&&!tips&&!recall.guided?3:errors<=2?2:1,stamp=Date.now(),name=inCall?callTitle(recall.caseId):title(key);
  if(!inCall){
   save(key,st);
   if(examToken)users.finish(key,!errors&&!tips,examToken);
@@ -174,7 +174,7 @@ function end(desc){
   put('lastScenario',recall.caseId);
   put('caseBest_'+recall.caseId,Math.max(st,data('caseBest_'+recall.caseId,0)));
  }
- const entry={name,k:key,l:id,err:errors,st,tips,at:stamp,scenario:inCall?recall.caseId:null,call:inCall,exam:!!examToken,practice:!!(repeating?.exam||repeating?.practice)};
+ const entry={name,guided:!!recall.guided,k:key,l:id,err:errors,st,tips,at:stamp,scenario:inCall?recall.caseId:null,call:inCall,exam:!!examToken,practice:!!(repeating?.exam||repeating?.practice)};
  if(seriesRun)entry.series=seriesRun.code;
  const saved=saveDebrief(entry,desc);if(seriesRun)finishLeg(saved);put(attemptId,null);attemptId='';
  const ls=pool(id),idx=ls.indexOf(key),next=[...ls.slice(idx+1),...ls.slice(0,idx)].find(k=>!credited(id,k));
@@ -196,8 +196,8 @@ function end(desc){
  bindAudio();window.scrollTo(0,0)
 }
 function route(){
- if(typeof seriesLobby!=='function'||typeof saveDebrief!=='function'||typeof caseBook!=='function'||typeof depot!=='function'||typeof ward!=='function'||typeof fieldMission!=='function'||typeof incident!=='function'||typeof bar!=='function'){
-  if(location.search!=='?v=50')return location.replace('play.html?v=50'+location.hash);
+ if(typeof cueMarkup!=='function'||typeof seriesLobby!=='function'||typeof saveDebrief!=='function'||typeof caseBook!=='function'||typeof depot!=='function'||typeof ward!=='function'||typeof fieldMission!=='function'||typeof incident!=='function'||typeof bar!=='function'){
+  if(location.search!=='?v=51')return location.replace('play.html?v=51'+location.hash);
   root.innerHTML='<p>Не вдалося завантажити сцени. Перевір з’єднання з інтернетом.</p><button id="retry">Спробувати ще раз</button>';
   $('#retry').onclick=()=>location.reload();return
  }

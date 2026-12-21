@@ -234,7 +234,7 @@ function buildCase(kind){
  if(kind==='stroke'){strokeCase(step);return flow}
  if(cafeNames[kind]){cafeCase(kind,step);return flow}
  if(military){
-  step(10,'Ти за укриттям. Чути обстріл. Поранений при свідомості, кличе на допомогу. Виходити небезпечно.','radio',[17,76,25],750,'Утримуй «Зв’язок» на рації внизу ліворуч. Запроси підтримку й доручи пораненому самодопомогу.','Зв’язок із групою. Самодопомога до виходу з небезпеки.','Пряма загроза',{tools:['contact','look','radio','pressure'],why:'Ти залишаєш укриття під прямою загрозою. Спершу встанови зв’язок із безпечного місця.'});
+  step(10,'Ти за укриттям. Чути обстріл. Поранений при свідомості, кличе на допомогу. Виходити небезпечно.','radio',[31,66,22],750,'Утримуй «Зв’язок» на рації внизу ліворуч. Запроси підтримку й доручи пораненому самодопомогу.','Зв’язок із групою. Самодопомога до виходу з небезпеки.','Пряма загроза',{tools:['contact','look','radio','pressure'],why:'Ти залишаєш укриття під прямою загрозою. Спершу встанови зв’язок із безпечного місця.'});
   step(11,'Поранений притискає рану. Група просить передати його місцеперебування. Залишайся за укриттям.','mark',[88,21,12],0,'Познач пораненого у верхньому правому куті. Залишайся в укритті.','Місце передано. Група оцінила безпеку переміщення.','Пряма загроза',{tools:['radio','mark','look','contact'],why:'Пауза в обстрілі не гарантує безпеки. Передай групі точку на місцевості.'});
   step(24,'Група доставила пораненого в укриття та викликала допомогу. На руці швидко збільшується пляма крові. Рукавички на руках.','pressure',[42,71,13],1300,'Притисни джерело кровотечі на плечі. Турнікет уже напоготові.','Виявлено масивну кровотечу з плеча.','Кровотеча',{tools:['breath','pressure','contact','cat'],alt:'cat',critical:true,why:'За наявності масивної кровотечі в першу чергу контролюй її. Інші кроки зараз затримують допомогу.'});
   step(24,'Попри прямий тиск, кров продовжує витікати. Напарник підтримує тиск. Рану видно.','cat',[38,70,18],0,'Застосуй турнікет на травмованій руці. У крупному плані обери точне місце.','Турнікет зафіксовано, ефективність перевірено.','Кровотеча',{tools:['cat','pressure','look','heat'],critical:true,skill:1,why:'Тиск не зупинив кровотечу. Потрібен турнікет на травмовану кінцівку.'});
@@ -361,7 +361,8 @@ function incident(){
    <div class="sceneReadout ${part.critical?'urgent':''}"><i></i>${part.state}</div>
    <div id="callClue"></div><i id="swipePath"></i><div id="contactRing"></div></div>
    <div class="console"><div class="equipment">${options.map(btn).join('')}</div>
-   ${examToken?'':'<button id="helpCall" class="guide">Підказка інструктора</button>'}</div>`;
+   ${!part.entry?modeControl():''}
+   ${examToken||training()?'':'<button id="helpCall" class="guide">Показати цей крок</button>'}</div>`;
   const view=$('.frame'),ring=$('#contactRing');
   watchAsset(view,frame);
   if(part.cars)drawCars(recall.carSide);
@@ -390,6 +391,11 @@ function incident(){
    if(tool==='coach')msg('Заохоть кашляти. Звернися до людини, утримуючи дотик на обличчі.');
    if(tool==='talk')msg('Поясни, як допоможеш. Утримуй дотик на обличчі.');
   };
+  function direct(){
+   choose(part.tool);
+   $('#callClue').innerHTML=incidentCue(part);
+   nameGesture(pointerAdvice(part),toolsOfCare[part.tool][0])
+  }
   const here=(e)=>{const b=view.getBoundingClientRect();return [(e.clientX-b.left)*100/b.width,(e.clientY-b.top)*100/b.height]};
   const inside=(p,z)=>Math.hypot(p[0]-z[0],p[1]-z[1])<=z[2];
   const fail=t=>{msg(t,true);view.classList.remove('miss');void view.offsetWidth;view.classList.add('miss')};
@@ -415,7 +421,7 @@ function incident(){
     const side=inside(p,[23,56,20])?1:inside(p,[80,56,20])?2:0;
     if(!side)return fail('Познач кабіну автомобіля. Це допоможе не порахувати одну машину двічі.');
     if(recall.carSide===side)return fail('Цю машину вже позначено.');
-    if(!recall.carSide){remember({carSide:side});drawCars(side);return msg('Одне авто є. Познач інше.')}
+    if(!recall.carSide){remember({carSide:side});drawCars(side);if(training())return direct();return msg('Одне авто є. Познач інше.')}
     return continueTo(i+1,part.log)
    }
    if(part.band){
@@ -447,7 +453,16 @@ function incident(){
   }
   function begin(e){
    if(!e.isPrimary||disposed||view.hasAttribute('aria-busy'))return;
-   if(!tool){msg(neutral);return}
+   if(!tool){
+    msg('Спершу вибери інструмент під фото. Потім '+(part.swipe?'проведи по сцені.':part.ms?'утримуй дотик на фото '+secondsLabel(part.ms)+'.':'торкнися потрібного місця на фото.'));
+    $('.equipment')?.animate?.([{opacity:.6},{opacity:1}],{duration:350});return
+   }
+   if(held)return;
+   if(training()){
+    markTraining();
+    if($('#msg').className!=='moveText')nameGesture(pointerAdvice(part),toolsOfCare[part.tool][0])
+   }
+   showPress(view,true);
    view.setPointerCapture(e.pointerId);
    const p=here(e);held={p,t:performance.now(),id:e.pointerId};
    if(part.cool&&part.tool===tool&&inside(p,part.zone)){
@@ -459,6 +474,7 @@ function incident(){
     const duration=performance.now()-held.t+(held.cool?recall.cooled||0:0);
     if(held.cool)showCool(duration);
     const f=Math.min(1,duration/Math.max(1,part.cool&&!held.cool?250:part.ms));ring.style.setProperty('--r',f*360+'deg');
+    if(part.ms)updatePress(view,f);
     if(f<1)raf=requestAnimationFrame(advance);
     else if(part.ms)navigator.vibrate?.(18)
    }
@@ -475,6 +491,7 @@ function incident(){
    }
    if(Math.hypot(p[0]-held.p[0],p[1]-held.p[1])>13){release();msg('Дотик змістився. '+advice())}};
   function release(){
+   showPress(view,false);
    if(held?.cool){
     const cooled=Math.min(5000,(recall.cooled||0)+performance.now()-held.t);
     remember({cooled});showCool(cooled);view.classList.remove('runningWater')
@@ -492,19 +509,26 @@ function incident(){
     if(cool&&recall.cooled+30<part.ms)return msg('Охолодження перервано. Продовжуй до 20 хвилин ігрового часу.');
     return accept(p,here(e))
    }
-   if(performance.now()-t+55<part.ms){msg(advice());return}
+   if(performance.now()-t+55<part.ms){
+    if(tool===part.tool&&!inside(p,part.zone)&&!part.band){
+     msg(training()?'Тримай палець у центрі світлого кільця.':'Торкнися потрібної ділянки й утримуй '+secondsLabel(part.ms)+'.');return
+    }
+    msg('Зарано відпущено. Утримуй '+secondsLabel(part.ms)+' до заповнення кільця.');return
+   }
    accept(p,here(e))
   };
   document.querySelectorAll('.gear').forEach(el=>{
    el.onclick=()=>choose(el.dataset.gear);
   });
+  bindMode(()=>{cancel();render()});
+  if(training()){
+   root.classList.add('teaching');
+   direct();return
+  }
   if((part.swipe||part.cool)&&parts[i-1]?.tool===part.tool)choose(part.tool);
   if(!examToken)$('#helpCall').onclick=()=>{
    if(!preview){coach();preview=true}
-   const [x,y]=part.cars&&recall.carSide===1?[80,57]:part.zone;
-   choose(part.tool);msg(part.help+' '+advice());
-   $('#callClue').innerHTML=`<i class="pin tip" style="left:${x}%;top:${y}%">◎</i>`;
-   if(part.swipe)$('#callClue').innerHTML+=gestureDemo(part.zone,part.swipe)+`<i class="pin tip" style="left:${part.swipe[0]}%;top:${part.swipe[1]}%">${part.pan?'←':part.reveal||part.tool==='remove'?'→':part.swipe[1]>y?'↓':'↑'}</i>`;
+   direct();
    $('#helpCall').textContent='Підказку використано'
   }
  }

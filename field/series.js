@@ -49,9 +49,9 @@ function readSeries(code){
  return {code,keys,round:state.round,results:state.results}
 }
 function seriesText(row){
- const rows=row.results.map(({err,tips},i)=>num(i+1)+' · '+caseByKey(row.keys[i])[2]+' — помилок '+err+', підказок '+tips);
+ const rows=row.results.map(({err,tips,guided},i)=>num(i+1)+' · '+caseByKey(row.keys[i])[2]+' — помилок '+err+', підказок '+tips+(guided?' · з орієнтирами':''));
  return ['ВМП та МНС by DVas · '+users.name(),'Серія '+row.round+' · '+rows.length+' / '+row.keys.length,...rows,
-  'Самостійно без помилок · '+row.results.filter(r=>!r.err&&!r.tips).length+' / '+row.keys.length,
+  'Самостійно без помилок · '+row.results.filter(r=>r.st===3).length+' / '+row.keys.length,
   'Самозвіт онлайн-тренажера',groupUrl(row.code)].join('\n')
 }
 function seriesLobby(code){
@@ -61,12 +61,12 @@ function seriesLobby(code){
   return
  }
  root.className='assignment';
- const {keys,results,round}=row,n=results.length,finished=n===keys.length,perfect=results.filter(r=>!r.err&&!r.tips).length;
+ const {keys,results,round}=row,n=results.length,finished=n===keys.length,perfect=results.filter(r=>r.st===3).length;
  const next=caseByKey(keys[finished?0:n]);
  const nextPath='#leg/'+code+'/'+round+'-'+n;
  root.innerHTML=header('Завдання для групи','#calls')+`<section class="batchHead" style="${frameStyle(next[1])}"><div><small>Серія ${round} · ${clean(users.name())}</small>
  <h1>${finished?'Серію завершено':n?'Наступний виклик':'Твоя зміна'}</h1>
- <p>${finished?'Без помилок і підказок · '+perfect+' / '+keys.length:next[2]}</p>
+ <p>${finished?'Самостійно й без помилок · '+perfect+' / '+keys.length:next[2]}</p>
  <div class="seriesTrack">${keys.map((k,j)=>`<i class="${j<n?results[j].st===3?'clearStep':'didStep':j===n?'nextStep':''}"></i>`).join('')}</div></div></section>
  <div class="seriesPerson"><span>Пройдено · ${n} / ${keys.length}</span><a href="#profiles/series/${code}">${glyph('person')} ${finished?'Передати телефон':'Змінити профіль'}</a></div>`+
  (finished?'<button id="shareScore" class="gold">Скопіювати свій результат '+glyph('share')+'</button>':action(nextPath,n?'Продовжити':'Почати серію','play'))+
@@ -74,7 +74,7 @@ function seriesLobby(code){
  <div class="seriesList">${keys.map((k,i)=>{
   const [,img,name]=caseByKey(k),r=results[i],canRead=r&&reviewById(String(r.at));
   const tag=canRead?'a':'div';
-  return `<${tag} ${canRead?'href="#review/'+r.at+'"':''}><i style="${frameStyle(img)}"></i><span><small>${num(i+1)} · ${r?'Помилок '+r.err+' · Підказок '+r.tips:i===n?'На черзі':'Далі'}</small><b>${name}</b></span>${r?'<strong>'+('★'.repeat(r.st))+'</strong>':''}</${tag}>`
+  return `<${tag} ${canRead?'href="#review/'+r.at+'"':''}><i style="${frameStyle(img)}"></i><span><small>${num(i+1)} · ${r?'Помилок '+r.err+' · Підказок '+r.tips+(r.guided?' · Навчання':''):i===n?'На черзі':'Далі'}</small><b>${name}</b></span>${r?'<strong>'+('★'.repeat(r.st))+'</strong>':''}</${tag}>`
  }).join('')}</div>
  <button id="linkSeries">Скопіювати завдання без результатів ${glyph('share')}</button>`+
  (finished?'<button id="anotherSeries">Пройти серію ще раз '+glyph('redo')+'</button>':'')+
@@ -102,8 +102,8 @@ function finishLeg(saved){
  const {code,results,round}=seriesRun;
  const row=readSeries(code);
  if(row.round!==round||row.results.length!==results.length)return;
- const {err,tips,st,at}=saved;
- row.results.push({err,tips,st,at});put('series_'+code,{round,results:row.results});
+ const {err,tips,st,at,guided}=saved;
+ row.results.push({err,tips,st,at,guided});put('series_'+code,{round,results:row.results});
  if(row.results.length===row.keys.length&&data('currentSeries','')===code)put('currentSeries','');
  put('latestSeries',code)
 }

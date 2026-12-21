@@ -225,10 +225,10 @@ function reviewById(t){
 }
 function recapBody(x){
  const {name,st,err,tips,details:d}=x;
- const heading=st===3?'Самостійно й без помилок':err?'Є що повторити':'З підказкою';
+ const heading=st===3?'Самостійно й без помилок':err?'Є що повторити':x.guided?'Навчання завершено':'З підказкою';
  const comparison=d.previous?`<div class="change"><small>Попередня спроба → ця спроба</small><div><b>Помилки　${d.previous.err} → ${err}</b><b>Підказки　${d.previous.tips} → ${tips}</b></div></div>`:'';
  return `<section class="recap"><small>${clean(name)}</small><div class="shine" aria-label="Оцінка ${st} з 3">${'★'.repeat(st)}<i>${'★'.repeat(3-st)}</i></div><h1>${heading}</h1>
- <p>${clean(d.desc)}</p><div class="counts"><b>Помилок · ${err}</b><b>Підказок · ${tips}</b></div></section>`+comparison+
+ <p>${clean(d.desc)}</p>${x.guided?'<p class="learned">Спроба з орієнтирами. Для третьої зірки повтори самостійно без помилок і підказок.</p>':''}<div class="counts"><b>Помилок · ${err}</b><b>Підказок · ${tips}</b></div></section>`+comparison+
  (d.metrics.length?'<div class="metrics">'+d.metrics.map(t=>'<span>'+clean(t)+'</span>').join('')+'</div>':'')+
  (d.notes.length?sectionHead('Що варто виправити')+d.notes.map(t=>'<div class="lessonNote">'+clean(t)+'</div>').join(''):'')+
  (d.actions.length?'<details><summary>Послідовність дій · '+d.actions.length+'</summary><ol>'+d.actions.map(t=>'<li>'+clean(t)+'</li>').join('')+'</ol></details>':'')

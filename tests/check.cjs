@@ -13,8 +13,11 @@ function group(sel){
 function storage(){const a={};return {getItem:k=>a[k],setItem:(k,v)=>a[k]=v,removeItem:k=>delete a[k]}}
 const ctx=vm.createContext({console,document:{querySelector:find,querySelectorAll:group},navigator:{},localStorage:storage(),sessionStorage:storage(),location:{href:'https://example.test/play.html?v=41#share',hash:'',replace(v){this.hash=v}},window:{addEventListener:noop,scrollTo:noop},performance:{now:()=>tick},setTimeout:fn=>lastTimer=fn,clearTimeout:noop,clearInterval:noop,cancelAnimationFrame:noop,requestAnimationFrame:noop,observe:s=>step=s});
 const run=s=>vm.runInContext(s,ctx);
-run(['hub','calls','scene','ward','logistics','series','play'].map(n=>fs.readFileSync('field/'+n+'.js','utf8')).join('\n').replace('action=step;','observe(step);action=step;').replace('const part=parts[i];','const part=parts[i];observe(part);'));
-const open=hash=>{ctx.location.hash=hash;step=null;run('route()')};
+run(['hub','calls','scene','ward','logistics','guide','series','play'].map(n=>fs.readFileSync('field/'+n+'.js','utf8')).join('\n').replace('action=step;','observe(step);action=step;').replace('const part=parts[i];','const part=parts[i];observe(part);'));
+// Original proficiency suite runs in independent mode. The exercise below
+// also tests the default setting of a newly created profile.
+let forceSolo=true;
+const open=hash=>{if(forceSolo)run("put('showGestures',false)");ctx.location.hash=hash;step=null;run('route()')};
 const evt=([clientX,clientY])=>({clientX,clientY,isPrimary:true,pointerId:1,button:0});
 function move(a,b=a,d=30){
  const frame=find('.frame');frame.onpointerdown(evt(a));tick+=d;frame.onpointermove?.(evt(b));frame.onpointerup(evt(b))
@@ -28,7 +31,7 @@ function dial(value){
  for(const v of [...String(value),'ok'])group('[data-digit]').find(e=>e.dataset.digit===v).onclick()
 }
 function gear(k){const b=group('[data-gear]').find(e=>e.dataset.gear===k);assert(b,k);b.onclick()}
-function complete({expectStars,slip=false,reload=false,wrong=false,tip=false,early=false}={}){
+function complete({direct=false,expectStars,slip=false,reload=false,wrong=false,tip=false,early=false}={}){
  let i=0,failed=false,clocks=0,decisions=0,checked=false;
  while(!find('#play').innerHTML.includes('class="recap"')){
   assert(step,ctx.location.hash);
@@ -40,10 +43,14 @@ function complete({expectStars,slip=false,reload=false,wrong=false,tip=false,ear
    if(tip&&!checked){find('#helpCall').onclick();checked=true}
    dial(step.count||112)
   }else if(step.cars){
-   gear('vehicle');if(!run('recall.carSide'))move([25,54]);move([80,55])
+   if(!direct)gear('vehicle');if(!run('recall.carSide'))move([25,54]);move([80,55])
   }else if(step.tool){
    if(tip&&!checked){find('#helpCall').onclick();checked=true}
-   gear(step.tool);move(step.zone,step.swipe||step.zone,step.ms||70)
+   if(direct){
+    assert(find('#callClue').innerHTML.includes('moveCue'),step.tool);
+    assert(!find('#board').innerHTML.includes('Показати цей крок'))
+   }else gear(step.tool);
+   move(step.zone,step.swipe||step.zone,step.ms||70)
   }else if(step.device){
    if(step.device==='clear'){find('#clearTeam').onclick();lastTimer()}
    else find(step.device==='on'?'#power':'#shock').onclick()
@@ -393,3 +400,24 @@ assert.equal(run('readSeries("stop.trail.kitchen").round'),2);
 open(leg(0));assert.equal(ctx.location.hash,'#series/'+assignment);
 console.log('passed assignment creation, ordered play, two profiles, resume, report, round isolation and invalid links');
 
+
+forceSolo=false;
+run("users.create('Тренування А')");
+open('#1/8');assert(run('training()'));assert.equal(step.tool,'radio');
+assert(find('#callClue').innerHTML.includes('Рація'));
+move([34,63],[34,63],160);assert.equal(run('recall.stage'),0);assert.equal(run('errors'),0);
+move([34,63],[34,63],780);assert.equal(step.tool,'mark');open('#1/8');
+assert.equal(step.tool,'mark');assert(run('recall.guided'));
+find('#soloMove').onclick();assert(!run('training()'));
+move(step.zone);assert.equal(step.tool,'mark');
+find('#learnMove').onclick();assert(run('training()'));
+complete({direct:true,expectStars:2});
+for(const k of run('Object.keys(incidents)')){
+ open('#call/'+k);const result=complete({direct:true,reload:true,expectStars:2});
+ assert(result.guided);assert.equal(result.err,0);assert.equal(result.tips,0)
+}
+run("put('exam',{token:'guide',results:[],order:[8]})");
+open('#station/guide/8');
+assert(!run('training()'));assert(!/learnMove|helpCall/.test(find('#board').innerHTML));
+assert(!run('recall.guided'));complete();
+console.log('passed guided play in all 18 calls without gear selection, direct radio hold, mid-run switch, saved mode and unassisted exam');
