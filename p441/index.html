@@ -82,6 +82,14 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}a{colo
 .rhb{width:min(62vw,240px);aspect-ratio:1;border-radius:50%;background:radial-gradient(#ff8a5c,#c84d22);box-shadow:0 0 0 10px #ff683e22,0 14px 40px #000a;display:grid;place-items:center;font-weight:900;font-size:40px;color:#1b0c06;transition:transform .06s}
 .rhb.p{transform:scale(.9)}
 .rhs{display:flex;justify-content:space-between;width:100%;font-size:13px;color:var(--mut);margin-top:10px}.rhs b{color:var(--ink);font-size:18px}
+/* перед стартом */
+#pre{position:fixed;inset:0;z-index:8;background:#000b;display:none;align-items:flex-end;justify-content:center}#pre.on{display:flex;animation:fi .2s}
+@keyframes fi{from{opacity:0}}
+#pre .pw{width:100%;max-width:520px;background:var(--bg);border:1px solid var(--line);border-radius:24px 24px 0 0;padding:16px 16px max(16px,env(safe-area-inset-bottom));animation:su .25s}
+@keyframes su{from{transform:translateY(40px)}}
+#pre .cov{height:150px;border-radius:18px;margin-bottom:12px}
+.fld{width:100%;background:#10151b;border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:12px;font-size:16px;margin:4px 0}
+.ghost.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
 /* розбір */
 #end{position:fixed;inset:0;z-index:9;background:var(--bg);display:none;overflow:auto}
 #end.on{display:block}
@@ -107,6 +115,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}a{colo
 </div>
 
 <div id="end"><div class="w" id="endW"></div></div>
+<div id="pre"><div class="pw" id="preW"></div></div>
 
 <script>
 const ENDPOINT="https://script.google.com/macros/s/AKfycbxzWnZyTOn50rCaQTg2ax-DwRlJK9tvHY4Nuan0Dcb9wEUInJDWhz9GcvUEgyZzUhKq/exec";
@@ -120,7 +129,7 @@ const g=t=>String(t).replace(/\{([^{}|]*)\|([^{}|]*)\}/g,(m,a,b)=>SEX==='f'?b:a)
 const name=()=>{let n='',gr='';try{n=localStorage.getItem('march_nm')||'';gr=localStorage.getItem('march_gr')||''}catch(e){}return{n,gr}};
 /* тимчасові кадри (поки GPT не надіслав справжні): [файл, колонок у спрайті, колонка, рядок] */
 const F='../field/',T='../sim3d/tex/';
-const PH={krov:[T+'cover-1.webp',1,0,0],slr:[F+'response.webp',2,0,0],slrdity:[T+'cover-2.webp',1,0,0],obstr:[F+'cafe.webp',2,0,1],bokove:[F+'response.webp',2,1,0],insult:[F+'flat.webp',2,0,0],infarkt:[F+'flat.webp',2,1,1],hrudy:[F+'torso.webp',2,0,0],perelom:[F+'limb.webp',1,0,0],opik:[F+'street.webp',2,0,1],shok:[F+'street.webp',2,0,0],stz:[F+'m2.webp',1,0,0],march:[F+'m8.webp',1,0,0],sort:[F+'m1.webp',1,0,0]};
+const PH=Object.fromEntries(['krov','slr','slrdity','obstr','bokove','insult','infarkt','hrudy','perelom','opik','shok','stz','march','sort'].map(k=>[k,['ph/'+k+'.webp',1,0,0]]));
 const phCss=p=>p[1]===1?`background-image:url(${p[0]});background-size:cover;background-position:center`:`background-image:url(${p[0]});background-size:${p[1]*100}% ${p[1]*100}%;background-position:${p[2]*100}% ${p[3]*100}%`;
 /* «фізика» стану постраждалого: що росте/падає з часом і від помилок */
 const VIT={
@@ -132,19 +141,22 @@ const VIT={
  _:{lb:'Стан',unit:'%',v0:90,max:100,good:'up',err:-8,rate:null,r:-.06}};
 let S=null,steps=[],si=0,errs=[],errStep=0,hints=0,streak=0,vit=0,vrun=true,tick=0,idleT=0,t0=0,curWrong=0,stepOkDone=false;
 async function boot(){try{DATA=await (await fetch('scenarios.json?v=2')).json()}catch(e){$('#hub').innerHTML='<p style="padding:30px">Не вдалося завантажити сценарії.</p>';return}hub();
- const id=location.hash.slice(1);const s=DATA.scenarios.find(x=>x.id===id);if(s&&name().n)start(s)}
+ const id=location.hash.slice(1);const s=DATA.scenarios.find(x=>x.id===id);if(s)pre(s)}
 /* ---------- меню ---------- */
 function hub(){const R=LS.get('p441_res',{});const {n,gr}=name();
- $('#hub').innerHTML=`<div class="bar"><a class="circle" href="../play.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></a><div><b>Тренажери з Максом</b><span>Домедична допомога · наказ МОЗ № 441</span></div></div>
+ $('#hub').innerHTML=`<div class="bar"><div><b>Тренажери з Максом</b><span>Домедична допомога · наказ МОЗ № 441</span></div></div>
  <div class="top"><div class="mxBig"></div><div><h1>Рятуй по наказу</h1><p>14 ситуацій. Кожен крок — пункт порядку. Помилишся — Макс покаже наслідок і скаже, як правильно.</p></div></div>
- <div class="me"><div class="row"><input id="nN" placeholder="Прізвище та ім'я" value="${esc(n)}"><input id="nG" placeholder="Група" style="max-width:96px" value="${esc(gr)}"></div>
- <div class="seg" id="sex"><button data-s="m" class="${SEX==='m'?'on':''}">Я хлопець</button><button data-s="f" class="${SEX==='f'?'on':''}">Я дівчина</button></div></div>
  <div class="grid">${DATA.scenarios.map(s=>{const r=R[s.id];return`<button class="tile" data-id="${s.id}" style="${phCss(PH[s.id])}"><span class="n">${String(s.n).padStart(2,'0')}</span>${r!=null?`<span class="st">${stars(r)}</span>`:''}<span class="tx"><small>${esc(s.por)}</small><b>${esc(s.title)}</b></span></button>`}).join('')}</div>
  <div class="foot">Порядки надання домедичної допомоги — наказ МОЗ України № 441 від 09.03.2022. Сортування START у наказ не входить. Результат кожного тренажера автоматично надходить викладачу.<br>Автор: Паламарчук Д. В., КЗ «Одеський обласний базовий медичний фаховий коледж».</div>`;
- document.querySelectorAll('#sex button').forEach(b=>b.onclick=()=>{SEX=b.dataset.s;LS.set('p441_sex',SEX);hub()});
- const sv=()=>{try{localStorage.setItem('march_nm',$('#nN').value.trim());localStorage.setItem('march_gr',$('#nG').value.trim())}catch(e){}};
- $('#nN').onchange=sv;$('#nG').onchange=sv;
- document.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{sv();const {n,gr}=name();if(n.length<3||!gr){$('#nN').focus();$('#nN').style.borderColor='#ff6b5a';return}start(DATA.scenarios.find(x=>x.id===b.dataset.id))})}
+ document.querySelectorAll('.tile').forEach(b=>b.onclick=()=>pre(DATA.scenarios.find(x=>x.id===b.dataset.id)))}
+function pre(s){const {n,gr}=name();const el=$('#pre');el.classList.add('on');
+ $('#preW').innerHTML=`<div class="cov" style="${phCss(PH[s.id])}"></div><div style="font-size:12px;font-weight:800;letter-spacing:.12em;color:var(--soft)">${esc(s.por)}</div><h2 style="margin:4px 0 6px;font-size:23px;line-height:1.15">${esc(s.title)}</h2><p style="color:var(--mut);margin:0 0 14px;font-size:14.5px">${s.steps.length} кроків · ~5 хв · результат іде викладачу</p>
+ <input id="nN" class="fld" placeholder="Прізвище та ім'я" value="${esc(n)}"><input id="nG" class="fld" placeholder="Група" value="${esc(gr)}">
+ <div style="font-weight:700;margin:12px 0 6px">Як до тебе звертатися?</div><div class="row2" style="margin-top:0"><button class="ghost${SEX==='m'?' sel':''}" data-s="m">Я хлопець</button><button class="ghost${SEX==='f'?' sel':''}" data-s="f">Я дівчина</button></div>
+ <button class="ghost" id="preX" style="margin-top:10px;background:none;border:0;color:var(--mut)">Скасувати</button>`;
+ const go=sx=>{const a=$('#nN').value.trim(),b=$('#nG').value.trim();if(a.length<3){$('#nN').focus();$('#nN').style.borderColor='#ff6b5a';return}if(!b){$('#nG').focus();$('#nG').style.borderColor='#ff6b5a';return}
+  try{localStorage.setItem('march_nm',a);localStorage.setItem('march_gr',b)}catch(e){}SEX=sx;LS.set('p441_sex',SEX);el.classList.remove('on');start(s)};
+ document.querySelectorAll('#preW [data-s]').forEach(b=>b.onclick=()=>go(b.dataset.s));$('#preX').onclick=()=>el.classList.remove('on')}
 const stars=n=>[0,1,2].map(i=>`<i class="${i<n?'on':''}">★</i>`).join('');
 /* ---------- Макс ---------- */
 const SPR={ok:['../field/max.webp','100% 100%'],think:['../field/max.webp','100% 0'],point:['../field/max.webp','0 100%'],calm:['../field/max.webp','0 0']};
