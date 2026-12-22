@@ -1,0 +1,36 @@
+.lab{max-width:690px;overflow-wrap:anywhere}
+.lab .labHero{position:relative;isolation:isolate;display:flex;align-items:center;min-height:clamp(194px,52vw,275px);padding:clamp(18px,5vw,36px);border-radius:25px;overflow:hidden;background:#102536 url(horizon.webp) 59% center/cover no-repeat;margin:4px 0 16px}
+.labHero:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#091625fa 0%,#08131dd4 34%,#0e1c2910 85%);border:1px solid #ffffff21;border-radius:inherit}
+.lab .labHero h1{font-size:clamp(36px,9vw,56px);line-height:.98;letter-spacing:-.05em;margin:12px 0}
+.lab .labHero p{margin:0;color:#ddeaf3;line-height:1.35}
+.lab .labLead{font-size:16px;color:#e1e8ef;line-height:1.45}
+.lab .labHero small,.lab .labCase small{color:#ffb092}
+.labPath{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:20px 0 16px}
+.labPath span{font-size:clamp(10px,2.65vw,13px);text-align:center;color:#b1becb;padding-top:8px;border-top:4px solid #303a46}
+.labPath .past{border-color:#74e5cf;color:#94efdd}
+.labPath .now{border-color:#ff855f;color:#ffbb9f}
+.lab .labTile{display:flex;align-items:center;gap:14px;padding:14px 3px;color:#fff;text-decoration:none;border-bottom:1px solid #ffffff1f}
+.lab .labTile div{flex:1;display:grid;gap:4px}
+.lab .labTile>.symbol:first-child{color:#87e1d8;width:26px;height:26px}
+.lab .labTile small{color:#a1b3c4}
+.lab .labTile+h2{margin-top:26px}
+.labCase,.labCoach,.labCompare{border:1px solid #ffffff20;background:linear-gradient(128deg,#1b2632,#171c24);border-radius:20px;margin:16px 0;padding:18px}
+.labCase h2{margin:6px 0;color:#9de9da}
+.labCase p{color:#dae3ed}.labCase .labIssue,.labCase.correct h2,.labCompare .loss{color:#ffaf8a}
+.labCase .labIssue{padding-left:12px;border-left:2px solid}
+.labCase details,.labCoach details{padding:11px 0 4px;margin:10px 0 0;background:none;border:none;border-radius:0;border-top:1px solid #ffffff1c}
+.labCompare{padding:6px 12px}
+.labCompare>div{display:grid;grid-template-columns:1.12fr 1fr 1fr;text-align:center;padding:12px 0;gap:3px;font-size:clamp(12px,3.2vw,15px)}
+.labCompare>div+div{border-top:1px solid #ffffff1c}
+.labCompare>div>:first-child{text-align:left}
+.labCompare .win{color:#85e6cd}
+.labControls{display:grid;grid-template-columns:1fr 1fr;gap:10px}.labControls textarea{grid-column:1/-1}
+.labControls button{padding:9px 8px}
+@media print{
+ body:has(.lab),body:has(.lab) main,main.lab *{background:white!important;color:black!important;box-shadow:none!important;border-color:#c8c8c8!important}
+ body:has(.lab) main{max-width:none;margin:0;padding:0}
+ .lab header,.lab .btn,.lab button,.lab .labControls,.lab .maxBox,.lab .labCoach,.lab .labCase summary{display:none!important}
+ .lab .labCase{break-inside:avoid;margin:6pt 0;padding:8pt}.lab h1{font-size:18pt}.lab .labCase h2{font-size:13pt}
+ .lab p,.lab .labCase li,.lab .labCase strong{font-size:11pt;line-height:1.3;margin:4pt 0}
+ .lab .labCase details{padding:0}
+}

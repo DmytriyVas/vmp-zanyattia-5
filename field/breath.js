@@ -26,12 +26,12 @@ const airLab=(()=>{
  }
  return {cases,breathing,pattern,lift,rhythm}
 })();
-function breathPage(solo=false){
+function breathPage(solo=false,lab=null){
  const A=airLab;
  let film,raf,closed=false,timeout,voiceNode,again=false,tries=[],lesson=0,quiz=false,moves=[],bpm=null,started=false;
  const player=users.current(),lastKind=data('airPrevious','');
  const options=A.cases.filter(k=>k!==lastKind);
- const original=solo?options[Math.floor(Math.random()*options.length)]:'change';
+ const original=lab?lab.kind:solo?options[Math.floor(Math.random()*options.length)]:'change';
  let kind=original;
  root.className='maxpage airPage';document.title='Дихання · ВМП та МНС';
  function clear(){
@@ -49,7 +49,7 @@ function breathPage(solo=false){
  stop=()=>{closed=true;clear();document.removeEventListener?.('visibilitychange',stopHidden)};
  const show=html=>{
   clear();started=false;
-  root.innerHTML=header('Дихання · '+(solo?'Самостійно':'З Максом'),'#max')+html;
+  root.innerHTML=header(lab?.title||'Дихання · '+(solo?'Самостійно':'З Максом'),lab?'#lab':'#max')+html;
   bindAudio();window.scrollTo(0,0)
  };
  function breathSound(duration){
@@ -74,7 +74,7 @@ function breathPage(solo=false){
    ${solo?'<p>'+startTxt+'</p>':maxBox('Один «хап» повітря — і ми вже видихаємо з полегшенням? Зачекай. Подивись, що буде між вдихами. Увімкни звук або стеж за рухом манекена.',1)}
    <div class="airModel" id="model"><small>Тренувальний манекен</small></div>
    <button id="beginAir" class="gold">${glyph('play')}${solo?'Оцінити дихання':'Порівняти два приклади'}</button>
-   ${!solo?action('#max/duty','Пройти самостійно','target',false):action('#max/breath','Спочатку потренуватися','hand',false)}
+   ${lab?'':!solo?action('#max/duty','Пройти самостійно','target',false):action('#max/breath','Спочатку потренуватися','hand',false)}
    <p class="mxSmall">Звуки й амплітуда руху умовні. У реальній ситуації оцінюй дихання за принципом «чути, бачити, відчувати» до 10 секунд. Якщо маєш сумнів або дихання ненормальне, вважай його відсутнім.</p>`);
   film=equipmentMovie.resus($('#model'),()=>({amplitude:0}));
   $('#beginAir').onclick=()=>{quiz=solo;tickSound('beat');watch()}
@@ -104,11 +104,11 @@ function breathPage(solo=false){
    }
    const visible=pattern.find(([v,d])=>t>=v&&t<v+d);
    const text=visible?visible[1]<1?'Короткий судомний вдих':'Підйом і спад грудної клітки':n?'Пауза':'Рухів поки немає';
-   const signal=$('#airSignal');if(signal.textContent!==text)signal.textContent=text;
+   const signal=$('#airSignal');const label=solo&&visible?'Рух грудної клітки':text;if(signal.textContent!==label)signal.textContent=label;
    $('.airProgress i').style.transform='scaleX('+(t/10)+')';$('#airTime').textContent=t.toFixed(1).replace('.',',')+' / 10 с';
    if(t<10){raf=requestAnimationFrame(sample);return}
    started=false;
-   $('#airSignal').textContent=normal?'Рівномірні рухи повторюються':n?'Короткі вдихи з довгими паузами':'Рухів не було';
+   $('#airSignal').textContent=solo?'Огляд завершено':normal?'Рівномірні рухи повторюються':n?'Короткі вдихи з довгими паузами':'Рухів не було';
    $('#airInfo').textContent=quiz?'10 секунд минули. Дій зараз.':normal?'Грудна клітка рівномірно піднімається й опускається.':'Поодинокі судомні вдихи з тривалими паузами не є нормальним диханням.';
    if(!quiz)$('#forwardAir').textContent=lesson?'Взяти зміну':'Тепер інший приклад'
   }
@@ -136,7 +136,10 @@ function breathPage(solo=false){
     const why=normal?'Рівномірне дихання збережено. Компресії тут можуть нашкодити. За відсутності ознак травми потрібне стабільне бокове положення й нагляд.':pattern.length?'Це були поодинокі судомні вдихи. Переведення на бік затримало б початок СЛР.':'Нормального дихання немає. Потрібно розпочати СЛР.';
     tries.push(why);return retry(why)
    }
-   if(!side){compress();return}
+   if(!side){
+    if(lab&&pattern.length&&!seen)tries.push('Рішення прийнято ще до першого руху в цій моделі. СЛР продовжуй. Для розбору потрібно окремо відпрацювати розпізнавання судомних вдихів.');
+    compress();return
+   }
    if(again){moves.push('Дихання лишилося нормальним. Продовжено нагляд.');finish();return}
    show(`<h2>Стабільне бокове положення</h2><p>Команда повернула людину на бік. Виклик підтверджено. Стеж за диханням і повторно перевіряй його кожні 3–5 хвилин, при зміні стану — негайно.</p>
     <button id="followAir" class="gold">Перевірити стан повторно</button>
@@ -193,8 +196,9 @@ function breathPage(solo=false){
   if(closed||users.current()!==player)return;
   const passed=completed&&!tries.length;
   const lesson=original==='regular'?'Дихання збереглося. Важливо залишатися поруч і перевіряти його повторно.':original==='change'?'Спочатку людина дихала нормально. Під час повторної перевірки дихання змінилося. Потрібно змінити й тактику.':original==='silent'?'За відсутності нормального дихання потрібна негайна СЛР.':'Окремий судомний вдих не означає нормального дихання. Потрібна СЛР.';
-  put('airPrevious',original);
+  if(!lab)put('airPrevious',original);
   const row={when:new Date().toLocaleString('uk-UA',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),solo,lesson,mistakes:tries,events:moves,name:'Дихання'};
+  if(lab)return lab.finish({complete:completed,at:row.when,lesson,issues:tries,events:moves,rate:bpm==='active'?null:bpm});
   put('mxLog',[row,...data('mxLog',[])].slice(0,12));
   show(`<small>Розбір · ${clean(users.name())}</small><h1>${passed?'Ознаки розпізнано':completed?'Спробуй ще раз':'Сцену зупинено'}</h1>
   ${maxBox(lesson,passed?3:2)}

@@ -13,7 +13,7 @@ function group(sel){
 function storage(){const a={};return {getItem:k=>a[k],setItem:(k,v)=>a[k]=v,removeItem:k=>delete a[k]}}
 const ctx=vm.createContext({console,document:{querySelector:find,querySelectorAll:group},navigator:{},localStorage:storage(),sessionStorage:storage(),location:{href:'https://example.test/play.html?v=41#share',hash:'',replace(v){this.hash=v}},window:{addEventListener:noop,scrollTo:noop},performance:{now:()=>tick},setTimeout:fn=>lastTimer=fn,clearTimeout:noop,clearInterval:noop,cancelAnimationFrame:noop,requestAnimationFrame:noop,observe:s=>step=s});
 const run=s=>vm.runInContext(s,ctx);
-run(['hub','calls','motion','scene','ward','logistics','guide','series','rescue','breath','max','play'].map(n=>fs.readFileSync('field/'+n+'.js','utf8')).join('\n').replace('action=step;','observe(step);action=step;').replace('const part=parts[i];','const part=parts[i];observe(part);'));
+run(['hub','calls','motion','scene','ward','logistics','guide','series','rescue','breath','max','lab','play'].map(n=>fs.readFileSync('field/'+n+'.js','utf8')).join('\n').replace('action=step;','observe(step);action=step;').replace('const part=parts[i];','const part=parts[i];observe(part);'));
 // Original proficiency suite runs in independent mode. The exercise below
 // also tests the default setting of a newly created profile.
 let forceSolo=true;
@@ -510,3 +510,44 @@ assert.equal(run("data('mxLog')[0].mistakes.length"),0);
 assert(find('#play').innerHTML.includes('29 з 29'));
 open('#max/duty');find('#beginAir').onclick();find('#startCPR').onclick();assert(run("data('mxLog')[0].solo"));assert(run("data('mxLog')[0].mistakes.length"));
 console.log('passed breath comparison, deterioration, supervised and independent decisions, 30 compressions and rhythm limits');
+
+// Paired, independent cases. Reloading or using another student's phone must not
+// leak an outcome, skip the debrief, or replace the first decision.
+run("users.create('Практикум 01')");
+open('#lab');assert(find('#play').innerHTML.includes('Почати першу'));
+open('#lab/run');const labOne=run("data('labArm').kind");
+mxHit('look');lastTimer();open('#lab/run');assert.equal(run("data('labArm').kind"),labOne);
+assert.notEqual(run("data('labArm').wound"),null);
+mxHit('transfer');assert.equal(run("practical.get().rows.length"),1);
+assert.equal(run("practical.get().rows[0].complete"),false);
+assert(!run("practical.record(practical.get(),0,{})"));
+open('#lab/step/0');assert(find('#play').innerHTML.includes('Сцену зупинено'));
+open('#lab/run');find('#beginAir').onclick();find('#side').onclick();
+assert.equal(run("practical.get().rows.length"),2);
+assert(!run("practical.record(practical.get(),2,{})"));
+open('#lab/report');assert(find('#play').innerHTML.includes('labAgain'));
+find('#labAgain').onclick();open('#lab/run');
+assert.notEqual(run("data('labArm').kind"),labOne);
+const beforeLab=run("users.current()");
+run("users.create('Практикум 02')");assert.equal(run('practical.get()'),null);
+open('#profiles/lab');assert(find('#play').innerHTML.includes('Новий профіль'));
+open('#lab/run');assert.equal(run("practical.get().rows.length"),0);
+run("users.switchTo('"+beforeLab+"')");
+open('#lab/run');assert.equal(run("practical.get().rows.length"),2);
+mxHit('look');lastTimer();mxHit('feel');lastTimer();
+if(labOne==='pulse'){
+ run("let trial=data('labArm');rescueLab.act(trial,'second');rescueLab.act(trial,'clock',rescueLab.nextTime(trial.stamp));put('labArm',trial)");
+ open('#lab/run')
+}else{mxHit('turn');for(let j=0;j<3;j++)mxHit('arc');mxHit('lock')}
+mxHit('look');lastTimer();mxHit('feel');lastTimer();mxHit('transfer');
+assert.equal(run("practical.get().rows[2].issues.length"),0);
+open('#lab/run');find('#beginAir').onclick();
+if(labOne==='second'){tick+=5100;find('#side').onclick();find('#followAir').onclick()}
+tick+=5400;find('#startCPR').onclick();
+for(let t=0;t<30;t++){tick+=540;find('#model').onpointerdown(evt([50,50]));find('#model').onpointerup(evt([50,50]))}
+lastTimer();assert.equal(run("practical.get().rows[3].rate.good"),29);
+open('#lab/report');assert(find('#play').innerHTML.includes('29 / 29'));assert(!find('#play').innerHTML.includes('labAgain'));
+open('#lab');find('#labFresh').onclick();assert.equal(run('practical.get().rows.length'),0);
+open('#lab/prior');assert.equal(run("data('labPrior').rows.length"),4);
+open('#lab/teach');assert(find('#play').innerHTML.includes('giveLab'));
+console.log('passed paired simulation, locked first outcomes, per-user resume, changed cases, report and archive');

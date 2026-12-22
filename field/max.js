@@ -9,9 +9,9 @@ function maxCard(){
  const resume=data('mxRun',null)||data('mxSelf',null);
  return `<a class="maxCard" href="#max">${maxFace()}<span><small>Зміна з Максом</small><b>${resume?'Продовжити симуляцію':'Чи спрацював турнікет?'}</b><em>Демонстрація · практика · розбір</em></span>${glyph('arrowR')}</a>`
 }
-function maxPage(tab){
+function maxPage(tab,lab=null){
  root.className='maxpage';document.title='Зміна з Максом · ВМП та МНС';
- const home=tab?'#max':'#',head=()=>header('Зміна з Максом',home);
+ const home=lab?'#lab':tab?'#max':'#',head=()=>header(lab?.title||'Зміна з Максом',home);
  const el=$;
  let closed=false,timer,film,disk,voice,speaking=false;
  function quiet(){
@@ -72,7 +72,7 @@ function maxPage(tab){
    <div class="mxLinks">${action('#max/bleed',practice?'Продовжити практику':'Одразу до практики','play',false)}
    ${action('#max/solo',exam?'Продовжити самостійно':'Самостійний виклик','target',false)}</div>
    <button id="tellMe" class="mxLink" aria-pressed="${!!data('mxVoice',false)}">${data('mxVoice',false)?'Вимкнути голос Макса':'Увімкнути голос Макса'}</button>
-   ${airCard()}<div id="mxHistory"></div>`);
+   ${action('#lab','До практикуму','book',false)}${airCard()}<div id="mxHistory"></div>`);
   voiceControl();historyView();
   const slider=el('#squeeze');
   let wasClosed=false;
@@ -128,13 +128,13 @@ function maxPage(tab){
  function trace(a){return '<ol>'+a.events.map(s=>'<li>'+clean(s)+'</li>').join('')+'</ol>'}
  if(tab==='breath'||tab==='duty'){breathPage(tab==='duty');return}
  if(tab!=='bleed'&&tab!=='solo'){intro();return}
- const solo=tab==='solo',resume=solo?'mxSelf':'mxRun',who=users.current();
+ const solo=tab==='solo',resume=lab?'labArm':solo?'mxSelf':'mxRun',who=users.current();
  const saved=data(resume,null);
  const D=rescueLab;
  function fresh(){
   const choices=D.states.filter(v=>v!==data('mxLast',''));
   const practice=['tighten','pulse','second','move','stable','pressure'];
-  const kind=solo?choices[Math.floor(Math.random()*choices.length)]:practice[data('mxTraining',0)%practice.length];
+  const kind=lab?lab.kind:solo?choices[Math.floor(Math.random()*choices.length)]:practice[data('mxTraining',0)%practice.length];
   return D.create(kind,solo,'14:'+num(10+Math.floor(Math.random()*47)))
  }
  let a=saved||fresh(),mode='main',newBand=false,locked=false;
@@ -142,6 +142,9 @@ function maxPage(tab){
  
  function doAction(verb,value){
   if(closed||users.current()!==who||a.done)return;
+  if(lab&&['turn','second'].includes(verb)&&!a.extra&&!a.turned&&D.status(a).pulse&&(!D.status(a).limit||verb==='second')){
+   if(a.wound!==true&&a.pulse!==true)a.noFinding=true
+  }
   const result=D.act(a,verb,value);
   keep();if(result.bad)tickSound('bad');else tickSound();
   if(a.done)return resultView();
@@ -154,6 +157,11 @@ function maxPage(tab){
  function resultView(stopped=''){
   const lesson=stopped?stopped+' '+D.suggest(a):D.suggest(a);
   const r={...a,lesson,when:new Date().toLocaleString('uk-UA',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
+  if(lab){
+   const issues=[...a.mistakes];
+   if(a.noFinding)issues.push('До втручання в журналі немає огляду, який підтвердив би свіжу кров або збережений пульс. У цій вправі спершу зафіксуй ознаку.');
+   return lab.finish({complete:a.done,at:r.when,lesson:stopped?D.suggest(a):lesson,issues,events:a.events})
+  }
   put('mxLog',[r,...data('mxLog',[])].slice(0,12));put(resume,null);put('mxLast',a.kind);
   if(!solo)put('mxTraining',data('mxTraining',0)+1);
   const title=stopped?'Контроль не підтверджено':a.mistakes.length?'Контроль відновлено':solo?'Самостійна зміна завершена':'Бригада прийняла';

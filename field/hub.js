@@ -63,7 +63,7 @@ function courseTiles(){
  }).join('')
 }
 function catalog(){
- root.innerHTML=bar()+`<section class="bookhead"><small>Навчальна програма</small><h1>Практичні заняття</h1><p>Завершено ${progressTotal()} із 10. Будь-яке заняття можна відкрити одразу.</p>${track(progressTotal(),10)}</section>${action("#share","Посилання для групи","share",false)}<div class="grid">${courseTiles()}</div>`+disclaimer+menu('lessons')
+ root.innerHTML=bar()+action('#lab','Практикум «Перші хвилини»','book',false)+`<section class="bookhead"><small>Навчальна програма</small><h1>Практичні заняття</h1><p>Завершено ${progressTotal()} із 10. Будь-яке заняття можна відкрити одразу.</p>${track(progressTotal(),10)}</section>${action("#share","Посилання для групи","share",false)}<div class="grid">${courseTiles()}</div>`+disclaimer+menu('lessons')
 }
 function home(){
  let current=Number(data('lesson',1));
@@ -78,8 +78,9 @@ function home(){
  <div class="heroText"><small><i></i>Симулятор порятунку</small>
  <h1>Перші<br>хвилини</h1>
  <p>Оціни стан людини. Дій. <br>Перевір, чи допомогло.</p>
- <a class="join" href="${choice?'#call':'#max'}" >${glyph('play')}${choice?'Повернутися до виклику':'Почати з Максом'}</a></div>
- <span class="heroTag">${glyph('signal')} ${choice?'Виклик у роботі':'З інструктором'}</span></section>
+ <a class="join" href="${choice?'#call':'#lab'}" >${glyph('play')}${choice?'Повернутися до виклику':'До практикуму'}</a></div>
+ <span class="heroTag">${glyph('signal')} ${choice?'Виклик у роботі':'Дві спроби'}</span></section>
+ ${choice?action('#lab','Практикум «Перші хвилини»','book',false):''}
  <div class="mxShelves">${maxCard()}${airCard()}</div>
  ${seriesCard()}
  ${played||active?`<a class="resume2" href="${k?dest(k,current):'#me'}"><div><small>${k?(active?'Повернутися до вправи':current===441?'Далі · Домедична допомога':'Далі · Заняття '+num(current)):'Результати'}</small><b>${k?curr(k):'Програму завершено'}</b></div>${glyph('arrow')}</a>`:''}
@@ -133,6 +134,7 @@ function teaching(){
  const rows=courseLinks(),base=location.href.split(/[?#]/)[0];
  const labLinks=[['Кровотеча · з Максом','#max'],['Кровотеча · самостійно','#max/solo'],['Дихання й СЛР · з Максом','#max/breath'],['Дихання й СЛР · самостійно','#max/duty']].map(([name,hash])=>[name,base+hash]);
  root.innerHTML=header('Для викладача','#lessons')+`<section class="bookhead"><small>Заняття 01–10 і домедична</small><h1>Посилання для групи</h1><p>Студент відкриває потрібне заняття зі свого телефона. На спільному пристрої спочатку оберіть окремі профілі.</p></section>
+ ${action('#lab/teach','Практикум · посилання та методика','book',false)}
  <h2>Симуляції</h2>
  <div class="linkList">${labLinks.map(([label,url],i)=>`<div><a href="${url}">${label}</a><button aria-label="Скопіювати · ${label}" data-link="${rows.length+i}">${glyph('share')}</button></div>`).join('')}</div>
  <h2>Програма занять</h2>
