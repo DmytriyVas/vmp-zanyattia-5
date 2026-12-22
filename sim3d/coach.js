@@ -1,13 +1,18 @@
 // Макс — мавпа-тренер. Кадри спрайта max.webp (2×2): 0 спокій, 1 думає, 2 вказує, 3 задоволений
-import {$,SND,buzz} from './engine.js';
+import {$,SND,buzz,muted} from './engine.js?v=3';
 const POS=['0 0','100% 0','0 100%','100% 100%'];
 let T=null,lastYell=0;
-function show(txt,mood,frame,ms){const m=$('#max');{const t=$('#tip'),v=$('#vit');const r=(t&&t.textContent.trim()?t:v)?.getBoundingClientRect();if(r&&r.bottom>0)m.style.top=(r.bottom+8)+'px'}m.className='on '+(mood||'');$('#maxFace').style.backgroundPosition=POS[frame];$('#maxSay').textContent=txt;clearTimeout(T);if(ms)T=setTimeout(()=>{m.classList.remove('on','yell','yay')},ms)}
+// Голос Макса: український синтез мови, якщо є на пристрої
+let VOICE=null;const pickV=()=>{try{VOICE=speechSynthesis.getVoices().find(v=>/^uk/i.test(v.lang))||null}catch(e){}};try{pickV();speechSynthesis.onvoiceschanged=pickV}catch(e){}
+function speak(t,yell){if(muted||!VOICE)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[🍌✓]/g,''));u.voice=VOICE;u.lang=VOICE.lang;u.rate=yell?1.15:1.02;u.pitch=yell?1.5:1.15;speechSynthesis.speak(u)}catch(e){}}
+// Кадри «Макс кричить» (якщо GPT додасть field/max-yell.webp 2×2)
+let YS=false;{const i=new Image();i.onload=()=>{YS=true};i.src='../field/max-yell.webp'}
+function show(txt,mood,frame,ms){const m=$('#max');speak(txt,mood==='yell');$('#maxFace').style.backgroundImage=(mood==='yell'&&YS)?'url(../field/max-yell.webp)':'';{const t=$('#tip'),v=$('#vit');const r=(t&&t.textContent.trim()?t:v)?.getBoundingClientRect();if(r&&r.bottom>0)m.style.top=(r.bottom+8)+'px'}m.className='on '+(mood||'');$('#maxFace').style.backgroundPosition=POS[frame];$('#maxSay').textContent=txt;clearTimeout(T);if(ms)T=setTimeout(()=>{m.classList.remove('on','yell','yay')},ms)}
 export const Max={
   say(t,ms=0){show(t,'',0,ms)},
   hint(t,ms=0){show(t,'',1,ms)},
   point(t,ms=0){show(t,'',2,ms)},
-  yell(t,ms=4200){const now=performance.now();show(t,'yell',2,ms);if(now-lastYell>900){SND.monkey();buzz([60,40,60])}lastYell=now},
+  yell(t,ms=4200){const now=performance.now();show(t,'yell',YS?Math.floor(Math.random()*3):2,ms);if(now-lastYell>900){SND.monkey();buzz([60,40,60])}lastYell=now},
   yay(t,ms=3200){show(t,'yay',3,ms);SND.yay()},
   hide(){$('#max').className=''}
 };

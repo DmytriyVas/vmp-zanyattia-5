@@ -30,7 +30,7 @@ export function initEngine(){
   Object.assign(E,{R,S,C,key,clock:new THREE.Clock(),tick:[],ray:new THREE.Raycaster(),cam:{from:null,to:null,t:1,dur:1}});
   const fit=()=>{const w=innerWidth,h=innerHeight;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix()};addEventListener('resize',fit);fit();
   E.blood=new Blood(S);
-  const loop=()=>{requestAnimationFrame(loop);const dt=Math.min(.05,E.clock.getDelta());camStep(dt);for(const f of E.tick)f(dt);E.blood.step(dt);R.render(S,C)};loop();
+  const loop=()=>{requestAnimationFrame(loop);const dt=Math.min(.05,E.clock.getDelta())*(E.timeScale||1);camStep(dt);for(const f of E.tick.slice())f(dt);E.blood.step(dt);R.render(S,C)};loop();
 }
 function concreteTex(){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.fillStyle='#4a4743';x.fillRect(0,0,512,512);
   for(let i=0;i<3500;i++){x.fillStyle=`rgba(${Math.random()<.5?0:255},${Math.random()<.5?0:255},${Math.random()<.5?0:255},${Math.random()*.05})`;x.fillRect(Math.random()*512,Math.random()*512,2+Math.random()*4,2+Math.random()*4)}
