@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Тренажери домедичної допомоги · наказ МОЗ № 441</title>
+<title>ВМП та МНС · Рік з Максом · by DVas</title>
 <meta name="theme-color" content="#0c1015">
 <style>
 :root{color-scheme:dark;--bg:#0c1015;--panel:#1a2027;--panel2:#222a33;--line:#ffffff17;--ink:#f8fafc;--mut:#aab4be;--acc:#ff683e;--soft:#ff9979;--ok:#5fd39a;--bad:#ff6b5a;--gold:#ffc35a}
@@ -26,38 +26,21 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}a{colo
 .me input{flex:1;min-width:0;background:#10151b;border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:11px 12px;font-size:16px}
 .seg{display:flex;background:#10151b;border:1px solid var(--line);border-radius:12px;padding:3px;margin-top:8px}
 .seg button{flex:1;padding:9px;border-radius:9px;font-weight:700;color:var(--mut)}.seg button.on{background:var(--ink);color:#111}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tile{position:relative;border-radius:20px;overflow:hidden;background:#151f29 center/cover;aspect-ratio:4/5;display:flex;align-items:flex-end;border:1px solid var(--line)}
-.tile:before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,#0a1016f2 88%)}
-.tile .tx{position:relative;padding:12px}.tile small{font-size:11px;font-weight:800;letter-spacing:.1em;color:#ffffffb0}
-.tile b{display:block;font-size:15.5px;line-height:1.2;margin-top:3px}
-.tile .st{position:absolute;top:10px;right:10px;background:#0c1015cc;border-radius:10px;padding:3px 7px;font-size:13px}
-.tile .n{position:absolute;top:10px;left:10px;background:#0c1015cc;border-radius:10px;padding:3px 8px;font-size:12px;font-weight:800}
 .st i{font-style:normal;color:#4a535d}.st i.on{color:var(--gold)}
 .foot{color:var(--mut);font-size:12.5px;margin-top:22px;line-height:1.5}
-@media(min-width:640px){.grid{grid-template-columns:repeat(3,1fr)}}
 /* ---------- гра ---------- */
 #game{position:fixed;inset:0;display:none;flex-direction:column;background:#000;z-index:5}
 #game.on{display:flex}
 #stage{position:relative;flex:1;min-height:0;overflow:hidden;background:#05080b}
 #ph{position:absolute;inset:-4%;background:#111 center/cover;will-change:transform;transition:filter .4s}
-#ph.kb{animation:kb 14s ease-out forwards}
-@keyframes kb{from{transform:scale(1) translate(var(--kx0,0),var(--ky0,0))}to{transform:scale(1.14) translate(var(--kx1,0),var(--ky1,0))}}
 #ph.red{filter:saturate(.6) sepia(.5) hue-rotate(-30deg) brightness(.7)}
 #tint{position:absolute;inset:0;pointer-events:none;background:radial-gradient(transparent 40%,#000a);}
 #flash{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s}
 #flash.ok{background:#5fd39a33;opacity:1}#flash.bad{background:#ff3b2a44;opacity:1}
-#ph .ph-note{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#0c1015b0;border-radius:10px;padding:4px 10px;font-size:11px;color:#ffffffa0}
 .hud{position:absolute;left:0;right:0;top:0;padding:max(10px,env(safe-area-inset-top)) 12px 10px;background:linear-gradient(#000c,transparent);display:flex;gap:10px;align-items:center;z-index:3}
 .hud .t{flex:1;min-width:0}.hud .t small{display:block;font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--soft)}
 .hud .t b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pills{display:flex;gap:3px;margin-top:6px}.pills u{flex:1;height:4px;border-radius:2px;background:#ffffff26}.pills u.d{background:var(--ok)}.pills u.c{background:var(--acc)}
-.vit{position:absolute;left:12px;right:12px;top:calc(max(10px,env(safe-area-inset-top)) + 62px);z-index:3;display:flex;gap:8px;align-items:center;background:#0c1015b8;backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:14px;padding:7px 10px;font-size:12.5px}
-.vit .lb{color:var(--mut);white-space:nowrap}.vit .vb{flex:1;height:8px;border-radius:4px;background:#ffffff1a;overflow:hidden}.vit .vb i{display:block;height:100%;width:0;border-radius:4px;transition:width .3s,background .3s}
-.vit .vv{font-weight:800;min-width:66px;text-align:right;font-variant-numeric:tabular-nums}
-.pin{position:absolute;z-index:2;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;background:#ff683ee6;color:#1b0c06;font-weight:900;font-size:19px;display:grid;place-items:center;box-shadow:0 0 0 6px #ff683e44,0 6px 20px #0009;animation:pin 1.6s ease-in-out infinite}
-.pin.x{background:#ff3b2a;color:#fff;animation:none;opacity:.55}.pin.ok{background:var(--ok);animation:none}
-@keyframes pin{50%{box-shadow:0 0 0 14px #ff683e10,0 6px 20px #0009}}
 .max{position:absolute;left:10px;right:10px;bottom:10px;z-index:3;display:flex;gap:10px;align-items:flex-end;pointer-events:none;transition:opacity .25s,transform .25s}
 .max.hide{opacity:0;transform:translateY(10px)}
 .mxf{width:74px;height:74px;flex:none;border-radius:18px;background:url(../field/max.webp) 0 0/200% 200%;box-shadow:0 8px 20px #000a;border:2px solid #ffffff22}
@@ -109,6 +92,98 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}a{colo
 .big{font-size:48px;letter-spacing:4px}.big i{font-style:normal;color:#3a434d}.big i.on{color:var(--gold);text-shadow:0 0 18px #ffc35a77}
 .mis{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:10px 0;font-size:14.5px}
 .mis b{display:block;margin-bottom:4px}.mis .wr{color:#ffb3a6}.mis .rt{color:#bdf0d2;margin-top:4px}.mis small{color:#8fa3b0;display:block;margin-top:6px}
+
+/* Touch controls, shared phones and hands-on stations */
+button,a{touch-action:manipulation}
+:focus-visible{outline:3px solid #ffbd83;outline-offset:3px}
+#hub{max-width:680px}
+.bar{justify-content:space-between;height:auto;min-height:52px;gap:6px}
+.bar b{text-transform:none;letter-spacing:.04em;font-size:15px}
+.bar b small{color:var(--soft);font-size:11px}
+.profile,.back{min-height:44px;font-size:14px;font-weight:700}
+.profile{background:#202730;border-radius:25px;max-width:46%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 14px}
+.profile span,.back{color:var(--soft)}
+.top{margin:20px 0}.top p{font-size:14px}
+.work h2,.pw h2,#endW h2{margin:0 0 8px;line-height:1.18}
+.work h2{font-size:16px}.choices{display:grid;gap:7px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.choices button{border-radius:15px;padding:12px 10px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:6px;min-height:98px;background:linear-gradient(140deg,#34302c,#201f20);border:1px solid #ffa68045;line-height:1.2;font-size:14px}
+.choices button:before{content:"↗";color:var(--soft);font-weight:800;align-self:flex-end;font-size:17px}
+.choices button+button{background:linear-gradient(140deg,#243737,#182324);border-color:#72ddd645}
+.choices button+button:before{color:#86e0cc}
+.choices small{font-size:12px;color:#d8dee5}
+.choices button:active{transform:scale(.97)}
+.seg{margin:22px 0 12px}.seg button,.hintb{min-height:44px}
+#resume{margin-top:12px;padding:9px 14px}
+.ch .im{height:76px;width:62px}.ch .rt{color:var(--soft);font-size:17px}
+.st i.half,.big .st i.half{background:linear-gradient(to right,var(--gold) 50%,#4a535d 50%);background-clip:text;-webkit-background-clip:text;color:transparent}
+#pre .pw{max-height:96dvh;padding-top:6px}
+#pre .cov{height:clamp(100px,20dvh,160px)}
+#pre .row2{margin:12px 0}
+#pre details{background:#131920;border:1px solid var(--line);border-radius:15px;padding:0 12px;margin:12px 0}
+#pre summary{cursor:pointer;padding:13px 0;font-weight:700}
+#pre label{display:block;font-size:14px;margin-bottom:6px}
+#pre .opt{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+#pre input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:var(--acc)}
+#student{margin-bottom:12px}#notice{color:#ffab91}
+#endW>.ghost,#endW>.cta,#endW>.bub{margin:12px 0}
+.micro{font-size:14px;color:#becad4;margin:8px 0;line-height:1.35}
+#game{background:var(--bg);height:100dvh;max-width:720px;margin:auto}
+#stage{min-height:calc(84px + env(safe-area-inset-top));max-height:43dvh;flex:1 1 34%}
+#game.lab #stage{max-height:19dvh}
+.hud{background:linear-gradient(#000e,#0009,transparent)}
+.hud .t small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.circle{background:#121821db}
+.max{position:relative;bottom:auto;left:auto;right:auto;flex:none;padding:10px 14px 8px;align-items:center;background:#13191f;pointer-events:auto}
+.max.hide{display:none}.max .mxf{width:56px;height:56px;border-radius:15px}
+.max .bub{max-height:23dvh;overflow:auto;box-shadow:none;font-size:14px;font-weight:600}
+#sheet{max-height:none;flex:1 1 auto;padding-top:6px;overscroll-behavior:contain}
+#sheet .k{align-items:center;min-height:26px;letter-spacing:.04em}
+#sheet .q{font-size:clamp(16px,4vw,19px)}
+#game.lab #sheet{flex:1 1 64%}
+#game.lab .q{margin-bottom:10px}
+#ops .op{min-height:54px}.op.x .nb,.op.ok .nb{font-size:0}
+.op.x .nb:before{content:'×';font-size:22px}.op.ok .nb:before{content:'✓';font-size:18px}
+.why small{color:#c7cfd9}
+#rB{width:clamp(108px,22dvh,210px);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#rB.ring{box-shadow:0 0 0 9px #5fd39a,0 0 0 18px #5fd39a33}
+.rh{padding:12px 0}.rhs{padding:0 10px}.rhs span:nth-child(2){text-align:center}.rhs span:last-child{text-align:right}
+#guide,.labActions>.ghost,.labActions>.cta{margin-top:10px}
+.panelLab{background:linear-gradient(165deg,#202932,#131b22);border:1px solid #41515f;border-radius:18px;padding:12px 14px}
+.labStatus,.scaleCap,.adjust{display:flex;align-items:center;justify-content:space-between}
+.labStatus{font-size:14px;gap:4px}
+.leak{color:#ffa596}.dry{color:#86e5b2}
+.scaleCap{margin-top:12px;color:#d9e0ea;font-size:12px}
+#ruler{position:relative;margin:8px 12px 0;height:91px}
+.modelArm{position:absolute;inset:9px 0 auto;height:48px;border-radius:12px;background:linear-gradient(#825039,#d49973 36%,#b27550 75%,#62412f);box-shadow:0 5px 15px #0005}
+#position{position:absolute;width:calc(100% + 32px);left:-16px;top:-5px;height:80px;opacity:.01;margin:0;touch-action:none;cursor:grab}
+#ruler:focus-within{outline:2px solid var(--soft);outline-offset:4px}
+#cut,.joint,.strap,.tagJ,.tagW{position:absolute;transform:translateX(-50%)}
+.joint{left:var(--joint);height:100%;border-inline:1px dashed #50382f;width:12%;background:#3e222021}
+#cut{left:var(--wound);top:12px;width:10px;height:23px;border-radius:50%;background:#762f2b}
+#cut.wet{background:#9f1819;box-shadow:0 0 0 4px #d4343850}
+#cut.wet:after{content:"";position:absolute;left:2px;bottom:0;background:#ed5e56;width:7px;height:11px;border-radius:50%;animation:drip 1s ease-in infinite}
+@keyframes drip{to{transform:translateY(20px);opacity:.15}}
+.tagW,.tagJ{bottom:0;font-weight:700;font-size:12px}.tagW{left:var(--wound);color:#ffae9a}.tagJ{left:var(--joint)}
+.strap{left:var(--pos);width:11.76%;height:calc(120% - 15% * var(--belt));top:50%;transform:translate(-50%,-50%);background:repeating-linear-gradient(90deg,#1e2228 0 2px,#13171c 2px 4px);border-radius:5px;box-shadow:0 1px 8px #000b;border:1px solid #86878c;display:grid;place-items:center}
+.strap i{width:160%;height:10px;position:absolute;border-radius:5px;background:linear-gradient(#59616b,#000);transform:rotate(var(--spin));border-inline:4px solid #ff724a}
+.strap.fixed{height:105%;font-size:13px}
+.strap.placing{outline:2px solid #ffb084;animation:grip 1.8s ease-in-out infinite}
+@keyframes grip{50%{box-shadow:0 0 0 6px #ffc67440}}
+.adjust{margin-top:10px;gap:8px}.adjust .ghost{width:52px;font-size:22px}
+#offset{font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+#hold{background:linear-gradient(90deg,#82e3b7 var(--fill),#ff8d58 var(--fill));touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#time{min-width:0;text-align:center}
+@media(max-height:690px){
+ #stage,#game.lab #stage{flex:0 0 calc(75px + env(safe-area-inset-top));min-height:0;max-height:none}
+ .max{padding:6px 10px}.max .mxf{width:44px;height:44px}
+ .max .bub{font-size:13px;padding:7px 10px}
+ .panelLab{padding:8px 10px}.labStatus{font-size:13px}.scaleCap{margin-top:6px}
+}
+@media(max-width:365px){
+ .mxBig{width:70px;height:70px}.top p,.choices button,.seg button{font-size:13px}.choices button{padding:8px}.ch{gap:7px}
+ .ch .im{width:44px;height:60px}.ch .rt{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -117,18 +192,17 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}a{colo
 <div id="game">
  <div id="stage">
   <div id="ph"></div><div id="tint"></div><div id="flash"></div>
-  <div class="hud"><button class="circle" id="gX" aria-label="Вийти"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="hud"><button class="circle" id="gX" aria-label="На головну"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
    <div class="t"><small id="gK"></small><b id="gT"></b><div class="pills" id="gP"></div></div></div>
-  <div class="vit" id="vit"><span class="lb" id="vL"></span><span class="vb"><i id="vB"></i></span><span class="vv" id="vV"></span></div>
-  <div id="pins"></div>
-  <div class="max hide" id="mx"><div class="mxf" id="mxF"></div><div class="bub" id="mxB"></div></div>
  </div>
+  <div aria-live="polite" class="max hide" id="mx"><div class="mxf" id="mxF"></div><div class="bub" id="mxB"></div></div>
  <div id="sheet"></div>
 </div>
 
 <div id="end"><div class="w" id="endW"></div></div>
-<div id="pre"><div class="pw" id="preW"></div></div>
+<div id="pre"><div class="pw" id="preW" role="dialog" aria-modal="true" aria-label="Учасник та заняття"></div></div>
 
+<script src="practice.js?v=4"></script>
 <script>
 const ENDPOINT="https://script.google.com/macros/s/AKfycbxzWnZyTOn50rCaQTg2ax-DwRlJK9tvHY4Nuan0Dcb9wEUInJDWhz9GcvUEgyZzUhKq/exec";
 const $=s=>document.querySelector(s);
@@ -136,67 +210,146 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const pick=a=>a[Math.random()*a.length|0];
 const LS={get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let DATA=null,SEX=LS.get('p441_sex','m');
+let DATA=null,SEX='m';
 const g=t=>String(t).replace(/\{([^{}|]*)\|([^{}|]*)\}/g,(m,a,b)=>SEX==='f'?b:a);
-const name=()=>{let n='',gr='';try{n=localStorage.getItem('march_nm')||'';gr=localStorage.getItem('march_gr')||''}catch(e){}return{n,gr}};
-/* тимчасові кадри (поки GPT не надіслав справжні): [файл, колонок у спрайті, колонка, рядок] */
-const F='../field/',T='../sim3d/tex/';
 const PH=Object.fromEntries(['krov','slr','slrdity','obstr','bokove','insult','infarkt','hrudy','perelom','opik','shok','stz','march','sort'].map(k=>[k,['ph/'+k+'.webp',1,0,0]]));
 const phCss=p=>p[1]===1?`background-image:url(${p[0]});background-size:cover;background-position:center`:`background-image:url(${p[0]});background-size:${p[1]*100}% ${p[1]*100}%;background-position:${p[2]*100}% ${p[3]*100}%`;
-/* «фізика» стану постраждалого: що росте/падає з часом і від помилок */
-const VIT={
- krov:{lb:'Крововтрата',unit:'мл',v0:350,max:3000,good:'down',err:220,rate:[14,14,14,14,0,4,8,8,10,10],stopOn:{3:1,9:1}},
- slr:{lb:'Шанс вижити',unit:'%',v0:92,max:100,good:'up',err:-6,rate:[-.25,-.25,-.25,-.25,-.05,-.05,-.05,-.05,-.05,-.05]},
- slrdity:{lb:'Шанс вижити',unit:'%',v0:94,max:100,good:'up',err:-6,rate:[-.25,-.25,-.25,-.06,-.06,-.06,-.06]},
- obstr:{lb:'Кисень',unit:'%',v0:96,max:100,good:'up',err:-7,rate:[-.05,-.6,-.6,-.6,-.4,-.3,0],okBoost:{6:30}},
- sort:{lb:'Час на сортування',unit:'с',v0:0,max:240,good:'down',err:25,rate:[1,1,1,1,1,1,1]},
- _:{lb:'Стан',unit:'%',v0:90,max:100,good:'up',err:-8,rate:null,r:-.06}};
-let S=null,steps=[],si=0,errs=[],errStep=0,hints=0,streak=0,vit=0,vrun=true,tick=0,idleT=0,t0=0,curWrong=0,stepOkDone=false;
-async function boot(){try{DATA=await (await fetch('scenarios.json?v=3')).json()}catch(e){$('#hub').innerHTML='<p style="padding:30px">Не вдалося завантажити сценарії.</p>';return}hub();
- const id=location.hash.slice(1);const s=DATA.scenarios.find(x=>x.id===id);if(s)pre(s)}
-/* ---------- меню ---------- */
-let MODE=LS.get('p441_mode','story');
+
+
+let S=null,steps=[],si=0,errs=[],hints=0,streak=0,t0=0,stepOkDone=false,cleanup=()=>{},photoVersion=0,screen=0;
+let MODE='story',session='chapter',replaySteps=null,player=null,guest={story:{},free:{}},report=false;
+const byId=id=>DATA.scenarios.find(x=>x.id===id);
+const CHS=()=>DATA.story.ch;
+const chOf=id=>CHS().find(c=>c.id===id);
 const SEAS={'осінь':['Осінь','0 0'],'зима':['Зима','100% 0'],'весна':['Весна','0 100%'],'літо':['Літо','100% 100%']};
-const SEASON_OK={};{const i=new Image();i.onload=()=>{SEASON_OK.ok=1};i.src='../field/max-season.webp'}
-const CHS=()=>DATA.story.ch;const chOf=id=>CHS().find(c=>c.id===id);
-const trust=()=>{const R=LS.get('p441_res',{});const t=CHS().reduce((a,c)=>a+(R[c.id]||0),0);return Math.round(t/(CHS().length*3)*100)};
-const rank=p=>{let r=DATA.story.ranks[0][1];DATA.story.ranks.forEach(([q,t])=>{if(p>=q)r=t});return r};
-function unlocked(idx){if(MODE!=='story'||idx===0)return true;const R=LS.get('p441_res',{});return R[CHS()[idx-1].id]!=null}
-function hub(){const R=LS.get('p441_res',{});const tp=trust();
- let h=`<div class="bar"><div><b>${esc(DATA.story.title)}</b><span>Домедична допомога · наказ МОЗ № 441</span></div></div>
- <div class="top"><div class="mxBig"></div><div><h1>${esc(DATA.story.title)}</h1><p>${esc(DATA.story.pitch)}</p></div></div>
- <div class="seg" style="margin-bottom:12px"><button data-m="story" class="${MODE==='story'?'on':''}">Сюжет</button><button data-m="free" class="${MODE==='free'?'on':''}">Вільне тренування</button></div>
- <div class="trust"><span>Довіра</span><span class="vb"><i style="width:${tp}%"></i></span><b>${tp}%</b></div><div class="rank">Звання: <b>${esc(rank(tp))}</b></div>`;
- let last='';CHS().forEach((c,idx)=>{const sc=DATA.scenarios.find(x=>x.id===c.id);if(c.season!==last){last=c.season;h+=`<h3 class="sea"><span class="sm" style="background-position:${SEAS[c.season][1]}"></span>${SEAS[c.season][0]}</h3>`}
+const SEASON_OK={};
+const quick={tourniquet:['krov','Турнікет','Ремінь і вороток'],adult:['slr','СЛР · дорослий','30 натискань'],child:['slrdity','СЛР · дитина','15 натискань']};
+const stars=n=>`<span class="st" aria-label="${n} з 3">${[0,1,2].map(i=>`<i aria-hidden="true" class="${n>=i+1?'on':n>i?'half':''}">★</i>`).join('')}</span>`;
+const rank=p=>DATA.story.ranks.filter(([q])=>q<=p).at(-1)[1];
+function results(mode=MODE){
+ if(!player)return guest[mode];
+ const data=LS.get(Practice.profileKey(player,mode),{});
+ return {...data,...player.memory[mode]};
+}
+function savePoints(score){
+ const r=results();r[S.id]=Math.max(r[S.id]||0,score);
+ if(!player){guest[MODE]=r;return false}
+ player.memory[MODE]=r;
+ try{localStorage.setItem(Practice.profileKey(player,MODE),JSON.stringify(r));return true}catch{return false}
+}
+function trust(){const r=results('story');return Math.round(CHS().reduce((a,c)=>a+(r[c.id]||0),0)/(CHS().length*3)*100)}
+function unlocked(idx){const r=results('story');return MODE==='free'||CHS().slice(0,idx).every(c=>r[c.id]!=null)}
+function trustBar(){
+ const tp=trust();
+ return `<div class="trust"><span>Довіра</span><span class="vb"><i style="width:${tp}%"></i></span><b>${tp}%</b></div><div class="rank"><b>${esc(rank(tp))}</b> · ${Object.keys(results('story')).length} з ${CHS().length} розділів</div>`;
+}
+async function boot(){
+ try{
+  const response=await fetch('scenarios.json?v=4');if(!response.ok)throw Error();
+  DATA=await response.json();
+ }catch{
+  $('#hub').innerHTML='<p>Не вдалося завантажити сценарії. Перевір з’єднання.</p><button class="cta" id="retry">Спробувати знову</button>';
+  $('#retry').onclick=boot;return;
+ }
+ const i=new Image();i.onload=()=>{SEASON_OK.ok=1;document.querySelectorAll('.sm').forEach(e=>e.style.backgroundImage='url(../field/max-season.webp)')};i.src='../field/max-season.webp';
+ hub();openLink();
+}
+function openLink(){
+ const id=location.hash.slice(1);
+ if(Object.hasOwn(quick,id))return workshop(id);
+ const s=byId(id);
+ if(s){MODE='free';hub();pre(s)}
+}
+function workshop(key){
+ const s=byId(quick[key][0]);
+ start(s,'practice',Practice.list(s).filter(st=>st.drill),key);
+}
+function hub(){
+ const R=results(),story=MODE==='story',next=CHS().find(c=>R[c.id]==null);
+ const userLabel=player?`${esc(player.n)} · ${esc(player.gr)}`:'Гість';
+ let h=`<div class="bar"><div><b>ВМП та МНС <small>by DVas</small></b><span>Домедична допомога</span></div><button class="profile" id="profile">${userLabel} <span>⌄</span></button></div>
+ <div class="top"><div class="mxBig"></div><div><h1>${esc(DATA.story.title)}</h1><p>Я Макс. Спробуй одну навичку або пройди зі мною 14 історій порятунку.</p></div></div>
+ <section class="work"><h2>Практика без оцінки</h2><div class="choices">${Object.entries(quick).map(([key,[id,label,sub]])=>`<button data-quick="${key}"><strong>${label}</strong><small>${sub}</small></button>`).join('')}</div></section>
+ <div class="seg"><button data-m="story" class="${story?'on':''}">Сюжет</button><button data-m="free" class="${story?'':'on'}">Вільне тренування</button></div>
+ ${story?trustBar()+(next?`<button class="cta" id="resume">${next.id===CHS()[0].id?'Почати рік':'Продовжити'} · ${esc(storyName(next))} →</button>`:'<p>Усі розділи пройдено. Можна покращити результати.</p>'):'<p class="micro">Усі теми відкриті. Тренування має окремий рахунок і не змінює довіру в сюжеті.</p>'}`;
+ let last='';
+ CHS().forEach((c,idx)=>{
+  const sc=byId(c.id);
+  if(story&&c.season!==last){last=c.season;h+=`<h3 class="sea"><span class="sm" style="background-position:${SEAS[c.season][1]}"></span>${SEAS[c.season][0]}</h3>`}
   const ok=unlocked(idx),r=R[c.id];
-  h+=`<button class="ch${ok?'':' lock'}" data-id="${c.id}" ${ok?'':'disabled'}><span class="im" style="${phCss(PH[c.id])}"></span><span class="tx"><small>${esc(c.date)} · ${esc(c.place)}</small><b>${esc(MODE==='story'?storyName(c):sc.title)}</b><em>${esc(sc.title)} · ${esc(sc.por)}</em></span><span class="rt">${ok?(r!=null?stars(r):'▶'):'🔒'}</span></button>`});
- h+=`<div class="foot">Порядки надання домедичної допомоги — наказ МОЗ України № 441 від 09.03.2022. Сортування START у наказ не входить. Результат кожного тренажера автоматично надходить викладачу.<br>Автор: Паламарчук Д. В., КЗ «Одеський обласний базовий медичний фаховий коледж».</div>`;
+  h+=`<button class="ch${ok?'':' lock'}" data-id="${c.id}" ${ok?'':'disabled'}><span class="im" style="${phCss(PH[c.id])}"></span><span class="tx"><small>${story?esc(c.date)+' · '+esc(c.place):esc(sc.por)}</small><b>${esc(story?storyName(c):sc.title)}</b><em>${story?esc(sc.title):Practice.list(sc).length+' кроків · '+(sc.id==='sort'?'START':'МОЗ № 441')}</em></span><span class="rt">${ok?(r!=null?stars(r):'→'):'🔒'}</span></button>`;
+ });
+ h+=`<div class="foot">Симуляція для навчання. Відпрацюй техніку з інструктором на манекені. У реальній невідкладній ситуації телефонуй 103 або 112. Основою є наказ МОЗ України № 441 від 09.03.2022. START — окрема система сортування.<br>Паламарчук Д. В. · КЗ «Одеський обласний базовий медичний фаховий коледж».</div>`;
  $('#hub').innerHTML=h;
  if(SEASON_OK.ok)document.querySelectorAll('.sm').forEach(e=>e.style.backgroundImage='url(../field/max-season.webp)');
- document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{MODE=b.dataset.m;LS.set('p441_mode',MODE);hub()});
- document.querySelectorAll('.ch:not(.lock)').forEach(b=>b.onclick=()=>pre(DATA.scenarios.find(x=>x.id===b.dataset.id)))}
+ $('#profile').onclick=()=>pre(null);
+ if($('#resume'))$('#resume').onclick=()=>pre(byId(next.id));
+ document.querySelectorAll('[data-quick]').forEach(b=>b.onclick=()=>workshop(b.dataset.quick));
+ document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{MODE=b.dataset.m;hub()});
+ document.querySelectorAll('.ch:not(.lock)').forEach(b=>b.onclick=()=>pre(byId(b.dataset.id)));
+}
+function closePre(){
+ screen++;$('#pre').classList.remove('on');$('#preW').innerHTML='';$('#hub').inert=false;
+ history.replaceState(null,'',location.pathname+location.search);
+}
+function pre(s){
+ screen++;const current=s&&player?player:null;
+ $('#hub').inert=true;$('#pre').classList.add('on');
+ let sex=SEX;
+ $('#preW').innerHTML=`<button class="back" id="preX">← На головну</button>
+ ${s?`<div class="cov" style="${phCss(PH[s.id])}"></div><h2>${esc(s.title)}</h2><p class="micro">${Practice.list(s).length} кроків · до 3 зірок. Підказка коштує ½ зірки.</p>`:'<h2>Змінити учасника</h2><p class="micro">На спільному телефоні введи свої дані. Щоб повернутися до свого прогресу, повтори ім’я та групу. Гостьові спроби зникнуть після зміни учасника або оновлення сторінки.</p>'}
+ <div class="row2"><button class="ghost${sex==='m'?' sel':''}" data-s="m">Я хлопець</button><button class="ghost${sex==='f'?' sel':''}" data-s="f">Я дівчина</button></div>
+ <details id="who" ${current||!s?'open':''}><summary>Учасник коледжу</summary>
+ <label>Прізвище та ім’я<input id="nN" class="fld" maxlength="90" autocomplete="off" value="${esc(current?.n||'')}"></label>
+ <label>Група<input id="nG" class="fld" maxlength="32" autocomplete="off" value="${esc(current?.gr||'')}"></label>
+ <p class="micro">Ім’я, група і прогрес зберігаються у цьому браузері. Це локальний профіль без пароля.</p>
+ ${s?'<label class="opt"><input type="checkbox" id="send">Надіслати викладачу ім’я, групу, результат і розбір помилок після завершення</label>':''}
+ <div id="notice" role="alert"></div>
+ <button class="cta" id="student">${s?'Почати заняття':'Вибрати профіль'}</button></details>
+ <button class="${current||!s?'ghost':'cta'}" id="guest">${s?'Почати як гість':'Новий гість'}</button>
+ <p class="micro">Гість тренується без надсилання результатів.</p>`;
+ $('#preW').scrollTop=0;
+ $('#preX').onclick=closePre;
+ document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{
+  sex=b.dataset.s;document.querySelectorAll('[data-s]').forEach(a=>a.classList.toggle('sel',a===b));
+ });
+ const choose=asStudent=>{
+  if(asStudent){
+   const n=$('#nN').value.trim().replace(/\s+/g,' '),gr=$('#nG').value.trim().replace(/\s+/g,' ');
+   if(n.length<3||!gr||/^[=+\-@]/.test(n)||/^[=+\-@]/.test(gr)){
+    $('#notice').textContent='Введи ім’я та групу. Почни з літери або цифри.';return;
+   }
+   const next={n,gr,memory:{story:{},free:{}}};
+   if(!player||Practice.profileKey(player,MODE)!==Practice.profileKey(next,MODE))player=next;
+  }
+  if(!asStudent){player=null}
+  if(!s||asStudent)guest={story:{},free:{}};
+  report=!!(asStudent&&s&&$('#send').checked);
+  SEX=sex;hub();
+  if(!s){closePre();return}
+  if(MODE==='story'){
+   if(!unlocked(CHS().findIndex(c=>c.id===s.id))){closePre();window.scrollTo(0,0);return}
+   bridge(s);
+  }else{closePre();start(s)}
+ };
+ $('#student').onclick=()=>choose(true);$('#guest').onclick=()=>choose(false);
+}
+
 const storyName=c=>({obstr:'Кава з присмаком паніки',bokove:'Залік, після якого стало темно',insult:'Пан Віктор не впізнає',infarkt:'«Піду після зміни»',slr:'Шість хвилин потому',perelom:'Ожеледиця',shok:'«Та все нормально»',krov:'Ніч, коли вибухнуло поруч',stz:'Десять хвилин під плитою',hrudy:'Не тягни!',opik:'Кукурудза на дачі',slrdity:'Тимко не відповідає',march:'Андрій у відпустці',sort:'Шестеро на зупинці'}[c.id]||c.place);
-function pre(s){const {n,gr}=name();const el=$('#pre');el.classList.add('on');
- $('#preW').innerHTML=`<div class="cov" style="${phCss(PH[s.id])}"></div><div style="font-size:12px;font-weight:800;letter-spacing:.12em;color:var(--soft)">${esc(s.por)}</div><h2 style="margin:4px 0 6px;font-size:23px;line-height:1.15">${esc(s.title)}</h2><p style="color:var(--mut);margin:0 0 14px;font-size:14.5px">${s.steps.length} кроків · ~5 хв · результат іде викладачу</p>
- <input id="nN" class="fld" placeholder="Прізвище та ім'я" value="${esc(n)}"><input id="nG" class="fld" placeholder="Група" value="${esc(gr)}">
- <div style="font-weight:700;margin:12px 0 6px">Як до тебе звертатися?</div><div class="row2" style="margin-top:0"><button class="ghost${SEX==='m'?' sel':''}" data-s="m">Я хлопець</button><button class="ghost${SEX==='f'?' sel':''}" data-s="f">Я дівчина</button></div>
- <button class="ghost" id="preX" style="margin-top:10px;background:none;border:0;color:var(--mut)">Скасувати</button>`;
- const go=sx=>{const a=$('#nN').value.trim(),b=$('#nG').value.trim();if(a.length<3){$('#nN').focus();$('#nN').style.borderColor='#ff6b5a';return}if(!b){$('#nG').focus();$('#nG').style.borderColor='#ff6b5a';return}
-  try{localStorage.setItem('march_nm',a);localStorage.setItem('march_gr',b)}catch(e){}SEX=sx;LS.set('p441_sex',SEX);if(MODE==='story')bridge(s);else{el.classList.remove('on');start(s)}};
- document.querySelectorAll('#preW [data-s]').forEach(b=>b.onclick=()=>go(b.dataset.s));$('#preX').onclick=()=>el.classList.remove('on')}
-async function bridge(s){const c=chOf(s.id);const el=$('#pre');
- const url=`../field/p441/story/${c.id}.webp`;const ok=await new Promise(r=>{const i=new Image();i.onload=()=>r(1);i.onerror=()=>r(0);i.src=url});
- const cov=ok?`background-image:url(${url});background-size:cover;background-position:center`:phCss(PH[s.id]);
+function bridge(s){const token=++screen;const c=chOf(s.id);const el=$('#pre');
+ const url=`../field/p441/story/${c.id}.webp`;const cov=phCss(PH[s.id]);
+ const cover=new Image();cover.onload=()=>{if(token===screen&&$('#storyPhoto'))$('#storyPhoto').style.backgroundImage='url('+url+')'};cover.src=url;
  const mx=SEASON_OK.ok?`background-image:url(../field/max-season.webp);background-position:${SEAS[c.season][1]}`:'background-position:0 0';
- $('#preW').innerHTML=`<div class="cov" style="${cov};height:190px"></div><div style="font-size:12px;font-weight:800;letter-spacing:.12em;color:var(--soft)">${esc(c.date.toUpperCase())} · ${esc(c.place.toUpperCase())}</div>
+ $('#preW').innerHTML=`<button class="back" id="preX">← На головну</button><div id="storyPhoto" class="cov" style="${cov};height:190px"></div><div style="font-size:12px;font-weight:800;letter-spacing:.12em;color:var(--soft)">${esc(c.date.toUpperCase())} · ${esc(c.place.toUpperCase())}</div>
  <h2 style="margin:4px 0 8px;font-size:22px;line-height:1.15">${esc(storyName(c))}</h2><p class="story">${esc(g(c.before))}</p>
  <div class="mxrow"><div class="mxf" style="${mx}"></div><div class="bub">${esc(g(c.max))}</div></div>
- <div style="font-weight:700;margin:12px 0 4px">${esc(g(c.choice[0]))}</div><div id="chs">${c.choice[1].map((o,i)=>`<button class="op" data-c="${i}"><span>${esc(g(o[0]))}</span></button>`).join('')}</div><div id="chr"></div>`;
+ <div style="font-weight:700;margin:12px 0 4px"><small class="micro">Розігрів без оцінки</small><br>${esc(g(c.choice[0]))}</div><div id="chs">${c.choice[1].map((o,i)=>`<button class="op" data-c="${i}"><span>${esc(g(o[0]))}</span></button>`).join('')}</div><div id="chr"></div>`;
+ $('#preX').onclick=closePre;
  document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-c]').forEach(x=>{x.disabled=true;x.style.opacity=x===b?1:.45});b.classList.add('ok');SND.tap();
   $('#chr').innerHTML=`<div class="mxrow"><div class="mxf" style="${mx}"></div><div class="bub ok">${esc(g(c.choice[1][+b.dataset.c][1]))}</div></div><button class="cta" id="goT" style="margin-top:12px">Почати: ${esc(s.title)} ▶</button>`;
-  $('#goT').onclick=()=>{el.classList.remove('on');start(s)};$('#goT').scrollIntoView({behavior:'smooth',block:'nearest'})});
+  $('#goT').onclick=()=>{closePre();start(s)};$('#goT').scrollIntoView({behavior:'smooth',block:'nearest'})});
  $('#preW').scrollTop=0;el.querySelector('.pw').scrollTop=0}
-const stars=n=>[0,1,2].map(i=>`<i class="${i<n?'on':''}">★</i>`).join('');
+
 /* ---------- Макс ---------- */
 const SPR={ok:['../field/max.webp','100% 100%'],think:['../field/max.webp','100% 0'],point:['../field/max.webp','0 100%'],calm:['../field/max.webp','0 0']};
 const YELL=['0 0','100% 0','0 100%','100% 100%'];
@@ -209,7 +362,7 @@ function face(kind){const f=$('#mxF');let u,p;
  else if(kind==='streak'){[u,p]=SPR.ok;if(FUN['max-fun-3']){u='../field/max-fun-3.webp';p='100% 100%'}}
  else [u,p]=SPR.calm;
  f.style.backgroundImage=`url(${u})`;f.style.backgroundPosition=p;f.classList.remove('shake');if(kind==='bad'){void f.offsetWidth;f.classList.add('shake')}}
-let mxT=0;function say(t,kind='calm',ms){const m=$('#mx');face(kind);const b=$('#mxB');b.className='bub'+(kind==='bad'?' bad':kind==='ok'||kind==='streak'?' ok':'');b.textContent=g(t);m.classList.remove('hide');clearTimeout(mxT);if(ms)mxT=setTimeout(()=>m.classList.add('hide'),ms);speak(g(t))}
+let mxT=0;function say(t,kind='calm',ms){const m=$('#mx');face(kind);const b=$('#mxB');b.className='bub'+(kind==='bad'?' bad':kind==='ok'||kind==='streak'?' ok':'');b.textContent=g(t);b.scrollTop=0;m.classList.remove('hide');clearTimeout(mxT);if(ms)mxT=setTimeout(()=>m.classList.add('hide'),ms);speak(g(t))}
 function speak(t){try{if(!LS.get('p441_voice',false)||!speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='uk-UA';u.rate=1.05;speechSynthesis.speak(u)}catch(e){}}
 /* ---------- звук ---------- */
 let AC=null;const ac=()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();return AC}catch(e){return null}};
@@ -217,89 +370,313 @@ function beep(f,d=.12,type='sine',v=.15){const a=ac();if(!a)return;const o=a.cre
 const SND={ok:()=>{beep(660,.1);setTimeout(()=>beep(990,.14),90)},bad:()=>{beep(180,.25,'sawtooth',.12)},tap:()=>beep(420,.05,'square',.06)};
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 /* ---------- гра ---------- */
-function start(s){S=s;steps=s.steps.slice();
- // ритм натискань як окремий крок у СЛР
- if(s.id==='slr'||s.id==='slrdity'){const i=steps.findIndex(x=>/компресі|натиска/i.test(x.q)&&/глиб/i.test(x.q));if(i>=0)steps.splice(i+1,0,{rhythm:s.id==='slr'?30:15,f:steps[i].f,ref:steps[i].ref})}
- si=0;errs=[];hints=0;streak=0;t0=Date.now();const V=VIT[s.id]||VIT._;vit=V.v0;vrun=true;
+
+
+function clearStep(){
+ cleanup();cleanup=()=>{};photoVersion++;clearTimeout(mxT);
+ $('#mx').classList.add('hide');
+ try{speechSynthesis.cancel()}catch{}
+}
+function start(s,kind='chapter',only=null,key=s.id){
+ clearStep();S=s;session=kind;replaySteps=only;steps=only||Practice.list(s);
+ si=0;errs=[];hints=0;streak=0;t0=Date.now();
  $('#game').classList.add('on');$('#end').classList.remove('on');$('#hub').style.display='none';
- $('#gT').textContent=s.title;$('#vL').textContent=V.lb;
- $('#gX').onclick=()=>{if(confirm('Вийти з тренажера? Прогрес не збережеться.'))quit()};
- history.replaceState(null,'','#'+s.id);
- say(s.intro+' '+pick(DATA.max.start),'calm',6500);
- clearInterval(tick);tick=setInterval(physics,250);show()}
-function quit(){clearInterval(tick);$('#game').classList.remove('on');$('#end').classList.remove('on');$('#hub').style.display='';history.replaceState(null,'','#');hub();try{speechSynthesis.cancel()}catch(e){}}
-function frameCss(fr){/* справжній кадр GPT, якщо є; інакше тимчасовий */return new Promise(res=>{const url=`../field/p441/${S.id}/${fr}.webp`;const i=new Image();i.onload=()=>res(`background-image:url(${url});background-size:cover;background-position:center`);i.onerror=()=>res(null);i.src=url})}
-async function setPhoto(fr,red){const el=$('#ph');const css=await frameCss(fr);el.className='';el.setAttribute('style',css||phCss(PH[S.id]));
- el.innerHTML=css?'':'<span class="ph-note">тимчасовий кадр</span>';
- const r=()=>((Math.random()*6-3)|0)+'%';el.style.setProperty('--kx0',r());el.style.setProperty('--ky0',r());el.style.setProperty('--kx1',r());el.style.setProperty('--ky1',r());
- void el.offsetWidth;el.classList.add('kb');if(red)el.classList.add('red')}
-function pills(){$('#gP').innerHTML=steps.map((x,i)=>`<u class="${i<si?'d':i===si?'c':''}"></u>`).join('');$('#gK').textContent=S.por+' · крок '+Math.min(si+1,steps.length)+' з '+steps.length}
-function physics(){if(!S||!vrun)return;const V=VIT[S.id]||VIT._;const r=V.rate?(V.rate[si]??0):V.r;vit+=r/4;vit=Math.max(0,Math.min(V.max,vit));drawVit();
- idleT+=.25;if(idleT>22&&!stepOkDone){idleT=0;say(pick(DATA.max.idle),'idle',4000)}}
-function drawVit(){const V=VIT[S.id]||VIT._;const p=vit/V.max;const bad=V.good==='down'?p:1-p;
- $('#vB').style.width=(p*100)+'%';$('#vB').style.background=bad<.35?'var(--ok)':bad<.6?'var(--gold)':'var(--bad)';
- $('#vV').textContent=Math.round(vit)+' '+V.unit+(S.id==='krov'&&vit>1500?' · шок':'');$('#vV').style.color=bad<.6?'':'#ff9b8c'}
-function show(){idleT=0;curWrong=0;stepOkDone=false;pills();const st=steps[si];
+ $('#gT').textContent=kind==='practice'?quick[key][1]:kind==='review'?'Повторення помилок':s.title;
+ $('#gX').onclick=()=>{if(kind!=='chapter'||confirm('Вийти на головну? Ця спроба не збережеться.'))quit()};
+ history.replaceState(null,'','#'+key);
+ show();
+}
+function quit(){
+ clearStep();closePre();$('#game').classList.remove('on');$('#end').classList.remove('on');
+ $('#hub').style.display='';hub();window.scrollTo(0,0);
+}
+function setPhoto(fr,red=false){
+ const token=++photoVersion;
+ const el=$('#ph');
+ const url=`../field/p441/${S.id}/${fr}.webp`;
+ el.className=red?'red':'';
+ el.setAttribute('style',phCss(PH[S.id]));
+ const i=new Image();
+ i.onload=()=>{if(token===photoVersion)el.style.backgroundImage=`url(${url})`};
+ i.src=url;
+}
+function pills(){
+ $('#gP').innerHTML=steps.map((x,i)=>`<u class="${i<si?'d':i===si?'c':''}"></u>`).join('');
+ $('#gK').textContent=(session==='chapter'?`Крок ${si+1} з ${steps.length}`:session==='review'?`Повтор ${si+1} з ${steps.length}`:'Без оцінки')+(session==='chapter'&&player?' · '+player.n:'');
+}
+function reveal(id){$(id)?.scrollIntoView({block:'nearest'})}
+function nextButton(text){
+ $('#fb').innerHTML=`<div class="why">${esc(g(text))}<small>${esc(steps[si].ref)}</small></div><button class="cta" id="nx">${si+1===steps.length?'Розбір':'Далі →'}</button>`;
+ const at=si;
+ $('#nx').onclick=()=>{if(si!==at)return;si++;show()};reveal('#nx');
+}
+function show(){
+ clearStep();stepOkDone=false;
+ const st=steps[si];
  if(!st){finish();return}
- setPhoto(st.f);$('#pins').innerHTML='';
- if(st.rhythm){rhythm(st);return}
- const ops=shuf(st.o.map((o,i)=>({o,i})));const marker=st.mode==='marker';
- $('#sheet').innerHTML=`<div class="k"><span>${esc(st.ref)}</span><button class="hintb" id="hB">💡 Макс, підкажи</button></div><div class="q">${esc(g(st.q))}</div>
-  <div id="ops">${ops.map((x,k)=>`<button class="op" data-i="${x.i}"><span class="nb">${k+1}</span><span>${esc(g(x.o[0]))}</span></button>`).join('')}</div><div id="fb"></div>`;
- if(marker){/* мітки на фото: поки немає точних координат — розставляємо рівномірно по центру кадру */
-  const P=MK[S.id+'/'+st.f]||ops.map((x,k)=>[22+k*(56/Math.max(1,ops.length-1)),44+(k%2?10:-6)]);
-  $('#pins').innerHTML=ops.map((x,k)=>`<button class="pin" data-i="${x.i}" style="left:${P[k][0]}%;top:${P[k][1]}%">${k+1}</button>`).join('')}
- document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>answer(+b.dataset.i));
- $('#hB').onclick=()=>{hints++;say(st.hint+' '+pick(DATA.max.hint),'hint',7000);$('#hB').disabled=true;$('#hB').style.opacity=.4};
- $('#sheet').scrollTop=0}
-function answer(i){const st=steps[si];const o=st.o[i];if(stepOkDone)return;idleT=0;SND.tap();
- const btns=document.querySelectorAll(`[data-i="${i}"]`);
- if(o[1]){stepOkDone=true;streak++;btns.forEach(b=>b.classList.add('ok'));document.querySelectorAll('.op,.pin').forEach(b=>b.disabled=true);SND.ok();flash('ok');
-  const V=VIT[S.id]||VIT._;if(V.okBoost&&V.okBoost[si])vit=Math.min(V.max,vit+V.okBoost[si]);if(V.stopOn&&V.stopOn[si]){}
-  const extra=streak===3?' '+pick(DATA.max.streak3):'';say(o[2]+extra,streak===3?'streak':'ok');
-  $('#fb').innerHTML=`<div class="why">${esc(g(o[3]))}<small>${esc(st.ref)}</small></div><button class="cta" id="nx">Далі ▶</button>`;
-  $('#nx').onclick=()=>{si++;show()};$('#nx').scrollIntoView({behavior:'smooth',block:'nearest'})}
- else{if(btns[0]&&btns[0].classList.contains('x'))return;streak=0;curWrong++;btns.forEach(b=>{b.classList.add('x');b.disabled=true});SND.bad();buzz([60,40,60]);flash('bad');
-  const V=VIT[S.id]||VIT._;vit=Math.max(0,Math.min(V.max,vit+V.err));drawVit();
-  errs.push({q:g(st.q),wrong:g(o[0]),why:g(o[3]),right:g(st.o.find(x=>x[1])[0]),ref:st.ref});
-  say((curWrong>1?pick(DATA.max.bad2)+' ':'')+o[2],'bad');
-  $('#fb').innerHTML=`<div class="why bad">${esc(g(o[3]))}<small>Обери інший варіант.</small></div>`;
-  if(o[4]){setPhoto(o[4],true);setTimeout(()=>{if(steps[si]===st&&!stepOkDone)setPhoto(st.f)},2600)}
-  else{$('#ph').classList.add('red');setTimeout(()=>$('#ph').classList.remove('red'),900)}}}
+ pills();setPhoto(st.f);
+ $('#game').classList.toggle('lab',!!st.drill);
+ if(st.drill==='beat')return rhythm(st);
+ if(st.drill==='band')return band(st,st.variant);
+ // Images provide context only. No unverified anatomical pins or click targets.
+ const ops=shuf(st.o.map((o,i)=>({o,i})));
+ $('#sheet').innerHTML=`<div class="k"><span>Обери дію</span><button class="hintb" id="hB">Підказка Макса${session==='chapter'?' · −½ ★':''}</button></div><div class="q">${esc(g(st.q))}</div>
+ <div id="ops">${ops.map((x,k)=>`<button class="op" data-i="${x.i}"><span class="nb">${k+1}</span><span>${esc(g(x.o[0]))}</span></button>`).join('')}</div><div id="fb" aria-live="polite"></div>`;
+ if(si===0)say(S.intro,'calm');
+ document.querySelectorAll('#ops [data-i]').forEach(b=>b.onclick=()=>answer(+b.dataset.i,b));
+ $('#hB').onclick=()=>{
+  if(stepOkDone||$('#hB').disabled)return;
+  hints++;say(st.hint,'hint');$('#hB').disabled=true;$('#hB').textContent='Підказка використана';
+ };
+ $('#sheet').scrollTop=0;
+}
+function answer(i,btn){
+ if(stepOkDone||btn.disabled)return;
+ const st=steps[si],o=st.o[i];btn.disabled=true;
+ if(o[1]){
+  $('#ops .why')?.remove();stepOkDone=true;streak++;btn.classList.add('ok');
+  document.querySelectorAll('#ops .op,#hB').forEach(b=>b.disabled=true);
+  SND.ok();flash('ok');setPhoto(st.f);
+  say(o[2]+(streak===3?' '+pick(DATA.max.streak3):''),streak===3?'streak':'ok');nextButton(o[3]);
+ }else{
+  streak=0;btn.classList.add('x');SND.bad();buzz(50);flash('bad');
+  errs.push({index:si,q:g(st.q),wrong:g(o[0]),why:g(o[3]),right:g(st.o.find(x=>x[1])[0]),ref:st.ref});
+  say(o[2],'bad');
+  const feedback=document.createElement('div');feedback.className='why bad';feedback.setAttribute('role','status');
+  feedback.innerHTML=`${esc(g(o[3]))}<small>Спробуй іншу дію.</small>`;
+  $('#ops .why')?.remove();btn.after(feedback);feedback.scrollIntoView({block:'nearest'});
+  setPhoto(o[4]||st.f,true);
+  const token=photoVersion;
+  setTimeout(()=>{if(token===photoVersion)setPhoto(st.f)},2500);
+ }
+}
 function flash(k){const f=$('#flash');f.className=k;setTimeout(()=>f.className='',350)}
-/* ---------- ритм натискань («фізика» СЛР) ---------- */
-function rhythm(st){const N=st.rhythm;let n=0,times=[];
- $('#sheet').innerHTML=`<div class="k"><span>${esc(st.ref)}</span><span>Натисни ${N} разів у ритмі</span></div><div class="q">Тепер руками: ${N} натискань. Темп 100–120 за хвилину — це приблизно 2 натискання на секунду.</div>
- <div class="rh"><button class="rhb" id="rB">0</button></div><div class="rhs"><span>темп<br><b id="rT">—</b></span><span>оцінка<br><b id="rQ">—</b></span><span>залишилось<br><b id="rL">${N}</b></span></div><div id="fb"></div>`;
- say('Тисни в ритмі. Не сильніше — частіше. Я рахую.','point');
- const b=$('#rB');const hit=e=>{e.preventDefault();if(n>=N)return;n++;times.push(performance.now());SND.tap();buzz(15);b.textContent=n;b.classList.add('p');setTimeout(()=>b.classList.remove('p'),70);$('#rL').textContent=N-n;
-  if(times.length>3){const d=(times[times.length-1]-times[times.length-4])/3;const bpm=60000/d;$('#rT').textContent=Math.round(bpm);$('#rQ').textContent=bpm<100?'повільно':bpm>120?'швидко':'добре';$('#rQ').style.color=bpm<100||bpm>120?'#ff9b8c':'#8ee3b3'}
-  if(n===N){const ds=[];for(let k=1;k<times.length;k++)ds.push(times[k]-times[k-1]);const tail=ds.slice(2);const bpm=60000/(tail.reduce((a,c)=>a+c,0)/tail.length);
-   const inR=tail.filter(d=>{const x=60000/d;return x>=95&&x<=125}).length/tail.length;const ok=bpm>=100&&bpm<=120&&inR>=.6;
-   if(ok){SND.ok();flash('ok');streak++;say(pick(['Ритм — як у метронома. Серце тобі дякує.','Оце темп! Хоч зараз у реанімацію.']),'ok')}
-   else{SND.bad();flash('bad');streak=0;const V=VIT[S.id]||VIT._;vit=Math.max(0,vit+V.err);errs.push({q:'Темп натискань',wrong:Math.round(bpm)+' за хвилину',why:'Частота натискань — 100–120 за хвилину, рівномірно.',right:'100–120 за хвилину',ref:st.ref});
-    say(bpm<100?`${Math.round(bpm)} за хвилину? Це колискова, а не СЛР. Швидше: 100–120!`:`${Math.round(bpm)}? Ти не барабанщик. Повільніше: 100–120, щоб серце встигало наповнитись.`,'bad')}
-   $('#fb').innerHTML=`<div class="why${ok?'':' bad'}">Середній темп: <b>${Math.round(bpm)}</b> за хвилину · рівномірно ${Math.round(inR*100)}%<small>Норма: 100–120 за хвилину (наказ № 441)</small></div><div class="row2">${ok?'':'<button class="ghost" id="rRe">Ще раз</button>'}<button class="cta" id="nx">Далі ▶</button></div>`;
-   $('#nx').onclick=()=>{si++;show()};if($('#rRe'))$('#rRe').onclick=()=>rhythm(st)}};
- b.addEventListener('pointerdown',hit)}
-/* координати міток на справжніх кадрах (у % від кадру) — заповнюються, коли прийдуть фото */
-const MK={};
-/* ---------- фінал ---------- */
-function finish(){clearInterval(tick);vrun=false;const e=errs.length;let s=e===0?3:e<=2?2:e<=4?1:0;s=Math.max(0,s-(hints>=2?1:0));
- const R=LS.get('p441_res',{});R[S.id]=Math.max(R[S.id]??0,s);LS.set('p441_res',R);
- const line=pick(DATA.max['end'+s]);const {n,gr}=name();const mins=Math.max(1,Math.round((Date.now()-t0)/60000));
- try{fetch(ENDPOINT,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({type:'course',lesson:'Тренажер 441: '+S.title,attempt:'p441-'+Date.now().toString(36),name:n,group:gr,variant:S.por,answered:steps.length,total:steps.length,score:s,max:3,pct:Math.round(s/3*100),grade:s>=2?'зараховано':'',blocks:'Тренажер '+S.n+' ‖ помилок '+e+' ‖ підказок '+hints+' ‖ '+mins+' хв ‖ '+errs.map(x=>x.q.slice(0,60)+' → '+x.wrong.slice(0,50)).join(' ‖ '),device:navigator.userAgent.slice(0,120)})}).catch(()=>{})}catch(x){}
- const fu=FUN['max-fun-2']?`background-image:url(../field/max-fun-2.webp);background-position:${s===3?'0 100%':s===0?'100% 100%':'0 0'}`:`background-position:${s>=2?'100% 100%':'0 100%'}`;
- $('#endW').innerHTML=`<div style="display:flex;gap:14px;align-items:center"><div class="mxf" style="width:92px;height:92px;${fu}"></div><div><div style="font-size:12px;font-weight:800;letter-spacing:.12em;color:var(--soft)">РОЗБІР · ${esc(S.por)}</div><h2 style="margin:4px 0 0;font-size:24px;line-height:1.15">${esc(S.title)}</h2></div></div>
- <div class="big" style="margin:14px 0 2px">${stars(s)}</div><div style="color:var(--mut);font-size:14px">Помилок: ${e} · підказок: ${hints} · ${mins} хв${n?' · результат надіслано викладачу':''}</div>
- <div class="bub ok" style="margin:14px 0">${esc(g(line))}</div>
- ${e?'<h3 style="margin:18px 0 6px">Де помилка і як правильно</h3>'+errs.map(x=>`<div class="mis"><b>${esc(x.q)}</b><div class="wr">✗ ${esc(x.wrong)}</div><div class="rt">✓ ${esc(x.right)}</div><small>${esc(x.why)} · ${esc(x.ref)}</small></div>`).join(''):'<div class="mis"><b>Жодної помилки.</b>Усі кроки — точно за порядком.</div>'}
- ${MODE==='story'&&chOf(S.id)?`<h3 style="margin:20px 0 6px">Що було далі</h3><p class="story">${esc(g(chOf(S.id).after))}</p><div class="trust"><span>Довіра</span><span class="vb"><i style="width:${trust()}%"></i></span><b>${trust()}%</b></div><div class="rank">Звання: <b>${esc(rank(trust()))}</b></div>${S.id===CHS()[CHS().length-1].id?`<div class="bub ok" style="margin-top:12px">${esc(g(DATA.story.finale))}</div>`:''}`:''}
- <div class="row2" style="margin-top:18px"><button class="ghost" id="eRe">Ще раз</button>${MODE==='story'&&nextCh()?'<button class="cta" id="eNx">Наступний розділ ▶</button>':'<button class="cta" id="eOk">До списку</button>'}</div>
- ${MODE==='story'&&nextCh()?'<button class="ghost" id="eOk" style="margin-top:8px">До списку</button>':''}`;
- $('#end').classList.add('on');$('#eRe').onclick=()=>start(S);$('#eOk').onclick=quit;if($('#eNx'))$('#eNx').onclick=()=>{$('#end').classList.remove('on');$('#game').classList.remove('on');$('#hub').style.display='';hub();pre(DATA.scenarios.find(x=>x.id===nextCh().id))};SND.ok()}
-function nextCh(){const i=CHS().findIndex(c=>c.id===S.id);return CHS()[i+1]}
+
+
+function exerciseTop(st,title,body){
+ $('#sheet').innerHTML=`<div class="k"><span>${esc(st.ref)}</span><span>Практика</span></div><div class="q">${title}</div>${body}<div id="fb" aria-live="polite"></div>`;
+ $('#sheet').scrollTop=0;
+}
+function drillError(st,wrong,why,right){
+ streak=0;
+ errs.push({index:si,q:st.q,wrong,why,right,ref:st.ref});
+ flash('bad');SND.bad();buzz(40);say(why,'bad');
+}
+function band(st,forced){
+ const variant=forced||pick(['single','double']);
+ const model=Practice.tourniquet(pick([7,8,9,10]),variant,pick([.55,.71,.83]));
+ const s=model.state;
+ let cancel=()=>{};
+ cleanup=()=>cancel();
+ const tasks={
+  place:'Пересунь ремінь і перевір місце',
+  belt:'Вибери слабину ременя',
+  turn:'Затягни та зафіксуй вороток',
+  locked:'Перевір, чи зупинилась кровотеча',
+  next:'Кровотеча триває попри дотягування',
+  record:'Кровотечу зупинено. Зафіксуй час'
+ };
+ const action=(id,title,primary=false)=>`<button class="${primary?'cta':'ghost'}" id="${id}">${title}</button>`;
+ const dist=()=>s.pos===s.wound?'На рані':Math.abs(s.pos-s.wound)+' см '+(s.pos<s.wound?'нижче':'вище')+' рани';
+ function draw(){
+  const ruler=$('#ruler');
+  ruler.style.setProperty('--pos',s.pos/34*100+'%');
+  ruler.style.setProperty('--belt',s.belt);
+  ruler.style.setProperty('--spin',Math.round(s.turn*340)+'deg');
+  $('#flow').textContent=s.bleeding?'Кровотеча триває':'Кров не надходить';
+  $('#flow').className=s.bleeding?'leak':'dry';
+  $('#cut').className=s.bleeding?'wet':'';
+  if($('#offset'))$('#offset').textContent=dist();
+  if($('#hold'))$('#hold').style.setProperty('--fill',(s.phase==='belt'?s.belt:s.turn)*100+'%');
+  if($('#hold')&&s.phase==='turn'){
+   $('#hold').disabled=!s.bleeding||s.turn>=1;
+   $('#hold').textContent=!$('#hold').disabled?'Утримуй, щоб крутити':s.bleeding?'Дотягнуто до межі':'Кровотеча зупинилась';
+  }
+ }
+ function act(fn,wrong,right){
+  const issue=fn();
+  if(issue){drillError(st,wrong,issue,right);draw();return}
+  SND.tap();render();
+ }
+ function render(){
+  cancel();
+  const place=s.phase==='place',turn=s.phase==='turn',second=s.number===2;
+  const controls=place?`<div class="adjust">${action('less','−')}<output id="offset"></output>${action('more','+')}</div>${action('place','Накласти ремінь',true)}`:
+   s.phase==='belt'?action('hold','Утримуй, щоб натягнути',true):
+   turn?`${action('hold','Утримуй, щоб крутити',true)}<div class="row2">${action('lock','Зафіксувати')}${action('check','Перевірити')}</div>`:
+   s.phase==='locked'?action('check','Перевірити кровотечу',true):
+   s.phase==='next'?`${action('add','Додати другий турнікет',true)}${action('remove','Перенести перший')}`:
+   `<p class="micro">Годинник показує <b>${stamp}</b>. Внеси час накладання у видиме поле${second?' для обох турнікетів':''}.</p><div class="row2"><input class="fld" id="time" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="ГГХХ" aria-label="Години та хвилини">${action('saveTime','Записати',true)}</div>`;
+  exerciseTop(st,tasks[s.phase],`<div class="panelLab">
+   <div class="labStatus"><b>Турнікет ${s.number}</b><strong id="flow"></strong></div>
+   <div class="scaleCap"><span>Кисть</span><span>До тулуба →</span></div>
+   <div id="ruler" style="--wound:${s.wound/34*100}%;--joint:${s.elbow/34*100}%">
+    <div class="modelArm"><span class="joint"></span><span id="cut"></span>${second?`<span class="strap fixed" style="left:${s.first/34*100}%">1</span>`:''}<span class="strap ${place?'placing':''}"><i></i></span></div>
+    <span class="tagW">Рана</span><span class="tagJ">Лікоть</span>
+    ${place?'<input id="position" type="range" aria-label="Пересунь турнікет від кисті до тулуба" min="0" max="34" step="1">':''}
+   </div>
+   </div><div class="labActions">${controls}</div>`);
+  draw();
+  if(place){
+   say(second?'Перший лишається. Є місце для другого вище. Посунь його до тулуба.':'Рана видима. Прямий тиск і тиснуча пов’язка не допомогли. 103 викликано. Перетягни смугу або тисни «+» і «−».','point');
+   const input=$('#position');
+   const change=v=>{s.pos=Math.max(0,Math.min(34,v));input.value=s.pos;input.setAttribute('aria-valuetext',dist());draw()};
+   input.oninput=()=>change(+input.value);
+   $('#less').onclick=()=>change(s.pos-1);$('#more').onclick=()=>change(s.pos+1);change(s.pos);
+   $('#place').onclick=()=>act(model.place,dist(),second?'Вище першого, без накладання на суглоб':'5–7 см вище видимої рани, поза суглобом');
+  }else if(s.phase==='belt'||turn){
+   say(turn?'Стеж за кровотечею. Після затягування зафіксуй вороток. Кількість обертів у грі умовна.':'Спочатку щільно натягни ремінь. Утримуй кнопку або натискай кілька разів.','point');
+   const btn=$('#hold');
+   let raf=0,last=0;
+   cancel=()=>{cancelAnimationFrame(raf);raf=0};
+   const advance=d=>{
+    const before=s.phase;
+    model.move(d);
+    if(s.phase!==before){cancel();render();return false}
+    draw();
+    if(!s.bleeding||s.turn>=1){
+     cancel();buzz(30);
+     say(s.bleeding?'Дотягнуто, а кров іде. Зафіксуй вороток і перевір результат.':'Потік зупинився. Закріпи вороток, щоб він не розкрутився.','point');
+     return false;
+    }
+    return true;
+   };
+   const frame=t=>{const dt=Math.min(64,Math.max(0,t-last));last=t;if(advance(dt/(turn?1900:950)))raf=requestAnimationFrame(frame)};
+   btn.onpointerdown=e=>{
+    if(e.button!==0||!e.isPrimary||raf||btn.disabled)return;
+    btn.setPointerCapture(e.pointerId);last=performance.now();
+    if(advance(.07))raf=requestAnimationFrame(frame);
+   };
+   btn.onpointerup=btn.onpointercancel=btn.onlostpointercapture=cancel;
+   btn.onclick=e=>{if(e.detail===0&&!btn.disabled)advance(.2)};
+   const pause=cancel;
+   const blur=()=>pause();
+   window.addEventListener('blur',blur);document.addEventListener('visibilitychange',blur);
+   const old=cancel;cancel=()=>{old();window.removeEventListener('blur',blur);document.removeEventListener('visibilitychange',blur)};
+   if(turn)$('#lock').onclick=()=>act(model.lock,'Завчасна фіксація','Дотягнути й перевірити кровотечу');
+  }else if(s.phase==='locked')say('Вороток у фіксаторі. Чи справді потік зупинився?','point');
+  else if(s.phase==='next'){
+   say('Є вільне місце й запасний турнікет. Перший залишається затягнутим.','point');
+   $('#add').onclick=()=>act(model.add);
+   $('#remove').onclick=()=>drillError(st,'Перенести перший','Не послаблюй і не знімай перший. У цьому випадку є місце для другого вище.','Залишити перший та накласти другий вище');
+  }else{
+   say('На екрані тренуємо послідовність. Реальне зусилля й фіксацію відпрацюй на тренажері з інструктором.','ok');
+   $('#saveTime').onclick=()=>{
+    if($('#time').value.trim().replace(':','')!==stamp.replace(':','')){
+     say('Звір чотири цифри з годинником. Для передачі бригаді важливий точний час.','think');$('#time').focus();return;
+    }
+    stepOkDone=true;$('#saveTime').disabled=true;$('#time').disabled=true;
+    SND.ok();flash('ok');
+    say(second?'Два ремені, одна мета. Перевірка показала, що першого було замало.':'Одного вистачило. Перевірка важливіша за число обертів.','ok');
+    nextButton('Час зафіксовано. Не послаблюй турнікет. Перевіряй, чи не відновилась кровотеча, до передачі бригаді. Якщо другого немає або він не допоміг, застосуй прямий тиск або тампонування рани.');
+   };
+  }
+  if($('#check'))$('#check').onclick=()=>act(model.check,'Перевірка без фіксації','Зафіксувати вороток, оцінити кровотечу');
+ }
+ const stamp='14:'+pick(['08','17','32','46']);
+ render();
+}
+
+
+function rhythm(st){
+ const N=st.rhythm;
+ let times=[],timer=0,done=false;
+ const halt=()=>{clearInterval(timer);timer=0};
+ const hide=()=>{
+  if(!document.hidden||done)return;
+  halt();times=[];$('#rB').textContent='0';$('#rT').textContent='—';$('#rQ').textContent='Заново';$('#rL').textContent=N;
+  $('#guide').textContent='Увімкнути метроном';
+  say('Серію перервано. Почнімо знову, час у фоні не рахується.','point');
+ };
+ document.addEventListener('visibilitychange',hide);
+ cleanup=()=>{halt();document.removeEventListener('visibilitychange',hide)};
+ exerciseTop(st,`${N} натискань · ${N===30?'дорослий':'дитина'}`,`<div class="rh"><button class="rhb" id="rB" aria-label="Натискання у ритмі СЛР">0</button></div>
+  <div class="rhs"><span>за хвилину<br><b id="rT">—</b></span><span>темп<br><b id="rQ">Старт</b></span><span>залишилось<br><b id="rL">${N}</b></span></div>
+  <button class="ghost" id="guide">Увімкнути метроном</button>`);
+ say('Натискай на коло 100–120 разів за хвилину. Телефон вимірює лише ритм. Глибину й розправлення грудної клітки тренуй на манекені.','point');
+ const b=$('#rB'),guide=$('#guide');
+ const pulse=()=>{beep(850,.07,'sine',.12);b.classList.add('ring');setTimeout(()=>b.classList.remove('ring'),135)};
+ guide.onclick=()=>{
+  if(timer){halt();guide.textContent='Увімкнути метроном';return}
+  pulse();timer=setInterval(pulse,60000/110);guide.textContent='Вимкнути метроном · 110/хв';
+ };
+ const hit=()=>{
+  if(done||document.hidden)return;
+  const now=performance.now();
+  if(times.length && now-times.at(-1)<100)return;
+  times.push(now);b.textContent=times.length;b.classList.add('p');setTimeout(()=>b.classList.remove('p'),70);
+  if(!timer)SND.tap();buzz(12);$('#rL').textContent=N-times.length;
+  if(times.length>=3){
+   const {bpm}=Practice.cadence(times.slice(-5));
+   $('#rT').textContent=Math.round(bpm);$('#rQ').textContent=bpm<100?'Швидше':bpm>120?'Повільніше':'Так тримай';
+   $('#rQ').style.color=bpm<100||bpm>120?'#ff9b8c':'#8ee3b3';
+  }
+  if(times.length!==N)return;
+  done=true;cleanup();b.disabled=guide.disabled=true;
+  const {bpm,even,ok}=Practice.cadence(times);
+  const summary=`Середній темп ${bpm.toFixed(1).replace('.',',')}/хв. У межах 100–120/хв було ${Math.round(even*100)}% інтервалів.`;
+  $('#rT').textContent=Math.round(bpm);$('#rQ').textContent=ok?'Рівно':'Повтори';
+  if(ok){
+   stepOkDone=true;SND.ok();flash('ok');say('Рівний темп! Спробуй повторити без метронома.','ok');nextButton(summary);return;
+  }
+  const why=bpm<100?'Збільш темп. Спробуй з метрономом.':bpm>120?'Сповільнись. Спробуй з метрономом.':'Середній темп у межах цілі, але інтервали нерівні. Спробуй з метрономом.';
+  drillError(st,summary,why,'100–120 натискань за хвилину, рівномірно');
+  $('#fb').innerHTML=`<div class="why bad">${esc(summary)}<small>Умова гри — середній темп у межах цілі, щонайменше 60% інтервалів у цьому темпі та жодної паузи від 1 с.</small></div><button class="cta" id="rRe">Повторити серію</button>`;
+  $('#rRe').onclick=()=>rhythm(st);reveal('#rRe');
+ };
+ b.onpointerdown=e=>{if(e.isPrimary&&e.button===0)hit()};
+ b.onclick=e=>{if(e.detail===0)hit()};
+ b.onkeydown=e=>{if(e.repeat)e.preventDefault()};
+}
+
+
+function finish(){
+ $('#game').classList.remove('on');
+ const e=errs.length,s=Practice.points(e,hints),graded=session==='chapter',story=graded&&MODE==='story';
+ const stored=graded&&savePoints(s);
+ const line=!graded?(e?'Помилки виправлено. Спробуй ще раз без підказок.':'Точно! Повтори навичку на манекені з інструктором.'):pick(DATA.max['end'+Math.floor(s)]);
+ const mins=Math.max(1,Math.round((Date.now()-t0)/60000)),seconds=Math.round((Date.now()-t0)/1000);
+ const missed=[...new Set(errs.map(x=>x.index))].map(i=>steps[i]);
+ const idx=CHS().findIndex(c=>c.id===S.id),next=CHS()[idx+1];
+ const chapter=chOf(S.id);
+ const saved=player?(stored?'Прогрес збережено в цьому браузері.':'Пам’ять браузера недоступна. Прогрес діє до оновлення сторінки.'):'Гостьова спроба діє до зміни учасника або оновлення сторінки.';
+ $('#endW').innerHTML=`<button class="back" id="eOk">← На головну</button>
+ <div style="display:flex;gap:14px;align-items:center"><div class="mxf" style="background-position:${s>=2?'100% 100%':'0 100%'}"></div><div><span class="micro">${graded?'РОЗБІР':'БЕЗ ОЦІНКИ'}</span><h2>${esc(session==='practice'?steps[0].q:S.title)}</h2></div></div>
+ ${graded?`<div class="big">${stars(s)}</div><b>${String(s).replace('.',',')} з 3 · ${s>=2?'Зараховано':'Варто повторити'}</b>`:''}
+ <p class="micro">Помилок ${e} · підказок ${hints} · ${seconds} с</p>
+ ${graded?`<p class="micro">${saved} <span id="sent">Викладачу не надсилали.</span></p>`:'<p class="micro">Окрема практика не змінює рахунок. Викладачу нічого не надсилається.</p>'}
+ <div class="bub ok">${esc(g(line))}</div>
+ ${missed.length?`<button class="cta" id="review">Повторити складні кроки · ${missed.length}</button>`:''}
+ <div class="row2"><button class="ghost" id="eRe">Ще раз</button>${story&&next?'<button class="cta" id="eNx">Далі за сюжетом</button>':'<button class="cta" id="eHub">До списку</button>'}</div>
+ ${session==='practice'&&S.id==='krov'?'<button class="ghost" id="two">Випадок із двома турнікетами</button>':''}
+ <button class="ghost" id="switch">Передати телефон іншому</button>
+ ${e?'<h3>Що варто повторити</h3>'+errs.map(x=>`<div class="mis"><b>${esc(x.q)}</b><div class="wr">✗ ${esc(x.wrong)}</div><div class="rt">✓ ${esc(x.right)}</div><small>${esc(x.why)} · ${esc(x.ref)}</small></div>`).join(''):'<div class="mis"><b>Жодної помилки.</b></div>'}
+ ${story?`<h3>Що було далі</h3><p class="story">${esc(g(chapter.after))}</p>${trustBar()}${!next?`<div class="bub ok">${esc(g(DATA.story.finale))}</div>`:''}`:''}`;
+ $('#end').classList.add('on');$('#end').scrollTop=0;
+ $('#eOk').onclick=quit;
+ if($('#eHub'))$('#eHub').onclick=quit;
+ $('#eRe').onclick=()=>{
+  if(graded&&report){quit();pre(S);return}
+  if(session==='practice')return workshop(location.hash.slice(1));
+  start(S,session,replaySteps);
+ };
+ if($('#eNx'))$('#eNx').onclick=()=>{quit();pre(byId(next.id))};
+ if($('#two'))$('#two').onclick=()=>start(S,'practice',[{...steps[0],variant:'double'}],'tourniquet');
+ if($('#review'))$('#review').onclick=()=>start(S,'review',missed);
+ $('#switch').onclick=()=>{player=null;report=false;guest={story:{},free:{}};SEX='m';quit();pre(null)};
+ SND.ok();
+ if(graded&&report&&player)sendReport(s,e,mins);
+}
+function sendReport(s,e,mins){
+ const {n,gr}=player;
+ const status=$('#sent');status.textContent='Надсилання…';
+ const result={type:'course',lesson:'Тренажер 441: '+S.title,attempt:'p441-'+Date.now().toString(36),name:n,group:gr,variant:S.por,answered:steps.length,total:steps.length,score:s,max:3,pct:Math.round(s/3*100),grade:s>=2?'зараховано':'',blocks:'Тренажер '+S.n+' ‖ помилок '+e+' ‖ підказок '+hints+' ‖ '+mins+' хв ‖ '+errs.map(x=>x.q.slice(0,60)+' → '+x.wrong.slice(0,50)).join(' ‖ ')};
+ fetch(ENDPOINT,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(result)})
+ .then(()=>status.textContent='Запит надіслано. Отримання викладачем не підтверджено.')
+ .catch(()=>status.textContent='Не вдалося надіслати. Покажи викладачу цей екран.');
+}
 boot();
+
 </script>
 </body>
 </html>
