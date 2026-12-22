@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0c1015">
+<title>3D-симулятор домедичної допомоги · ВМП</title>
+<link rel="stylesheet" href="sim.css?v=1">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="hud" hidden>
+  <div class="bar">
+    <button class="ib" id="back" aria-label="До станцій">‹</button>
+    <div class="ttl"><div class="k" id="stK"></div><div class="h" id="stH"></div></div>
+    <button class="ib" id="snd" aria-label="Звук">🔊</button>
+  </div>
+  <div class="vit" id="vit">
+    <div class="v"><span id="k0"></span><b id="v0"></b><i><em id="vB"></em></i></div>
+    <div class="v"><span id="k1"></span><b id="v1"></b></div>
+    <div class="v"><span id="k2"></span><b id="v2"></b></div>
+    <div class="v"><span id="k3"></span><b id="v3"></b></div>
+  </div>
+  <div class="tip" id="tip"></div>
+  <div class="tools" id="tools"></div>
+</div>
+<div id="max"><div class="face" id="maxFace"></div><div class="say" id="maxSay"></div></div>
+<div id="ghost"></div>
+<div id="menu"></div>
+<div id="sheet" hidden></div>
+<div id="load"><div class="spin"></div><p>Готуємо манекен…</p></div>
+<script type="module" src="main.js?v=1"></script>
+</body>
+</html>

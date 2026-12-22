@@ -79,7 +79,8 @@ const coachBench=(()=>{
   const s=data(key,null),done=s?.phase==='done';
   return `<section class="trainerHero"><div><small>Макс · твій тренер</small><h1>Перші<br>хвилини</h1><p>${done?'З кровотечею впорались. Далі стежимо за диханням.':s?'Я запам’ятав, де ми зупинилися. Продовжимо?':'Я Макс. У мене дві лапи, у тебе один палець. Зупинимо кровотечу?'}</p></div>
    <i class="maxFace ${done?'f3':'f0'}" role="img" aria-label="Мавпочка Макс"></i>
-   ${action(done?'#max/breath':'#coach',done?'Дихання з Максом':s?'Продовжити з Максом':'Почати з Максом','play')}</section>`
+   ${action(done?'#max/breath':'#coach',done?'Дихання з Максом':s?'Продовжити з Максом':'Почати з Максом','play')}
+   <a class="btn" href="sim3d/" style="margin-top:8px"><span>3D-симулятор: турнікет і СЛР</span></a></section>`
  }
  function open(){
   let s=data(key,null)||start(),film,disk,closed=false,timers=[],speaking=false,line='';
