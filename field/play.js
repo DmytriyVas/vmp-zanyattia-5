@@ -145,7 +145,7 @@ function shell(name,sub,back){
  bindAudio();window.scrollTo(0,0)
 }
 function zGame(){
- const fr=document.createElement('iframe');fr.src='zanyattia/gra.html?embed=1&l='+key;fr.title=title(key);fr.allow='autoplay';
+ const fr=document.createElement('iframe');fr.src='zanyattia/gra.html?embed=1&l='+(key==='kit'?10:key);fr.title=title(key);fr.allow='autoplay';
  fr.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9999;background:#151412';document.body.appendChild(fr);
  const on=e=>{const d=e.data;if(!d||!d.vmp||e.source!==fr.contentWindow)return;
   if(d.type==='done'){errors=d.stars>=3?0:d.stars===2?1:3;tips=0;if(recall)recall.guided=false;doneZ=true}
@@ -157,7 +157,7 @@ function start(){
  errors=recall.errors||0;notes=new Set(recall.notes||[]);tips=recall.tips||0;logbook=recall.logbook||[];metrics=recall.metrics||[];
  if(!examToken&&!inCall&&!repeating)put('active',{k:key,l:id});
  shell(inCall?'Виклик':title(key),examToken?'Контрольна зміна':inCall?'Симуляція':id===441?'Домедична · № 441':'Заняття '+num(id),examToken?'#check':inCall?'#':'#'+id);
- if(typeof key==='number'&&key>=1&&key<=9&&!inCall&&!examToken&&!repeating&&!seriesRun)return zGame();
+ if((typeof key==='number'&&key>=1&&key<=9||key==='kit')&&!inCall&&!examToken&&!repeating&&!seriesRun)return zGame();
  if(key===8||key===5||key==='dispatch'||key==='stroke'||key===3||key===9||key==='burn'||key==='splint'||key==='warm'||inCall)return incident();
  if(games[key]||['crush','stress','shelter'].includes(key))return fieldMission();
  if(key==='triage'||key==='repeat')return ward();

@@ -1140,10 +1140,117 @@ function lvState(L){const P=PROG[L.id]||{};const st={l:P.l?3:-1,w:P.w?3:-1,p:sta
 function lessonDone(L){const st=lvState(L);return LV.every(([k])=>st[k]>=1)}
 function lvUnlocked(L,k){if(PROG._unlock)return true;const li=LESSONS.indexOf(L);const st=lvState(L);const i=LV.findIndex(x=>x[0]===k);return i===0||LV.slice(0,i).every(([kk])=>st[kk]>=1)}
 function startLevel(L,k){if(k==='l')learnL1(L);else if(k==='w')videoL1(L);else if(k==='p')L.game(L);else if(k==='d')decideGen(L);else storyL(L)}
+/* ===================== ЗАНЯТТЯ 2 · МЕДИЧНЕ МАЙНО: АПТЕЧКА IFAK ===================== */
+const KIT_HAS={};['cat','hemo','isr','seal','npa','gloves','shears','blanket','marker','card','esm','green','cotton','perox','thermo','vest'].forEach(k=>{const i=new Image();i.onload=()=>{KIT_HAS[k]=1};i.src='../field/ifak/'+k+'.webp'});
+const KIT_IT={
+ cat:['Турнікет','Зупинка масивної кровотечі з кінцівки',1],hemo:['Гемостатичний бинт','Тампонування рани в паху, пахві, на шиї',1],isr:['Компресійний бинт','«Ізраїльський»: тиснуча пов\'язка',1],
+ seal:['Оклюзійна наліпка','Рана грудей: герметично закрити',1],npa:['Назофаринг. повітровід','Прохідність дихальних шляхів',1],gloves:['Рукавички','Захист себе й рани',1],
+ shears:['Ножиці для одягу','Швидко відкрити рану',1],blanket:['Термоковдра','Профілактика переохолодження',1],marker:['Маркер','Записати час турнікета',1],
+ esm:['Гумовий джгут','Застарілий: незручний, тисне нерівно, слабне. У сучасній аптечці — турнікет',0],green:['Зеленка','Кровотечу не зупиняє. На полі бою — зайве',0],cotton:['Вата','Волокна лишаються в рані. Для тампонування — бинт',0],
+ perox:['Перекис водню','Кровотечу не зупиняє, тільки забирає місце',0],thermo:['Термометр','Не допомагає врятувати життя в перші хвилини',0]};
+function kitSpr(f,full,n,c,r,x,y,w){const t=full/n;return`<svg x="${x-w/2}" y="${y-w/2}" width="${w}" height="${w}" viewBox="${c*t} ${r*t} ${t} ${t}"><image href="../field/${f}" width="${full}" height="${full}"/></svg>`}
+const KIT_SP={cat:[1,0],isr:[2,0],blanket:[1,1],gloves:[2,1],pouch:[0,0]};
+const KIT_G={catok:[0,0],catbad:[1,0],isrok:[0,1],isrbad:[1,1]};
+function kitIcon(k,x,y,s=1){if(KIT_G[k])return kitSpr('gear.webp',1030,2,KIT_G[k][0],KIT_G[k][1],x,y,72*s);if(KIT_SP[k]&&!KIT_HAS[k])return kitSpr('pack.webp',704,4,KIT_SP[k][0],KIT_SP[k][1],x,y,72*s);if(KIT_HAS[k])return`<image href="../field/ifak/${k}.webp" x="${x-34*s}" y="${y-34*s}" width="${68*s}" height="${68*s}"/>`;
+ const T=`transform="translate(${x} ${y}) scale(${s})"`;const I={
+ cat:`<rect x="-26" y="-10" width="52" height="20" rx="9" fill="#1b1d1f" stroke="#3a3d40" stroke-width="2"/><rect x="-6" y="-24" width="12" height="48" rx="4" fill="#2b2e31"/><rect x="-30" y="-4" width="14" height="8" rx="2" fill="#d23b2a"/><circle cx="18" cy="0" r="4" fill="#f0c445"/>`,
+ hemo:`<rect x="-22" y="-18" width="44" height="36" rx="6" fill="#e9eef2"/><rect x="-22" y="-6" width="44" height="12" fill="#2f8f5b"/><text y="4" font-size="9" fill="#fff" text-anchor="middle" font-weight="800">HEMO</text>`,
+ isr:`<ellipse cx="0" cy="0" rx="22" ry="18" fill="#e7d9bd"/><ellipse cx="0" cy="0" rx="9" ry="7" fill="#c9b893"/><rect x="10" y="-6" width="18" height="12" rx="3" fill="#8b949b"/>`,
+ seal:`<rect x="-22" y="-22" width="44" height="44" rx="8" fill="#d8e3ea"/><circle r="10" fill="#9fb2c0"/><circle r="4" fill="#4f6576"/>`,
+ npa:`<path d="M-18 16 Q-18 -14 14 -14" stroke="#f29b54" stroke-width="9" fill="none" stroke-linecap="round"/><ellipse cx="-18" cy="18" rx="10" ry="4" fill="#d9772e"/>`,
+ gloves:`<path d="M-14 22 L-14 -2 L-18 -16 Q-15 -20 -11 -16 L-8 -6 L-8 -22 Q-4 -26 0 -22 L0 -8 L2 -22 Q6 -26 10 -22 L8 -6 L12 -18 Q16 -20 18 -15 L12 6 L12 22 Z" fill="#4a7fd1"/>`,
+ shears:`<circle cx="-12" cy="12" r="8" fill="none" stroke="#2b2e31" stroke-width="5"/><circle cx="8" cy="16" r="8" fill="none" stroke="#2b2e31" stroke-width="5"/><path d="M-6 6 L22 -22 M2 10 L14 -24" stroke="#b9c2c9" stroke-width="5" stroke-linecap="round"/>`,
+ blanket:`<rect x="-24" y="-18" width="48" height="36" rx="4" fill="#d6a933"/><path d="M-24 -6 H24 M-24 6 H24" stroke="#f3d77a" stroke-width="2"/>`,
+ marker:`<rect x="-26" y="-6" width="44" height="12" rx="5" fill="#1d1f22" transform="rotate(-30)"/><rect x="14" y="-5" width="12" height="10" rx="3" fill="#e9eef2" transform="rotate(-30)"/>`,
+ card:`<rect x="-20" y="-24" width="40" height="48" rx="5" fill="#f4efe2"/><rect x="-6" y="-16" width="12" height="4" fill="#d23b2a"/><rect x="-2" y="-20" width="4" height="12" fill="#d23b2a"/><path d="M-12 4 H12 M-12 12 H8" stroke="#8a8170" stroke-width="3"/>`,
+ esm:`<path d="M-24 10 Q-10 -24 10 -6 Q26 8 18 20" stroke="#c4472c" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="-24" cy="12" r="5" fill="#8b949b"/>`,
+ green:`<rect x="-10" y="-8" width="20" height="30" rx="5" fill="#2f9e4a"/><rect x="-6" y="-20" width="12" height="13" rx="3" fill="#e9eef2"/>`,
+ cotton:`<circle cx="-10" cy="4" r="12" fill="#f3f4f6"/><circle cx="6" cy="-4" r="13" fill="#fff"/><circle cx="12" cy="10" r="10" fill="#e8eaed"/>`,
+ perox:`<rect x="-12" y="-14" width="24" height="36" rx="6" fill="#6b3f1f"/><rect x="-6" y="-24" width="12" height="11" rx="3" fill="#e9eef2"/><text y="8" font-size="8" fill="#fff" text-anchor="middle">H₂O₂</text>`,
+ thermo:`<rect x="-4" y="-24" width="8" height="38" rx="4" fill="#e9eef2"/><circle cy="18" r="7" fill="#d23b2a"/><rect x="-1.5" y="-10" width="3" height="26" fill="#d23b2a"/>`}[k]||'';
+ return`<g ${T}>${I}</g>`}
+function g2Kit(L){const sv=$('#g2v');$('#g2').classList.add('on');
+ const keys=shuf(Object.keys(KIT_IT));const pos={};keys.forEach((k,i)=>{pos[k]={x:56+(i%4)*96,y:58+Math.floor(i/4)*80,in:false}});
+ const NEED=keys.filter(k=>KIT_IT[k][2]).length;
+ const INS=[['catok','Турнікет № 1','стрічка й вороток цілі',0],['catbad','Турнікет № 2','вороток тріснув',1],['hemo','Гемостатичний бинт','придатний до 08.2025',1],['isrok','Компресійний бинт','упаковка ціла, до 03.2029',0],['isrbad','Бинт із запасу','упаковку розірвано, бинт брудний',1],['blanket','Термоковдра','запаяна, придатна',0],['seal','Оклюзійна наліпка','придатна до 11.2028',0]];
+ const st={step:1,err:0,n:0,mark:{},wrap:1,tq:null,fly:[],t0:performance.now()};
+ const S={1:['Збери аптечку IFAK','Перетягуй у підсумок лише те, що рятує життя в перші хвилини. Тут є зайве.'],2:['Огляд майна','Сьогодні грудень 2026. Тапни все, що треба замінити, і натисни «Перевірено».'],3:['Підготуй турнікет','У заводській плівці турнікет не дістати однією рукою. Проведи пальцем по плівці — зніми її.'],4:['Де носити турнікет','Перетягни турнікет туди, де дістанеш БУДЬ-ЯКОЮ рукою, навіть пораненою.']};
+ const ui=()=>{const t=S[st.step];$('#g2s').textContent='КРОК '+Math.min(st.step,4)+' З 4';$('#g2i').textContent=t?t[0]:'Готово!';$('#g2u').textContent=t?t[1]:''};
+ const fb=(ok,t,ms=2800)=>{const f=$('#g2f');f.className='fb on '+(ok?'ok':'no');f.textContent=t;clearTimeout(f._t);f._t=setTimeout(()=>f.classList.remove('on'),ms);if(ok)SND.ok();else{SND.bad();st.err++;try{navigator.vibrate&&navigator.vibrate([50,30,50])}catch(e){}}};
+ let raf=0,drag=null,demo=null;
+ const ZONES=[{id:'chest',x:200,y:250,r:34,ok:1,t:'Спереду на плитоносці: видно й дістаєш будь-якою рукою.'},{id:'back',x:200,y:150,r:30,ok:0,t:'Між лопатками сам собі не дістанеш — а кров іде зараз.'},{id:'pack',x:330,y:330,r:34,ok:0,t:'На дні рюкзака турнікет шукатимеш хвилину. Масивна кровотеча вбиває за 3–5 хвилин.'},{id:'leg',x:250,y:420,r:30,ok:0,t:'Глибока кишеня штанів: однією рукою, лежачи, не дістанеш.'}];
+ function vest(){if(KIT_HAS.vest)return`<image href="../field/ifak/vest.webp" x="80" y="70" width="240" height="420"/>`;
+  return`<g><circle cx="200" cy="105" r="34" fill="#d4a07c"/><rect x="132" y="140" width="136" height="190" rx="26" fill="#4d5a3a"/><rect x="146" y="176" width="108" height="120" rx="12" fill="#5c6b45" stroke="#3d482c" stroke-width="3"/>
+  <path d="M132 160 L96 300 M268 160 L304 300" stroke="#4d5a3a" stroke-width="26" stroke-linecap="round"/><circle cx="96" cy="306" r="12" fill="#d4a07c"/><circle cx="304" cy="306" r="12" fill="#d4a07c"/>
+  <rect x="150" y="330" width="100" height="40" rx="8" fill="#3b4430"/><path d="M175 370 L165 480 M225 370 L235 480" stroke="#3b4430" stroke-width="34" stroke-linecap="round"/>
+  <rect x="300" y="290" width="70" height="90" rx="14" fill="#6b5a3e" stroke="#4a3e2a" stroke-width="3"/><text x="335" y="395" fill="#bdb8ac" font-size="11" text-anchor="middle">рюкзак</text></g>`}
+ function draw(){const now=performance.now();let g='<rect width="400" height="520" fill="#0e1318"/>';
+  if(st.step===1){g+='<rect x="10" y="14" width="380" height="330" rx="18" fill="#3a2f24"/><rect x="10" y="14" width="380" height="330" rx="18" fill="url(#wood)" opacity=".35"/>';
+   keys.forEach(k=>{const p=pos[k];if(p.in||(drag&&drag.k===k))return;g+=`<rect x="${p.x-40}" y="${p.y-34}" width="80" height="70" rx="12" fill="#ffffff0d" stroke="#ffffff1a"/>`+kitIcon(k,p.x,p.y-6,.85)+`<text x="${p.x}" y="${p.y+28}" fill="#e7e2d6" font-size="9.5" text-anchor="middle">${KIT_IT[k][0]}</text>`});
+   const full=st.n/NEED;g+=`<rect x="40" y="368" width="320" height="130" rx="26" fill="#4a5638" stroke="${drag?'#ffc35a':'#2f3824'}" stroke-width="${drag?4:3}" ${drag?'stroke-dasharray="10 7"':''}/><rect x="40" y="368" width="320" height="34" rx="17" fill="#3d482c"/><text x="200" y="391" fill="#e9e4d4" font-size="14" font-weight="800" text-anchor="middle">IFAK · ${st.n} / ${NEED}</text>`+kitSpr('pack.webp',704,4,0,0,70,385,40);
+   keys.filter(k=>pos[k].in).forEach((k,i)=>{g+=kitIcon(k,70+(i%5)*65,428+Math.floor(i/5)*44,.55)});
+   g+=`<rect x="60" y="506" width="280" height="6" rx="3" fill="#ffffff14"/><rect x="60" y="506" width="${280*full}" height="6" rx="3" fill="#5fd39a"/>`;
+   if(drag)g+=`<g transform="translate(${drag.x} ${drag.y}) scale(1.15)">`+kitIcon(drag.k,0,0,1)+'</g>'}
+  if(st.step===2){INS.forEach((it,i)=>{const y=24+i*68,m=st.mark[it[0]];g+=`<rect x="14" y="${y}" width="372" height="60" rx="14" fill="${m?'#3a1e1a':'#1a2027'}" stroke="${m?'#ff6b5a':'#ffffff17'}"/>`+kitIcon(it[0],50,y+30,.62)+`<text x="88" y="${y+25}" fill="#f8fafc" font-size="14" font-weight="700">${it[1]}</text><text x="88" y="${y+44}" fill="${m?'#ffb3a6':'#aab4be'}" font-size="12">${it[2]}</text>`+(m?`<g transform="translate(350 ${y+30}) rotate(-12)"><rect x="-30" y="-12" width="60" height="24" rx="5" fill="none" stroke="#ff6b5a" stroke-width="2.5"/><text y="5" fill="#ff6b5a" font-size="11" font-weight="900" text-anchor="middle">ЗАМІНА</text></g>`:'')});
+   g+=`<rect x="14" y="${24+INS.length*68+4}" width="372" height="46" rx="14" fill="#ff683e"/><text x="200" y="${24+INS.length*68+33}" fill="#1b0c06" font-size="15" font-weight="800" text-anchor="middle">Перевірено ✓</text>`}
+  if(st.step===3){const w=st.wrap;g+=`<g transform="translate(200 250)">`;
+   if(w>0){g+=kitIcon('cat',0,0,2.6)+`<rect x="-110" y="-80" width="220" height="160" rx="22" fill="#c9d6de" opacity="${.55*w}"/><path d="M-100 -60 L100 60 M-100 40 L40 -80" stroke="#fff" stroke-width="3" opacity="${.5*w}"/><text y="110" fill="#aab4be" font-size="13" text-anchor="middle" opacity="${w}">заводська плівка</text>`}
+   else{const k=Math.min(1,(now-st.tq)/700),r=60+20*Math.sin(k*Math.PI/2);g+=`<ellipse cx="0" cy="0" rx="${r}" ry="${r*.62}" fill="none" stroke="#1b1d1f" stroke-width="22"/><ellipse cx="0" cy="0" rx="${r}" ry="${r*.62}" fill="none" stroke="#3a3d40" stroke-width="2"/><rect x="-10" y="${-r*.62-30}" width="20" height="60" rx="5" fill="#2b2e31"/><rect x="${r-10}" y="-8" width="28" height="16" rx="3" fill="#d23b2a"/><text y="${r*.62+50}" fill="#5fd39a" font-size="14" font-weight="700" text-anchor="middle">петля сформована — накладеш за секунди</text>`}
+   g+='</g>';if(w>0)g+=`<path d="M70 420 L330 420" stroke="#ffc35a" stroke-width="3" stroke-dasharray="8 8" opacity=".8"/><text x="200" y="446" fill="#ffc35a" font-size="12" text-anchor="middle">проведи пальцем ⟶</text>`}
+  if(st.step>=4){g+=vest();if(st.step===4)ZONES.forEach(z=>{g+=`<circle cx="${z.x}" cy="${z.y}" r="${z.r}" fill="#ffc35a14" stroke="#ffc35a" stroke-width="2.5" stroke-dasharray="7 6"><animate attributeName="r" values="${z.r};${z.r+4};${z.r}" dur="1.6s" repeatCount="indefinite"/></circle>`});
+   if(st.zone){const z=ZONES.find(q=>q.id===st.zone);g+=kitIcon('cat',z.x,z.y,.8)}
+   else if(st.step===4){const p=drag?{x:drag.x,y:drag.y}:{x:60,y:470};g+=`<g>${kitIcon('cat',p.x,p.y,.9)}</g>`+(drag?'':`<text x="60" y="510" fill="#aab4be" font-size="11" text-anchor="middle">тягни</text>`)}}
+  st.fly=st.fly.filter(f=>now-f.t<450);st.fly.forEach(f=>{const k=(now-f.t)/450,e=1-(1-k)*(1-k);g+=`<g opacity="${1-k*.4}">`+kitIcon(f.k,f.x+(f.tx-f.x)*e,f.y+(f.ty-f.y)*e-Math.sin(k*Math.PI)*60,1-k*.4)+'</g>'});
+  if(demo)g+=tapG(demo.x,demo.y-20);
+  sv.innerHTML='<defs><pattern id="wood" width="40" height="12" patternUnits="userSpaceOnUse"><path d="M0 6 Q10 2 20 6 T40 6" stroke="#1f1710" fill="none"/></pattern></defs>'+g}
+ function pt(e){const r=sv.getBoundingClientRect();const sc=Math.min(r.width/400,r.height/520);return{x:(e.clientX-r.left-(r.width-400*sc)/2)/sc,y:(e.clientY-r.top-(r.height-520*sc)/2)/sc}}
+ sv.setAttribute('viewBox','0 0 400 520');
+ sv.onpointerdown=e=>{const p=pt(e);try{sv.setPointerCapture(e.pointerId)}catch(x){}demo=null;
+  if(st.step===1){const k=keys.find(k=>!pos[k].in&&Math.abs(p.x-pos[k].x)<40&&Math.abs(p.y-pos[k].y)<34);if(k){drag={k,x:p.x,y:p.y};SND.click()}return}
+  if(st.step===2){INS.forEach((it,i)=>{const y=24+i*68;if(p.y>y&&p.y<y+60){st.mark[it[0]]=!st.mark[it[0]];SND.click()}});const by=24+INS.length*68+4;if(p.y>by&&p.y<by+46)check();return}
+  if(st.step===3&&st.wrap>0){drag={sw:1,x0:p.x};return}
+  if(st.step===4&&!st.zone&&Math.hypot(p.x-60,p.y-470)<44)drag={tq:1,x:p.x,y:p.y}};
+ sv.onpointermove=e=>{if(!drag)return;const p=pt(e);
+  if(drag.k||drag.tq){drag.x=p.x;drag.y=p.y}
+  if(drag.sw){st.wrap=Math.max(0,1-Math.abs(p.x-drag.x0)/220);if(st.wrap<=0){drag=null;st.tq=performance.now();SND.rip&&SND.rip();fb(true,'Плівку знято заздалегідь, стрічку заправлено в пряжку. Турнікет готовий до накладання однією рукою.',3400);setTimeout(next,1600)}}};
+ sv.onpointerup=e=>{if(!drag)return;const p=pt(e),d=drag;drag=null;
+  if(d.k){const it=KIT_IT[d.k];if(p.y>360){if(it[2]){pos[d.k].in=true;st.n++;st.fly.push({k:d.k,x:p.x,y:p.y,tx:200,ty:440,t:performance.now()});fb(true,it[0]+' — '+it[1].toLowerCase()+'.',1800);if(st.n>=NEED){setTimeout(()=>fb(true,'Аптечку зібрано: кровотеча, дихання, груди, тепло, час. Нічого зайвого.',3200),1900);setTimeout(next,2200)}}
+   else{st.fly.push({k:d.k,x:p.x,y:p.y,tx:pos[d.k].x,ty:pos[d.k].y-6,t:performance.now()});fb(false,it[0]+': '+it[1]+'.',3400)}}
+   else st.fly.push({k:d.k,x:p.x,y:p.y,tx:pos[d.k].x,ty:pos[d.k].y-6,t:performance.now()});return}
+  if(d.sw&&st.wrap>0)st.wrap=1;
+  if(d.tq){const z=ZONES.find(z=>Math.hypot(p.x-z.x,p.y-z.y)<z.r+14);if(!z)return;if(z.ok){st.zone=z.id;fb(true,z.t+' Аптечку — у ТЕ САМЕ місце, що й уся група: побратим знайде її наосліп.',4200);setTimeout(next,2600)}else fb(false,z.t,3600)}};
+ function check(){const bad=INS.filter(i=>i[3]),miss=bad.filter(i=>!st.mark[i[0]]),extra=INS.filter(i=>!i[3]&&st.mark[i[0]]);
+  if(!miss.length&&!extra.length){fb(true,'Замінити: турнікет із тріснутим воротком (зламається при закручуванні), прострочений гемостатик і бинт із розірваної упаковки — він уже не стерильний.',4200);setTimeout(next,2400)}
+  else if(miss.length)fb(false,'Пропущено: '+miss.map(i=>i[1].toLowerCase()+' ('+i[2]+')').join('; ')+'.',4200);
+  else fb(false,'Це ще придатне: '+extra.map(i=>i[1].toLowerCase()).join(', ')+'. Не викидай справне майно.',3600)}
+ function next(){st.step++;ui();if(st.step>4)setTimeout(done,1600)}
+ function done(){cancelAnimationFrame(raf);const s=st.err<=0?3:st.err<=2?2:1;PROG[L.id+'p']=Object.assign(PROG[L.id+'p']||{},{st:Math.max(starsOf(L.id+'p'),s)});saveProg();$('#g2s').textContent='РЕЗУЛЬТАТ';$('#g2i').textContent='Аптечка готова до бою ✓';$('#g2u').innerHTML='Помилок: '+st.err+' · '+starHtml(s);const b=$('#g2h');b.textContent='Далі: Виріши ▶';b.onclick=()=>{g2Close();PR.after(L,'p')};$('#g2x').textContent='Вийти'}
+ function loop(){raf=requestAnimationFrame(loop);draw()}
+ $('#g2h').textContent='Показати як';$('#g2h').onclick=()=>{let P;
+  if(st.step===1){const k=keys.find(k=>!pos[k].in&&KIT_IT[k][2]);P=[[pos[k].x,pos[k].y],[200,430]]}
+  else if(st.step===2){const i=INS.findIndex(i=>i[3]&&!st.mark[i[0]]);P=i>=0?[[200,24+i*68+30],[200,24+i*68+30]]:[[200,24+INS.length*68+27],[200,24+INS.length*68+27]]}
+  else if(st.step===3)P=[[90,330],[320,330]];else P=[[60,470],[200,250]];
+  let i=0;const go=()=>{if(i>=32){demo=null;return}const f=(i%16)/16;demo={x:P[0][0]+(P[1][0]-P[0][0])*f,y:P[0][1]+(P[1][1]-P[0][1])*f+20};i++;setTimeout(go,45)};go()};
+ $('#g2x').textContent='✕ Вийти';$('#g2x').onclick=()=>{g2Close();showMenu()};ui();raf=requestAnimationFrame(loop);g2Close._raf=()=>cancelAnimationFrame(raf)}
+const L10={id:'L10',title:'Медичне майно: аптечка IFAK',sub:'Склад, огляд і розміщення індивідуальної аптечки',game:g2Kit,
+ dq:[{q:'Що з цього НЕ потрібно в індивідуальній аптечці?',o:['Вата','Гемостатичний бинт','Оклюзійна наліпка'],a:0,why:'Волокна вати лишаються в рані. Рану тампонують бинтом, краще гемостатичним.'},
+  {q:'Навіщо знімати заводську плівку з турнікета заздалегідь?',o:['Щоб дістати й накласти однією рукою за секунди','Щоб турнікет не пересихав','Так красивіше'],a:0,why:'Під кровотечею немає часу й другої руки, щоб рвати плівку.'},
+  {q:'Де носити турнікет?',o:['На видному місці спереду, щоб дістати будь-якою рукою','На дні рюкзака, щоб не загубити','У задній кишені штанів'],a:0,why:'Масивна кровотеча вбиває за хвилини — турнікет має бути під рукою, навіть пораненою.'},
+  {q:'Чому аптечку в групі носять в однаковому місці?',o:['Щоб побратим знайшов її наосліп і застосував саме твою аптечку на тобі','Так вимагає мода','Щоб не плутати, чия аптечка'],a:0,why:'Допомогу пораненому надають ЙОГО аптечкою — її шукають там, де вона в усіх.'},
+  {q:'Оклюзійна наліпка в надірваній упаковці. Що робиш?',o:['Заміняю — вона вже може бути не герметичною й брудною','Лишаю, головне що є','Заклеюю упаковку скотчем'],a:0,why:'Наліпка мусить герметично закрити рану грудей. Пошкоджене майно — на заміну.'},
+  {q:'Для чого маркер в аптечці?',o:['Записати час накладання турнікета','Підписати аптечку','Малювати схему евакуації'],a:0,why:'Час турнікета пишуть на ньому або на тілі — від цього залежить рішення лікаря.'}],
+ story:{
+  n1:{pic:()=>'<svg viewBox="0 0 400 220"><rect width="400" height="220" fill="#1a2027"/>'+kitIcon('cat',90,110,1.2)+kitIcon('hemo',180,110,1.2)+kitIcon('seal',270,110,1.2)+kitIcon('esm',340,110,1)+'</svg>',txt:'Перед виходом на навчання командир доручає тобі перевірити аптечки групи. В одній замість турнікета — гумовий джгут.',ch:[{t:'Заміняю на турнікет і доповідаю командиру',ok:true,fb:'Гумовий джгут слабне й тисне нерівно. У сучасній аптечці — турнікет.',go:'n2'},{t:'Лишаю — джгут теж зупиняє кров',ok:false,fb:'Гумовий джгут застарів: його важко накласти однією рукою, він послаблюється.'}]},
+  n2:{pic:()=>'<svg viewBox="0 0 400 220"><rect width="400" height="220" fill="#1a2027"/>'+kitIcon('hemo',200,100,1.6)+'<text x="200" y="190" fill="#ff9979" font-size="16" text-anchor="middle">придатний до 08.2025</text></svg>',txt:'Гемостатичний бинт прострочений більш ніж на рік. Іншого поки немає.',ch:[{t:'Подаю заявку на заміну, до заміни лишаю — і позначаю, що прострочений',ok:true,fb:'Прострочене — на заміну. Але порожнє місце в аптечці гірше, ніж старий бинт до отримання нового.',go:'n3'},{t:'Викидаю одразу, аптечка поки без нього',ok:false,fb:'Без бинта нічим тампонувати рану в паху. Спершу заміна — потім списання.'}]},
+  n3:{pic:()=>'<svg viewBox="0 0 400 220"><rect width="400" height="220" fill="#1a2027"/>'+kitIcon('catok',200,110,2.6)+'</svg>',txt:'Новий турнікет у заводській плівці. Боєць хоче так і покласти — «щоб не забруднився».',ch:[{t:'Знімаю плівку, формую петлю, кладу на плитоноску спереду',ok:true,fb:'Готовий турнікет накладається однією рукою за секунди.',go:'n4'},{t:'Лишаю в плівці на дні підсумка',ok:false,fb:'Рвати плівку зубами під вогнем однією рукою — втрачені хвилини.'}]},
+  n4:{pic:()=>'<svg viewBox="0 0 400 220"><rect width="400" height="220" fill="#1a2027"/><text x="200" y="120" fill="#f8fafc" font-size="18" text-anchor="middle">IFAK у кожного — на різних місцях</text></svg>',txt:'У кожного аптечка на своєму місці: у когось на поясі ззаду, у когось у рюкзаку.',ch:[{t:'Пропоную командиру єдине місце для аптечки в усій групі',ok:true,fb:'Пораненому допомагають його аптечкою — її мають знайти наосліп.',go:'n5'},{t:'Кожен знає, де його аптечка — цього досить',ok:false,fb:'Поранений сам не скаже, де аптечка. Шукатимуть хвилинами.'}]},
+  n5:{end:true,pic:()=>'<svg viewBox="0 0 400 220"><rect width="400" height="220" fill="#1a2027"/>'+['cat','hemo','isr','seal','blanket'].map((k,i)=>kitIcon(k,60+i*70,110,1)).join('')+'</svg>',txt:'Аптечки групи перевірено: турнікети готові, прострочене на заміну, місце однакове в усіх. На навчанні це спрацювало з першої хвилини.'}}};
+LESSONS.push(L10);
+
 /* ===================== ПРАКТИЧНЕ ЗАНЯТТЯ: маршрут однієї вправи ===================== */
 const PR=(()=>{
  const q=new URLSearchParams(location.search);
- const li=Math.max(1,Math.min(9,+q.get('l')||1))-1;
+ const li=Math.max(1,Math.min(LESSONS.length,+q.get('l')||1))-1;
  const mode=['p','d','s'].includes(q.get('f'))?q.get('f'):'all';
  const embed=q.get('embed')==='1';
  const L=LESSONS[li];
@@ -1192,7 +1299,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-seri
  const msg=o=>{try{if(embed&&parent!==window)parent.postMessage(Object.assign({vmp:1,l:li+1},o),'*')}catch(e){}};
  const hub=()=>{if(embed)msg({type:'close'});else location.href='./'+(q.get('z')?'#z'+q.get('z'):'')};
  const F='../field/',T='../sim3d/tex/',cv=(u,p,z)=>`background-image:url(${u});background-position:${p};background-size:${z}`;
- const COV={1:cv(T+'cover-1.webp','center','cover'),2:cv(T+'cover-3.webp','center','cover'),3:cv(F+'torso.webp','100% 0','200%'),4:cv(T+'cover-2.webp','center','cover'),5:cv(F+'team.webp','0 0','200%'),6:cv(F+'team.webp','0 100%','200%'),7:cv(F+'m7.webp','center','cover'),8:cv(F+'m8.webp','center','cover'),9:cv(F+'incident.webp','100% 100%','200%')};
+ const COV={1:cv(T+'cover-1.webp','center','cover'),2:cv(T+'cover-3.webp','center','cover'),3:cv(F+'torso.webp','100% 0','200%'),4:cv(T+'cover-2.webp','center','cover'),5:cv(F+'team.webp','0 0','200%'),6:cv(F+'team.webp','0 100%','200%'),7:cv(F+'m7.webp','center','cover'),8:cv(F+'m8.webp','center','cover'),9:cv(F+'incident.webp','100% 100%','200%'),10:cv(F+'gear.webp','center','cover')};
  const heroPic=()=>{try{const g=L.game&&L.game.pic;return ''}catch(e){return''}};
  function intro(){const {n,g}=me();open();
   box().innerHTML='<div class="cov" style="'+COV[li+1]+'"></div><div class="k">Вправа · тренажер, рішення, ситуація</div><h1>'+esc(L.title)+'</h1><div class="sb">'+esc(L.sub)+'</div>'+
