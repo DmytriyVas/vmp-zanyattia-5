@@ -26,7 +26,7 @@ export function limb(a,b,ra,rb,mat,seg=28){
   return g;
 }
 
-export function buildManikin(optTex){if(optTex){optTex(MAT.skin,'skin.webp',2);optTex(MAT.pants,'fabric-pants.webp',3);optTex(MAT.shirt,'fabric-shirt.webp',3);optTex(MAT.boot,'boot.webp',1)}
+export function buildManikin(optTex){if(optTex){optTex(MAT.skin,'skin.webp',2);optTex(MAT.pants,'fabric-pants.webp',6,0x9a9a9a);optTex(MAT.shirt,'fabric-shirt.webp',6,0x9a9a9a);optTex(MAT.boot,'boot.webp',1)}
   const root=new THREE.Group();root.name='manikin';
   const parts={};
   // Тулуб (сорочка поверх шкіри)

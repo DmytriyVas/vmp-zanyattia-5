@@ -1,5 +1,5 @@
 // Макс — мавпа-тренер. Кадри спрайта max.webp (2×2): 0 спокій, 1 думає, 2 вказує, 3 задоволений
-import {$,SND,buzz,muted} from './engine.js?v=3';
+import {$,SND,buzz,muted} from './engine.js?v=4';
 const POS=['0 0','100% 0','0 100%','100% 100%'];
 let T=null,lastYell=0;
 // Голос Макса: український синтез мови, якщо є на пристрої

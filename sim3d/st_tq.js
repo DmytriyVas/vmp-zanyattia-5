@@ -1,11 +1,11 @@
 // Станція 1. Масивна кровотеча зі стегна: турнікет CAT.
 // Фізика: тиск під турнікетом (мм рт. ст.) проти систолічного/діастолічного тиску пацієнта.
 import * as THREE from 'three';
-import {E,$,camTo,pick,rayT,toScreen,ghostOff,SND,buzz,optTex} from './engine.js?v=3';
-import {axisAt,axisT,woundTexture} from './manikin.js?v=3';
-import {Max,YELL,pickL} from './coach.js?v=3';
-import {makeHand,tween,wait,handTo,qLook} from './hand.js?v=3';
-import {makeGuide} from './guide.js?v=3';
+import {E,$,camTo,pick,rayT,toScreen,ghostOff,SND,buzz,optTex} from './engine.js?v=4';
+import {axisAt,axisT,woundTexture} from './manikin.js?v=4';
+import {Max,YELL,pickL} from './coach.js?v=4';
+import {makeHand,tween,wait,handTo,qLook} from './hand.js?v=4';
+import {makeGuide} from './guide.js?v=4';
 
 const THIGH=.46,SHIN=.43,W_T=.62,W_S=W_T*THIGH;
 export const TQ={id:'tq',n:1,title:'Масивна кровотеча',sub:'Стегно · турнікет CAT · тиск і кровотік'};

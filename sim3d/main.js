@@ -1,9 +1,9 @@
 import * as THREE from 'three';
-import {E,$,initEngine,camTo,SND,setMuted,muted,ghostOff,optTex} from './engine.js?v=3';
-import {buildManikin} from './manikin.js?v=3';
-import {Max} from './coach.js?v=3';
-import {TQ,runTQ} from './st_tq.js?v=3';
-import {CPR,runCPR} from './st_cpr.js?v=3';
+import {E,$,initEngine,camTo,SND,setMuted,muted,ghostOff,optTex} from './engine.js?v=4';
+import {buildManikin} from './manikin.js?v=4';
+import {Max} from './coach.js?v=4';
+import {TQ,runTQ} from './st_tq.js?v=4';
+import {CPR,runCPR} from './st_cpr.js?v=4';
 
 const STATIONS=[
   {...TQ,run:runTQ},
@@ -38,7 +38,7 @@ function menu(){document.body.classList.add('inmenu');$('#hud').hidden=true;Max.
   $('#menu').innerHTML=`<div class="mw"><div class="mh"><a href="../play.html">‹ ВМП та МНС</a></div>
   <div class="hero"><div><div class="k">3D-симулятор · з Максом</div><h1>Врятуй за хвилини</h1><p>Манекен реагує на твої руки: кров б'є, слабне, зупиняється. Помилишся — Макс кричатиме. Справедливо.</p></div><div class="mx"></div></div>
   <div class="how3"><div><b>1</b><span><b style="display:inline;color:#fff;font-size:13px">Дивись.</b> 3D-рятувальник показує кожен крок і пояснює навіщо</span></div><div><b>2</b><span><b style="display:inline;color:#fff;font-size:13px">Тренуйся.</b> Ти робиш сам, Макс підказує й показує жест</span></div><div><b>3</b><span><b style="display:inline;color:#fff;font-size:13px">Сам.</b> Без підказок — як на заліку</span></div></div>
-  <div class="st">${STATIONS.map(s=>{const p=PROG[s.id];return`<button class="sc" data-s="${s.id}" ${s.soon?'disabled':''}><div class="n">${s.n}</div><div><b>${s.title}</b><span>${s.soon?'Скоро':s.sub}</span></div>${p&&p.stars?`<div class="s">${'★'.repeat(p.stars)}${'☆'.repeat(3-p.stars)}</div>`:p&&p.watched?'<div class="s" style="color:#9aa6b2">переглянуто</div>':''}</button>`}).join('')}</div>
+  <div class="st">${STATIONS.map(s=>{const p=PROG[s.id];return`<button class="sc" data-s="${s.id}" ${s.soon?'disabled':''}><div class="cv" style="background-image:url(tex/cover-${s.n}.webp)"><i>${s.n}</i></div><div><b>${s.title}</b><span>${s.soon?'Скоро':s.sub}</span></div>${p&&p.stars?`<div class="s">${'★'.repeat(p.stars)}${'☆'.repeat(3-p.stars)}</div>`:p&&p.watched?'<div class="s" style="color:#9aa6b2">переглянуто</div>':''}</button>`}).join('')}</div>
   <p class="note">Симулятор тренує рішення і послідовність дій за наказом МОЗ № 441. Силу натягу, глибину натискань і техніку рук відпрацьовуй на манекені з викладачем.</p></div>`;
   document.querySelectorAll('.sc[data-s]').forEach(b=>b.onclick=()=>chooseMode(STATIONS.find(s=>s.id===b.dataset.s)))
   if(!PROG._seen){PROG._seen=1;save();setTimeout(()=>sheet(`<div class="k">Ласкаво просимо</div><h2>Привіт! Я Макс.</h2><p style="color:#c4ccd5">Тут вчаться рятувати життя руками, а не читанням. Почнемо з найголовнішого: людина стікає кров'ю зі стегна. Спершу подивись, як це робить рятувальник, — потім зробиш сам.</p><div class="row"><button class="tb" id="shL">Пізніше</button><button class="tb pri" id="shG">Почати ▶</button></div>`),500);
@@ -64,6 +64,7 @@ function sheet(h){$('#sheet').innerHTML='<div class="sh">'+h+'</div>';$('#sheet'
 function closeSheet(){$('#sheet').hidden=true}
 $('#back').onclick=()=>{reset();cur=null;menu()};
 $('#snd').onclick=()=>{setMuted(!muted);$('#snd').textContent=muted?'🔇':'🔊';try{if(muted)speechSynthesis.cancel()}catch(e){}};
+{const h0=location.hash.slice(1);if(STATIONS.some(x=>x.id===h0&&!x.soon))PROG._seen=1}
 menu();
 {const h=location.hash.slice(1);const st=STATIONS.find(x=>x.id===h&&!x.soon);if(st)setTimeout(()=>{try{closeSheet()}catch(e){}chooseMode(st)},300)}
 window.__sim={E,man,vit,STATIONS,start,THREE};

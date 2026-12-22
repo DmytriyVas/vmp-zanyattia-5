@@ -1,10 +1,10 @@
 // Станція 2. Раптова зупинка кровообігу: СЛР і АЗД (наказ МОЗ № 441, порядок 1).
 // Фізика: груди — пружина з демпфером; коронарний перфузійний тиск (КПТ) накопичується від якісних натискань і падає в паузах.
 import * as THREE from 'three';
-import {E,$,camTo,pick,rayT,toScreen,ghostOff,SND,buzz,tone} from './engine.js?v=3';
-import {Max,pickL} from './coach.js?v=3';
-import {makeHand,tween,wait,qLook} from './hand.js?v=3';
-import {makeGuide} from './guide.js?v=3';
+import {E,$,camTo,pick,rayT,toScreen,ghostOff,SND,buzz,tone} from './engine.js?v=4';
+import {Max,pickL} from './coach.js?v=4';
+import {makeHand,tween,wait,qLook} from './hand.js?v=4';
+import {makeGuide} from './guide.js?v=4';
 export const CPR={id:'cpr',n:2,title:'Зупинка серця: СЛР і АЗД',sub:'Глибина й темп · тиск у серці · дефібрилятор'};
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 const Y={shallow:['Глибше! Це не масаж спини — серце треба СТИСНУТИ! 5–6 сантиметрів!','Лоскочеш?! Тисни на 5–6 см!'],deep:['Обережно! Глибше 6 см — ламаєш ребра без користі!'],

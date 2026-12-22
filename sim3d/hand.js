@@ -1,7 +1,7 @@
 // 3D-рука в нітриловій рукавичці + анімаційні примітиви (твіни, маркери цілі)
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-import {E} from './engine.js?v=3';
+import {E} from './engine.js?v=4';
 
 const GLOVE=new THREE.MeshStandardMaterial({color:0x3d6fd6,roughness:.45,metalness:0});
 const CUFF=new THREE.MeshStandardMaterial({color:0x2d3a4a,roughness:.85});

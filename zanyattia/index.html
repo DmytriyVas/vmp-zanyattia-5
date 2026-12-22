@@ -4,123 +4,121 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Практичні заняття · ВМП та МНС</title>
-<meta name="theme-color" content="#151412">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600;700;800&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#0c1015">
 <style>
-:root{--bg:#151412;--card:#1F1E1B;--card2:#26241F;--line:#34312B;--ink:#F0ECE4;--mut:#A39D91;--acc:#E07A52;--acc2:#F0B84A;--ok:#6DB27A;--blue:#7FA7E6;--pink:#E58AB8}
+:root{color-scheme:dark;--bg:#0c1015;--panel:#1a2027;--panel2:#202832;--line:#ffffff17;--ink:#f8fafc;--mut:#aab4be;--acc:#ff683e;--soft:#ff9979;--ok:#5fd39a;--gold:#ffc35a}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Golos Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
-a{color:inherit;text-decoration:none}
-.w{max-width:760px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 18px 60px}
-.org{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);font-weight:700}
-h1{font-family:Unbounded,sans-serif;font-size:clamp(30px,8vw,46px);line-height:1.02;margin:10px 0 8px;letter-spacing:-.02em}
-h1 span{color:var(--acc)}
-.lead{color:#D2CBBE;font-size:16px;max-width:560px}
-.by{color:var(--mut);font-size:14px;margin-top:6px}.by b{color:var(--ink)}
-.hero{position:relative;margin:22px 0 18px;border-radius:26px;overflow:hidden;background:linear-gradient(135deg,#3a2418,#1d1a16 60%);border:1px solid var(--line);padding:20px;display:flex;gap:16px;align-items:center}
-.hero .mx{font-size:64px;line-height:1;animation:bob 2.4s ease-in-out infinite;filter:drop-shadow(0 6px 14px rgba(0,0,0,.4))}
-@keyframes bob{50%{transform:translateY(-6px) rotate(-4deg)}}
-.hero .say{background:#F3EBDD;color:#241d16;border-radius:18px 18px 18px 4px;padding:12px 14px;font-weight:600;font-size:15px}
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 18px}
-.steps div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;font-size:13px;color:#CFC8BB}
-.steps b{display:block;font-family:Unbounded;font-size:18px;color:var(--acc2)}
-.me{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:22px}
-.me .av{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,var(--acc),#b8553a);display:grid;place-items:center;font-weight:800}
-.me input{flex:1;min-width:0;background:#171613;border:1px solid var(--line);color:var(--ink);border-radius:11px;padding:10px 12px;font-size:15px}
-.me button,.btn{background:var(--acc);color:#fff;border:0;border-radius:12px;padding:10px 14px;font-weight:700;font-size:15px;cursor:pointer}
-.flag{display:block;border-radius:24px;padding:18px;margin-bottom:24px;background:radial-gradient(120% 140% at 100% 0%,#5a2c1a 0%,#221d18 55%);border:1px solid #5a3a2a;position:relative;overflow:hidden}
-.flag .tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.12em;background:var(--acc2);color:#2a1d05;border-radius:8px;padding:3px 8px}
-.flag h3{font-family:Unbounded;margin:10px 0 4px;font-size:20px}.flag p{margin:0;color:#D2CBBE;font-size:14.5px}
-.flag .go{margin-top:12px;display:inline-flex;gap:6px;align-items:center;font-weight:800;color:var(--acc2)}
-.flag:after{content:"3D";position:absolute;right:-6px;bottom:-26px;font:800 110px Unbounded;color:rgba(255,255,255,.05)}
-h2{font-family:Unbounded;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:8px 0 12px}
-.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin:0 -18px 14px;padding-left:18px;padding-right:18px;scrollbar-width:none}
-.tabs::-webkit-scrollbar{display:none}
-.tab{flex:none;border:1px solid var(--line);background:var(--card);color:#D9D2C5;border-radius:999px;padding:9px 14px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
-.tab .n{opacity:.55;margin-right:6px}
-.tab.on{background:var(--ink);color:#151412;border-color:var(--ink)}
-.tab .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-left:6px;vertical-align:middle}
-.zh{display:flex;gap:14px;align-items:flex-start;margin:6px 0 14px}
-.zh .num{flex:none;width:54px;height:54px;border-radius:17px;background:linear-gradient(135deg,var(--acc),#a8462b);display:grid;place-items:center;font:800 20px Unbounded}
-.zh h3{margin:0;font-family:Unbounded;font-size:19px;line-height:1.2}.zh p{margin:4px 0 0;color:var(--mut);font-size:14.5px}
-.ex{display:block;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin:10px 0;transition:transform .12s,border-color .12s;position:relative}
-.ex:active{transform:scale(.985)}.ex:hover{border-color:#5a5248}
-.ex .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.badge{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;border-radius:9px;padding:4px 9px;background:rgba(224,122,82,.15);color:#F0A07E}
-.badge.b3d{background:rgba(240,184,74,.16);color:var(--acc2)}.badge.old{background:rgba(127,167,230,.13);color:var(--blue)}
-.time{color:var(--mut);font-size:13px}
-.ex h4{margin:10px 0 4px;font-size:18px;line-height:1.25}
-.ex p{margin:0;color:#BDB6A9;font-size:14.5px}
-.ex .bot{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
-.go2{display:inline-flex;align-items:center;gap:6px;background:var(--ink);color:#151412;border-radius:12px;padding:9px 14px;font-weight:800;font-size:14.5px}
-.ex.prime .go2{background:var(--acc);color:#fff}
-.parts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-.parts span{font-size:12px;color:#CFC8BB;background:var(--card2);border-radius:8px;padding:3px 8px}
-.st i{font-style:normal;color:#45403a;font-size:18px}.st i.on{color:var(--acc2);text-shadow:0 0 10px rgba(240,184,74,.45)}
-.sub{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin:22px 0 4px;font-weight:700}
-.ex.small{padding:12px 14px;border-radius:16px}.ex.small h4{font-size:15.5px;margin:6px 0 0}
-.foot{margin-top:36px;color:var(--mut);font-size:13px;border-top:1px solid var(--line);padding-top:16px}
-.empty{color:var(--mut);font-size:14.5px;background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:14px}
-@media(min-width:640px){.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid .ex{margin:0}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit}
+.w{max-width:720px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 16px 48px}
+.bar{display:flex;align-items:center;gap:12px;height:56px}
+.circle{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;background:#ffffff08;border:1px solid #ffffff16}
+.circle svg{width:20px;height:20px}
+.bar .t{flex:1;min-width:0}.bar .t b{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:800}
+.bar .t span{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.hero{position:relative;border-radius:26px;overflow:hidden;min-height:300px;margin-top:6px;display:flex;align-items:flex-end;background:#151f29 center/cover no-repeat;box-shadow:0 20px 50px #0007}
+.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 4%,#10161a30 27%,#0a1016ed 79%,#0a1016)}
+.hero .in{position:relative;padding:20px}
+.hero .k{font-size:12px;font-weight:800;letter-spacing:.12em;color:#ffffffc0}
+.hero h1{margin:6px 0 6px;font-size:clamp(30px,8.4vw,44px);line-height:1.02;letter-spacing:-.025em;font-weight:850}
+.hero p{margin:0;color:#dce3e9;font-size:15.5px;max-width:520px}
+.cta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 0;min-height:56px;padding:0 18px;border-radius:16px;font-weight:800;font-size:16px;color:#1b0c06;background:linear-gradient(to right,#c85b1e,#fa8638 35%,#eb7728);box-shadow:inset 0 1px #ffffff3b,0 8px 24px #fc6c3633}
+.cta svg{width:20px;height:20px}
+.chips{display:flex;gap:10px;overflow-x:auto;margin:18px -16px 4px;padding:2px 16px 8px;scrollbar-width:none;scroll-snap-type:x mandatory}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;width:150px;scroll-snap-align:start;border-radius:18px;overflow:hidden;background:var(--panel);border:1px solid var(--line);text-align:left;padding:0;cursor:pointer;transition:transform .15s,border-color .2s}
+.chip .im{height:64px;background:#222 center/cover}
+.chip .tx{padding:8px 10px 10px}.chip .tx small{display:block;font-size:11px;letter-spacing:.1em;color:var(--mut);font-weight:800}
+.chip .tx b{display:block;font-size:13.5px;line-height:1.2;margin-top:2px}
+.chip.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.chip:active{transform:scale(.97)}
+.max{display:flex;gap:12px;align-items:center;margin:16px 0 4px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:10px 14px 10px 10px}
+.mx{width:62px;height:62px;flex:none;border-radius:16px;background:url(../field/max.webp) 0 0/200% 200%;box-shadow:0 6px 16px #0006}
+.max small{display:block;font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--soft)}
+.max b{font-size:15px;font-weight:650;line-height:1.35}
+h2{display:flex;justify-content:space-between;align-items:baseline;font-size:22px;margin:24px 0 10px;letter-spacing:-.01em}
+h2 span{font-size:14px;color:var(--mut);font-weight:600}
+.ex{display:flex;gap:14px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:12px;margin:10px 0;transition:background .18s,transform .15s}
+.ex:active{transform:scale(.985)}.ex:hover{background:var(--panel2)}
+.ex .th{width:84px;height:84px;flex:none;border-radius:15px;background:#222 center/cover;position:relative;overflow:hidden}
+.ex .th i{position:absolute;left:6px;bottom:6px;font-style:normal;font-size:10.5px;font-weight:850;letter-spacing:.06em;background:#0c1015d9;border-radius:7px;padding:2px 6px}
+.ex .bd{flex:1;min-width:0}
+.ex .bd small{display:block;font-size:11.5px;letter-spacing:.12em;color:var(--mut);font-weight:800}
+.ex .bd b{display:block;font-size:17px;line-height:1.2;margin:3px 0 4px}
+.ex .bd p{margin:0;color:#c3ccd4;font-size:13.5px;line-height:1.35}
+.ex .meta{display:flex;align-items:center;gap:8px;margin-top:7px;font-size:12.5px;color:var(--mut)}
+.st i{font-style:normal;color:#3a434d;font-size:15px}.st i.on{color:var(--gold)}
+.dots{display:flex;gap:4px}.dots u{width:18px;height:5px;border-radius:3px;background:#ffffff1c;display:block}.dots u.on{background:var(--ok)}
+.arr{width:20px;height:20px;flex:none;color:var(--soft)}
+.ex.d3 .th i{background:var(--gold);color:#241500}
+.me{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:10px 12px;margin-top:22px}
+.me .av{width:40px;height:40px;flex:none;border-radius:50%;background:linear-gradient(135deg,#fa8638,#c85b1e);display:grid;place-items:center;font-weight:850;color:#1b0c06}
+.me input{flex:1;min-width:0;background:#10151b;border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:11px 12px;font-size:16px}
+.me .b{background:#ffffff10;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-weight:700;cursor:pointer}
+.me .b.o{background:var(--acc);color:#1b0c06;border-color:var(--acc)}
+.foot{margin-top:26px;color:var(--mut);font-size:12.5px;line-height:1.5}
+.foot b{color:#d7dee4}
+@media(min-width:720px){.hero{min-height:360px}.chip{width:170px}}
 </style>
 </head>
 <body>
 <div class="w">
- <div class="org">КЗ «Одеський обласний базовий медичний фаховий коледж»</div>
- <h1>Практичні<br><span>заняття</span></h1>
- <div class="lead">Військово-медична підготовка та медицина надзвичайних ситуацій. Не читаєш — робиш руками: кожна дія анімована, кожна помилка має наслідок.</div>
- <div class="by">Автор: <b>Паламарчук Дмитро Васильович</b>, голова ЦК хірургічних дисциплін · наказ МОЗ № 441</div>
+ <div class="bar"><a class="circle" href="../play.html" aria-label="Назад"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></a>
+  <div class="t"><b>Практичні заняття</b><span id="who">ВМП та медицина НС</span></div></div>
 
- <div class="hero"><div class="mx">🐒</div><div class="say">Я Макс, твій інструктор. Обери заняття — і вперед. Накосячиш — я покажу, що сталося з пораненим. Без паніки 😄</div></div>
+ <a class="hero" id="hero" href="#"><div class="in"><div class="k" id="hK"></div><h1 id="hT"></h1><p id="hD"></p></div></a>
+ <a class="cta" id="cta" href="#"><span id="ctaT">Почати</span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></a>
 
- <div class="steps"><div><b>1</b>Обери заняття й вправу</div><div><b>2</b>Тренажер → рішення → ситуація</div><div><b>3</b>Результат сам іде викладачу</div></div>
+ <div class="chips" id="chips"></div>
+
+ <div class="max"><div class="mx" id="mx"></div><div><small>МАКС · ІНСТРУКТОР</small><b id="mxT"></b></div></div>
+
+ <h2>Вправи <span id="cnt"></span></h2>
+ <div id="list"></div>
 
  <div class="me" id="me"></div>
-
- <a class="flag" href="../sim3d/"><span class="tag">ФЛАГМАН · 3D</span><h3>3D-симулятор з фізикою</h3><p>Турнікет CAT із тиском у манжеті та СЛР з глибиною й тиском у серці. Режими «Дивись → Тренуйся → Сам».</p><span class="go">Відкрити 3D ▸</span></a>
-
- <h2>10 практичних занять</h2>
- <div class="tabs" id="tabs"></div>
- <div id="zan"></div>
-
- <div class="foot">Порядки надання домедичної допомоги — наказ МОЗ України № 441 від 09.03.2022. Результати вправ надходять викладачу автоматично після завершення.</div>
+ <div class="foot">Порядки дій — <b>наказ МОЗ України № 441</b> від 09.03.2022. Кожна вправа: тренажер руками → рішення → ситуація. Результат автоматично надходить викладачу.<br>Автор: <b>Паламарчук Д. В.</b>, голова ЦК хірургічних дисциплін, КЗ «Одеський обласний базовий медичний фаховий коледж».</div>
 </div>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const LS={1:['Масивна кровотеча з кінцівки','Турнікет CAT: вище рани, затягнути до зупинки, записати час'],2:['Кровотеча в паху, пахві, на шиї','Тампонування рани і прямий тиск'],3:['Поранення грудей','Оклюзійна наліпка, контроль дихання'],4:['СЛР і АЗД','Компресії 100–120/хв на 5–6 см, електроди, розряд'],5:['Людина вдавилась','Удари між лопатками та поштовхи в живіт'],6:['Без свідомості, але дихає','Стабільне бокове положення — крок за кроком руками'],7:['Шок і переохолодження','Положення, тепло, контроль стану'],8:['Поранений в укритті','Зони загрози: спершу безпека, потім кровотеча'],9:['ДТП: опіки, переломи, травми','Виклик 103, шина, охолодження опіку']};
-const P3=['Тренажер','Рішення','Ситуація'];
-const OLD={warm:'Теплоізоляція',kit:'Огляд майна · IFAK',supply:'Поповнення запасів',splint:'Шина на гомілку',crush:'Тривале здавлення',burn:'Термічний опік',stress:'Контакт в укритті',meter:'Дозиметр · журнал показів',shelter:'Укриття',chem:'Межа чистої зони',triage:'Сортування START',water:'Резерв питної води',camp:'Розведення потоків',dispatch:'Людина на тротуарі',tempo:'Темп компресій',stroke:'Підозра на інсульт',repeat:'Повторний огляд · START'};
+const F='../field/',T='../sim3d/tex/';
+/* картинки: [файл, позиція, розмір] — частина GPT-зображень це спрайти 2×2 */
+const PIC={1:[T+'cover-1.webp','center','cover'],2:[T+'cover-3.webp','center','cover'],3:[F+'torso.webp','100% 0','200%'],4:[T+'cover-2.webp','center','cover'],5:[F+'team.webp','0 0','200%'],6:[F+'team.webp','0 100%','200%'],7:[F+'m7.webp','center','cover'],8:[F+'m8.webp','center','cover'],9:[F+'incident.webp','100% 100%','200%']};
+const bg=p=>`background-image:url(${p[0]});background-position:${p[1]};background-size:${p[2]}`;
+const LS={1:['Масивна кровотеча з кінцівки','Турнікет: вище рани, затягнути до зупинки, записати час'],2:['Кровотеча в паху чи пахві','Тампонування рани і прямий тиск'],3:['Поранення грудей','Оклюзійна наліпка, контроль дихання'],4:['Зупинка серця: СЛР і АЗД','Компресії 100–120/хв на 5–6 см, електроди, розряд'],5:['Людина вдавилась','Удари між лопатками та поштовхи в живіт'],6:['Без свідомості, але дихає','Стабільне бокове положення — руками, крок за кроком'],7:['Шок і переохолодження','Положення, тепло, контроль стану'],8:['Поранений в укритті','Під вогнем — безпека, в укритті — MARCH'],9:['ДТП: опіки й переломи','Виклик 103, шина, охолодження опіку']};
+/* Показуємо лише заняття, де вправи готові. Решта з'являться, коли будуть відточені. */
 const Z=[
- {t:'Військово-медична допомога · MARCH',id:8,d:'Спочатку оціни загрозу. В укритті зупини кровотечу й оглянь груди.',L:[8,1,2,3,7],s3:'tq',old:['warm']},
- {t:'Медичне майно',id:10,d:'Перевір партію майна та збери укладку.',L:[],old:['kit','supply']},
- {t:'Поранення та евакуація',id:2,d:'Перевір кінцівку, зафіксуй її й підготуй постраждалого до транспортування.',L:[9,2],old:['splint']},
- {t:'Шок, здавлення й опіки',id:7,d:'У ДТП кілька постраждалих. Захисти від тепловтрати та надай допомогу.',L:[7,9],old:['crush','burn','warm']},
- {t:'Бойовий стрес і радіаційний захист',id:11,d:'Підтримка в укритті й покази дозиметра.',L:[],old:['stress','meter','shelter']},
- {t:'Хімічне ураження',id:12,d:'Захисти чистий сектор і проведи сортування після деконтамінації.',L:[],old:['chem','triage']},
- {t:'Гігієна військ',id:13,d:'Забезпеч підрозділ водою, розділи чисті й забруднені потоки.',L:[],old:['water','camp']},
- {t:'Екстрена допомога при НС',id:4,d:'Розпізнай зупинку серця, почни СЛР, допоможи при вдавлюванні й непритомності.',L:[4,5,6],s3:'cpr',old:['dispatch','tempo','stroke','triage']},
- {t:'Радіаційні та хімічні аварії',id:14,d:'Спочатку укриття, потім хімічна аварія.',L:[],old:['shelter','meter','chem']},
- {t:'Протиепідемічні заходи й евакуація',id:15,d:'Розведи потоки людей у пункті прийому й повтори сортування.',L:[],old:['camp','triage','repeat']}];
+ {n:1,t:'Військово-медична допомога · MARCH',s:'MARCH',img:'m8',d:'Спочатку оціни загрозу. В укритті зупини кровотечу й оглянь груди.',L:[8,1,2,3,7],d3:'tq'},
+ {n:3,t:'Поранення та евакуація',s:'Поранення',img:'m2',d:'Зупини кровотечу, зафіксуй травму, підготуй до евакуації.',L:[9,2]},
+ {n:4,t:'Шок, здавлення й опіки',s:'Шок і опіки',img:'m7',d:'У ДТП кілька постраждалих. Захисти від тепловтрати та надай допомогу.',L:[7,9]},
+ {n:8,t:'Екстрена допомога при НС',s:'Екстрена допомога',img:'m4',d:'Розпізнай зупинку серця, почни СЛР, допоможи при вдавлюванні й непритомності.',L:[4,5,6],d3:'cpr'}];
 const R=()=>{try{return JSON.parse(localStorage.getItem('pr_res')||'{}')}catch(e){return{}}};
-const best=l=>{const r=R()['L'+l]||{};const v=['p','d','s'].map(k=>r[k]||0);return v};
+const best=l=>{const r=R()['L'+l]||{};return['p','d','s'].map(k=>r[k]||0)};
 const stars=n=>'<span class="st">'+[0,1,2].map(i=>'<i class="'+(i<n?'on':'')+'">★</i>').join('')+'</span>';
-function me(){let n='',g='';try{n=localStorage.getItem('march_nm')||'';g=localStorage.getItem('march_gr')||''}catch(e){}
- const el=$('#me');
- if(n){el.innerHTML='<div class="av">'+esc(n.trim()[0]||'?')+'</div><div style="flex:1"><b>'+esc(n)+'</b><div style="color:var(--mut);font-size:13px">Група '+esc(g)+' · результати йдуть викладачу</div></div><button id="meX" style="background:var(--card2)">Змінити</button>';$('#meX').onclick=()=>{localStorage.removeItem('march_nm');me()}}
- else{el.innerHTML='<input id="mN" placeholder="Прізвище та ім\'я"><input id="mG" placeholder="Група" style="max-width:90px"><button id="mOk">OK</button>';
-  $('#mOk').onclick=()=>{const a=$('#mN').value.trim(),b=$('#mG').value.trim();if(a.length<3||!b){$('#mN').focus();return}localStorage.setItem('march_nm',a);localStorage.setItem('march_gr',b);me()}}}
+const arr='<svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg>';
 let cur=0;
-function tabs(){$('#tabs').innerHTML=Z.map((z,i)=>{const done=z.L.length&&z.L.every(l=>best(l).every(v=>v>=1));return '<button class="tab'+(i===cur?' on':'')+'" data-i="'+i+'"><span class="n">'+String(i+1).padStart(2,'0')+'</span>'+esc(z.t.split(' · ')[0].split(' ').slice(0,2).join(' '))+(done?'<span class="dot"></span>':'')+'</button>'}).join('');
- document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;history.replaceState(null,'','#z'+(cur+1));render();b.scrollIntoView({inline:'center',behavior:'smooth',block:'nearest'})})}
-function render(){tabs();const z=Z[cur];let h='<div class="zh"><div class="num">'+String(cur+1).padStart(2,'0')+'</div><div><h3>'+esc(z.t)+'</h3><p>'+esc(z.d)+'</p></div></div><div class="grid">';
- z.L.forEach((l,i)=>{const b=best(l),tot=b.reduce((a,c)=>a+c,0);h+='<a class="ex'+(i===0?' prime':'')+'" href="gra.html?l='+l+'&z='+(cur+1)+'"><div class="top"><span class="badge">▶ Практикум</span><span class="time">10–15 хв</span></div><h4>'+esc(LS[l][0])+'</h4><p>'+esc(LS[l][1])+'</p><div class="parts">'+P3.map((p,j)=>'<span>'+(b[j]?'✓ ':'')+p+'</span>').join('')+'</div><div class="bot">'+(tot?stars(Math.round(tot/3)):'<span class="time">ще не пройдено</span>')+'<span class="go2">'+(tot?'Ще раз':'Почати')+' ›</span></div></a>'});
- if(z.s3)h+='<a class="ex" href="../sim3d/#'+z.s3+'"><div class="top"><span class="badge b3d">◆ 3D-симулятор</span><span class="time">5–10 хв</span></div><h4>'+(z.s3==='tq'?'Турнікет CAT у 3D':'СЛР і АЗД у 3D')+'</h4><p>'+(z.s3==='tq'?'Розріж одяг, накладіть, закрути до зупинки кровотечі — тиск у манжеті рахується.':'Глибина й темп компресій, тиск у серці, електроди, розряд.')+'</p><div class="bot"><span></span><span class="go2">Відкрити ›</span></div></a>';
- h+='</div>';
- if(!z.L.length)h+='<div class="empty">Анімовані вправи цього заняття в роботі. Поки що — польові місії нижче.</div>';
- if(z.old.length)h+='<div class="sub">Польові місії</div><div class="grid">'+z.old.map(k=>'<a class="ex small" href="../play.html#'+z.id+'/'+k+'"><span class="badge old">Місія</span><h4>'+esc(OLD[k]||k)+'</h4></a>').join('')+'</div>';
- $('#zan').innerHTML=h}
-const m=location.hash.match(/#z(\d+)/);if(m)cur=Math.max(0,Math.min(9,m[1]-1));
+function name(){let n='',g='';try{n=localStorage.getItem('march_nm')||'';g=localStorage.getItem('march_gr')||''}catch(e){}return{n,g}}
+function me(){const {n,g}=name(),el=$('#me');$('#who').textContent=n?n+' · '+g:'ВМП та медицина НС';
+ if(n){el.innerHTML='<div class="av">'+esc(n.trim()[0]||'?')+'</div><div style="flex:1;min-width:0"><b>'+esc(n)+'</b><div style="color:var(--mut);font-size:13px">Група '+esc(g)+' · результати йдуть викладачу</div></div><button class="b" id="meX">Змінити</button>';$('#meX').onclick=()=>{localStorage.removeItem('march_nm');me()}}
+ else{el.innerHTML='<input id="mN" placeholder="Прізвище та ім\'я"><input id="mG" placeholder="Група" style="max-width:86px"><button class="b o" id="mOk">OK</button>';
+  $('#mOk').onclick=()=>{const a=$('#mN').value.trim(),b=$('#mG').value.trim();if(a.length<3||!b){$('#mN').focus();return}localStorage.setItem('march_nm',a);localStorage.setItem('march_gr',b);me()}}}
+function href(l){return 'gra.html?l='+l+'&z='+Z[cur].n}
+function render(){const z=Z[cur],done=z.L.filter(l=>best(l).every(v=>v>=1)).length;
+ $('#hero').style.backgroundImage=`url(${F+z.img}.webp)`;$('#hero').href=href(z.L[0]);
+ $('#hK').textContent='ЗАНЯТТЯ '+String(z.n).padStart(2,'0')+' · '+done+' / '+z.L.length+' ВПРАВ';$('#hT').textContent=z.t;$('#hD').textContent=z.d;
+ const nx=z.L.find(l=>!best(l).every(v=>v>=1))||z.L[0];$('#cta').href=href(nx);$('#ctaT').textContent=(done?'Далі · ':'Почати · ')+LS[nx][0];
+ $('#chips').innerHTML=Z.map((x,i)=>'<button class="chip'+(i===cur?' on':'')+'" data-i="'+i+'"><div class="im" style="background-image:url('+F+x.img+'.webp)"></div><div class="tx"><small>ЗАНЯТТЯ '+String(x.n).padStart(2,'0')+'</small><b>'+esc(x.s)+'</b></div></button>').join('');
+ document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;history.replaceState(null,'','#z'+Z[cur].n);render();window.scrollTo({top:0,behavior:'smooth'})});
+ const all=z.L.length&&done===z.L.length;
+ $('#mx').style.backgroundPosition=all?'100% 100%':done?'0 100%':'0 0';
+ $('#mxT').textContent=all?'Заняття закрите. Красава! Глянь 3D-симулятор — там жорсткіше.':done?'Добре йдеш. Наступна вправа чекає — не розслабляйся.':'Обирай вправу. Помилишся — я покажу, що сталося з пораненим.';
+ $('#cnt').textContent=z.L.length+(z.d3?' + 3D':'');
+ let h='';z.L.forEach((l,i)=>{const b=best(l),s=Math.round(b.reduce((a,c)=>a+c,0)/3);
+  h+='<a class="ex" href="'+href(l)+'"><div class="th" style="'+bg(PIC[l])+'"><i>'+String(i+1).padStart(2,'0')+'</i></div><div class="bd"><small>ПРАКТИКУМ · 3 ЕТАПИ</small><b>'+esc(LS[l][0])+'</b><p>'+esc(LS[l][1])+'</p><div class="meta"><span class="dots">'+b.map(v=>'<u class="'+(v?'on':'')+'"></u>').join('')+'</span>'+(s?stars(s):'10–15 хв')+'</div></div>'+arr+'</a>'});
+ if(z.d3)h+='<a class="ex d3" href="../sim3d/#'+z.d3+'"><div class="th" style="'+bg([T+(z.d3==='tq'?'cover-1':'cover-2')+'.webp','center','cover'])+'"><i>3D</i></div><div class="bd"><small>3D-СИМУЛЯТОР З ФІЗИКОЮ</small><b>'+(z.d3==='tq'?'Турнікет CAT у 3D':'СЛР і АЗД у 3D')+'</b><p>'+(z.d3==='tq'?'Тиск у манжеті рахується: недотягнув — кров іде далі.':'Глибина, темп і тиск у серці — розряд спрацює лише при якісній СЛР.')+'</p></div>'+arr+'</a>';
+ $('#list').innerHTML=h}
+const m=location.hash.match(/#z(\d+)/);if(m){const i=Z.findIndex(z=>z.n===+m[1]);if(i>=0)cur=i}
 me();render();
 </script>
 </body>

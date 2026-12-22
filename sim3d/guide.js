@@ -1,7 +1,7 @@
 // Провідник уроку: Дивись → Тренування → Сам. Картка кроку, прогрес, маркер цілі
-import {E,$,camTo,SND,ghostOff} from './engine.js?v=3';
-import {Max} from './coach.js?v=3';
-import {makeMarker} from './hand.js?v=3';
+import {E,$,camTo,SND,ghostOff} from './engine.js?v=4';
+import {Max} from './coach.js?v=4';
+import {makeMarker} from './hand.js?v=4';
 
 const GI={tap:'Тап',swipe:'Провести',drag:'Перетягнути',circle:'Обертати по колу',hold:'Затиснути',down:'Тягнути вниз',choice:'Обрати'};
 let marker=null;
