@@ -157,7 +157,7 @@ function start(){
  errors=recall.errors||0;notes=new Set(recall.notes||[]);tips=recall.tips||0;logbook=recall.logbook||[];metrics=recall.metrics||[];
  if(!examToken&&!inCall&&!repeating)put('active',{k:key,l:id});
  shell(inCall?'Виклик':title(key),examToken?'Контрольна зміна':inCall?'Симуляція':id===441?'Домедична · № 441':'Заняття '+num(id),examToken?'#check':inCall?'#':'#'+id);
- if((typeof key==='number'&&key>=1&&key<=9||key==='kit')&&!inCall&&!examToken&&!repeating&&!seriesRun)return zGame();
+ if(false&&!inCall&&!examToken&&!repeating&&!seriesRun)return zGame();
  if(key===8||key===5||key==='dispatch'||key==='stroke'||key===3||key===9||key==='burn'||key==='splint'||key==='warm'||inCall)return incident();
  if(games[key]||['crush','stress','shelter'].includes(key))return fieldMission();
  if(key==='triage'||key==='repeat')return ward();
