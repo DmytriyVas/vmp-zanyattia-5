@@ -3,6 +3,9 @@ import * as THREE from 'three';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 
 export const $=s=>document.querySelector(s);
+// Необов'язкові текстури з папки tex/ (якщо файлу нема — лишається процедурний вигляд)
+const TL=new THREE.TextureLoader();
+export function optTex(mat,name,rep=1){TL.load('tex/'+name,t=>{t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep,rep);mat.map=t;mat.color&&mat.color.set(0xffffff);mat.needsUpdate=true},undefined,()=>{})}
 export const E={};
 
 export function initEngine(){
@@ -20,12 +23,12 @@ export function initEngine(){
   const rim=new THREE.DirectionalLight(0x9fc0ff,.6);rim.position.set(-2,1.2,-2);S.add(rim);
   // підлога: бетон з плямами + килимок
   const fl=new THREE.Mesh(new THREE.PlaneGeometry(14,14),new THREE.MeshStandardMaterial({map:concreteTex(),roughness:.95}));
-  fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;S.add(fl);
+  fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;S.add(fl);optTex(fl.material,'concrete.webp',6);
   const mat=new THREE.Mesh(new THREE.BoxGeometry(2.1,.012,.9),new THREE.MeshStandardMaterial({color:0x2f4a37,roughness:.85}));
   mat.position.set(.1,.006,0);mat.receiveShadow=true;S.add(mat);
   // стіна укриття з мішками
   const wall=new THREE.Mesh(new THREE.PlaneGeometry(14,4),new THREE.MeshStandardMaterial({color:0x2a2c2e,roughness:1}));wall.position.set(0,2,-1.6);S.add(wall);
-  const bagM=new THREE.MeshStandardMaterial({color:0x6d6450,roughness:1});
+  const bagM=new THREE.MeshStandardMaterial({color:0x6d6450,roughness:1});optTex(bagM,'sandbag.webp',1);
   for(let r=0;r<3;r++)for(let i=-6;i<6;i++){const b=new THREE.Mesh(new THREE.CapsuleGeometry(.11,.32,4,10),bagM);b.rotation.z=Math.PI/2;b.scale.set(1,1,.7);b.position.set(i*.46+(r%2)*.23,.12+r*.2,-1.45);b.castShadow=true;b.receiveShadow=true;S.add(b)}
   Object.assign(E,{R,S,C,key,clock:new THREE.Clock(),tick:[],ray:new THREE.Raycaster(),cam:{from:null,to:null,t:1,dur:1}});
   const fit=()=>{const w=innerWidth,h=innerHeight;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix()};addEventListener('resize',fit);fit();

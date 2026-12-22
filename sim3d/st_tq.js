@@ -1,7 +1,7 @@
 // Станція 1. Масивна кровотеча зі стегна: турнікет CAT.
 // Фізика: тиск під турнікетом (мм рт. ст.) проти систолічного/діастолічного тиску пацієнта.
 import * as THREE from 'three';
-import {E,$,camTo,pick,rayT,toScreen,ghostOff,SND,buzz} from './engine.js?v=3';
+import {E,$,camTo,pick,rayT,toScreen,ghostOff,SND,buzz,optTex} from './engine.js?v=3';
 import {axisAt,axisT,woundTexture} from './manikin.js?v=3';
 import {Max,YELL,pickL} from './coach.js?v=3';
 import {makeHand,tween,wait,handTo,qLook} from './hand.js?v=3';
@@ -39,7 +39,7 @@ export function runTQ(ctx){
   const tab=new THREE.Mesh(new THREE.BoxGeometry(.036,.006,.026),red);cat.add(tab);
   const tagC=document.createElement('canvas');tagC.width=256;tagC.height=96;const tagT=new THREE.CanvasTexture(tagC);
   const tag=new THREE.Mesh(new THREE.PlaneGeometry(.07,.026),new THREE.MeshStandardMaterial({map:tagT,roughness:.8}));tag.visible=false;cat.add(tag);
-  cat.traverse(o=>{if(o.isMesh)o.castShadow=true});cat.visible=false;E.S.add(cat);
+  cat.traverse(o=>{if(o.isMesh)o.castShadow=true});cat.visible=false;E.S.add(cat);optTex(black,'cat-strap.webp',4);
   // тиск під турнікетом: стрічка + вороток (вороток ефективний лише при тугій стрічці)
   const Ptq=()=>st.tq?st.strap*60+st.turns*45*st.strap*st.strap:0;
   const SBP=()=>Math.max(60,125-vit.loss/20),DBP=()=>Math.max(35,80-vit.loss/28),VEN=15;

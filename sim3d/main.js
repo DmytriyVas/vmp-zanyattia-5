@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {E,$,initEngine,camTo,SND,setMuted,muted,ghostOff} from './engine.js?v=3';
+import {E,$,initEngine,camTo,SND,setMuted,muted,ghostOff,optTex} from './engine.js?v=3';
 import {buildManikin} from './manikin.js?v=3';
 import {Max} from './coach.js?v=3';
 import {TQ,runTQ} from './st_tq.js?v=3';
@@ -16,7 +16,7 @@ const save0=0;const save=()=>{try{localStorage.setItem('sim3d_prog',JSON.stringi
 const vit={loss:0,hr:80};let stop=null,cur=null,curMode='train';
 
 initEngine();
-const man=buildManikin();E.S.add(man.root);
+const man=buildManikin(optTex);E.S.add(man.root);
 $('#load').remove();
 
 const ui={
