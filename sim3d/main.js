@@ -65,4 +65,5 @@ function closeSheet(){$('#sheet').hidden=true}
 $('#back').onclick=()=>{reset();cur=null;menu()};
 $('#snd').onclick=()=>{setMuted(!muted);$('#snd').textContent=muted?'🔇':'🔊';try{if(muted)speechSynthesis.cancel()}catch(e){}};
 menu();
+{const h=location.hash.slice(1);const st=STATIONS.find(x=>x.id===h&&!x.soon);if(st)setTimeout(()=>{try{closeSheet()}catch(e){}chooseMode(st)},300)}
 window.__sim={E,man,vit,STATIONS,start,THREE};
