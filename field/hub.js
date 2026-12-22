@@ -73,15 +73,10 @@ function home(){
  if(active&&pool(active.l).includes(active.k)){current=active.l;k=active.k}
  const n=aid.filter(k=>credited(441,k)).length;
  const choice=data('challenge',null);
- root.innerHTML=bar()+`<section class="splash">
- <img src="field/horizon.webp" alt="" fetchpriority="high">
- <div class="heroText"><small><i></i>Симулятор порятунку</small>
- <h1>Перші<br>хвилини</h1>
- <p>Оціни стан людини. Дій. <br>Перевір, чи допомогло.</p>
- <a class="join" href="${choice?'#call':'#lab'}" >${glyph('play')}${choice?'Повернутися до виклику':'До практикуму'}</a></div>
- <span class="heroTag">${glyph('signal')} ${choice?'Виклик у роботі':'Дві спроби'}</span></section>
- ${choice?action('#lab','Практикум «Перші хвилини»','book',false):''}
- <div class="mxShelves">${maxCard()}${airCard()}</div>
+ root.innerHTML=bar()+coachBench.hero()+`
+ <div class="benchLinks"><a href="#max/breath"><small>З Максом</small>Дихання й СЛР</a><a href="#lab"><small>Самостійно</small>Дві станції</a></div>
+ ${data('bench59',null)?.phase==='done'?action('#coach','Розбір і повтор з Максом','redo',false):''}
+ ${choice?action('#call','Повернутися до виклику','signal',false):''}
  ${seriesCard()}
  ${played||active?`<a class="resume2" href="${k?dest(k,current):'#me'}"><div><small>${k?(active?'Повернутися до вправи':current===441?'Далі · Домедична допомога':'Далі · Заняття '+num(current)):'Результати'}</small><b>${k?curr(k):'Програму завершено'}</b></div>${glyph('arrow')}</a>`:''}
  ${sectionHead('Тренування','<a href="#me" class="minor">Мій прогрес '+glyph('arrowR')+'</a>')}
@@ -89,7 +84,7 @@ function home(){
  <a href="#441" class="sector aid"><img src="field/m4.webp" alt=""><span><small>Наказ МОЗ № 441</small><b>Домедична допомога</b><em>${n} / ${aid.length} вправ</em></span>${glyph('arrowR')}</a></div>
  <a class="assess" href="#calls"><i>${glyph('signal')}</i><div><b>Бібліотека викликів</b><span>${caseDeck.length} сценаріїв · тренуйся з напарником</span></div>${glyph('arrowR')}</a>
  ${modeLink()}
- ${sectionHead('Практичні заняття','<a href="#lessons" class="minor">'+progressTotal()+' / 10 '+glyph('arrowR')+'</a>')}
+ ${action('#max','Модель судини та вільна практика','bag',false)} ${sectionHead('Практичні заняття','<a href="#lessons" class="minor">'+progressTotal()+' / 10 '+glyph('arrowR')+'</a>')}
  <div class="grid">${courseTiles()}</div>`+disclaimer+menu('')
 }
 function lessonView(){
@@ -132,7 +127,7 @@ async function copyNote(content,button){
 }
 function teaching(){
  const rows=courseLinks(),base=location.href.split(/[?#]/)[0];
- const labLinks=[['Кровотеча · з Максом','#max'],['Кровотеча · самостійно','#max/solo'],['Дихання й СЛР · з Максом','#max/breath'],['Дихання й СЛР · самостійно','#max/duty']].map(([name,hash])=>[name,base+hash]);
+ const labLinks=[['Турнікет з Максом','#coach'],['Кровотеча · з Максом','#max'],['Кровотеча · самостійно','#max/solo'],['Дихання й СЛР · з Максом','#max/breath'],['Дихання й СЛР · самостійно','#max/duty']].map(([name,hash])=>[name,base+hash]);
  root.innerHTML=header('Для викладача','#lessons')+`<section class="bookhead"><small>Заняття 01–10 і домедична</small><h1>Посилання для групи</h1><p>Студент відкриває потрібне заняття зі свого телефона. На спільному пристрої спочатку оберіть окремі профілі.</p></section>
  ${action('#lab/teach','Практикум · посилання та методика','book',false)}
  <h2>Симуляції</h2>

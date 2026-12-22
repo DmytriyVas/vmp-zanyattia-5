@@ -13,7 +13,7 @@ function group(sel){
 function storage(){const a={};return {getItem:k=>a[k],setItem:(k,v)=>a[k]=v,removeItem:k=>delete a[k]}}
 const ctx=vm.createContext({console,document:{querySelector:find,querySelectorAll:group},navigator:{},localStorage:storage(),sessionStorage:storage(),location:{href:'https://example.test/play.html?v=41#share',hash:'',replace(v){this.hash=v}},window:{addEventListener:noop,scrollTo:noop},performance:{now:()=>tick},setTimeout:fn=>lastTimer=fn,clearTimeout:noop,clearInterval:noop,cancelAnimationFrame:noop,requestAnimationFrame:noop,observe:s=>step=s});
 const run=s=>vm.runInContext(s,ctx);
-run(['hub','calls','motion','scene','ward','logistics','guide','series','rescue','breath','max','lab','play'].map(n=>fs.readFileSync('field/'+n+'.js','utf8')).join('\n').replace('action=step;','observe(step);action=step;').replace('const part=parts[i];','const part=parts[i];observe(part);'));
+run(['hub','calls','motion','scene','ward','logistics','guide','series','rescue','breath','max','lab','coach','play'].map(n=>fs.readFileSync('field/'+n+'.js','utf8')).join('\n').replace('action=step;','observe(step);action=step;').replace('const part=parts[i];','const part=parts[i];observe(part);'));
 // Original proficiency suite runs in independent mode. The exercise below
 // also tests the default setting of a newly created profile.
 let forceSolo=true;
@@ -551,3 +551,29 @@ open('#lab');find('#labFresh').onclick();assert.equal(run('practical.get().rows.
 open('#lab/prior');assert.equal(run("data('labPrior').rows.length"),4);
 open('#lab/teach');assert(find('#play').innerHTML.includes('giveLab'));
 console.log('passed paired simulation, locked first outcomes, per-user resume, changed cases, report and archive');
+
+const bench=run('coachBench'),q59=bench.start();
+bench.rotate(q59,1);bench.act(q59,'slip');assert.equal(q59.angle,0);
+bench.rotate(q59,4.1);assert(!bench.signs(q59).flow&&bench.signs(q59).pulse);
+const do59=(a,n)=>bench.act(q59,a,n);
+do59('lock');do59('feel');assert(!do59('watch'));do59('more');bench.rotate(q59,3);
+do59('lock');do59('feel');do59('watch');do59('carry');assert(bench.signs(q59).flow);
+do59('take');assert(!do59('place',[44,52]));do59('place',[18,49]);assert(!do59('pull',.35));do59('pull',1);
+bench.rotate(q59,7);do59('lock');do59('feel');do59('watch');assert(!do59('time','1420'));do59('time','1422');assert.equal(q59.phase,'done');
+open('#coach');assert(find('#play').innerHTML.includes('sWheel'));
+console.log('passed coach tension, recurrent bleeding, pulse, placement, timing and start');
+
+{
+ run("put('bench59',null)");open('#coach');
+ const click59=k=>find('#t_'+k).onclick(),turn59=n=>{for(let i=0;i<n;i++)click59('rotate')};
+ const drag59=(e,pts)=>pts.forEach(([clientX,clientY],i)=>{const type=i===0?'pointerdown':i===pts.length-1?'pointerup':'pointermove';e['on'+type]({type,pointerId:4,clientX,clientY,preventDefault:noop})});
+ const check59=()=>{click59('lock');find('#t_probe').onkeydown({key:' ',preventDefault:noop});lastTimer()};
+ drag59(find('#sWheel'),[[95,50],[50,95],[5,50],[50,5],[50,5]]);
+ check59();click59('more');turn59(2);check59();click59('watch');click59('carry');click59('take');
+ open('#');assert(find('#play').innerHTML.includes('Продовжити з Максом'));open('#coach');
+ drag59(find('#sArm'),[[61,82],[32,65],[18,49]]);
+ drag59(find('#sArm'),[[35,52],[79,52],[80,52]]);
+ turn59(6);check59();click59('watch');find('#sClock').value='14:22';find('#sTime').onsubmit({preventDefault:noop});
+ assert(find('#play').innerHTML.includes('Зміна завершена'));click59('again');assert(find('#play').innerHTML.includes('sWheel'));
+ console.log('passed coach pointer rotation, pulse, transfer, resume, drag, tension, report and replay');
+}

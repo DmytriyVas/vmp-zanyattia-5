@@ -202,14 +202,15 @@ function end(desc){
  bindAudio();window.scrollTo(0,0)
 }
 function route(){
- if(typeof practical==='undefined'||typeof breathPage!=='function'||typeof rescueLab==='undefined'||typeof maxPage!=='function'||typeof formGuide!=='function'||typeof sceneSupport!=='function'||typeof cueMarkup!=='function'||typeof seriesLobby!=='function'||typeof saveDebrief!=='function'||typeof caseBook!=='function'||typeof depot!=='function'||typeof ward!=='function'||typeof fieldMission!=='function'||typeof incident!=='function'||typeof bar!=='function'){
-  if(location.search!=='?v=58')return location.replace('play.html?v=58'+location.hash);
+ if(typeof coachBench==='undefined'||typeof practical==='undefined'||typeof breathPage!=='function'||typeof rescueLab==='undefined'||typeof maxPage!=='function'||typeof formGuide!=='function'||typeof sceneSupport!=='function'||typeof cueMarkup!=='function'||typeof seriesLobby!=='function'||typeof saveDebrief!=='function'||typeof caseBook!=='function'||typeof depot!=='function'||typeof ward!=='function'||typeof fieldMission!=='function'||typeof incident!=='function'||typeof bar!=='function'){
+  if(location.search!=='?v=59')return location.replace('play.html?v=59'+location.hash);
   root.innerHTML='<p>Не вдалося завантажити сцени. Перевір з’єднання з інтернетом.</p><button id="retry">Спробувати ще раз</button>';
   $('#retry').onclick=()=>location.reload();return
  }
  stop();stop=()=>{};window.scrollTo(0,0);root.className='';
  const [a,t,k]=location.hash.slice(1).split('/');id=+a;document.title='ВМП та МНС · by DVas';
  examToken=attemptId='';inCall=wasNested=false;repeating=seriesRun=null;
+ if(a==='coach')return coachBench.open();
  if(a==='lab')return practical.open(t,k);
  if(a==='profiles'&&t==='lab'){previousMenu='lab';profiles('lab');bindAudio();return}
  if(a==='max')return maxPage(t);

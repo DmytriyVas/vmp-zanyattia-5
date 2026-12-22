@@ -84,8 +84,7 @@ const practical=(()=>{
   const x=get(),n=x?.rows.length||0,done=n===4,review=n===2&&!x.review;
   const goal=review?'Розбір перед другою спробою':done?'Моя картка результатів':x?'Продовжити · '+phases[n]:'Почати першу спробу';
   const tile=(label,topic,link,icon)=>`<a href="${link}" class="labTile">${glyph(icon)}<div><small>${label}</small><b>${topic}</b></div>${glyph('arrowR')}</a>`;
-  shell('ВМП та МНС',`<section class="labHero"><div><small>Практикум · 2 спроби</small><h1>Перші<br>хвилини</h1><p>Оціни стан.<br>Перевір результат.</p></div></section>
-    <p class="labLead">Двоє постраждалих. У першого вже є турнікет. Другий без свідомості. Допоможи кожному й поясни свої рішення.</p>
+  shell('Практикум',`${!x?coachBench.hero():''}<h2>Самостійні спроби</h2><p class="labLead">Двоє постраждалих. У першого вже є турнікет. Другий без свідомості. Допоможи кожному й поясни свої рішення.</p>
     <div class="labPath">${phases.map((v,i)=>'<span class="'+(i<n?'past':i===n?'now':'')+'">'+(i<n?'✓ ':i+1+' ')+v+'</span>').join('')}</div>
     ${action(done||review?'#lab/report':'#lab/run',goal,'play')}
     <p class="mxSmall">Після двох станцій Макс розбере твої дії. У другій спробі умови зміняться. Вийти можна кнопкою з будинком.</p>
@@ -93,7 +92,7 @@ const practical=(()=>{
     ${tile('Поточний профіль · '+clean(users.name()),'Змінити учасника','#profiles/lab','person')}
     ${tile('Для викладача','Як провести заняття','#lab/teach','book')}
     ${data('labPrior',null)?tile('Архів','Попередня картка','#lab/prior','report'):''}
-    <h2>Спочатку потренуватися</h2>${maxCard()}${airCard()}
+    <h2>Тренування</h2>${action('#coach','Турнікет із Максом','play',false)}${maxCard()}${airCard()}
     ${action('#lessons','Усі 10 занять','book',false)}
     <p class="mxSmall">Дорослі · безпечне місце · домедична допомога за наказом МОЗ № 441. Тактичні ситуації MARCH опрацьовують окремо. Тренажер не засвідчує практичну кваліфікацію.</p>`);
   if(done)$('#labFresh').onclick=()=>{begin();location.hash='#lab/run'}

@@ -49,7 +49,7 @@ function maxPage(tab,lab=null){
   const practice=data('mxRun',null),exam=data('mxSelf',null);
   page(`<div class="mxIntro">
    <section class="mxCover">${maxFace(0)}<div><small>№ 441 · Кровотеча</small><h1>Турнікет є.<br>А результат?</h1></div></section>
-   <div class="mxStep"><small>Майстерня · 1 з 2</small>
+   ${action('#coach','Турнікет з Максом','play')}<div class="mxStep"><small>Майстерня · 1 з 2</small>
     <p id="maxTalk">Я Макс. Якось затиснув садовий шланг, а сусід усе одно прийняв душ. Посунь повзунок і поглянь, коли потік справді зникне.</p>
     <div class="mxHose" aria-hidden="true">
      <svg viewBox="0 0 360 116">
