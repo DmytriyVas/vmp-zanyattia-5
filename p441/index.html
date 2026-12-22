@@ -82,6 +82,18 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}a{colo
 .rhb{width:min(62vw,240px);aspect-ratio:1;border-radius:50%;background:radial-gradient(#ff8a5c,#c84d22);box-shadow:0 0 0 10px #ff683e22,0 14px 40px #000a;display:grid;place-items:center;font-weight:900;font-size:40px;color:#1b0c06;transition:transform .06s}
 .rhb.p{transform:scale(.9)}
 .rhs{display:flex;justify-content:space-between;width:100%;font-size:13px;color:var(--mut);margin-top:10px}.rhs b{color:var(--ink);font-size:18px}
+/* сюжет */
+.trust{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:9px 12px;font-size:13px;color:var(--mut)}
+.trust .vb{flex:1;height:8px;border-radius:4px;background:#ffffff1a;overflow:hidden}.trust .vb i{display:block;height:100%;background:linear-gradient(90deg,#c85b1e,#ffc35a);border-radius:4px}.trust b{color:var(--ink)}
+.rank{font-size:13px;color:var(--mut);margin:6px 2px 4px}.rank b{color:var(--gold)}
+.sea{display:flex;align-items:center;gap:10px;font-size:20px;margin:22px 0 8px}.sm{width:44px;height:44px;border-radius:12px;background:url(../field/max.webp) 0 0/200% 200%}
+.ch{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:10px;margin:8px 0}
+.ch .im{width:72px;height:90px;flex:none;border-radius:12px;background:#222}.ch .tx{flex:1;min-width:0}
+.ch small{display:block;font-size:11.5px;color:var(--soft);font-weight:700}.ch b{display:block;font-size:16px;line-height:1.2;margin:3px 0}.ch em{display:block;font-style:normal;font-size:12.5px;color:var(--mut)}
+.ch .rt{flex:none;font-size:15px;min-width:44px;text-align:right}.ch.lock{opacity:.45}
+.story{font-size:15.5px;line-height:1.5;color:#e4e9ee;margin:0 0 10px}
+.mxrow{display:flex;gap:10px;align-items:flex-end;margin:8px 0}.mxrow .mxf{width:62px;height:62px}
+#pre .pw{max-height:92vh;overflow:auto}
 /* перед стартом */
 #pre{position:fixed;inset:0;z-index:8;background:#000b;display:none;align-items:flex-end;justify-content:center}#pre.on{display:flex;animation:fi .2s}
 @keyframes fi{from{opacity:0}}
@@ -140,23 +152,50 @@ const VIT={
  sort:{lb:'Час на сортування',unit:'с',v0:0,max:240,good:'down',err:25,rate:[1,1,1,1,1,1,1]},
  _:{lb:'Стан',unit:'%',v0:90,max:100,good:'up',err:-8,rate:null,r:-.06}};
 let S=null,steps=[],si=0,errs=[],errStep=0,hints=0,streak=0,vit=0,vrun=true,tick=0,idleT=0,t0=0,curWrong=0,stepOkDone=false;
-async function boot(){try{DATA=await (await fetch('scenarios.json?v=2')).json()}catch(e){$('#hub').innerHTML='<p style="padding:30px">Не вдалося завантажити сценарії.</p>';return}hub();
+async function boot(){try{DATA=await (await fetch('scenarios.json?v=3')).json()}catch(e){$('#hub').innerHTML='<p style="padding:30px">Не вдалося завантажити сценарії.</p>';return}hub();
  const id=location.hash.slice(1);const s=DATA.scenarios.find(x=>x.id===id);if(s)pre(s)}
 /* ---------- меню ---------- */
-function hub(){const R=LS.get('p441_res',{});const {n,gr}=name();
- $('#hub').innerHTML=`<div class="bar"><div><b>Тренажери з Максом</b><span>Домедична допомога · наказ МОЗ № 441</span></div></div>
- <div class="top"><div class="mxBig"></div><div><h1>Рятуй по наказу</h1><p>14 ситуацій. Кожен крок — пункт порядку. Помилишся — Макс покаже наслідок і скаже, як правильно.</p></div></div>
- <div class="grid">${DATA.scenarios.map(s=>{const r=R[s.id];return`<button class="tile" data-id="${s.id}" style="${phCss(PH[s.id])}"><span class="n">${String(s.n).padStart(2,'0')}</span>${r!=null?`<span class="st">${stars(r)}</span>`:''}<span class="tx"><small>${esc(s.por)}</small><b>${esc(s.title)}</b></span></button>`}).join('')}</div>
- <div class="foot">Порядки надання домедичної допомоги — наказ МОЗ України № 441 від 09.03.2022. Сортування START у наказ не входить. Результат кожного тренажера автоматично надходить викладачу.<br>Автор: Паламарчук Д. В., КЗ «Одеський обласний базовий медичний фаховий коледж».</div>`;
- document.querySelectorAll('.tile').forEach(b=>b.onclick=()=>pre(DATA.scenarios.find(x=>x.id===b.dataset.id)))}
+let MODE=LS.get('p441_mode','story');
+const SEAS={'осінь':['Осінь','0 0'],'зима':['Зима','100% 0'],'весна':['Весна','0 100%'],'літо':['Літо','100% 100%']};
+const SEASON_OK={};{const i=new Image();i.onload=()=>{SEASON_OK.ok=1};i.src='../field/max-season.webp'}
+const CHS=()=>DATA.story.ch;const chOf=id=>CHS().find(c=>c.id===id);
+const trust=()=>{const R=LS.get('p441_res',{});const t=CHS().reduce((a,c)=>a+(R[c.id]||0),0);return Math.round(t/(CHS().length*3)*100)};
+const rank=p=>{let r=DATA.story.ranks[0][1];DATA.story.ranks.forEach(([q,t])=>{if(p>=q)r=t});return r};
+function unlocked(idx){if(MODE!=='story'||idx===0)return true;const R=LS.get('p441_res',{});return R[CHS()[idx-1].id]!=null}
+function hub(){const R=LS.get('p441_res',{});const tp=trust();
+ let h=`<div class="bar"><div><b>${esc(DATA.story.title)}</b><span>Домедична допомога · наказ МОЗ № 441</span></div></div>
+ <div class="top"><div class="mxBig"></div><div><h1>${esc(DATA.story.title)}</h1><p>${esc(DATA.story.pitch)}</p></div></div>
+ <div class="seg" style="margin-bottom:12px"><button data-m="story" class="${MODE==='story'?'on':''}">Сюжет</button><button data-m="free" class="${MODE==='free'?'on':''}">Вільне тренування</button></div>
+ <div class="trust"><span>Довіра</span><span class="vb"><i style="width:${tp}%"></i></span><b>${tp}%</b></div><div class="rank">Звання: <b>${esc(rank(tp))}</b></div>`;
+ let last='';CHS().forEach((c,idx)=>{const sc=DATA.scenarios.find(x=>x.id===c.id);if(c.season!==last){last=c.season;h+=`<h3 class="sea"><span class="sm" style="background-position:${SEAS[c.season][1]}"></span>${SEAS[c.season][0]}</h3>`}
+  const ok=unlocked(idx),r=R[c.id];
+  h+=`<button class="ch${ok?'':' lock'}" data-id="${c.id}" ${ok?'':'disabled'}><span class="im" style="${phCss(PH[c.id])}"></span><span class="tx"><small>${esc(c.date)} · ${esc(c.place)}</small><b>${esc(MODE==='story'?storyName(c):sc.title)}</b><em>${esc(sc.title)} · ${esc(sc.por)}</em></span><span class="rt">${ok?(r!=null?stars(r):'▶'):'🔒'}</span></button>`});
+ h+=`<div class="foot">Порядки надання домедичної допомоги — наказ МОЗ України № 441 від 09.03.2022. Сортування START у наказ не входить. Результат кожного тренажера автоматично надходить викладачу.<br>Автор: Паламарчук Д. В., КЗ «Одеський обласний базовий медичний фаховий коледж».</div>`;
+ $('#hub').innerHTML=h;
+ if(SEASON_OK.ok)document.querySelectorAll('.sm').forEach(e=>e.style.backgroundImage='url(../field/max-season.webp)');
+ document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{MODE=b.dataset.m;LS.set('p441_mode',MODE);hub()});
+ document.querySelectorAll('.ch:not(.lock)').forEach(b=>b.onclick=()=>pre(DATA.scenarios.find(x=>x.id===b.dataset.id)))}
+const storyName=c=>({obstr:'Кава з присмаком паніки',bokove:'Залік, після якого стало темно',insult:'Пан Віктор не впізнає',infarkt:'«Піду після зміни»',slr:'Шість хвилин потому',perelom:'Ожеледиця',shok:'«Та все нормально»',krov:'Ніч, коли вибухнуло поруч',stz:'Десять хвилин під плитою',hrudy:'Не тягни!',opik:'Кукурудза на дачі',slrdity:'Тимко не відповідає',march:'Андрій у відпустці',sort:'Шестеро на зупинці'}[c.id]||c.place);
 function pre(s){const {n,gr}=name();const el=$('#pre');el.classList.add('on');
  $('#preW').innerHTML=`<div class="cov" style="${phCss(PH[s.id])}"></div><div style="font-size:12px;font-weight:800;letter-spacing:.12em;color:var(--soft)">${esc(s.por)}</div><h2 style="margin:4px 0 6px;font-size:23px;line-height:1.15">${esc(s.title)}</h2><p style="color:var(--mut);margin:0 0 14px;font-size:14.5px">${s.steps.length} кроків · ~5 хв · результат іде викладачу</p>
  <input id="nN" class="fld" placeholder="Прізвище та ім'я" value="${esc(n)}"><input id="nG" class="fld" placeholder="Група" value="${esc(gr)}">
  <div style="font-weight:700;margin:12px 0 6px">Як до тебе звертатися?</div><div class="row2" style="margin-top:0"><button class="ghost${SEX==='m'?' sel':''}" data-s="m">Я хлопець</button><button class="ghost${SEX==='f'?' sel':''}" data-s="f">Я дівчина</button></div>
  <button class="ghost" id="preX" style="margin-top:10px;background:none;border:0;color:var(--mut)">Скасувати</button>`;
  const go=sx=>{const a=$('#nN').value.trim(),b=$('#nG').value.trim();if(a.length<3){$('#nN').focus();$('#nN').style.borderColor='#ff6b5a';return}if(!b){$('#nG').focus();$('#nG').style.borderColor='#ff6b5a';return}
-  try{localStorage.setItem('march_nm',a);localStorage.setItem('march_gr',b)}catch(e){}SEX=sx;LS.set('p441_sex',SEX);el.classList.remove('on');start(s)};
+  try{localStorage.setItem('march_nm',a);localStorage.setItem('march_gr',b)}catch(e){}SEX=sx;LS.set('p441_sex',SEX);if(MODE==='story')bridge(s);else{el.classList.remove('on');start(s)}};
  document.querySelectorAll('#preW [data-s]').forEach(b=>b.onclick=()=>go(b.dataset.s));$('#preX').onclick=()=>el.classList.remove('on')}
+async function bridge(s){const c=chOf(s.id);const el=$('#pre');
+ const url=`../field/p441/story/${c.id}.webp`;const ok=await new Promise(r=>{const i=new Image();i.onload=()=>r(1);i.onerror=()=>r(0);i.src=url});
+ const cov=ok?`background-image:url(${url});background-size:cover;background-position:center`:phCss(PH[s.id]);
+ const mx=SEASON_OK.ok?`background-image:url(../field/max-season.webp);background-position:${SEAS[c.season][1]}`:'background-position:0 0';
+ $('#preW').innerHTML=`<div class="cov" style="${cov};height:190px"></div><div style="font-size:12px;font-weight:800;letter-spacing:.12em;color:var(--soft)">${esc(c.date.toUpperCase())} · ${esc(c.place.toUpperCase())}</div>
+ <h2 style="margin:4px 0 8px;font-size:22px;line-height:1.15">${esc(storyName(c))}</h2><p class="story">${esc(g(c.before))}</p>
+ <div class="mxrow"><div class="mxf" style="${mx}"></div><div class="bub">${esc(g(c.max))}</div></div>
+ <div style="font-weight:700;margin:12px 0 4px">${esc(g(c.choice[0]))}</div><div id="chs">${c.choice[1].map((o,i)=>`<button class="op" data-c="${i}"><span>${esc(g(o[0]))}</span></button>`).join('')}</div><div id="chr"></div>`;
+ document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-c]').forEach(x=>{x.disabled=true;x.style.opacity=x===b?1:.45});b.classList.add('ok');SND.tap();
+  $('#chr').innerHTML=`<div class="mxrow"><div class="mxf" style="${mx}"></div><div class="bub ok">${esc(g(c.choice[1][+b.dataset.c][1]))}</div></div><button class="cta" id="goT" style="margin-top:12px">Почати: ${esc(s.title)} ▶</button>`;
+  $('#goT').onclick=()=>{el.classList.remove('on');start(s)};$('#goT').scrollIntoView({behavior:'smooth',block:'nearest'})});
+ $('#preW').scrollTop=0;el.querySelector('.pw').scrollTop=0}
 const stars=n=>[0,1,2].map(i=>`<i class="${i<n?'on':''}">★</i>`).join('');
 /* ---------- Макс ---------- */
 const SPR={ok:['../field/max.webp','100% 100%'],think:['../field/max.webp','100% 0'],point:['../field/max.webp','0 100%'],calm:['../field/max.webp','0 0']};
@@ -255,8 +294,11 @@ function finish(){clearInterval(tick);vrun=false;const e=errs.length;let s=e===0
  <div class="big" style="margin:14px 0 2px">${stars(s)}</div><div style="color:var(--mut);font-size:14px">Помилок: ${e} · підказок: ${hints} · ${mins} хв${n?' · результат надіслано викладачу':''}</div>
  <div class="bub ok" style="margin:14px 0">${esc(g(line))}</div>
  ${e?'<h3 style="margin:18px 0 6px">Де помилка і як правильно</h3>'+errs.map(x=>`<div class="mis"><b>${esc(x.q)}</b><div class="wr">✗ ${esc(x.wrong)}</div><div class="rt">✓ ${esc(x.right)}</div><small>${esc(x.why)} · ${esc(x.ref)}</small></div>`).join(''):'<div class="mis"><b>Жодної помилки.</b>Усі кроки — точно за порядком.</div>'}
- <div class="row2" style="margin-top:18px"><button class="ghost" id="eRe">Ще раз</button><button class="cta" id="eOk">До списку</button></div>`;
- $('#end').classList.add('on');$('#eRe').onclick=()=>start(S);$('#eOk').onclick=quit;SND.ok()}
+ ${MODE==='story'&&chOf(S.id)?`<h3 style="margin:20px 0 6px">Що було далі</h3><p class="story">${esc(g(chOf(S.id).after))}</p><div class="trust"><span>Довіра</span><span class="vb"><i style="width:${trust()}%"></i></span><b>${trust()}%</b></div><div class="rank">Звання: <b>${esc(rank(trust()))}</b></div>${S.id===CHS()[CHS().length-1].id?`<div class="bub ok" style="margin-top:12px">${esc(g(DATA.story.finale))}</div>`:''}`:''}
+ <div class="row2" style="margin-top:18px"><button class="ghost" id="eRe">Ще раз</button>${MODE==='story'&&nextCh()?'<button class="cta" id="eNx">Наступний розділ ▶</button>':'<button class="cta" id="eOk">До списку</button>'}</div>
+ ${MODE==='story'&&nextCh()?'<button class="ghost" id="eOk" style="margin-top:8px">До списку</button>':''}`;
+ $('#end').classList.add('on');$('#eRe').onclick=()=>start(S);$('#eOk').onclick=quit;if($('#eNx'))$('#eNx').onclick=()=>{$('#end').classList.remove('on');$('#game').classList.remove('on');$('#hub').style.display='';hub();pre(DATA.scenarios.find(x=>x.id===nextCh().id))};SND.ok()}
+function nextCh(){const i=CHS().findIndex(c=>c.id===S.id);return CHS()[i+1]}
 boot();
 </script>
 </body>
