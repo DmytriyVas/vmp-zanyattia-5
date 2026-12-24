@@ -13,7 +13,7 @@ function sealGame(st){
  let raf=0,dead=false,ready=false,t0=0,now='in',phase='ask',seal=0,angles=new Set(),lastA=null,lastBz=0;
  cleanup=()=>{dead=true;cancelAnimationFrame(raf)};
  const tip=t=>el('slTip').innerHTML=t;
- function acts(list){const a=el('slAct');a.innerHTML='';list.forEach(([t,fn,c])=>{const b=document.createElement('button');b.className=c||'ghost';b.textContent=t;b.onclick=()=>{if(!stepOkDone)fn(b)};a.append(b)})}
+ function acts(list){const a=el('slAct');a.innerHTML='';list.forEach(([t,fn,c])=>{const b=document.createElement('button');b.className=list.length>1?'ghost':(c||'ghost');b.textContent=t;b.onclick=()=>{if(!stepOkDone)fn(b)};a.append(b)})}
  function loop(ts){if(dead)return;const t=ready?ts-t0:(ts%6000)*0.6;const {amount,phase:ph}=BreathTrainer.cycle(ready?t:t%3000);now=ready?ph:'in';
   el('brLevel').style.height=(amount*93+7)+'%';body.style.transform=`scale(${1+.085*amount},${1+.035*amount})`;
   el('slPh').textContent=!ready?'дихає часто':ph==='in'?'вдих':ph==='out'?'видих…':'видих завершено!';el('slPh').className=ph==='end'&&ready?'slEnd':'';

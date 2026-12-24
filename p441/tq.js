@@ -39,7 +39,7 @@ function tqGame(st,forced){
  cleanup=()=>{dead=true;cancelAnimationFrame(raf);svg.onpointerdown=svg.onpointermove=svg.onpointerup=null};
  const pt=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())};
  const tip=t=>$t('Tip').innerHTML=t;
- function acts(list){const a=$t('Act');a.innerHTML='';list.forEach(([t,fn,c])=>{const b=document.createElement('button');b.className=c||'ghost';b.textContent=t;b.onclick=()=>{if(!stepOkDone)fn(b)};a.append(b)})}
+ function acts(list){const a=$t('Act');a.innerHTML='';list.forEach(([t,fn,c])=>{const b=document.createElement('button');b.className=list.length>1?'ghost':(c||'ghost');b.textContent=t;b.onclick=()=>{if(!stepOkDone)fn(b)};a.append(b)})}
  function pop(t,c){const p=$t('Pop');p.textContent=t;p.setAttribute('fill',c||'#ffd25e');p.classList.remove('go');void p.getBoundingClientRect();p.classList.add('go')}
  function err(issue,what,right){buzz([25,60,25,60,25]);drillError(st,what,issue,right);pop('✗','#ff6b5a');const sg=$t('Stage');sg.classList.remove('shake');void sg.offsetWidth;sg.classList.add('shake')}
  const dist=()=>s.pos===s.wound?'на рані':Math.abs(s.pos-s.wound)+' см '+(s.pos<s.wound?'нижче':'вище')+' рани';

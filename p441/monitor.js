@@ -28,7 +28,7 @@ function monitorGame(st){
  cleanup=()=>{dead=true;cancelAnimationFrame(raf)};
  const tip=t=>$n('Tip').innerHTML=t;
  function pop(t,c){const p=$n('Pop');p.textContent=t;p.setAttribute('fill',c||'#ffd25e');p.classList.remove('go');void p.getBoundingClientRect();p.classList.add('go')}
- function acts(list){const a=$n('Act');a.innerHTML='';list.forEach(([t,fn,c])=>{const b=document.createElement('button');b.className=c||'ghost';b.textContent=t;b.onclick=()=>{if(!stepOkDone)fn(b)};a.append(b)})}
+ function acts(list){const a=$n('Act');a.innerHTML='';list.forEach(([t,fn,c])=>{const b=document.createElement('button');b.className=list.length>1?'ghost':(c||'ghost');b.textContent=t;b.onclick=()=>{if(!stepOkDone)fn(b)};a.append(b)})}
  function err(what,why,right){buzz([25,60,25,60,25]);drillError(st,what,why,right);pop('✗','#ff6b5a')}
  // дихання: нормальне — рівно, умовно ~14/хв у прискореному часі; агональне — рідкі хрипкі вдихи
  function frame(now){if(dead)return;const dt=(now-last)/1000;last=now;

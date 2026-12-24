@@ -5,7 +5,7 @@
    а прискорений таймер іде лише поки рука у воді. */
 const L2=(grp,k)=>g(pick(((DATA.max.drills||{})[grp]||{})[k]||['…']));
 function scenePop(id,t,c){const p=document.getElementById(id);if(!p)return;p.textContent=t;p.setAttribute('fill',c||'#ffd25e');p.classList.remove('go');void p.getBoundingClientRect();p.classList.add('go')}
-function actsInto(id,list){const a=document.getElementById(id);a.innerHTML='';list.forEach(([t,fn,c])=>{const b=document.createElement('button');b.className=c||'ghost';b.textContent=t;b.onclick=()=>{if(!stepOkDone)fn(b)};a.append(b)})}
+function actsInto(id,list){const a=document.getElementById(id);a.innerHTML='';list.forEach(([t,fn,c])=>{const b=document.createElement('button');b.className=list.length>1?'ghost':(c||'ghost');b.textContent=t;b.onclick=()=>{if(!stepOkDone)fn(b)};a.append(b)})}
 function svgPt(svg,e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
 
 function splintGame(st){
@@ -88,7 +88,7 @@ function coolGame(st){
    <text id="clPop" x="180" y="40" text-anchor="middle" class="cpPop"></text>
   </svg></div><p class="obTip" id="clTip"></p><div class="obAct" id="clAct"></div></div>`);
  const $c=id=>document.getElementById('cl'+id),svg=$c('Svg'),arm=$c('Arm');
- let ax=210,ay=140;const setArm=()=>arm.setAttribute('transform',`translate(${ax} ${ay})`);setArm();
+ let ax=210,ay=166;const setArm=()=>arm.setAttribute('transform',`translate(${ax} ${ay})`);setArm();
  cleanup=()=>{dead=true;cancelAnimationFrame(raf)};
  const tip=t=>$c('Tip').innerHTML=t,pop=(t,c)=>scenePop('clPop',t,c);
  function err(w,why,r){buzz([25,60,25,60,25]);drillError(st,w,why,r);pop('✗','#ff6b5a')}

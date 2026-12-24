@@ -18,7 +18,7 @@ function station(st){
   const bar=root.querySelector('.tools');
   actions.forEach(([label,fn,primary,disabled])=>{
    const b=document.createElement('button');
-   b.className=primary?'cta':'ghost';b.textContent=label;b.disabled=!!disabled;
+   b.className=primary&&actions.length<2?'cta':'ghost';b.textContent=label;b.disabled=!!disabled;
    b.onclick=()=>{if(!stepOkDone&&version===at)fn(b)};
    bar.append(b);
   });

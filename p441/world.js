@@ -56,15 +56,18 @@ const World=(()=>{
   const icon={};await Promise.all(opt.chs.map(async c=>{icon[c.id]=await has('n'+c.id,`../field/map/node-${c.id}.webp`)}));
   if(!el.isConnected||state.el!==el)return;
   const seaOpen=s=>opt.chs.some((c,i)=>c.season===s&&opt.unlocked(i));
-  let svg=`<svg class="wmap" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Карта «Безпека з Максом»">
+  const anyArt=SEA.some(s=>art[s]),VY=anyArt?TOP-24:0;
+  let svg=`<svg class="wmap" viewBox="0 ${VY} ${W} ${H-VY}" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Карта «Безпека з Максом»">
   <defs><pattern id="wv" width="60" height="24" patternUnits="userSpaceOnUse"><path class="wave" d="M0 12q15-8 30 0t30 0" stroke="#ffffff22" stroke-width="2" fill="none"/></pattern>
   <radialGradient id="glow"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".9"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
   <filter id="ink" x="-5%" y="-5%" width="110%" height="110%"><feMorphology operator="dilate" radius="0"/></filter></defs>
-  <rect width="${W}" height="${H}" fill="#163a52"/><rect width="${W}" height="${H}" fill="url(#wv)" class="sea"/>`;
+  <linearGradient id="seaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#011c2e"/><stop offset=".3" stop-color="#03263d"/><stop offset=".55" stop-color="#0a3252"/><stop offset="1" stop-color="#08344e"/></linearGradient>
+  <linearGradient id="fadeG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".05" stop-color="#fff"/><stop offset=".95" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="fadeM" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#fadeG)"/></mask>
+  <rect y="${VY}" width="${W}" height="${H}" fill="${anyArt?'url(#seaG)':'#163a52'}"/><rect y="${VY}" width="${W}" height="${H}" fill="url(#wv)" class="sea" opacity="${anyArt?.35:1}"/>`;
   // острови
   SEA.forEach((s,k)=>{const P=PAL[s],y0=TOP+k*ISL,cy=y0+ISL/2-10,open=seaOpen(s);
    svg+=`<g class="isle ${open?'':'shut'}" data-sea="${s}">`;
-   if(art[s])svg+=`<image href="${art[s]}" x="-10" y="${y0-20}" width="${W+20}" height="${ISL+20}" preserveAspectRatio="xMidYMid slice"/>`;
+   if(art[s])svg+=`<image href="${art[s]}" x="-10" y="${y0-20}" width="${W+20}" height="${ISL+20}" preserveAspectRatio="xMidYMid slice" mask="url(#fadeM)"/>`;
    else{
     svg+=`<path d="${blob(200,cy+14,178,ISL/2-40,k*3.1+1)}" fill="#0d2738" opacity=".55"/>`;
     svg+=`<path d="${blob(200,cy,176,ISL/2-44,k*3.1+1)}" fill="${P.dark}" stroke="${INK}" stroke-width="4"/>`;
