@@ -1,0 +1,11 @@
+.mhC{max-width:460px;margin:auto}
+.mhLet{display:flex;gap:6px;margin-bottom:8px}.mhLet b{flex:1;text-align:center;padding:7px 0;border-radius:10px;background:#0b161e;color:#5a6772;font-size:22px;font-weight:900}
+.mhLet b.cur{background:#ff975e;color:#2a1a12;animation:obpul 1.2s ease-in-out infinite}.mhLet b.lit{background:#75dfbf;color:#142d27}
+.mhStage{position:relative;border-radius:18px;overflow:hidden;border:1px solid #3b4f60;touch-action:none;user-select:none;-webkit-user-select:none}
+.mhStage.shake{animation:shk .35s}
+#mhSvg{display:block;width:100%;height:clamp(280px,46dvh,420px)}
+.mhT{font-size:9px;font-weight:900;fill:#fff4dc}
+.mhTools{position:absolute;left:8px;right:8px;bottom:8px;display:flex;gap:8px;justify-content:center;pointer-events:none}
+.mhTool{pointer-events:auto;display:flex;align-items:center;gap:6px;background:#1a2027ee;border:2px solid #ffd25e;border-radius:12px;padding:7px 10px;font-size:13px;font-weight:800;touch-action:none;cursor:grab}
+.mhTool.lift{box-shadow:0 12px 24px #000c;scale:1.08;z-index:5}
+.mhTool i{width:18px;height:18px;border-radius:5px;display:block}.tS{background:#fff9e8;box-shadow:inset 0 0 0 5px #819ea8}.tB{background:#f4f1ea}.tK{background:#d6a933}
