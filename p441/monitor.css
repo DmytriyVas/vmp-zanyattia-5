@@ -1,0 +1,7 @@
+.mnC{max-width:460px;margin:auto}
+.mnTop{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-bottom:6px}#mnClock{color:#ffd25e;font-weight:800}
+.mnStage{border-radius:18px;overflow:hidden;border:1px solid #3b4f60;touch-action:none;user-select:none;-webkit-user-select:none}
+#mnSvg{display:block;width:100%;height:clamp(200px,32dvh,280px)}
+#mnChest{transform-box:fill-box;transform-origin:50% 100%}
+#mnSpot{animation:obpul 1.2s ease-in-out infinite}
+.mnSec{font-size:15px;font-weight:900;fill:#5fd39a}
