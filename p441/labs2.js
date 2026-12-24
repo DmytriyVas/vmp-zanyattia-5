@@ -16,13 +16,13 @@ function splintGame(st){
   <div class="mnStage" id="spStage"><svg id="spSvg" viewBox="0 0 360 230" aria-label="Нога з травмою">
    <defs><linearGradient id="spSk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efc6a5"/><stop offset="1" stop-color="#c98f6e"/></linearGradient></defs>
    <rect width="360" height="230" fill="#1d252d"/><rect y="168" width="360" height="62" fill="#151b21"/>
-   <path d="M0 96 L120 92 Q138 88 150 96 L262 108 Q280 106 292 114 L300 150 L330 152 Q350 156 352 168 L290 170 Q270 164 262 140 L150 132 Q136 140 120 134 L0 138Z" fill="url(#spSk)" stroke="#8b5a43" stroke-width="2"/>
-   <text x="134" y="84" text-anchor="middle" class="tqLbl">коліно</text><text x="276" y="96" text-anchor="middle" class="tqLbl">гомілковостоп</text>
+   <path d="M0 96 L120 92 Q138 88 150 96 L266 106 Q276 102 278 92 L281 66 Q284 54 296 56 Q306 60 304 72 L302 118 Q302 144 286 146 Q270 146 262 136 L150 132 Q136 140 120 134 L0 138Z" fill="url(#spSk)" stroke="#8b5a43" stroke-width="2"/><path d="M286 60 q3-3 6-1 M292 57 q3-2 6 0" stroke="#a8735a" stroke-width="1.5" fill="none"/>
+   <text x="134" y="84" text-anchor="middle" class="tqLbl">коліно</text><text x="236" y="96" text-anchor="middle" class="tqLbl">гомілковостоп</text>
    <rect x="196" y="104" width="30" height="30" rx="5" fill="#f4f1ea" stroke="#c9c2b6"/><path d="M200 112 l22 14" stroke="#c96b6b" stroke-width="2" opacity=".6"/>
    <g id="spSplint" style="cursor:grab"><rect x="0" y="0" width="210" height="16" rx="7" fill="#ff8a3d" stroke="#2a1a12" stroke-width="2.5"/><path d="M10 8h190" stroke="#ffb27a" stroke-width="2" stroke-dasharray="6 6"/></g>
    <g id="spTies"></g>
-   <circle id="spPulse" cx="318" cy="158" r="12" fill="#ff6b5a33" stroke="#ff6b5a" stroke-width="2.5"/>
-   <circle id="spRing" cx="318" cy="158" r="20" fill="none" stroke="#5fd39a" stroke-width="4" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90 318 158)"/>
+   <circle id="spPulse" cx="289" cy="84" r="11" fill="#ff6b5a33" stroke="#ff6b5a" stroke-width="2.5"/>
+   <circle id="spRing" cx="289" cy="84" r="19" fill="none" stroke="#5fd39a" stroke-width="4" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90 289 84)"/>
    <text id="spPop" x="180" y="36" text-anchor="middle" class="cpPop"></text>
   </svg></div><p class="obTip" id="spTip"></p><div class="obAct" id="spAct"></div></div>`);
  const $s=id=>document.getElementById('sp'+id),svg=$s('Svg'),spl=$s('Splint');
@@ -31,10 +31,10 @@ function splintGame(st){
  const tip=t=>$s('Tip').innerHTML=t,pop=(t,c)=>scenePop('spPop',t,c);
  function err(w,why,r){buzz([25,60,25,60,25]);drillError(st,w,why,r);pop('✗','#ff6b5a')}
  function pulse(after){phase=after?'pulse2':'pulse1';beats=0;$s('Step').textContent=after?'Пульс після шини':'Пульс до шини';$s('Ring').style.strokeDashoffset=100;
-  Hint.show(svg,{g:'hold',a:[318,158],label:'Тримай палець на стопі'});tip(`<b>Знайди пульс на стопі:</b> притисни палець до червоної точки на тилі стопи й тримай — відчуєш удари.`);say(after?L('after'):L('before'),'point');
+  Hint.show(svg,{g:'hold',a:[289,84],label:'Тримай палець на стопі'});tip(`<b>Знайди пульс на стопі:</b> притисни палець до червоної точки на тилі стопи (верхній бік стопи) й тримай — відчуєш удари.`);say(after?L('after'):L('before'),'point');
   svg.onpointerdown=e=>{const p=svgPt(svg,e);
    if(phase==='pulse1'&&p.y>sy-12&&p.y<sy+28&&p.x>sx&&p.x<sx+210)return err('Шина до перевірки пульсу',L('earlySplint'),'Спершу пульс на стопі');
-   if(Math.hypot(p.x-318,p.y-158)<30){holding=true;svg.setPointerCapture(e.pointerId);
+   if(Math.hypot(p.x-289,p.y-84)<28){holding=true;svg.setPointerCapture(e.pointerId);
     const weak=after&&tooTight;clearInterval(iv);iv=setInterval(()=>{if(!holding)return;
      if(weak){beats++;$s('Ring').style.strokeDashoffset=100-Math.min(1,beats/5)*100;if(beats>=5){holding=false;clearInterval(iv);noPulse()}return}
      beats++;buzz(26);$s('Pulse').animate([{r:12},{r:17},{r:12}],{duration:300});$s('Ring').style.strokeDashoffset=100-Math.min(1,beats/4)*100;
