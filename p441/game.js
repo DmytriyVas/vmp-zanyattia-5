@@ -11,7 +11,9 @@ const phCss=p=>p[1]===1?`background-image:url(${p[0]});background-size:cover;bac
 
 
 let idleT=0,wrongHere=0,S=null,steps=[],si=0,errs=[],hints=0,streak=0,t0=0,stepOkDone=false,cleanup=()=>{},photoVersion=0,screen=0;
-let MODE='story',session='chapter',replaySteps=null,player=null,guest={story:{},free:{}},report=false;
+const guestLoad=()=>({story:LS.get('p441.guest.story',{}),free:LS.get('p441.guest.free',{})});
+const lastP=LS.get('p441.last',null);
+let MODE='story',session='chapter',replaySteps=null,player=lastP&&lastP.n?{n:lastP.n,gr:lastP.gr,memory:{story:{},free:{}}}:null,guest=guestLoad(),report=false;
 const byId=id=>DATA.scenarios.find(x=>x.id===id);
 const CHS=()=>DATA.story.ch;
 const chOf=id=>CHS().find(c=>c.id===id);
@@ -26,7 +28,7 @@ function results(mode=MODE){
 }
 function savePoints(score){
  const r=results();r[S.id]=Math.max(r[S.id]||0,score);
- if(!player){guest[MODE]=r;return false}
+ if(!player){guest[MODE]=r;LS.set('p441.guest.'+MODE,r);return false}
  player.memory[MODE]=r;
  try{localStorage.setItem(Practice.profileKey(player,MODE),JSON.stringify(r));return true}catch{return false}
 }
@@ -38,7 +40,7 @@ function trustBar(){
 }
 async function boot(){
  try{
-  const response=await fetch('scenarios.json?v=155612');if(!response.ok)throw Error();
+  const response=await fetch('scenarios.json?v=155681');if(!response.ok)throw Error();
   DATA=await response.json();
  }catch{
   $('#hub').innerHTML='<p>Не вдалося завантажити сценарії. Перевір з’єднання.</p><button class="cta" id="retry">Спробувати знову</button>';
@@ -86,7 +88,7 @@ function hub(){
  <button class="profile" id="profile" aria-label="Змінити учасника · ${person}"><i></i><span>${person}</span>⌄</button></header>
  <section class="hero" style="--pose:${pose}"><div class="portrait" aria-hidden="true"></div>
  <div class="heroBody"><div class="eyebrow">Симулятор допомоги</div>
- <h1>Рік <span>з Максом</span></h1>
+ <h1>Безпека <span>з Максом</span></h1>
  <p>${story?(next?'Пройди 14 викликів разом із Максом. Помилки можна виправити.':'Усі виклики пройдено. Переграй складні ситуації.'):'Вибери одну навичку й повторюй у своєму темпі. Без оцінки.'}</p>
  <button class="cta" id="resume">${story?(next?(num===1?'Перший виклик':'Продовжити'):'Повторити фінал'):'Спробуй турнікет'} ${arrow}</button></div></section>
  <nav class="seg" aria-label="Режим гри"><button data-m="story" aria-pressed="${story}" class="${story?'on':''}">Сюжет</button><button data-m="free" aria-pressed="${!story}" class="${story?'':'on'}">Вільна практика</button></nav>`;
@@ -179,9 +181,10 @@ function pre(s){
    }
    const next={n,gr,memory:{story:{},free:{}}};
    if(!player||Practice.profileKey(player,MODE)!==Practice.profileKey(next,MODE))player=next;
+   LS.set('p441.last',{n,gr});
   }
   if(!asStudent){player=null}
-  if(!s||asStudent)guest={story:{},free:{}};
+  if(!s||asStudent)guest=guestLoad();
   report=!!(asStudent&&s&&$('#send').checked);
   SEX=sex;hub();
   if(!s){closePre();window.scrollTo(0,0);return}
@@ -547,7 +550,7 @@ function finish(){
  if($('#eNx'))$('#eNx').onclick=()=>{quit();pre(byId(next.id))};
  if($('#two'))$('#two').onclick=()=>workshop('tourniquet','double');
  if($('#review'))$('#review').onclick=()=>start(S,'review',missed);
- $('#switch').onclick=()=>{player=null;report=false;guest={story:{},free:{}};SEX='m';quit();pre(null)};
+ $('#switch').onclick=()=>{player=null;report=false;LS.set('p441.last',null);guest=guestLoad();SEX='m';quit();pre(null)};
  SND.ok();
  if(graded&&report&&player)sendReport(s,e,mins);
 }

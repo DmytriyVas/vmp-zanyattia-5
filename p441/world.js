@@ -56,7 +56,7 @@ const World=(()=>{
   const icon={};await Promise.all(opt.chs.map(async c=>{icon[c.id]=await has('n'+c.id,`../field/map/node-${c.id}.webp`)}));
   if(!el.isConnected||state.el!==el)return;
   const seaOpen=s=>opt.chs.some((c,i)=>c.season===s&&opt.unlocked(i));
-  let svg=`<svg class="wmap" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Карта року з Максом">
+  let svg=`<svg class="wmap" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Карта «Безпека з Максом»">
   <defs><pattern id="wv" width="60" height="24" patternUnits="userSpaceOnUse"><path class="wave" d="M0 12q15-8 30 0t30 0" stroke="#ffffff22" stroke-width="2" fill="none"/></pattern>
   <radialGradient id="glow"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".9"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
   <filter id="ink" x="-5%" y="-5%" width="110%" height="110%"><feMorphology operator="dilate" radius="0"/></filter></defs>
@@ -149,7 +149,7 @@ const World=(()=>{
  async function title(opt){if(sessionStorage.getItem('p441_title'))return;
   const bg=await has('title','../field/map/title.webp');
   const d=document.createElement('div');d.id='title';d.innerHTML=`<div class="tbg" ${bg?`style="background-image:url(${bg})"`:''}></div><div class="tfx">${Array.from({length:28},(_,i)=>`<span class="tp t${i%4}" style="left:${Math.random()*100}%;animation-delay:${-Math.random()*9}s;animation-duration:${7+Math.random()*6}s"></span>`).join('')}</div>
-  <div class="tin"><div class="tlogo"><small>ВМП та МНС · наказ МОЗ № 441</small><h1><span>РІК</span><span>з МАКСОМ</span></h1></div>
+  <div class="tin"><div class="tlogo"><small>ВМП та МНС · наказ МОЗ № 441</small><h1><span>БЕЗПЕКА</span><span>з МАКСОМ</span></h1></div>
   <div class="tmax"><i style="background-position:0 0"></i></div>
   <div class="tseas">${['Осінь','Зима','Весна','Літо'].map((s,i)=>`<b style="--i:${i}">${s}</b>`).join('')}</div>
   <button class="tgo" id="tgo">Тисни, щоб почати</button><p class="tby">Паламарчук Д. В. · КЗ «Одеський обласний базовий медичний фаховий коледж»</p></div>`;

@@ -64,7 +64,7 @@ body.titled{overflow:hidden}
 #title .tin{position:relative;text-align:center;padding:24px;display:flex;flex-direction:column;align-items:center;gap:14px;max-width:520px}
 #title .tlogo small{display:block;color:#fff4dc;font-weight:800;letter-spacing:.14em;font-size:11px;text-transform:uppercase;opacity:.9}
 #title h1{margin:6px 0 0;line-height:.86;font-family:"Arial Black","Segoe UI Black",system-ui,sans-serif;font-weight:900;color:#ffd25e;-webkit-text-stroke:3px #2a1a12;paint-order:stroke fill;text-shadow:0 6px 0 #2a1a12;transform:rotate(-3deg)}
-#title h1 span{display:block;font-size:clamp(64px,22vw,112px)}#title h1 span+span{font-size:clamp(30px,10vw,52px);color:#fff4dc}
+#title h1 span{display:block;font-size:clamp(44px,14.5vw,96px)}#title h1 span+span{font-size:clamp(30px,10vw,52px);color:#fff4dc}
 #title .tmax i{display:block;width:clamp(150px,44vw,220px);aspect-ratio:1;border-radius:50%;border:5px solid #2a1a12;background:url(../field/max-season.webp) 0 0/200% 200%;box-shadow:0 10px 0 #0005;animation:tbob 2.2s ease-in-out infinite;transition:transform .18s}
 #title .tmax i.flip{transform:scaleX(0)}
 @keyframes tbob{50%{translate:0 -10px}}
