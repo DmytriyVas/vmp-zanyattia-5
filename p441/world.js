@@ -56,7 +56,7 @@ const World=(()=>{
   const icon={};await Promise.all(opt.chs.map(async c=>{icon[c.id]=await has('n'+c.id,`../field/map/node-${c.id}.webp`)}));
   if(!el.isConnected||state.el!==el)return;
   const seaOpen=s=>opt.chs.some((c,i)=>c.season===s&&opt.unlocked(i));
-  const anyArt=SEA.some(s=>art[s]),VY=anyArt?TOP-24:0;
+  const anyArt=SEA.some(s=>art[s]),VY=anyArt?TOP-24:0;state.vy=VY;
   let svg=`<svg class="wmap" viewBox="0 ${VY} ${W} ${H-VY}" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Карта «Безпека з Максом»">
   <defs><pattern id="wv" width="60" height="24" patternUnits="userSpaceOnUse"><path class="wave" d="M0 12q15-8 30 0t30 0" stroke="#ffffff22" stroke-width="2" fill="none"/></pattern>
   <radialGradient id="glow"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".9"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
@@ -115,7 +115,7 @@ const World=(()=>{
   else{const n=nodes.find(n=>n.c.id===opt.current);if(n)scrollToY(n.y,()=>{const seenN=opt.mapSeen();if(!seenN.includes('N'+n.c.id)){popNode(nodes.indexOf(n));opt.setMapSeen([...seenN,'N'+n.c.id])}bubble(opt.lines.greet[n.c.season]?pick(opt.lines.greet[n.c.season]):'Куди йдемо?',3600)})}
  }
  const pick=a=>a[Math.random()*a.length|0];
- function px(n){const svg=state.el.querySelector('svg');const k=svg.getBoundingClientRect().width/W;return{x:n.x*k,y:n.y*k,k}}
+ function px(n){const svg=state.el.querySelector('svg');const k=svg.getBoundingClientRect().width/W;return{x:n.x*k,y:(n.y-(state.vy||0))*k,k}}
  let tokAt=-1;
  function placeToken(){const {nodes,opt}=state;let i=nodes.findIndex(n=>n.c.id===opt.current);if(i<0)i=0;
   const last=+(sessionStorage.getItem('p441_tok')??i);tokAt=Math.min(last,nodes.length-1);if(!opt.unlocked(tokAt))tokAt=i;
@@ -136,17 +136,17 @@ const World=(()=>{
   stepTo()}
  function openNode(i){const {nodes,opt}=state;tokAt=i;sessionStorage.setItem('p441_tok',i);const t=document.getElementById('tok');t.classList.add('jump');setTimeout(()=>t.classList.remove('jump'),450);setTimeout(()=>opt.onOpen(nodes[i].c),380)}
  function follow(y){const r=state.el.getBoundingClientRect();const top=r.top+window.scrollY+y;const vh=window.innerHeight;if(top<window.scrollY+vh*.25||top>window.scrollY+vh*.7)window.scrollTo({top:top-vh*.45,behavior:'auto'})}
- function scrollToY(y,cb){const svg=state.el.querySelector('svg');const k=svg.getBoundingClientRect().width/W;const r=state.el.getBoundingClientRect();window.scrollTo({top:r.top+window.scrollY+y*k-innerHeight*.45,behavior:'smooth'});setTimeout(cb,650)}
+ function scrollToY(y,cb){const svg=state.el.querySelector('svg');const k=svg.getBoundingClientRect().width/W;const r=state.el.getBoundingClientRect();window.scrollTo({top:r.top+window.scrollY+(y-(state.vy||0))*k-innerHeight*.45,behavior:'smooth'});setTimeout(cb,650)}
  function bubble(t,ms=2600){const b=document.getElementById('wsay');if(!b)return;const tok=document.getElementById('tok');b.textContent=t;b.hidden=false;
   const m=/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/.exec(tok.style.transform)||[0,0,0];const x=Math.max(8,Math.min(state.el.clientWidth-228,+m[1]-110));b.style.left=x+'px';b.style.top=Math.max(0,+m[2]-118)+'px';
   clearTimeout(bubble.t);bubble.t=setTimeout(()=>b.hidden=true,ms)}
  function popNode(i){const g=state.el.querySelector(`.node[data-i="${i}"]`);if(g){g.classList.add('pop');setTimeout(()=>g.classList.remove('pop'),900)}}
  function burst(s){const fog=state.el.querySelector(`.fog[data-sea="${s}"]`);if(fog)fog.classList.add('go');
   const fx=document.getElementById('wfx');if(!fx)return;const y0=TOP+SEA.indexOf(s)*ISL;const k=state.el.querySelector('svg').getBoundingClientRect().width/W;
-  for(let j=0;j<26;j++){const e=document.createElement('span');e.className='conf';e.style.left=(30+Math.random()*340)*k+'px';e.style.top=(y0+ISL/2)*k+'px';e.style.setProperty('--dx',(Math.random()*2-1)*160+'px');e.style.setProperty('--dy',-(80+Math.random()*180)+'px');e.style.background=['#ffd25e','#ff6b5a','#5fd39a','#7fb3e6','#ef7fa8'][j%5];fx.appendChild(e);setTimeout(()=>e.remove(),1500)}}
+  for(let j=0;j<26;j++){const e=document.createElement('span');e.className='conf';e.style.left=(30+Math.random()*340)*k+'px';e.style.top=(y0+ISL/2-(state.vy||0))*k+'px';e.style.setProperty('--dx',(Math.random()*2-1)*160+'px');e.style.setProperty('--dy',-(80+Math.random()*180)+'px');e.style.background=['#ffd25e','#ff6b5a','#5fd39a','#7fb3e6','#ef7fa8'][j%5];fx.appendChild(e);setTimeout(()=>e.remove(),1500)}}
  function ambient(){const fx=document.getElementById('wfx');if(!fx)return;const k=state.el.querySelector('svg').getBoundingClientRect().width/W;
   const kinds={'осінь':['leaf','#e0582e'],'зима':['snow','#fff'],'весна':['petal','#f7b3cf'],'літо':['spark','#fff3b0']};
-  SEA.forEach((s,i)=>{for(let j=0;j<9;j++){const e=document.createElement('span');e.className='amb '+kinds[s][0];e.style.left=(Math.random()*W)*k+'px';e.style.top=(TOP+i*ISL+40+Math.random()*(ISL-120))*k+'px';e.style.animationDelay=(-Math.random()*8)+'s';e.style.animationDuration=(6+Math.random()*6)+'s';e.style.color=kinds[s][1];fx.appendChild(e)}})}
+  SEA.forEach((s,i)=>{for(let j=0;j<9;j++){const e=document.createElement('span');e.className='amb '+kinds[s][0];e.style.left=(Math.random()*W)*k+'px';e.style.top=(TOP+i*ISL+40-(state.vy||0)+Math.random()*(ISL-120))*k+'px';e.style.animationDelay=(-Math.random()*8)+'s';e.style.animationDuration=(6+Math.random()*6)+'s';e.style.color=kinds[s][1];fx.appendChild(e)}})}
  addEventListener('resize',()=>{if(state.el&&state.el.isConnected&&tokAt>=0){const t=document.getElementById('tok');const p=px(state.nodes[tokAt]);t.style.transform=`translate(${p.x}px,${p.y-34*p.k}px)`}});
  /* ---------- заставка ---------- */
  async function title(opt){if(sessionStorage.getItem('p441_title'))return;
