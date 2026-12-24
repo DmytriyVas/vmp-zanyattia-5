@@ -53,7 +53,7 @@ function obstructionGame(st){
  function acts(list){const a=$o('Act');a.innerHTML='';list.forEach(([t,fn,cls])=>{const b=document.createElement('button');b.className=cls||'ghost';b.textContent=t;b.onclick=()=>{if(!stepOkDone)fn(b)};a.append(b)})}
  function pop(t,c){const p=$o('Pop');p.textContent=t;p.setAttribute('fill',c||'#ffd25e');p.classList.remove('go');void p.getBoundingClientRect();p.classList.add('go')}
  function count(){const c=$o('Cnt');if(S.phase!=='push'){c.innerHTML='';return}c.innerHTML=`<b>${S.kind==='back'?'По спині':'У живіт'}</b>${[1,2,3,4,5].map(i=>`<i class="${i<=S.series?'on':''}"></i>`).join('')}`}
- function err(what,why,right){drillError(st,what,why,right);pop('✗','#ff6b5a');const s=$o('Stage');s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake')}
+ function err(what,why,right){buzz([25,60,25,60,25]);drillError(st,what,why,right);pop('✗','#ff6b5a');const s=$o('Stage');s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake')}
  // ---------- стан і анімація ----------
  function frame(now){if(dead)return;const dt=Math.min(.1,(now-S.last)/1000);S.last=now;
   if(['full','push','lean'].includes(S.phase)){S.o2=Math.max(48,S.o2-dt*(collapseCase?1.7:S.phase==='full'?.8:.95))}
@@ -79,7 +79,7 @@ function obstructionGame(st){
    ['Дати ковток води',()=>err('Вода при обструкції',L('partialWater'),'Лише заохочувати кашель')]]));
  }
  function full(){
-  S.phase='full';beep(240,.3,'sawtooth',.06);
+  S.phase='full';beep(240,.3,'sawtooth',.06);buzz([200]);
   tip('<b>Кашель зник.</b> Хапається за горло, звуку немає, губи синіють. Кисень падає <b>щосекунди</b>.');
   say(L('full'),'bad');
   acts(shuf([['«Я допоможу!» — і нахилити вперед',()=>{SND.tap();lean()},'cta'],
@@ -93,7 +93,7 @@ function obstructionGame(st){
   const h=$o('Handle');h.setAttribute('opacity',1);h.classList.add('obPulse');
   let drag=null;
   svg.onpointerdown=e=>{const p=pt(e),[hx,hy]=rot(146,108,S.lean);if(Math.hypot(p.x-hx,p.y-hy)<40){drag={p,l:S.lean};svg.setPointerCapture(e.pointerId);h.classList.remove('obPulse')}};
-  svg.onpointermove=e=>{if(!drag)return;const p=pt(e);S.lean=Math.max(0,Math.min(70,drag.l+(p.y-drag.p.y)*.55+Math.max(0,p.x-drag.p.x)*.35));const[hx,hy]=rot(146,108,S.lean);h.setAttribute('cx',hx);h.setAttribute('cy',hy);$o('Cnt').innerHTML=`<b>Нахил ${Math.round(S.lean)}°</b>`};
+  svg.onpointermove=e=>{if(!drag)return;const p=pt(e);S.lean=Math.max(0,Math.min(70,drag.l+(p.y-drag.p.y)*.55+Math.max(0,p.x-drag.p.x)*.35));const tick=Math.floor(S.lean/10);if(tick!==drag.tk){drag.tk=tick;buzz(tick>=3?14:7)}const[hx,hy]=rot(146,108,S.lean);h.setAttribute('cx',hx);h.setAttribute('cy',hy);$o('Cnt').innerHTML=`<b>Нахил ${Math.round(S.lean)}°</b>`};
   svg.onpointerup=()=>{if(!drag)return;drag=null;
    if(S.lean<30){say(L('leanLow'),'bad');pop(Math.round(S.lean)+'°','#ff6b5a');return}
    if(S.lean>62){S.lean=52;say(L('leanHigh'),'point')}
@@ -113,14 +113,14 @@ function obstructionGame(st){
  }
  function swipeBack(){
   let s0=null;
-  svg.onpointerdown=e=>{if(S.phase!=='push'||S.kind!=='back')return;s0={p:pt(e),t:performance.now()};svg.setPointerCapture(e.pointerId)};
-  svg.onpointermove=null;
+  svg.onpointerdown=e=>{if(S.phase!=='push'||S.kind!=='back')return;s0={p:pt(e),t:performance.now(),acc:0,lp:pt(e)};svg.setPointerCapture(e.pointerId);buzz(6)};
+  svg.onpointermove=e=>{if(!s0)return;const p=pt(e);s0.acc+=Math.hypot(p.x-s0.lp.x,p.y-s0.lp.y);s0.lp=p;if(s0.acc>14){s0.acc=0;buzz(5)}};
   svg.onpointerup=e=>{if(!s0)return;const p=pt(e),dt=performance.now()-s0.t,dx=p.x-s0.p.x,dy=p.y-s0.p.y,d=Math.hypot(dx,dy);const start=s0.p;s0=null;
    // зона між лопатками (з урахуванням нахилу)
    const [bx,by]=rot(152,124,S.lean),[lx,ly]=rot(147,170,S.lean);
    const dB=Math.hypot(start.x-bx,start.y-by),dL=Math.hypot(start.x-lx,start.y-ly);
    palm(start,p);
-   if(d<22){say(L('tap'),'bad');pop('погладив','#ffd25e');return}
+   if(d<22){buzz(8);say(L('tap'),'bad');pop('погладив','#ffd25e');return}
    if(dL<dB&&dL<40)return err('Удар по попереку',L('lowBack'),'Між лопатками');
    if(dB>48)return err('Повз лопатки',L('miss'),'Між лопатками, основою долоні');
    const speed=d/Math.max(60,dt);       // px за мс
@@ -135,7 +135,7 @@ function obstructionGame(st){
   svg.onpointerdown=e=>{const p=pt(e);
    if(S.fist){S.sw={p,t:performance.now()};svg.setPointerCapture(e.pointerId);return}
    const m=/translate\(([-\d.]+) ([-\d.]+)\)/.exec(f.getAttribute('transform'));if(Math.hypot(p.x-m[1],p.y-m[2])<34){drag=true;f.classList.remove('obPulse');svg.setPointerCapture(e.pointerId)}};
-  svg.onpointermove=e=>{if(!drag)return;const p=pt(e);f.setAttribute('transform',`translate(${p.x} ${p.y})`)};
+  svg.onpointermove=e=>{if(S.sw){const p=pt(e);const dd=Math.hypot(p.x-S.sw.p.x,p.y-S.sw.p.y);if(dd-(S.sw.v||0)>12){S.sw.v=dd;buzz(6)}}if(!drag)return;const p=pt(e);f.setAttribute('transform',`translate(${p.x} ${p.y})`);};
   svg.onpointerup=e=>{const p=pt(e);
    if(drag){drag=false;
     const [nx,ny]=rot(202,166,S.lean),[cx,cy]=rot(204,124,S.lean),[ux,uy]=rot(200,188,S.lean);
@@ -143,7 +143,7 @@ function obstructionGame(st){
     if(dC<dN&&dC<30){f.setAttribute('transform',`translate(${fx} ${fy})`);return err('Кулак на грудині',L('fistChest'),'Над пупком, нижче грудини')}
     if(dU<dN&&dU<26){f.setAttribute('transform',`translate(${fx} ${fy})`);return err('Кулак нижче пупка',L('fistLow'),'Над пупком, нижче грудини')}
     if(dN>26){f.setAttribute('transform',`translate(${fx} ${fy})`);say(L('fistMiss'),'point');return}
-    S.fist=[nx,ny];f.setAttribute('transform',`translate(${nx} ${ny})`);T.setAttribute('transform',`translate(${nx} ${ny})`);T.setAttribute('opacity',1);
+    S.fist=[nx,ny];buzz([18,40,18]);f.setAttribute('transform',`translate(${nx} ${ny})`);T.setAttribute('transform',`translate(${nx} ${ny})`);T.setAttribute('opacity',1);
     SND.tap();say(L('fistOk'),'ok');tip('<b>Кулак на місці.</b> Тепер різкий поштовх <b>усередину й угору</b>: швидкий свайп угору від кулака.');return}
    if(S.sw&&S.fist){const s0=S.sw;S.sw=null;const dx=p.x-s0.p.x,dy=p.y-s0.p.y,d=Math.hypot(dx,dy),dt=performance.now()-s0.t;
     if(Math.hypot(s0.p.x-S.fist[0],s0.p.y-S.fist[1])>40){say(L('fistAway'),'point');return}
@@ -157,7 +157,7 @@ function obstructionGame(st){
  function thrust(q){const f=$o('Fist');f.classList.remove('obJab');void f.getBoundingClientRect();f.classList.add('obJab');blow('abdomen',q)}
  function blow(kind,q){
   if(S.phase!=='push')return;
-  S.series++;S.total++;count();buzz(25);beep(140+q*80,.09,'square',.12);
+  S.series++;S.total++;count();buzz(q>.7?[55]:q>.5?[38]:[20]);beep(140+q*80,.09,'square',.12);
   const [hx,hy]=kind==='back'?rot(152,124,S.lean):S.fist;boom(hx,hy);
   const body=$o('Body');body.classList.remove('obKick');void body.getBoundingClientRect();body.classList.add('obKick');
   S.bolus+=(collapseCase?.12:.18+.32*q)/need*1.6;
@@ -176,7 +176,7 @@ function obstructionGame(st){
   S.phase='clear';S.gone=true;acts([]);count();
   const B=$o('Bolus');B.setAttribute('opacity',1);const [mx,my]=rot(210,72,S.lean);const t0=performance.now();
   const an=n=>{const k=Math.min(1,(n-t0)/700);B.setAttribute('transform',`translate(${mx+90*k} ${my-60*k+120*k*k}) rotate(${k*540})`);if(k<1)requestAnimationFrame(an)};requestAnimationFrame(an);
-  beep(523,.1);setTimeout(()=>beep(659,.1),100);setTimeout(()=>beep(880,.18),200);
+  buzz([40,60,40,60,140]);beep(523,.1);setTimeout(()=>beep(659,.1),100);setTimeout(()=>beep(880,.18),200);
   S.lean=0;$o('ZoneBack').setAttribute('opacity',0);$o('Fist').setAttribute('opacity',0);$o('Target').setAttribute('opacity',0);
   pop('Вилетів!','#5fd39a');tip('<b>Шматок вилетів.</b> Кашляє, дихає, щось каже. Що тепер?');
   say(L('out'),'ok');
@@ -187,7 +187,7 @@ function obstructionGame(st){
  function startCollapse(){
   S.phase='collapse';svg.onpointerdown=svg.onpointermove=svg.onpointerup=null;count();
   $o('ZoneBack').setAttribute('opacity',0);$o('Fist').setAttribute('opacity',0);$o('Target').setAttribute('opacity',0);
-  tip('<b>Ноги підкошуються — він втрачає свідомість!</b>');say(L('collapse'),'bad');beep(200,.4,'sawtooth',.08);
+  buzz([300,100,300]);tip('<b>Ноги підкошуються — він втрачає свідомість!</b>');say(L('collapse'),'bad');beep(200,.4,'sawtooth',.08);
   const body=$o('Body');let caught=false;const t0=performance.now();
   acts([['Підхопити й обережно покласти',()=>{caught=true;S.caught=true;SND.ok();down(true)},'cta']]);
   const sag=n=>{if(dead||caught)return;const k=Math.min(1,(n-t0)/2600);body.style.transform=`rotate(${S.lean+k*25}deg) translateY(${k*30}px)`;if(k<1)requestAnimationFrame(sag);else{err('Не підхопив',L('fell'),'Підхопити й покласти горизонтально');down(false)}};requestAnimationFrame(sag);
