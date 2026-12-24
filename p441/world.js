@@ -54,6 +54,7 @@ const World=(()=>{
   const H=TOP+ISL*4+80;
   const art={};for(const s of SEA)art[s]=await has('i'+s,`../field/map/${KEY[s]}.webp`);
   const icon={};await Promise.all(opt.chs.map(async c=>{icon[c.id]=await has('n'+c.id,`../field/map/node-${c.id}.webp`)}));
+  if(!el.isConnected||state.el!==el)return;
   const seaOpen=s=>opt.chs.some((c,i)=>c.season===s&&opt.unlocked(i));
   let svg=`<svg class="wmap" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Карта року з Максом">
   <defs><pattern id="wv" width="60" height="24" patternUnits="userSpaceOnUse"><path class="wave" d="M0 12q15-8 30 0t30 0" stroke="#ffffff22" stroke-width="2" fill="none"/></pattern>
@@ -138,9 +139,9 @@ const World=(()=>{
   clearTimeout(bubble.t);bubble.t=setTimeout(()=>b.hidden=true,ms)}
  function popNode(i){const g=state.el.querySelector(`.node[data-i="${i}"]`);if(g){g.classList.add('pop');setTimeout(()=>g.classList.remove('pop'),900)}}
  function burst(s){const fog=state.el.querySelector(`.fog[data-sea="${s}"]`);if(fog)fog.classList.add('go');
-  const fx=document.getElementById('wfx');const y0=TOP+SEA.indexOf(s)*ISL;const k=state.el.querySelector('svg').getBoundingClientRect().width/W;
+  const fx=document.getElementById('wfx');if(!fx)return;const y0=TOP+SEA.indexOf(s)*ISL;const k=state.el.querySelector('svg').getBoundingClientRect().width/W;
   for(let j=0;j<26;j++){const e=document.createElement('span');e.className='conf';e.style.left=(30+Math.random()*340)*k+'px';e.style.top=(y0+ISL/2)*k+'px';e.style.setProperty('--dx',(Math.random()*2-1)*160+'px');e.style.setProperty('--dy',-(80+Math.random()*180)+'px');e.style.background=['#ffd25e','#ff6b5a','#5fd39a','#7fb3e6','#ef7fa8'][j%5];fx.appendChild(e);setTimeout(()=>e.remove(),1500)}}
- function ambient(){const fx=document.getElementById('wfx');const k=state.el.querySelector('svg').getBoundingClientRect().width/W;
+ function ambient(){const fx=document.getElementById('wfx');if(!fx)return;const k=state.el.querySelector('svg').getBoundingClientRect().width/W;
   const kinds={'осінь':['leaf','#e0582e'],'зима':['snow','#fff'],'весна':['petal','#f7b3cf'],'літо':['spark','#fff3b0']};
   SEA.forEach((s,i)=>{for(let j=0;j<9;j++){const e=document.createElement('span');e.className='amb '+kinds[s][0];e.style.left=(Math.random()*W)*k+'px';e.style.top=(TOP+i*ISL+40+Math.random()*(ISL-120))*k+'px';e.style.animationDelay=(-Math.random()*8)+'s';e.style.animationDuration=(6+Math.random()*6)+'s';e.style.color=kinds[s][1];fx.appendChild(e)}})}
  addEventListener('resize',()=>{if(state.el&&state.el.isConnected&&tokAt>=0){const t=document.getElementById('tok');const p=px(state.nodes[tokAt]);t.style.transform=`translate(${p.x}px,${p.y-34*p.k}px)`}});

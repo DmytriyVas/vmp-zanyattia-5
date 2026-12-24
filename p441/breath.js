@@ -61,6 +61,7 @@ function breathBody(back,seal){
 }
 function breath(st){
  if(st.drill==='seal')return breathSeal(st);
+ if(typeof obstructionGame==='function')return obstructionGame(st);
  const m=BreathTrainer.cough(st.embedded,st.variant),s=m.state;
  const prompts={
   partial:['Говорить і сильно кашляє','Хоче відкашлятися. Може говорити й дихати. Як допоможеш?','Заохотити кашляти'],
