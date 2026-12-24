@@ -38,7 +38,7 @@ function trustBar(){
 }
 async function boot(){
  try{
-  const response=await fetch('scenarios.json?v=147599');if(!response.ok)throw Error();
+  const response=await fetch('scenarios.json?v=147963');if(!response.ok)throw Error();
   DATA=await response.json();
  }catch{
   $('#hub').innerHTML='<p>Не вдалося завантажити сценарії. Перевір з’єднання.</p><button class="cta" id="retry">Спробувати знову</button>';
@@ -206,7 +206,8 @@ function face(kind){const f=$('#mxF');let u,p;
  else if(kind==='hint'){[u,p]=SPR.point;if(FUN['max-fun-2']){u='../field/max-fun-2.webp';p='100% 0'}}
  else if(kind==='streak'){[u,p]=SPR.ok;if(FUN['max-fun-3']){u='../field/max-fun-3.webp';p='100% 100%'}}
  else [u,p]=SPR.calm;
- f.style.backgroundImage=`url(${u})`;f.style.backgroundPosition=p;f.classList.remove('shake');if(kind==='bad'){void f.offsetWidth;f.classList.add('shake')}}
+ let sz='';const PZ={bad:['facepalm','shock','stop'],ok:['thumbs','cheer'],streak:['cheer'],hint:['point-down','think'],idle:['think','timer']}[kind];if(PZ&&Math.random()<.7){u=`../field/p441/ui/max-${pick(PZ)}.webp`;p='50% 18%';sz='160%'}
+ f.style.backgroundImage=`url(${u})`;f.style.backgroundPosition=p;f.style.backgroundSize=sz;f.classList.remove('shake');if(kind==='bad'){void f.offsetWidth;f.classList.add('shake')}}
 let mxT=0;function say(t,kind='calm',ms){const m=$('#mx');face(kind);const b=$('#mxB');b.className='bub'+(kind==='bad'?' bad':kind==='ok'||kind==='streak'?' ok':'');b.textContent=g(t);b.scrollTop=0;m.classList.remove('hide');clearTimeout(mxT);if(ms)mxT=setTimeout(()=>m.classList.add('hide'),ms);speak(g(t))}
 function speak(t){try{if(!LS.get('p441_voice',false)||!speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='uk-UA';u.rate=1.05;speechSynthesis.speak(u)}catch(e){}}
 /* ---------- звук ---------- */

@@ -94,7 +94,7 @@ const World=(()=>{
     ${cur?'<circle r="40" fill="url(#glow)" class="halo"/>':''}
     <ellipse cy="14" rx="26" ry="9" fill="#0005"/>
     <circle r="24" fill="${ok?(r!=null?'#ffd25e':'#fff4dc'):'#8a8f95'}" stroke="${INK}" stroke-width="3.5"/>
-    ${icon[c.id]?`<image href="${icon[c.id]}" x="-18" y="-18" width="36" height="36"/>`:`<g transform="scale(${ok?1.05:.9})">${ok?GLYPH[c.id]||'':'<rect x="-7" y="-2" width="14" height="11" rx="2" fill="#5a5f66" stroke="'+INK+'" stroke-width="2"/><path d="M-4-2v-3a4 4 0 0 1 8 0v3" stroke="'+INK+'" stroke-width="2" fill="none"/>'}</g>`}
+    ${icon[c.id]?`<image href="${icon[c.id]}" x="-25" y="-25" width="50" height="50" ${ok?'':'style="filter:grayscale(1) brightness(.6)"'}/>${ok?'':'<g transform="translate(14 12)"><circle r="9" fill="#2a1a12"/><rect x="-4.5" y="-1" width="9" height="7" rx="1.5" fill="#cfd3d8"/><path d="M-2.5 -1v-2.5a2.5 2.5 0 0 1 5 0V-1" stroke="#cfd3d8" stroke-width="1.6" fill="none"/></g>'}`:`<g transform="scale(${ok?1.05:.9})">${ok?GLYPH[c.id]||'':'<rect x="-7" y="-2" width="14" height="11" rx="2" fill="#5a5f66" stroke="'+INK+'" stroke-width="2"/><path d="M-4-2v-3a4 4 0 0 1 8 0v3" stroke="'+INK+'" stroke-width="2" fill="none"/>'}</g>`}
     <g transform="translate(${n.x>200?-34:34} -20)"><rect x="-13" y="-10" width="26" height="18" rx="6" fill="${INK}"/><text y="3.5" text-anchor="middle" class="num">${String(i+1).padStart(2,'0')}</text></g>
     ${r!=null?`<g transform="translate(0 32)">${[0,1,2].map(j=>`<text x="${(j-1)*13}" text-anchor="middle" class="star ${r>=j+1?'on':r>j?'half':''}">★</text>`).join('')}</g>`:''}
    </g>`});

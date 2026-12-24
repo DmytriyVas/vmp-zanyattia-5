@@ -8,7 +8,7 @@
 (function(){
  const NS='http://www.w3.org/2000/svg';
  const HAND=`<path d="M0 2c-6 0-9 4-9 9v33c-5-5-13-5-17 0-3 4-1 9 2 13l15 21c5 7 12 11 21 11h11c13 0 21-9 21-22V48c0-5-4-8-8-8s-8 3-8 8v-5c0-5-4-8-8-8s-8 3-8 8v-3c0-5-4-8-8-8-3 0-5 1-5 3V11c0-5-3-9-9-9z" fill="#ffdcbf" stroke="#2a1a12" stroke-width="3.2" stroke-linejoin="round"/><path d="M-3 9h6" stroke="#e8b996" stroke-width="2.4" stroke-linecap="round"/>`;
- const ICON={tap:'👆',hold:'✋',swipe:'👉',drag:'✊',circle:'🔄'};
+ const GI={tap:'tap',hold:'hold',swipe:'swipe-side',drag:'drag',circle:'circle'};
  let cur=null,layer=null;
  function ensure(){if(layer&&layer.isConnected)return layer;
   layer=document.createElementNS(NS,'svg');layer.setAttribute('class','hnLayer');
@@ -18,7 +18,7 @@
   <circle id="hnRA" r="20" fill="rgba(255,138,61,.18)" stroke="#ff8a3d" stroke-width="3.5"/><circle id="hnWave" r="20" fill="none" stroke="#ffb27a" stroke-width="3"/>
   <circle id="hnProg" r="30" fill="none" stroke="#ffd25e" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/>
   <g id="hnHand" filter="url(#hnSh)">${HAND}</g>
-  <g id="hnChip"><rect id="hnChipR" rx="15" height="30" fill="#ff8a3d" stroke="#2a1a12" stroke-width="2.5"/><text id="hnChipT" y="20.5" text-anchor="middle" fill="#1b0f08" font-weight="800" font-size="15"></text></g></g>`;
+  <g id="hnChip"><rect id="hnChipR" rx="15" height="30" fill="#ff8a3d" stroke="#2a1a12" stroke-width="2.5"/><image id="hnChipI" width="40" height="40" y="-6"/><text id="hnChipT" y="20.5" text-anchor="middle" fill="#1b0f08" font-weight="800" font-size="15"></text></g></g>`;
   document.body.append(layer);return layer}
  const $=id=>document.getElementById(id);
  function toScreen(root,v){v=typeof v==='function'?v():v;if(!v)return null;
@@ -30,8 +30,8 @@
  function stop(){if(!cur)return;cancelAnimationFrame(cur.raf);clearTimeout(cur.to);document.removeEventListener('pointerdown',cur.down,true);const G=$('hnG');if(G)G.setAttribute('opacity',0);cur=null}
  function show(root,spec){stop();if(!root||!spec)return;ensure();
   const c={root,spec,vis:false,t0:0,raf:0,to:0};cur=c;
-  const G=$('hnG');const g0=typeof spec.g==='function'?spec.g():spec.g;$('hnChipT').textContent=(ICON[g0]||'👆')+'  '+(spec.label||'');
-  const tw=$('hnChipT').getComputedTextLength?$('hnChipT').getComputedTextLength():120;$('hnChipR').setAttribute('width',tw+30);$('hnChipR').setAttribute('x',-(tw+30)/2);
+  const G=$('hnG');const g0=typeof spec.g==='function'?spec.g():spec.g;$('hnChipT').textContent=spec.label||'';$('hnChipI').setAttribute('href',`../field/p441/ui/gest-${GI[g0]||'tap'}.webp`);
+  const tw=$('hnChipT').getComputedTextLength?$('hnChipT').getComputedTextLength():120;const W=tw+64;$('hnChipR').setAttribute('width',W);$('hnChipR').setAttribute('x',-W/2);$('hnChipI').setAttribute('x',-W/2-6);$('hnChipT').setAttribute('x',17);
   c.down=e=>{if(!c.root.isConnected)return stop();const r=c.root.getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){c.vis=false;G.setAttribute('opacity',0);clearTimeout(c.to);c.to=setTimeout(()=>{if(cur===c){c.vis=true;c.t0=performance.now()}},spec.wait||4500)}};
   document.addEventListener('pointerdown',c.down,true);
   c.to=setTimeout(()=>{if(cur===c){c.vis=true;c.t0=performance.now()}},spec.delay??500);
