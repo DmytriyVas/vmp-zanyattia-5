@@ -40,7 +40,7 @@ function monitorGame(st){
  raf=requestAnimationFrame(frame);
  function check(){phase='check';held=0;breaths=0;$n('Ring').style.strokeDashoffset=100;$n('Spot').setAttribute('opacity',1);acts([]);
   tip(`<b>Перевір дихання${round>1?' ще раз':''}:</b> притисни палець біля рота й тримай — <b>відчуєш кожен видих</b>, дивись, як рухаються груди. До 10 секунд.`);
-  say(round>1?L('recheck'):L('check'),'point');
+  Hint.show(svg,{g:'hold',a:[70,166],label:'Тримай палець біля рота'});say(round>1?L('recheck'):L('check'),'point');
   svg.onpointerdown=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());if(Math.hypot(q.x-70,q.y-166)<40){holding=true;svg.setPointerCapture(e.pointerId);buzz(6)}else say(L('where'),'point')};
   svg.onpointerup=svg.onpointercancel=()=>{if(holding&&held<6){holding=false;say(L('tooShort'),'point');held=0;$n('Ring').style.strokeDashoffset=100;$n('Sec').textContent=''}}}
  function assessed(){svg.onpointerdown=null;$n('Spot').setAttribute('opacity',0);$n('Sec').textContent='';buzz([20,40,20]);

@@ -88,7 +88,7 @@ function obstructionGame(st){
  }
  function lean(){
   S.phase='lean';acts([]);
-  tip('<b>Нахили його вперед:</b> потягни помаранчеве коло на спині <b>вниз</b>. Груди нижче за голову — шматок полетить назовні, а не вглиб.');
+  Hint.show(svg,{g:'drag',a:()=>rot(146,108,S.lean),b:()=>{const[x,y]=rot(146,108,0);return[x+30,y+95]},label:'Тягни коло вниз — нахили'});tip('<b>Нахили його вперед:</b> потягни помаранчеве коло на спині <b>вниз</b>. Груди нижче за голову — шматок полетить назовні, а не вглиб.');
   say(L('lean'),'point');
   const h=$o('Handle');h.setAttribute('opacity',1);h.classList.add('obPulse');
   let drag=null;
@@ -102,12 +102,12 @@ function obstructionGame(st){
  function pushPhase(kind){
   S.phase='push';S.kind=kind;S.series=0;count();
   if(kind==='back'){
-   tip('<b>Ковзний поштовх основою долоні між лопатками:</b> різко проведи пальцем по спині <b>згори вниз і вперед</b>. Просто тицьнути — це погладжування.');
+   Hint.show(svg,{g:'swipe',a:()=>{const[x,y]=rot(150,104,S.lean);return[x,y]},b:()=>{const[x,y]=rot(156,150,S.lean);return[x+22,y]},label:'Різко проведи між лопатками'});tip('<b>Ковзний поштовх основою долоні між лопатками:</b> різко проведи пальцем по спині <b>згори вниз і вперед</b>. Просто тицьнути — це погладжування.');
    $o('ZoneBack').setAttribute('opacity',.35);$o('ZoneLow').setAttribute('opacity',0);$o('Fist').setAttribute('opacity',0);$o('Target').setAttribute('opacity',0);
    swipeBack();
   }else{
    $o('ZoneBack').setAttribute('opacity',0);S.fist=null;
-   tip('<b>Стань позаду.</b> Перетягни <b>кулак</b> туди, де треба: <b>над пупком, нижче грудини</b>. Потім різкий ривок <b>усередину й угору</b> — свайп угору.');
+   Hint.show(svg,{g:'drag',a:[268,238],b:()=>rot(202,166,S.lean),label:'Тягни кулак над пупок'});tip('<b>Стань позаду.</b> Перетягни <b>кулак</b> туди, де треба: <b>над пупком, нижче грудини</b>. Потім різкий ривок <b>усередину й угору</b> — свайп угору.');
    placeFist();
   }
  }
@@ -144,7 +144,7 @@ function obstructionGame(st){
     if(dU<dN&&dU<26){f.setAttribute('transform',`translate(${fx} ${fy})`);return err('Кулак нижче пупка',L('fistLow'),'Над пупком, нижче грудини')}
     if(dN>26){f.setAttribute('transform',`translate(${fx} ${fy})`);say(L('fistMiss'),'point');return}
     S.fist=[nx,ny];buzz([18,40,18]);f.setAttribute('transform',`translate(${nx} ${ny})`);T.setAttribute('transform',`translate(${nx} ${ny})`);T.setAttribute('opacity',1);
-    SND.tap();say(L('fistOk'),'ok');tip('<b>Кулак на місці.</b> Тепер різкий поштовх <b>усередину й угору</b>: швидкий свайп угору від кулака.');return}
+    Hint.show(svg,{g:'swipe',a:()=>S.fist,b:()=>[S.fist[0]-6,S.fist[1]-60],label:'Різкий свайп угору'});SND.tap();say(L('fistOk'),'ok');tip('<b>Кулак на місці.</b> Тепер різкий поштовх <b>усередину й угору</b>: швидкий свайп угору від кулака.');return}
    if(S.sw&&S.fist){const s0=S.sw;S.sw=null;const dx=p.x-s0.p.x,dy=p.y-s0.p.y,d=Math.hypot(dx,dy),dt=performance.now()-s0.t;
     if(Math.hypot(s0.p.x-S.fist[0],s0.p.y-S.fist[1])>40){say(L('fistAway'),'point');return}
     if(d<20){say(L('press'),'bad');pop('тисне','#ffd25e');return}

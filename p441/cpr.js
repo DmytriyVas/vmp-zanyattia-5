@@ -66,7 +66,7 @@ function cprGame(st){
   if(now-lastTalk>2600&&n>4&&n<N){lastTalk=now;say(b<100?L('slow'):b>120?L('fast'):cpp>18?L('good'):L('build'),b<100||b>120?'point':'ok')}
   if(n===N)finishSet()}
  function release(){if(!downAt)return;const held=performance.now()-downAt;downAt=0;if(held>420&&!done&&performance.now()-lastTalk>2000){lastTalk=performance.now();say(L('recoil'),'point');pop('відпусти!','#ffd25e');buzz([10,30,10])}}
- hands.onpointerdown=e=>{e.preventDefault();hands.setPointerCapture?.(e.pointerId);press(e)};
+ Hint.show($c('Svg'),{g:'tap',a:[180,196],label:'Тисни на долоні в ритмі',wait:3500});hands.onpointerdown=e=>{e.preventDefault();hands.setPointerCapture?.(e.pointerId);press(e)};
  hands.onpointerup=hands.onpointercancel=release;
  $c('Stage').onpointerdown=e=>{if(!hands.contains(e.target)&&!done){say(L('offTarget'),'point');buzz([8,20,8])}};
  $c('Met').onclick=()=>{if(metro){clearInterval(metro);metro=0;$c('Met').textContent='Метроном';return}

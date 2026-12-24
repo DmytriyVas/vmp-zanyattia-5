@@ -31,7 +31,7 @@ function splintGame(st){
  const tip=t=>$s('Tip').innerHTML=t,pop=(t,c)=>scenePop('spPop',t,c);
  function err(w,why,r){buzz([25,60,25,60,25]);drillError(st,w,why,r);pop('✗','#ff6b5a')}
  function pulse(after){phase=after?'pulse2':'pulse1';beats=0;$s('Step').textContent=after?'Пульс після шини':'Пульс до шини';$s('Ring').style.strokeDashoffset=100;
-  tip(`<b>Знайди пульс на стопі:</b> притисни палець до червоної точки на тилі стопи й тримай — відчуєш удари.`);say(after?L('after'):L('before'),'point');
+  Hint.show(svg,{g:'hold',a:[318,158],label:'Тримай палець на стопі'});tip(`<b>Знайди пульс на стопі:</b> притисни палець до червоної точки на тилі стопи й тримай — відчуєш удари.`);say(after?L('after'):L('before'),'point');
   svg.onpointerdown=e=>{const p=svgPt(svg,e);
    if(phase==='pulse1'&&p.y>sy-12&&p.y<sy+28&&p.x>sx&&p.x<sx+210)return err('Шина до перевірки пульсу',L('earlySplint'),'Спершу пульс на стопі');
    if(Math.hypot(p.x-318,p.y-158)<30){holding=true;svg.setPointerCapture(e.pointerId);
@@ -41,7 +41,7 @@ function splintGame(st){
      if(beats>=4){holding=false;clearInterval(iv);buzz([20,40,20]);pop('пульс є','#5fd39a');say(after?L('okAfter'):L('okBefore'),'ok');after?blanket():place()}},780)}};
   svg.onpointerup=()=>{if(holding&&beats<4){holding=false;clearInterval(iv);say(L('hold'),'point')}}}
  function place(){phase='place';$s('Step').textContent='Шина';
-  tip('<b>Перетягни шину на ногу</b> так, щоб вона захопила <b>і коліно, і гомілковостоп</b> — суглоби вище й нижче травми.');say(L('place'),'point');
+  Hint.show(svg,{g:'drag',a:()=>[sx+105,sy+8],b:[200,126],label:'Тягни шину на ногу'});tip('<b>Перетягни шину на ногу</b> так, щоб вона захопила <b>і коліно, і гомілковостоп</b> — суглоби вище й нижче травми.');say(L('place'),'point');
   let d=null;
   svg.onpointerdown=e=>{const p=svgPt(svg,e);if(p.x>sx-10&&p.x<sx+220&&p.y>sy-20&&p.y<sy+30){d={dx:p.x-sx,dy:p.y-sy};svg.setPointerCapture(e.pointerId)}};
   svg.onpointermove=e=>{if(!d)return;const p=svgPt(svg,e);sx=p.x-d.dx;sy=p.y-d.dy;spl.setAttribute('transform',`translate(${sx} ${sy}) rotate(${sy<150?5:0})`)};
@@ -53,7 +53,7 @@ function splintGame(st){
    sy=118;spl.setAttribute('transform',`translate(${sx} ${sy}) rotate(2)`);buzz([20,30,20]);pop('на місці','#5fd39a');say(L('placed'),'ok');tie()}}
  function tie(){phase='tie';svg.onpointermove=null;$s('Step').textContent='Фіксація';
   const spots=[[sx+22],[ (sx+95+130)/2 ],[sx+170]];
-  tip('<b>Зафіксуй бинтом</b> у трьох місцях: торкнись шини біля коліна, посередині й біля стопи. <b>Не на рані.</b>');say(L('tie'),'point');
+  Hint.show(svg,{g:'tap',a:()=>{const x=[sx+22,168,255].find(x=>![...ties].some(t=>Math.abs(t-x)<26));return x?[x,122]:null},label:'Торкнись шини — 3 бинти'});tip('<b>Зафіксуй бинтом</b> у трьох місцях: торкнись шини біля коліна, посередині й біля стопи. <b>Не на рані.</b>');say(L('tie'),'point');
   const draw=()=>{$s('Ties').innerHTML=[...ties].map(x=>`<rect x="${x-7}" y="100" width="14" height="44" rx="4" fill="#f4f1ea" stroke="#9a9286"/>`).join('')};
   svg.onpointerdown=e=>{const p=svgPt(svg,e);if(p.y<90||p.y>150)return;
    if(p.x>192&&p.x<230)return err('Бинт на рану',L('onWound'),'Фіксувати вище й нижче рани');
@@ -104,14 +104,14 @@ function coolGame(st){
  function start(){
   if(big){tip(`<b>Опік ${area}% тіла.</b> Окріп на спину й руку. Дію тепла припинено. Що робиш?`);say(L('big'),'point');
    actsInto('clAct',shuf([['Не охолоджувати водою — накрити ковдрою, берегти тепло',()=>{stepOkDone=true;actsInto('clAct',[]);SND.ok();flash('ok');say(L('bigOk'),'ok');nextButton('При опіку понад 20% у дорослого (10% у дитини) не охолоджують водою: прикривають стерильним матеріалом без тиску й укривають ковдрою.')},'cta'],['Душ 20 хвилин',()=>err('Промивання великого опіку',L('bigWater'),'Не охолоджувати, укрити')],['Обкласти льодом',()=>err('Лід на великий опік',L('ice'),'Не охолоджувати, укрити')]]));return}
-  tip(`<b>Опік ${area}% — невеликий.</b> Дію тепла припинено. На обпеченій руці <b>кільце й годинник</b> — торкнись кожного, щоб зняти, поки не почався набряк.`);say(L('jewel'),'point');
+  Hint.show(svg,{g:'tap',a:()=>[...svg.querySelectorAll('[data-j]')].find(e=>!removed.has(e.dataset.j))||null,label:'Торкнись — зняти прикраси'});tip(`<b>Опік ${area}% — невеликий.</b> Дію тепла припинено. На обпеченій руці <b>кільце й годинник</b> — торкнись кожного, щоб зняти, поки не почався набряк.`);say(L('jewel'),'point');
   svg.onpointerdown=e=>{const t=e.target.closest('[data-j]');if(!t)return;removed.add(t.dataset.j);t.animate([{transform:'translate(0,0)',opacity:1},{transform:'translate(30px,-60px)',opacity:0}],{duration:450,fill:'forwards'});buzz(18);beep(700,.05,'sine',.06);
    if(removed.size===2){svg.onpointerdown=null;pop('прикраси знято','#5fd39a');say(L('jewelOk'),'ok');chooseWater()}};
   actsInto('clAct',[['Одразу під воду',()=>err('Прикраси на обпеченій руці',L('swelling'),'Спершу зняти прикраси')]])}
  function chooseWater(){tip('<b>Яку воду відкриваєш?</b>');
   actsInto('clAct',shuf([['Кімнатної температури',()=>{water='room';$c('Stream').setAttribute('opacity',.85);beep(300,.2,'sine',.04);flush()},'cta'],['Крижану, з льодом',()=>err('Крижана вода',L('ice'),'Вода кімнатної температури')],['Ледь теплу, щоб не боліло',()=>err('Тепла вода',L('warm'),'Вода кімнатної температури')]]))}
  function flush(){phase='flush';actsInto('clAct',[['Досить, вже не болить',()=>{if(mins<20)err('Охолодження менше 20 хв',L('short'),'Щонайменше 20 хв')}]]);
-  tip('<b>Підстав обпечене місце під струмінь</b> — перетягни руку. Таймер іде <b>тільки поки рука у воді</b>. Час прискорено.');say(L('putIn'),'point');
+  Hint.show(svg,{g:'drag',a:()=>inWater?null:[ax-40,ay],b:()=>[196,ay],label:'Тягни руку під воду'});tip('<b>Підстав обпечене місце під струмінь</b> — перетягни руку. Таймер іде <b>тільки поки рука у воді</b>. Час прискорено.');say(L('putIn'),'point');
   let d=null;
   svg.onpointerdown=e=>{const p=svgPt(svg,e);if(Math.abs(p.y-ay)<40&&p.x<ax+60){d={dx:p.x-ax,dy:p.y-ay};svg.setPointerCapture(e.pointerId)}};
   svg.onpointermove=e=>{if(!d)return;const p=svgPt(svg,e);ax=Math.max(120,Math.min(330,p.x-d.dx));ay=Math.max(90,Math.min(185,p.y-d.dy));setArm()};
