@@ -33,6 +33,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}a{colo
 #game.on{display:flex}
 #stage{position:relative;flex:1;min-height:0;overflow:hidden;background:#05080b}
 #ph{position:absolute;inset:-4%;background:#111 center/cover;will-change:transform;transition:filter .4s}
+#ph.kb{animation:kb 16s ease-out forwards}@keyframes kb{from{transform:scale(1)}to{transform:scale(1.12) translate(-1.5%,-1%)}}
 #ph.red{filter:saturate(.6) sepia(.5) hue-rotate(-30deg) brightness(.7)}
 #tint{position:absolute;inset:0;pointer-events:none;background:radial-gradient(transparent 40%,#000a);}
 #flash{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s}
@@ -223,11 +224,13 @@ button,a{touch-action:manipulation}
 #game.lab #stage{flex:0 0 calc(79px + env(safe-area-inset-top));max-height:none;min-height:0}#game.lab #ph{filter:brightness(.56)}#sheet .k{letter-spacing:0;gap:8px}.max .bub{max-width:100%;flex:1}
 @media(min-width:650px){.skillGrid{grid-template-columns:1fr 1fr}.portrait{right:0}.hero p{max-width:270px}.thumb{width:83px}.heroBody{padding:29px}}
 @media(max-width:370px){.heroBody{padding:14px;width:65%}.hero p{font-size:13px}.hero h1{font-size:30px}.eyebrow{font-size:9px}.portrait{width:67%;right:-10%}#resume{font-size:14px}.thumb{width:49px;height:66px}.sectionTitle h2{font-size:16px}.desc b{font-size:15px}.seg button{font-size:13px}}
+.flavor{background:#131920;border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin:10px 0}.flavor b{display:block;font-size:14.5px;margin-bottom:4px}.flavor .op{min-height:46px;margin:6px 0}
 </style>
 <link rel="stylesheet" href="aed.css?v=5">
 <link rel="stylesheet" href="triage.css?v=5">
 <link rel="stylesheet" href="contact.css?v=5">
 <link rel="stylesheet" href="breath.css?v=5">
+<link rel="stylesheet" href="world.css?v=6">
 </head>
 <body>
 <div id="hub"></div>
@@ -252,6 +255,7 @@ button,a{touch-action:manipulation}
 <script src="triage.js?v=5"></script>
 <script src="contact.js?v=5"></script>
 <script src="breath.js?v=5"></script>
-<script src="game.js?v=5"></script>
+<script src="world.js?v=6"></script>
+<script src="game.js?v=6"></script>
 </body>
 </html>

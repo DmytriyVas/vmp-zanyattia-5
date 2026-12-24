@@ -1,0 +1,76 @@
+/* ---------- карта світу ---------- */
+.world{margin:14px -15px 6px;position:relative}
+.wwrap{position:relative;overflow:hidden}
+.wmap{display:block;width:100%;height:auto;font-family:"Arial Black","Segoe UI Black",system-ui,sans-serif}
+.wmap .sea{animation:sea 7s linear infinite}
+@keyframes sea{to{transform:translateX(-60px)}}
+.wmap .sign{font-size:15px;font-weight:900;fill:#2a1a12;letter-spacing:.12em}
+.wmap .signs{font-size:8.5px;fill:#6b4a33;font-family:system-ui,sans-serif;font-weight:700}
+.wmap .num{font-size:10px;font-weight:900;fill:#fff4dc}
+.wmap .star{font-size:13px;fill:#3a434d;stroke:#2a1a12;stroke-width:.8}.wmap .star.on{fill:#ffd25e}.wmap .star.half{fill:#c9a13c}
+.wmap .lockt{font-size:12px;fill:#fff4dc;font-family:system-ui,sans-serif;font-weight:800}
+.wmap .node{cursor:pointer;transition:transform .2s}
+.wmap .node:not(.lock):hover>circle,.wmap .node:focus-visible>circle{stroke:#ff975e;stroke-width:5}
+.wmap .node:focus{outline:none}
+.wmap .node.lock{cursor:not-allowed}
+.wmap .node.cur>circle{animation:bop 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes bop{50%{transform:scale(1.1)}}
+.wmap .halo{animation:halo 2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes halo{50%{opacity:.4;transform:scale(1.25)}}
+.wmap .node.pop>circle{animation:pop .8s cubic-bezier(.2,1.6,.4,1);transform-box:fill-box;transform-origin:center}
+@keyframes pop{0%{transform:scale(.2)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+.wmap .isle.shut{filter:grayscale(.7) brightness(.75)}
+.wmap .fog .cl{animation:drift 9s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translateX(calc(var(--d)*16px))}}
+.wmap .fog{transition:opacity 1.4s}.wmap .fog.go{opacity:0}
+.wmap .fog.go .cl{animation:away 1.4s ease-in forwards}
+@keyframes away{to{transform:translateX(calc(var(--d)*260px)) scale(1.4)}}
+.mx-token{position:absolute;left:0;top:0;width:0;height:0;z-index:3;pointer-events:none;will-change:transform}
+.mx-token i{position:absolute;left:-27px;top:-30px;width:54px;height:54px;border-radius:50%;border:3.5px solid #2a1a12;background:url(../field/max-season.webp) 0 0/200% 200%;background-size:200% 200%;box-shadow:0 6px 0 #0004;transition:transform .2s}
+.mx-token i,.mx-token b{scale:var(--s,1);transform-origin:50% 100%}
+.mx-token b{position:absolute;left:-16px;top:22px;width:32px;height:9px;border-radius:50%;background:#0006}
+.mx-token.walk i{animation:waddle .28s ease-in-out infinite alternate}
+.mx-token.flip i{transform:scaleX(-1)}
+.mx-token.walk.flip i{animation-name:waddleF}
+@keyframes waddle{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+@keyframes waddleF{from{transform:scaleX(-1) rotate(-9deg)}to{transform:scaleX(-1) rotate(9deg)}}
+.mx-token.jump i{animation:hop .45s ease-out}
+@keyframes hop{40%{transform:translateY(-22px) scale(1.08)}}
+.wsay{position:absolute;z-index:4;width:220px;background:#fff4dc;color:#2a1a12;border:3px solid #2a1a12;border-radius:16px;padding:8px 11px;font-size:13.5px;font-weight:750;line-height:1.3;box-shadow:0 5px 0 #0004;animation:say .25s cubic-bezier(.2,1.5,.4,1)}
+@keyframes say{from{transform:scale(.6);opacity:0}}
+.wfx{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+.amb{position:absolute;width:9px;height:9px;opacity:.85;animation:fall linear infinite}
+.amb.leaf{background:currentColor;border-radius:0 9px 0 9px}
+.amb.snow{background:currentColor;border-radius:50%;width:6px;height:6px}
+.amb.petal{background:currentColor;border-radius:9px 0 9px 0;width:7px;height:7px}
+.amb.spark{background:currentColor;width:4px;height:4px;border-radius:50%;box-shadow:0 0 8px 3px #fff3b088;animation-name:twinkle}
+@keyframes fall{0%{transform:translate(0,-30px) rotate(0)}50%{transform:translate(18px,60px) rotate(180deg)}100%{transform:translate(-10px,150px) rotate(360deg);opacity:0}}
+@keyframes twinkle{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1.2)}}
+.conf{position:absolute;width:9px;height:9px;border-radius:2px;animation:conf 1.4s ease-out forwards}
+@keyframes conf{to{transform:translate(var(--dx),var(--dy)) rotate(540deg);opacity:0}}
+.worldbar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:14px}
+.worldbar .micro{margin:0}
+.listbtn{min-height:40px;padding:0 14px;border-radius:12px;background:#1b242e;border:1px solid var(--line);font-weight:700;font-size:14px;color:#cfe3f5}
+/* ---------- заставка ---------- */
+body.titled{overflow:hidden}
+#title{position:fixed;inset:0;z-index:50;display:grid;place-items:center;overflow:hidden;background:#0f2433;transition:opacity .6s,transform .6s}
+#title.out{opacity:0;transform:scale(1.08)}
+#title .tbg{position:absolute;inset:0;background:conic-gradient(from 225deg at 50% 52%,#d9733a 0 25%,#7fb3e6 0 50%,#86bd5c 0 75%,#f0c45a 0);opacity:.9;background-size:cover;background-position:center}
+#title .tbg:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,#0000 0 28%,#0f2433cc 70%)}
+#title .tfx{position:absolute;inset:0;pointer-events:none}
+#title .tp{position:absolute;top:-20px;width:10px;height:10px;animation:tfall linear infinite;opacity:.9}
+#title .t0{background:#e0582e;border-radius:0 10px 0 10px}#title .t1{background:#fff;border-radius:50%;width:7px;height:7px}#title .t2{background:#f7b3cf;border-radius:10px 0 10px 0}#title .t3{background:#fff3b0;border-radius:50%;width:5px;height:5px;box-shadow:0 0 8px 3px #fff3b088}
+@keyframes tfall{to{transform:translate(40px,110vh) rotate(540deg)}}
+#title .tin{position:relative;text-align:center;padding:24px;display:flex;flex-direction:column;align-items:center;gap:14px;max-width:520px}
+#title .tlogo small{display:block;color:#fff4dc;font-weight:800;letter-spacing:.14em;font-size:11px;text-transform:uppercase;opacity:.9}
+#title h1{margin:6px 0 0;line-height:.86;font-family:"Arial Black","Segoe UI Black",system-ui,sans-serif;font-weight:900;color:#ffd25e;-webkit-text-stroke:3px #2a1a12;paint-order:stroke fill;text-shadow:0 6px 0 #2a1a12;transform:rotate(-3deg)}
+#title h1 span{display:block;font-size:clamp(64px,22vw,112px)}#title h1 span+span{font-size:clamp(30px,10vw,52px);color:#fff4dc}
+#title .tmax i{display:block;width:clamp(150px,44vw,220px);aspect-ratio:1;border-radius:50%;border:5px solid #2a1a12;background:url(../field/max-season.webp) 0 0/200% 200%;box-shadow:0 10px 0 #0005;animation:tbob 2.2s ease-in-out infinite;transition:transform .18s}
+#title .tmax i.flip{transform:scaleX(0)}
+@keyframes tbob{50%{translate:0 -10px}}
+#title .tseas{display:flex;gap:6px}#title .tseas b{font-size:12px;padding:5px 10px;border-radius:999px;background:#2a1a12aa;color:#fff4dc;transition:all .3s}#title .tseas b.on{background:#ffd25e;color:#2a1a12;transform:translateY(-3px)}
+#title .tgo{background:#ff975e;color:#2a1a12;border:4px solid #2a1a12;border-radius:999px;padding:14px 28px;font-weight:900;font-size:19px;box-shadow:0 7px 0 #2a1a12;animation:tpulse 1.3s ease-in-out infinite}
+#title .tgo:active{transform:translateY(4px);box-shadow:0 3px 0 #2a1a12}
+@keyframes tpulse{50%{transform:scale(1.06)}}
+#title .tby{color:#fff4dccc;font-size:11.5px;margin:0}
+@media(prefers-reduced-motion:reduce){.amb,.wmap .sea,#title .tp{display:none}}
