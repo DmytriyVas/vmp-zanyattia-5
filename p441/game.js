@@ -38,7 +38,7 @@ function trustBar(){
 }
 async function boot(){
  try{
-  const response=await fetch('scenarios.json?v=147963');if(!response.ok)throw Error();
+  const response=await fetch('scenarios.json?v=148780');if(!response.ok)throw Error();
   DATA=await response.json();
  }catch{
   $('#hub').innerHTML='<p>Не вдалося завантажити сценарії. Перевір з’єднання.</p><button class="cta" id="retry">Спробувати знову</button>';
@@ -264,7 +264,8 @@ function show(){
  const st=steps[si];
  if(!st){finish();return}
  pills();setPhoto(st.f);
- $('#game').classList.toggle('lab',!!st.drill);
+ $('#game').classList.toggle('lab',!!st.drill);$('#game').classList.remove('cut');
+ if(st.drill&&st.f){const u=`../field/p441/${S.id}/${st.f}.webp`;if(!MISSING.has(u)){const im=new Image();const t0=performance.now();im.onload=()=>{if(steps[si]!==st||performance.now()-t0>900)return;const G=$('#game');G.classList.add('cut');clearTimeout(window._cutT);window._cutT=setTimeout(()=>G.classList.remove('cut'),2300)};im.src=u}}
  if(st.drill==='beat')return rhythm(st);
  if(st.drill==='band')return band(st,st.variant);
  if(st.drill==='aed')return aed(st);
