@@ -40,7 +40,7 @@ function trustBar(){
 }
 async function boot(){
  try{
-  const response=await fetch('scenarios.json?v=156870');if(!response.ok)throw Error();
+  const response=await fetch('scenarios.json?v=158499');if(!response.ok)throw Error();
   DATA=await response.json();
  }catch{
   $('#hub').innerHTML='<p>Не вдалося завантажити сценарії. Перевір з’єднання.</p><button class="cta" id="retry">Спробувати знову</button>';
@@ -87,14 +87,14 @@ function hub(){
  const head=`<header class="mast"><div class="brand">${icon}<div>ВМП та МНС<small>by DVas</small></div></div>
  <button class="profile" id="profile" aria-label="Змінити учасника · ${person}"><i></i><span>${person}</span>⌄</button></header>
  <section class="hero" style="--pose:${pose}"><div class="portrait" aria-hidden="true"></div>
- <div class="heroBody"><div class="eyebrow">Симулятор допомоги</div>
+ <div class="heroBody"><div class="eyebrow">Симулятор допомоги · автор Паламарчук Д. В.</div>
  <h1>Безпека <span>з Максом</span></h1>
  <p>${story?(next?'Пройди 14 викликів разом із Максом. Помилки можна виправити.':'Усі виклики пройдено. Переграй складні ситуації.'):'Вибери одну навичку й повторюй у своєму темпі. Без оцінки.'}</p>
  <button class="cta" id="resume">${story?(next?(num===1?'Перший виклик':'Продовжити'):'Повторити фінал'):'Спробуй турнікет'} ${arrow}</button></div></section>
- <nav class="seg" aria-label="Режим гри"><button data-m="story" aria-pressed="${story}" class="${story?'on':''}">Сюжет</button><button data-m="free" aria-pressed="${!story}" class="${story?'':'on'}">Вільна практика</button></nav>`;
+`;
  let h=head;
  if(story){
-  h+=`<div class="track"><div><strong>${esc(rank(trust()))}</strong><span>Довіра ${trust()}%</span></div><div class="ticks">${meter}</div><small>Пройдено ${completed} із ${totalCh()} · у практиці всі теми відкриті</small></div>`;
+  h+=`<div class="track"><div><strong>${esc(rank(trust()))}</strong><span>Довіра ${trust()}%</span></div><div class="ticks">${meter}</div><small>Пройдено ${completed} із ${totalCh()}</small></div>`;
  }else{
   h+=`<div class="sectionTitle"><h2>Відпрацюй дію</h2><small>${linkIcon} Копіювати посилання</small></div>
   <div class="skillGrid">${mainSkills.map(key=>{const [id,title,,,,why]=quick[key];return `<article class="skill">
@@ -119,13 +119,12 @@ function hub(){
  h+=`<footer class="foot"><details><summary>Як грати й оцінювати результат</summary>
  <p>Обирай дії за станом постраждалого. Макс пояснює наслідки. У сюжеті пройди розділ до розбору, щоб відкрити наступний. Не поспішай заради часу.</p>
  <p>За спробу без помилок отримаєш 3 зірки, за 1–2 помилки — 2, за 3–4 — 1. Від 5 помилок — 0. Кожна запитана підказка коштує пів зірки. Довіра — частка найкращих результатів із 42 зірок. Зірки показують проходження симуляції.</p>
- <p>Для групи відкрий «Вільну практику» і скопіюй посилання біля потрібної вправи. Окремі вправи без оцінки. Повні сценарії мають свій рахунок. На спільному телефоні зміни учасника перед наступною спробою.</p></details>
  <details><summary>На чому ґрунтується гра</summary>
  <p>Навчальна симуляція окремих алгоритмів. Силу натискань, глибину компресій і техніку маніпуляцій перевіряй з інструктором на манекені. За реальної небезпеки звертайся до 103 або 112.</p>
  <a href="https://moz.gov.ua/uk/decrees/nakaz-moz-ukraini-vid-09032022--441-pro-zatverdzhennja-porjadkiv-nadannja-domedichnoi-dopomogi-osobam-pri-nevidkladnih-stanah" target="_blank" rel="noopener">Наказ МОЗ України № 441 від 09.03.2022 ↗</a>
  <p>MARCH — мнемоніка для запам’ятовування пріоритетів. START — окрема модель сортування дорослих при масовій події для підготовленої команди. До наказу № 441 не входить.</p>
  <a href="https://chemm.hhs.gov/incident-primer/triage/start-triage" target="_blank" rel="noopener">Алгоритм START · CHEMM ↗</a></details>
- <p>Паламарчук Д. В. · КЗ «Одеський обласний базовий медичний фаховий коледж»</p></footer>`;
+ <div class="credits"><b>Над проєктом працювали</b><span>Паламарчук Дмитро Васильович — автор, голова ЦК хірургічних дисциплін</span><span>Ящук Оксана Володимирівна</span><span>Варгаракі Стела Валеріївна</span><span>Пєнов Вадим Васильович</span><small>КЗ «Одеський обласний базовий медичний фаховий коледж» · 2026</small></div></footer>`;
  $('#hub').innerHTML=h;
  $('#profile').onclick=()=>pre(null);
  $('#resume').onclick=()=>story?pre(byId(current.id)):workshop('tourniquet');
@@ -262,13 +261,17 @@ function nextButton(text){
  const at=si;
  $('#nx').onclick=()=>{if(si!==at)return;si++;show()};reveal('#nx');
 }
+function cutscene(u,st){const old=document.getElementById('cutsc');if(old)old.remove();const d=document.createElement('div');d.id='cutsc';
+ d.innerHTML=`<div class="cutImg" style="background-image:url(${u})"></div><div class="cutCap"><small>${esc(st.ref||'')}</small><b>${esc(g(st.objective||st.q||''))}</b><span>Торкнись, щоб почати</span></div>`;
+ document.body.append(d);requestAnimationFrame(()=>d.classList.add('on'));let gone=false;const close=()=>{if(gone)return;gone=true;d.classList.remove('on');setTimeout(()=>d.remove(),350)};
+ d.onpointerdown=e=>{e.preventDefault();close()};setTimeout(close,2600)}
 function show(){
  clearStep();stepOkDone=false;
  const st=steps[si];
  if(!st){finish();return}
  pills();setPhoto(st.f);
  $('#game').classList.toggle('lab',!!st.drill);$('#game').classList.remove('cut');
- if(st.drill&&st.f){const u=`../field/p441/${S.id}/${st.f}.webp`;if(!MISSING.has(u)){const im=new Image();const t0=performance.now();im.onload=()=>{if(steps[si]!==st||performance.now()-t0>900)return;const G=$('#game');G.classList.add('cut');clearTimeout(window._cutT);window._cutT=setTimeout(()=>G.classList.remove('cut'),2300)};im.src=u}}
+ if(st.drill&&st.f){const u=`../field/p441/${S.id}/${st.f}.webp`;if(!MISSING.has(u)){const im=new Image();const t0=performance.now();im.onload=()=>{if(steps[si]!==st||performance.now()-t0>900)return;cutscene(u,st)};im.src=u}}
  if(st.drill==='beat')return rhythm(st);
  if(st.drill==='band')return band(st,st.variant);
  if(st.drill==='aed')return aed(st);

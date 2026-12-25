@@ -43,7 +43,11 @@ const ACH=[
  ['blitz8','Бліц-майстер','8 і більше правильних у бліці','#ff683e'],
  ['blitzfast','Блискавка','1200+ очок у бліці','#ffd25e'],
  ['review','Вчуся на помилках','Пройди «Повторити складні кроки»','#86e0cc'],
- ['practice','Практик','Виконай 5 різних вправ у вільній практиці','#c9a0f0']];
+ ['night','Нічна зміна','Пройди розділ після 22:00 — виклики не чекають ранку','#6a7fd1'],
+ ['stars3','Відмінник','5 розділів на 3 зірки','#ffd25e'],
+ ['stars14','Без жодного «але»','Усі 14 розділів на 3 зірки','#ff683e'],
+ ['comeback','Друга спроба','Пройди без помилок розділ, у якому раніше помилявся','#86e0cc'],
+ ['allach','Колекціонер','Збери всі інші значки','#c9a0f0']];
 const achGot=()=>LS.get('p441_ach',[]);
 const achLog=()=>LS.get('p441_achlog',{nohint:{},practice:[]});
 function achCheck(ev={}){
@@ -56,7 +60,9 @@ function achCheck(ev={}){
  if(trust()>=90)add('top');
  if(ev.session==='blitz'){if(ev.right>=8)add('blitz8');if(ev.score>=1200)add('blitzfast')}
  if(ev.session==='review')add('review');
- if(ev.session==='practice'&&ev.key){if(!log.practice.includes(ev.key))log.practice.push(ev.key);if(log.practice.length>=5)add('practice')}
+ if(ev.session==='chapter'&&MODE==='story'){const h=new Date().getHours();if(h>=22||h<5)add('night');if(ev.errors===0&&log.failed&&log.failed[ev.id])add('comeback');if(ev.errors>0){log.failed=log.failed||{};log.failed[ev.id]=1}}
+ {const three=CHS().filter(c=>(R[c.id]||0)>=3).length;if(three>=5)add('stars3');if(three>=CHS().length)add('stars14')}
+ if(ACH.filter(a=>a[0]!=='allach').every(a=>got.has(a[0])))add('allach');
  LS.set('p441_achlog',log);LS.set('p441_ach',[...got]);
  fresh.forEach((k,i)=>setTimeout(()=>achToast(k),600+i*2600));
  return fresh;
@@ -64,7 +70,9 @@ function achCheck(ev={}){
 const badge=(a,on)=>`<svg viewBox="0 0 40 46" class="bdg ${on?'on':''}" aria-hidden="true"><path d="M20 2l16 7v13c0 11-7 18-16 22C11 40 4 33 4 22V9z" fill="${on?a[3]:'#2a333d'}" stroke="#2a1a12" stroke-width="2.5"/><path d="M20 12l2.6 5.6 6 .7-4.5 4 1.3 6-5.4-3-5.4 3 1.3-6-4.5-4 6-.7z" fill="${on?'#fff4dc':'#3a434d'}" stroke="#2a1a12" stroke-width="1.5"/></svg>`;
 function achToast(k){const a=ACH.find(x=>x[0]===k);if(!a)return;const d=document.createElement('div');d.className='achT';d.setAttribute('role','status');
  d.innerHTML=`${badge(a,1)}<div><small>НОВИЙ ЗНАЧОК</small><b>${esc(a[1])}</b><span>${esc(a[2])}</span></div>`;document.body.appendChild(d);
- beep(784,.08);setTimeout(()=>beep(1047,.14),100);setTimeout(()=>d.classList.add('out'),3200);setTimeout(()=>d.remove(),3800)}
+ beep(784,.08);setTimeout(()=>beep(1047,.14),100);try{buzz([30,40,60])}catch(e){}
+ let y0=null;const gone=()=>{d.classList.add('out');setTimeout(()=>d.remove(),500)};d.onpointerdown=e=>{y0=e.clientY;d.setPointerCapture(e.pointerId)};d.onpointermove=e=>{if(y0==null)return;const dy=Math.min(0,e.clientY-y0);d.style.transform=`translate(-50%,${dy}px)`};d.onpointerup=e=>{if(y0==null)return;const dy=e.clientY-y0;y0=null;if(dy<-25||Math.abs(dy)<6)gone();else d.style.transform=''};
+ setTimeout(gone,4200)}
 function achStrip(){const got=new Set(achGot());
  return `<section class="achS"><div class="achH"><b>Значки рятувальника</b><span>${got.size} з ${ACH.length}</span></div><div class="achL">${ACH.map(a=>`<button class="achB" data-ach="${a[0]}" aria-label="${esc(a[1])}: ${esc(a[2])}${got.has(a[0])?'':' · ще не отримано'}">${badge(a,got.has(a[0]))}<em>${esc(a[1])}</em></button>`).join('')}</div><p class="achD" id="achD">Тисни на значок, щоб дізнатися, як його отримати.</p></section>`}
 /* ---------- голос ---------- */
@@ -76,11 +84,11 @@ function voiceBtn(){const on=LS.get('p441_voice',false);return `<button class="v
 const _hub=hub;
 hub=function(){_hub();
  const best=LS.get('p441_blitz',0);
- const seg=$('#hub .seg');
+ const seg=$('#hub .seg')||$('#hub .hero');
  if(seg)seg.insertAdjacentHTML('afterend',`<button class="blitzC" id="blitzB"><span class="bz">⚡</span><span><b>Бліц: 10 ситуацій по 15 секунд</b><em>Усі теми впереміш · найкраще: ${best} очок</em></span><span class="bgo">Старт</span></button>`);
  const tr=$('#hub .track')||$('#hub .sectionTitle');if(tr)tr.insertAdjacentHTML('afterend',achStrip());
  const prof=$('#profile');if(prof)prof.insertAdjacentHTML('beforebegin',voiceBtn());
- $('#blitzB').onclick=startBlitz;
+ const bzb=$('#blitzB');if(bzb)bzb.onclick=startBlitz;
  document.querySelectorAll('[data-ach]').forEach(b=>b.onclick=()=>{const a=ACH.find(x=>x[0]===b.dataset.ach),on=achGot().includes(a[0]);$('#achD').innerHTML=`<b>${esc(a[1])}</b> — ${esc(a[2])}${on?' · <span class="ok">отримано ✓</span>':''}`});
  const vb=$('#vbtn');if(vb)vb.onclick=()=>{const on=!LS.get('p441_voice',false);LS.set('p441_voice',on);if(on&&!ukVoice()){alert('На цьому пристрої немає українського голосу. Макс говоритиме тим, що є, або встанови український голос у налаштуваннях телефона.')}hub();if(on)speak(g('Привіт! Тепер я говорю. Не кажи, що не попереджав.'))};
 };

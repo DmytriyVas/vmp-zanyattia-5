@@ -41,9 +41,10 @@ function splintGame(st){
      if(beats>=4){holding=false;clearInterval(iv);buzz([20,40,20]);pop('пульс є','#5fd39a');say(after?L('okAfter'):L('okBefore'),'ok');after?blanket():place()}},780)}};
   svg.onpointerup=()=>{if(holding&&beats<4){holding=false;clearInterval(iv);say(L('hold'),'point')}}}
  function place(){phase='place';$s('Step').textContent='Шина';
-  Hint.show(svg,{g:'drag',a:()=>[sx+105,sy+8],b:[200,126],label:'Тягни шину на ногу'});tip('<b>Перетягни шину на ногу</b> так, щоб вона захопила <b>і коліно, і гомілковостоп</b> — суглоби вище й нижче травми.');say(L('place'),'point');
+  Hint.show(svg,{g:'drag',a:()=>[sx+105,sy+8],b:[200,126],label:'Тягни шину або торкнись ноги'});tip('<b>Перетягни шину на ногу</b> так, щоб вона захопила <b>і коліно, і гомілковостоп</b> — суглоби вище й нижче травми.');say(L('place'),'point');
   let d=null;
-  svg.onpointerdown=e=>{const p=svgPt(svg,e);if(p.x>sx-10&&p.x<sx+220&&p.y>sy-20&&p.y<sy+30){d={dx:p.x-sx,dy:p.y-sy};svg.setPointerCapture(e.pointerId)}};
+  svg.onpointerdown=e=>{const p=svgPt(svg,e);if(p.x>sx-10&&p.x<sx+220&&p.y>sy-20&&p.y<sy+30){d={dx:p.x-sx,dy:p.y-sy};svg.setPointerCapture(e.pointerId)}
+   else if(p.y>80&&p.y<160){sx=p.x-105;sy=118;spl.setAttribute('transform',`translate(${sx} ${sy}) rotate(2)`);d={dx:105,dy:0,tap:1};svg.onpointerup()}};
   svg.onpointermove=e=>{if(!d)return;const p=svgPt(svg,e);sx=p.x-d.dx;sy=p.y-d.dy;spl.setAttribute('transform',`translate(${sx} ${sy}) rotate(${sy<150?5:0})`)};
   svg.onpointerup=()=>{if(!d)return;d=null;
    if(sy>150||sy<60){return}

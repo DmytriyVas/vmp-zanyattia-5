@@ -152,7 +152,7 @@ const World=(()=>{
  async function title(opt){if(sessionStorage.getItem('p441_title'))return;
   const bg=await has('title','../field/map/title.webp');
   const d=document.createElement('div');d.id='title';d.innerHTML=`<div class="tbg" ${bg?`style="background-image:url(${bg})"`:''}></div><div class="tfx">${Array.from({length:28},(_,i)=>`<span class="tp t${i%4}" style="left:${Math.random()*100}%;animation-delay:${-Math.random()*9}s;animation-duration:${7+Math.random()*6}s"></span>`).join('')}</div>
-  <div class="tin"><div class="tlogo"><small>ВМП та МНС · наказ МОЗ № 441</small><h1><span>БЕЗПЕКА</span><span>з МАКСОМ</span></h1></div>
+  <div class="tin"><p class="tby tbyTop">Паламарчук Д. В. · КЗ «Одеський обласний базовий медичний фаховий коледж»</p><div class="tlogo"><small>ВМП та МНС · наказ МОЗ № 441</small><h1><span>БЕЗПЕКА</span><span>з МАКСОМ</span></h1></div>
   <div class="tmax"><i style="background-position:0 0"></i></div>
   <div class="tseas">${['Осінь','Зима','Весна','Літо'].map((s,i)=>`<b style="--i:${i}">${s}</b>`).join('')}</div>
   <button class="tgo" id="tgo">Тисни, щоб почати</button><p class="tby">Паламарчук Д. В. · КЗ «Одеський обласний базовий медичний фаховий коледж»</p></div>`;

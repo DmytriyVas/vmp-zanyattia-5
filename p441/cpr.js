@@ -29,7 +29,7 @@ function cprGame(st){
        <path d="M146 200 q34-30 68 0 q-6 20-34 22 q-28-2-34-22z" fill="#f0c4a2" stroke="#2a1a12" stroke-width="2.5"/>
        <path d="M150 218 L96 312 M210 218 L264 312" stroke="#26384a" stroke-width="40" stroke-linecap="round"/>`}
     </g>
-    <path id="cpEcg" d="" stroke="#5fd39a" stroke-width="2.5" fill="none" opacity=".9"/>
+    <circle pointer-events="none" id="cpBeat" cx="180" cy="196" r="70" fill="none" stroke="#ffd25e" stroke-width="4" opacity="0"/><circle cx="180" cy="196" r="30" fill="none" stroke="#ffd25e66" stroke-width="2" stroke-dasharray="4 5" pointer-events="none" id="cpBeat0" opacity="0"/><text pointer-events="none" id="cpAcc" x="180" y="128" text-anchor="middle" class="cpPop"></text><path id="cpEcg" d="" stroke="#5fd39a" stroke-width="2.5" fill="none" opacity=".9"/>
     <text id="cpPop" x="180" y="60" text-anchor="middle" class="cpPop"></text>
    </svg>
   </div>
@@ -41,6 +41,10 @@ function cprGame(st){
  const vis=()=>{if(document.hidden&&!done){times=[];$c('N').textContent=0;say(L('pause'),'point')}};document.addEventListener('visibilitychange',vis);
  function pop(t,c){const p=$c('Pop');p.textContent=t;p.setAttribute('fill',c||'#ffd25e');p.classList.remove('go');void p.getBoundingClientRect();p.classList.add('go')}
  function bpmNow(){if(times.length<3)return 0;const a=times.slice(-5);return 60000/((a.at(-1)-a[0])/(a.length-1))}
+ const BP=60000/110;let b0=0,combo=0;
+ function acc(now){if(!b0){b0=now;return}const ph=((now-b0)%BP)/BP,e=(ph>.5?ph-1:ph)*BP,a=Math.abs(e);const A=$c('Acc');let t,c;
+  if(a<75){t=++combo>=5?`Ідеально ×${combo}`:'Ідеально';c='#5fd39a'}else if(a<150){t='Добре';c='#ffd25e';combo=0}else{t=e<0?'Рано':'Пізно';c='#ff9b8c';combo=0}
+  A.textContent=t;A.setAttribute('fill',c);A.classList.remove('go');void A.getBoundingClientRect();A.classList.add('go')}
  function frame(now){if(dead)return;const dt=(now-last)/1000;last=now;
   const gap=times.length?(now-times.at(-1))/1000:9;
   cpp=Math.max(0,cpp-dt*(gap>1.2?cpp/1.5:cpp/9));        // пауза — тиск у серці швидко падає
@@ -52,11 +56,12 @@ function cprGame(st){
   ecg.push(lean>.6?-26*lean:0);if(ecg.length>90)ecg.shift();
   $c('Ecg').setAttribute('d','M'+ecg.map((v,i)=>`${10+i*1.9} ${296+v}`).join(' L'));
   if(!done&&times.length&&gap>2.2&&now-lastTalk>4000){lastTalk=now;say(L('stopped'),'bad');pop('пауза!','#ff6b5a')}
+  if(!done){if(!b0&&!times.length){const ph=(now%BP)/BP;$c('Beat').setAttribute('r',30+40*(1-ph));$c('Beat').setAttribute('opacity',.35+.4*ph);$c('Beat0').setAttribute('opacity',.8)}else{const ph=((now-(b0||now))%BP)/BP;$c('Beat').setAttribute('r',30+40*(1-ph));$c('Beat').setAttribute('opacity',(.35+.55*ph).toFixed(2));$c('Beat0').setAttribute('opacity',.8)}}else{$c('Beat').setAttribute('opacity',0);$c('Beat0').setAttribute('opacity',0)}
   raf=requestAnimationFrame(frame)}
  raf=requestAnimationFrame(frame);
  function press(e){if(done||document.hidden)return;if(e&&(e.button>0||e.isPrimary===false))return;
   const now=performance.now();if(times.length&&now-times.at(-1)<120)return;
-  downAt=now;times.push(now);lean=1;buzz(28);if(!metro)beep(150,.05,'triangle',.08);
+  downAt=now;acc(now);times.push(now);lean=1;buzz(28);if(!metro)beep(150,.05,'triangle',.08);
   const n=times.length;$c('N').textContent=n;
   const b=bpmNow();
   // якість натискання -> тиск у серці
@@ -66,7 +71,7 @@ function cprGame(st){
   if(now-lastTalk>2600&&n>4&&n<N){lastTalk=now;say(b<100?L('slow'):b>120?L('fast'):cpp>18?L('good'):L('build'),b<100||b>120?'point':'ok')}
   if(n===N)finishSet()}
  function release(){if(!downAt)return;const held=performance.now()-downAt;downAt=0;if(held>420&&!done&&performance.now()-lastTalk>2000){lastTalk=performance.now();say(L('recoil'),'point');pop('відпусти!','#ffd25e');buzz([10,30,10])}}
- Hint.show($c('Svg'),{g:'tap',a:[180,196],label:'Тисни на долоні в ритмі',wait:3500});hands.onpointerdown=e=>{e.preventDefault();hands.setPointerCapture?.(e.pointerId);press(e)};
+ Hint.show($c('Svg'),{g:'tap',a:[180,196],label:'Тисни, коли кільце торкнеться долонь',wait:3500});hands.onpointerdown=e=>{e.preventDefault();hands.setPointerCapture?.(e.pointerId);press(e)};
  hands.onpointerup=hands.onpointercancel=release;
  $c('Stage').onpointerdown=e=>{if(!hands.contains(e.target)&&!done){say(L('offTarget'),'point');buzz([8,20,8])}};
  $c('Met').onclick=()=>{if(metro){clearInterval(metro);metro=0;$c('Met').textContent='Метроном';return}

@@ -21,7 +21,7 @@
   <div class="fnGulls"><i></i><i></i><i></i></div>
   <div class="fnBoat"><div class="fnMax"></div><svg viewBox="0 0 160 110"><path d="M78 6 L78 70" stroke="#5a3a22" stroke-width="5"/><path d="M82 10 Q126 38 84 66 Z" fill="#fff4dc" stroke="#2a1a12" stroke-width="3"/><path d="M84 30 h22" stroke="#ff8a3d" stroke-width="4"/><path d="M6 70 H154 L132 104 H28 Z" fill="#c8693a" stroke="#2a1a12" stroke-width="4" stroke-linejoin="round"/><path d="M20 82 H140" stroke="#8a3f1e" stroke-width="3"/><circle cx="118" cy="88" r="6" fill="#fff" stroke="#d23b2a" stroke-width="4"/></svg></div>
   <div class="fnText"><small>Безпека з Максом · фінал</small><h2>Рік позаду</h2><p>14 викликів — від кав'ярні восени до обстрілу влітку. Довіра бригади: <b>${tp}%</b>.<br>Макс пливе у відпустку. А ти тепер той, кого кличуть першим.</p>
-  <div class="fnBtns"><button class="cta" id="fnClose">До карти</button><button class="ghost" id="fnAgain">Ще раз фінал</button></div></div>`;
+  <div class="fnS2"><small>Далі буде</small><b>Сезон 2 · скоро</b><span>Нові виклики, нові пори року — і Макс повернеться з відпустки.</span></div><div class="fnBtns"><button class="cta" id="fnClose">До карти</button><button class="ghost" id="fnAgain">Ще раз фінал</button></div></div>`;
   document.body.append(d);requestAnimationFrame(()=>d.classList.add('on'));
   try{if(typeof SND!=='undefined'&&SND.ok)SND.ok()}catch(e){}
   d.querySelector('#fnClose').onclick=()=>{d.classList.remove('on');setTimeout(()=>d.remove(),500)};

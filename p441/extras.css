@@ -14,7 +14,9 @@
 .achD{margin:6px 2px 0;font-size:13px;color:#c7cfd9}.achD .ok{color:var(--ok)}
 .achT{position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));z-index:60;transform:translateX(-50%);display:flex;gap:12px;align-items:center;background:#fff4dc;color:#2a1a12;border:3px solid #2a1a12;border-radius:18px;padding:10px 16px 10px 10px;box-shadow:0 6px 0 #2a1a12;width:min(92vw,380px);animation:achIn .5s cubic-bezier(.2,1.5,.4,1)}
 .achT .bdg{width:48px;height:55px;flex:none}.achT small{display:block;font-size:10.5px;font-weight:900;letter-spacing:.12em;color:#c85b1e}.achT b{display:block;font-size:16px}.achT span{display:block;font-size:12.5px;color:#5a4636}
-.achT.out{transition:all .5s;opacity:0;transform:translate(-50%,-20px)}
+.achT{animation:achIn .45s cubic-bezier(.2,1.4,.4,1);touch-action:none;cursor:grab}@keyframes achIn{from{transform:translate(-50%,-140%)}}
+.achT.out{transition:all .45s;opacity:0;transform:translate(-50%,-140%)!important}
+.achT::after{content:'';position:absolute;left:50%;bottom:5px;width:36px;height:4px;margin-left:-18px;border-radius:3px;background:#2a1a1244}
 @keyframes achIn{from{transform:translate(-50%,-30px) scale(.8);opacity:0}}
 /* голос */
 .vbtn{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;background:#202730;color:var(--mut);margin-left:auto}.vbtn.on{background:#ff975e;color:#2a1a12}
