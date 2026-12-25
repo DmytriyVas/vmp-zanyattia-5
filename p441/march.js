@@ -8,7 +8,7 @@ function marchGame(st){
  const Lx=(DATA.max.drills&&DATA.max.drills.march)||{};const L=k=>g(pick(Lx[k]||['…']));
  const unconscious=Math.random()<.5;
  const Z={head:[180,62],chest:[180,150],belly:[180,222],armL:[110,190],armR:[250,190],legL:[155,320],legR:[205,320]};
- const S={i:0,swept:new Set(),tq:false,breathT:0,woundC:false,sealed:false,minor:false,dressed:false,yMax:0,yMin:999,blanket:0};
+ const S={i:0,swept:new Set(),tq:false,woundC:false,sealed:false,minor:false,dressed:false};
  const LET='MARCH',NAMES=['Масивна кровотеча','Дихальні шляхи','Дихання й груди','Повторний огляд','Тепло'];
  exerciseTop(st,'Огляд MARCH · зона непрямої загрози',`<div class="mhC">
   <div class="mhLet" id="mhLet">${[...LET].map((c,i)=>`<b data-l="${i}" title="${NAMES[i]}">${c}</b>`).join('')}</div>
@@ -42,80 +42,75 @@ function marchGame(st){
   <div class="mhTools" id="mhTools"></div></div>
   <p class="obTip" id="mhTip"></p><div class="obAct" id="mhAct"></div></div>`);
  const $m=id=>document.getElementById('mh'+id),svg=$m('Svg');
- let dead=false,raf=0;cleanup=()=>{dead=true;cancelAnimationFrame(raf);svg.onpointerdown=svg.onpointermove=svg.onpointerup=null};
+ let dead=false,raf=0;cleanup=()=>{dead=true;cancelAnimationFrame(raf);svg.onpointerdown=null};
  const pt=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())};
  const tip=t=>$m('Tip').innerHTML=t;
  function pop(t,c){const p=$m('Pop');p.textContent=t;p.setAttribute('fill',c||'#ffd25e');p.classList.remove('go');void p.getBoundingClientRect();p.classList.add('go')}
  function err(what,why,right){buzz([25,60,25,60,25]);drillError(st,what,why,right);pop('✗','#ff6b5a');const sg=$m('Stage');sg.classList.remove('shake');void sg.offsetWidth;sg.classList.add('shake')}
  function letter(){document.querySelectorAll('#mhLet b').forEach((b,i)=>{b.className=i<S.i?'lit':i===S.i?'cur':''})}
  function next(line){S.i++;letter();buzz([30,50,30]);SND.tap();pop(LET[S.i-1]+' ✓','#5fd39a');if(line)say(line,'ok');setTimeout(()=>{if(!dead)[M,A,R,C,H,fin][S.i]()},500)}
- function tools(list){const t=$m('Tools');t.innerHTML=list.map(k=>`<div class="mhTool" data-t="${k}">${{seal:'<i class="tS"></i>Наліпка',band:'<i class="tB"></i>Бинт',blanket:'<i class="tK"></i>Термоковдра'}[k]}</div>`).join('');
-  t.querySelectorAll('.mhTool').forEach(el=>dragTool(el))}
- // знаряддя перетягуються на тіло
- function dragTool(el){let d=null;
-  el.onpointerdown=e=>{d={x:e.clientX,y:e.clientY};el.setPointerCapture(e.pointerId);el.classList.add('lift');buzz(8)};
-  el.onpointermove=e=>{if(!d)return;el.style.transform=`translate(${e.clientX-d.x}px,${e.clientY-d.y}px)`};
-  el.onpointerup=e=>{if(!d)return;d=null;el.classList.remove('lift');el.style.transform='';const p=pt(e);useTool(el.dataset.t,p)}}
- function useTool(k,p){
-  if(k==='blanket'){if(S.i<4)return err('Термоковдра раніше часу',L('earlyH'),'Спершу '+NAMES[S.i]);return}
-  if(k==='seal'){if(S.i!==2||!S.woundC)return err('Наліпка без знайденої рани',S.i<2?L('earlyR'):L('findFirst'),'Спершу знайди рану грудей');
-   if(Math.hypot(p.x-208,p.y-146)>34){say(L('missSeal'),'point');return}
-   S.sealed=true;$m('Seal').setAttribute('opacity',1);buzz([30,40,30]);next(L('rOk'))}
-  if(k==='band'){if(S.i!==3||!S.minor)return err('Перев’язка не за порядком',L('earlyC'),'Спершу '+NAMES[S.i]);
-   if(Math.hypot(p.x-273,p.y-202)>34){say(L('missBand'),'point');return}
-   $m('Band').setAttribute('opacity',1);buzz([30,40,30]);S.dressed=true;tip('<b>Рану перев’язано.</b> Повторний огляд завершено: інших кровотеч немає.');setTimeout(()=>{if(!dead)next(L('cOk'))},700)}}
- // огляд руками — загальна функція «сканування»
- let down=false;
- svg.onpointerdown=e=>{down=true;svg.setPointerCapture(e.pointerId);const p=pt(e);touch(p,true)};
- svg.onpointermove=e=>{if(!down)return;touch(pt(e),false)};
- svg.onpointerup=()=>{down=false;$m('Finger').setAttribute('r',0);S.breathT=0};
- let lastBz=0;
- function touch(p,first){const f=$m('Finger');f.setAttribute('cx',p.x);f.setAttribute('cy',p.y);f.setAttribute('r',16);
-  const zone=Object.entries(Z).find(([k,[x,y]])=>Math.hypot(p.x-x,p.y-y)<(k==='belly'||k==='chest'?55:48));
-  const now=performance.now();if(zone&&now-lastBz>120){lastBz=now;buzz(4)}
-  handlers[S.i]&&handlers[S.i](p,first,zone&&zone[0])}
- const handlers=[];
+ // ---- знаряддя: тап по картці → тап по тілу (без перетягування) ----
+ let sel=null;
+ function tools(list){const t=$m('Tools');sel=null;t.innerHTML=list.map(k=>`<button class="mhTool" data-t="${k}">${{seal:'<i class="tS"></i>Наліпка',band:'<i class="tB"></i>Бинт',blanket:'<i class="tK"></i>Термоковдра'}[k]}</button>`).join('');
+  t.querySelectorAll('.mhTool').forEach(el=>el.onclick=()=>{sel=sel===el.dataset.t?null:el.dataset.t;t.querySelectorAll('.mhTool').forEach(b=>b.classList.toggle('sel',b.dataset.t===sel));buzz(8);SND.tap();if(sel)pop({seal:'наліпка в руці',band:'бинт у руці',blanket:'ковдра в руці'}[sel],'#ffd25e')})}
+ const toolEl=k=>document.querySelector(`.mhTool[data-t="${k}"]`);
+ function choose(list){acts(shuf(list))}
+ function acts(list){const a=$m('Act');a.innerHTML='';list.forEach(([t,fn])=>{const b=document.createElement('button');b.className='ghost';b.textContent=t;b.onclick=()=>{if(!stepOkDone)fn(b)};a.append(b)})}
+ const near=(p,x,y,r)=>Math.hypot(p.x-x,p.y-y)<r;
+ const zoneOf=p=>{const z=Object.entries(Z).find(([k,[x,y]])=>Math.hypot(p.x-x,p.y-y)<(k==='belly'||k==='chest'?55:46));return z&&z[0]};
+ svg.onpointerdown=e=>{const p=pt(e);const f=$m('Finger');f.setAttribute('cx',p.x);f.setAttribute('cy',p.y);f.setAttribute('r',16);setTimeout(()=>f.setAttribute('r',0),250);buzz(6);tap[S.i]&&tap[S.i](p,zoneOf(p))};
+ const tap=[];
  // ---------- M ----------
- function M(){letter();Hint.show(svg,{g:()=>S.swept.size<5?'swipe':'tap',path:()=>S.swept.size<5?[[110,190],[180,175],[250,190],[205,320],[155,320]]:null,a:()=>S.swept.size<5?[110,190]:[150,275],label:'Веди по тілу · торкнись турнікета'});tip('<b>M — масивна кровотеча.</b> Проведи пальцем по тілу: руки, тулуб, ноги. Шукай кров. Знайдеш турнікет — торкнись його й перевір.');say(L('m'),'point');
-  handlers[0]=(p,first,zone)=>{
-   if(zone)S.swept.add(zone);
-   if(first&&Math.hypot(p.x-150,p.y-275)<26){S.tq=true;pop('турнікет тримає','#5fd39a');buzz([20,30,20]);say(L('tqOk'),'ok')}
-   if(first&&zone==='head'&&!S.tq){err('Дихальні шляхи раніше кровотечі',L('earlyA'),'Спершу масивна кровотеча')}
-   if(S.tq&&S.swept.size>=5){handlers[0]=null;next(L('mOk'))}}}
+ function M(){letter();tools([]);tip('<b>M — масивна кровотеча.</b> Торкнись місця, де кров і турнікет.');say(L('m'),'point');
+  Hint.show(svg,{g:'tap',a:[150,300],label:'Торкнись кровотечі'});
+  tap[0]=(p,z)=>{
+   if(z==='head')return err('Дихальні шляхи раніше кровотечі',L('earlyA'),'Спершу масивна кровотеча');
+   if(near(p,150,300,48)){if(S.tq)return;S.tq=true;pop('турнікет тримає','#5fd39a');buzz([20,30,20]);say(L('tqOk'),'ok');Hint.clear();
+    tip('<b>Турнікет тримає, час записано.</b> Що далі?');
+    choose([['Шукаю інші масивні кровотечі — немає. Далі A',()=>{acts([]);next(L('mOk'))}],
+     ['Послаблюю турнікет, щоб перевірити, чи ще кровить',()=>err('Послаблення турнікета','Турнікет не послаблюють і не знімають до передачі бригаді.','Залишити турнікет')],
+     ['Знімаю турнікет — ми вже в укритті',()=>err('Зняття турнікета','Укриття не робить кровотечу безпечною. Турнікет лишається.','Залишити турнікет')]]);return}
+   pop('тут крові немає','#cfe3f5')}}
  // ---------- A ----------
- function A(){Hint.show(svg,{g:'tap',a:[180,62],label:'Торкнись голови'});tip('<b>A — дихальні шляхи.</b> Торкнись голови: «Ви мене чуєте?»');say(L('a'),'point');
-  let asked=false,chin=null;
-  handlers[1]=(p,first,zone)=>{
-   if(first&&zone==='chest')return err('Дихання раніше дихальних шляхів',L('earlyR2'),'Спершу дихальні шляхи');
-   if(!asked&&first&&zone==='head'){asked=true;
-    if(!unconscious){$m('Mouth').setAttribute('d','M172 72 q8 -4 16 0');pop('«Ммм… чую…»','#fff4dc');say(L('aTalk'),'ok');handlers[1]=null;setTimeout(()=>!dead&&next(),900);return}
-    Hint.show(svg,{g:'swipe',a:[180,88],b:[180,40],label:'Тягни підборіддя вгору'});pop('мовчить','#ff9b8c');say(L('aSilent'),'bad');tip('<b>Не відповідає.</b> Відкрий дихальні шляхи: <b>потягни підборіддя вгору</b> (від підборіддя до верху голови).');return}
-   if(asked&&unconscious){if(first&&Math.hypot(p.x-180,p.y-86)<26)chin=p.y;
-    if(chin!=null){const tilt=Math.max(0,Math.min(1,(chin-p.y)/40));$m('Head').style.transform=`rotate(${0}deg) translateY(${-tilt*4}px)`;$m('Head').style.transformOrigin='180px 90px';
-     if(tilt>=1){chin=null;handlers[1]=null;$m('Head').style.transform='translateY(-4px)';pop('шляхи відкрито','#5fd39a');say(L('aTilt'),'ok');setTimeout(()=>!dead&&next(),700)}}}}}
+ function A(){tip('<b>A — дихальні шляхи.</b> Торкнись голови: «Ви мене чуєте?»');say(L('a'),'point');
+  Hint.show(svg,{g:'tap',a:[180,62],label:'Торкнись голови'});
+  tap[1]=(p,z)=>{if(z==='chest')return err('Дихання раніше дихальних шляхів',L('earlyR2'),'Спершу дихальні шляхи');if(z!=='head')return;
+   tap[1]=null;Hint.clear();
+   if(!unconscious){$m('Mouth').setAttribute('d','M172 72 q8 -4 16 0');pop('«Ммм… чую…»','#fff4dc');say(L('aTalk'),'ok');setTimeout(()=>!dead&&next(),900);return}
+   pop('мовчить','#ff9b8c');say(L('aSilent'),'bad');tip('<b>Не відповідає.</b> Як відкриєш дихальні шляхи?');
+   choose([['Закидаю голову й піднімаю підборіддя',()=>{acts([]);$m('Head').style.transformOrigin='180px 90px';$m('Head').style.transform='translateY(-4px)';pop('шляхи відкрито','#5fd39a');say(L('aTilt'),'ok');setTimeout(()=>!dead&&next(),700)}],
+    ['Повертаю на живіт, щоб язик не западав',()=>err('Поворот на живіт','Так не оцінити дихання й не допомогти. Спершу відкрий дихальні шляхи.','Закинути голову, підняти підборіддя')],
+    ['Даю ковток води, щоб прийшов до тями',()=>err('Вода непритомному','Непритомному нічого не дають у рот — захлинеться.','Відкрити дихальні шляхи')]])}}
  // ---------- R ----------
- function R(){Hint.show(svg,{g:'hold',a:[180,150],label:'Тримай палець на грудях'});tip('<b>R — дихання й груди.</b> Притримай палець на грудях: дивись, чи піднімаються.');say(L('r'),'point');
-  let watched=false,t=0;
-  const breathe=n=>{if(dead||S.i!==2)return;const k=(Math.sin(n/600)+1)/2;$m('Torso').style.transform=`scale(${1+k*.03})`;$m('Torso').style.transformOrigin='180px 190px';raf=requestAnimationFrame(breathe)};raf=requestAnimationFrame(breathe);
-  handlers[2]=(p,first,zone)=>{
-   if(!watched){if(zone==='chest'){t=t||performance.now();const k=Math.min(1,(performance.now()-t)/2200);pop(k<1?'дивлюсь…':'дихає часто','#fff4dc');if(k>=1){watched=true;buzz([20,40,20]);say(L('rBreath'),'point');
-      Hint.show(svg,{g:'swipe',a:[140,128],b:[222,150],label:'Проведи по грудях — шукай рану'});tip('<b>Дихає часто й поверхнево.</b> Обмацай груди: <b>проведи пальцем по грудній клітці</b> — шукай рану.')}}else t=0;return}
-   if(!S.woundC&&zone==='chest'&&Math.hypot(p.x-208,p.y-146)<26){S.woundC=true;$m('WoundC').setAttribute('opacity',1);buzz([60]);pop('рана!','#ff6b5a');say(L('rFound'),'bad');
-    Hint.show(svg,{g:'drag',a:()=>document.querySelector('.mhTool[data-t="seal"]'),b:[208,146],label:'Тягни наліпку на рану'});tip('<b>Проникна рана грудей.</b> Перетягни <b>оклюзійну наліпку</b> на рану. (Видих уже в нього короткий — клей одразу.)');tools(['seal','band','blanket'])}}}
+ function R(){tip('<b>R — дихання й груди.</b> Торкнись грудей — подивись, як дихає.');say(L('r'),'point');
+  const breathe=n=>{if(dead||S.i!==2)return;const k=(Math.sin(n/350)+1)/2;$m('Torso').style.transform=`scale(${1+k*.03})`;$m('Torso').style.transformOrigin='180px 190px';raf=requestAnimationFrame(breathe)};raf=requestAnimationFrame(breathe);
+  Hint.show(svg,{g:'tap',a:[180,150],label:'Торкнись грудей'});
+  tap[2]=(p,z)=>{
+   if(!S.woundC){if(z!=='chest')return;S.woundC=true;$m('WoundC').setAttribute('opacity',1);buzz([60]);pop('рана!','#ff6b5a');say(L('rFound'),'bad');
+    tip('<b>Дихає часто, на грудях проникна рана.</b> Обери засіб і торкнись рани.');tools(['band','seal','blanket']);
+    Hint.show(svg,{g:'tap',a:()=>sel==='seal'?[208,146]:toolEl('seal'),label:'Візьми засіб — торкнись рани'});return}
+   if(!sel)return pop('спершу візьми засіб','#ffd25e');
+   if(!near(p,208,146,36))return say(L('missSeal'),'point');
+   if(sel==='band')return err('Бинт на рану грудей','Звичайний бинт пропускає повітря. Потрібна герметична (оклюзійна) пов’язка.','Оклюзійна наліпка');
+   if(sel==='blanket')return err('Термоковдра раніше часу',L('earlyH'),'Спершу закрити рану грудей');
+   S.sealed=true;$m('Seal').setAttribute('opacity',1);buzz([30,40,30]);Hint.clear();tools([]);next(L('rOk'))}}
  // ---------- C ----------
- function C(){Hint.show(svg,{g:'swipe',path:[[180,50],[180,150],[272,200],[180,225],[155,335],[205,385]],a:[180,50],label:'Веди від голови до ніг'});tip('<b>C — повторний огляд.</b> Проведи пальцем <b>від голови до ніг</b>, нічого не пропускаючи — і ще раз глянь на турнікет.');say(L('c'),'point');
-  S.yMin=999;S.yMax=0;S.swept=new Set();
-  handlers[3]=(p,first,zone)=>{if(zone)S.swept.add(zone);S.yMin=Math.min(S.yMin,p.y);S.yMax=Math.max(S.yMax,p.y);
-   if(!S.minor&&Math.hypot(p.x-275,p.y-203)<24){S.minor=true;$m('Minor').setAttribute('opacity',1);buzz([50]);pop('ще рана','#ff9b8c');say(L('cFound'),'point');Hint.show(svg,{g:'drag',a:()=>document.querySelector('.mhTool[data-t="band"]'),b:[275,203],label:'Тягни бинт на рану'});tip('<b>Пропущена рана на передпліччі</b> — кровить, але не масивно. Перетягни <b>бинт</b> на неї.')}
-   if(!S.minor&&S.yMin<60&&S.yMax>380&&S.swept.size>=6){say(L('cHint'),'point')}}}
+ function C(){tip('<b>C — повторний огляд.</b> Торкайся по черзі: голова, руки, тулуб, ноги. Шукай пропущене.');say(L('c'),'point');
+  S.swept=new Set();
+  Hint.show(svg,{g:'tap',a:()=>{const ord=[['head',[180,62]],['armL',[110,190]],['chest',[180,150]],['armR',[250,190]],['legL',[155,320]],['legR',[205,320]]];const n=ord.find(([k])=>!S.swept.has(k));return S.minor?null:(n?n[1]:[250,190])},label:'Торкайся частин тіла по черзі'});
+  tap[3]=(p,z)=>{
+   if(S.minor){if(!sel)return pop('візьми бинт','#ffd25e');if(!near(p,273,203,36))return say(L('missBand'),'point');if(sel!=='band')return err('Не той засіб','Невелика рана передпліччя — звичайна пов’язка.','Бинт');
+    $m('Band').setAttribute('opacity',1);buzz([30,40,30]);S.dressed=true;Hint.clear();tools([]);tip('<b>Рану перев’язано.</b> Інших кровотеч немає.');tap[3]=null;setTimeout(()=>{if(!dead)next(L('cOk'))},700);return}
+   if(z){if(!S.swept.has(z)){S.swept.add(z);pop({head:'голова ✓',chest:'груди ✓',belly:'живіт ✓',armL:'ліва рука ✓',armR:'права рука ✓',legL:'ліва нога ✓',legR:'права нога ✓'}[z],'#cfe3f5')}}
+   if(z==='armR'||near(p,273,203,30)){S.minor=true;$m('Minor').setAttribute('opacity',1);buzz([50]);pop('ще рана','#ff9b8c');say(L('cFound'),'point');tip('<b>Пропущена рана на передпліччі</b> — кровить, але не масивно. Візьми бинт і торкнись рани.');tools(['seal','band']);
+    Hint.show(svg,{g:'tap',a:()=>sel==='band'?[273,203]:toolEl('band'),label:'Візьми бинт — торкнись рани'})}
+   else if(S.swept.size>=4)say(L('cHint'),'point')}}
  // ---------- H ----------
- function H(){Hint.show(svg,{g:'drag',a:()=>document.querySelector('.mhTool[data-t="blanket"]'),b:[180,110],label:'Тягни ковдру вгору'});tip('<b>H — тепло.</b> Навіть улітку поранений швидко мерзне. <b>Потягни термоковдру знизу вгору</b> — від ніг до шиї.');say(L('h'),'point');
-  tools(['blanket']);const el=document.querySelector('.mhTool[data-t="blanket"]');el.onpointerdown=null;
-  let st0=null;
-  el.onpointerdown=e=>{st0=pt(e);el.setPointerCapture(e.pointerId);el.classList.add('lift')};
-  el.onpointermove=e=>{if(!st0)return;const p=pt(e);const k=Math.max(0,Math.min(1,(420-p.y)/320));S.blanket=k;$m('Blanket').setAttribute('opacity',1);$m('BlP').setAttribute('d',`M110 420 L250 420 L252 ${420-k*320} Q180 ${410-k*330} 108 ${420-k*320}Z`);if(Math.random()<.3)buzz(4)};
-  el.onpointerup=()=>{st0=null;el.classList.remove('lift');if(S.blanket>.85){$m('BlP').setAttribute('d','M100 420 L260 420 L262 100 Q180 88 98 100Z');el.remove();next(L('hOk'))}else say(L('hMore'),'point')}}
- function fin(){tip('<b>Огляд завершено.</b> Андрій укритий, турнікет тримає, рана грудей закрита. Передай усе бригаді.');stepOkDone=true;handlers.length=0;SND.ok();flash('ok');say(L('done'),'ok');
+ function H(){tip('<b>H — тепло.</b> Навіть улітку поранений швидко мерзне. Візьми термоковдру й торкнись тіла.');say(L('h'),'point');tools(['blanket']);
+  Hint.show(svg,{g:'tap',a:()=>sel==='blanket'?[180,250]:toolEl('blanket'),label:'Візьми ковдру — торкнись тіла'});
+  tap[4]=(p,z)=>{if(sel!=='blanket')return pop('візьми ковдру','#ffd25e');if(!z)return;tap[4]=null;Hint.clear();tools([]);
+   $m('Blanket').setAttribute('opacity',1);const t0=performance.now();const an=n=>{const k=Math.min(1,(n-t0)/700);$m('BlP').setAttribute('d',`M100 420 L260 420 L262 ${420-k*320} Q180 ${410-k*330} 98 ${420-k*320}Z`);if(k<1)requestAnimationFrame(an);else next(L('hOk'))};requestAnimationFrame(an)}}
+ function fin(){tip('<b>Огляд завершено.</b> Андрій укритий, турнікет тримає, рана грудей закрита. Передай усе бригаді.');stepOkDone=true;tap.length=0;Hint.clear();SND.ok();flash('ok');say(L('done'),'ok');
   nextButton('MARCH допомагає запам’ятати пріоритети: кровотеча → дихальні шляхи → дихання й груди → повторний огляд → тепло. Передай бригаді час турнікета й зміни стану. Якщо загроза знову пряма — переоціни безпеку.')}
  letter();M();
 }

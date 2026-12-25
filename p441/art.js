@@ -34,7 +34,9 @@
    B.querySelectorAll(':scope > ellipse').forEach(e=>{e.setAttribute('fill','url(#aPool)');e.setAttribute('opacity','1')});
    ['#mhWoundC ellipse'].forEach(q=>s.querySelectorAll(q).forEach(e=>e.setAttribute('fill','url(#aWound)')));
    s.querySelectorAll('#mhMinor path').forEach(p=>{p.setAttribute('stroke','#7a0d0d');p.setAttribute('filter','url(#aSoft)')});
-   const bgI=s.querySelector(':scope > image');if(bgI)bgI.style.filter='brightness(.62) saturate(.8)'}},
+   const bgI=s.querySelector(':scope > image');if(bgI)bgI.style.filter='brightness(.62) saturate(.8)';
+   s.querySelector('defs').insertAdjacentHTML('beforeend','<linearGradient id="foil" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a6a1a"/><stop offset=".2" stop-color="#ffe9a0"/><stop offset=".38" stop-color="#b8902e"/><stop offset=".55" stop-color="#fff1c0"/><stop offset=".72" stop-color="#a07a22"/><stop offset="1" stop-color="#f3d98a"/></linearGradient>');
+   const bp=s.querySelector('#mhBlP');if(bp){bp.setAttribute('fill','url(#foil)');bp.setAttribute('stroke','#7a5a14');bp.setAttribute('opacity','.96');bp.setAttribute('filter','url(#aSh)')}}},
   mnSvg:{need:['monitor-bg','monitor-fig'],go(s){const [w,h]=vb(s);
    hide(s,':scope > rect');bg(s,'monitor-bg');
    const B=s.querySelector('#mnBody');[...B.children].forEach(e=>{if(e.id==='mnChest')e.style.opacity=0;else e.style.display='none'});
