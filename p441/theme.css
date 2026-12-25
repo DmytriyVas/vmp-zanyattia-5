@@ -1,0 +1,22 @@
+/* Одна палітра для всієї гри: темно-синя, як карта й кав'ярня, з жовтими кнопками. */
+:root{--bg:#0c1e2c;--panel:#193447;--panel2:#21435a;--line:#ffffff1f;--mut:#b1c8d6;--soft:#ffcd75}
+#stage{background:#06131d}
+.max{background:#0c1e2c}
+.cta{background:linear-gradient(#ffcf70,#ffac48);box-shadow:0 3px #ac522b;color:#27160e}
+.ghost,.op{border-color:#405970}
+.op .nb{color:#fff5da;background:#36546c}
+.op.x{border-color:#dc7265;background:#48252b}
+.op.ok{border-color:#6bc7a0;background:#143a35}
+.why,.inCafe:has(.obC.resolved) .why{background:#143a35;border-color:#4b967a}
+.why.bad{background:#48252b;border-color:#a95a52}
+.why small,.mis small{color:#b9cedb}
+.flavor,#pre details,.seg,.fld,.me input{background:#122a3b;border-color:#405970}
+.hintb{color:#ffcd75}
+/* після правильної відповіді лишаємо тільки те, що гравець обирав */
+#ops.answered .op{min-height:0;margin:6px 0;padding:8px 12px;font-size:14.5px}
+#ops.answered .op:not(.ok):not(.x){display:none}
+.mis .wr{margin-top:9px}.mis small{margin-top:3px}.mis .misRef{margin-top:10px;color:#8fb0c4}
+#endW h2+.micro{display:block;margin-top:3px}
+/* місця мало: спершу зменшуємо фото, а відповіді й кнопка лишаються на екрані */
+#game:not(.lab) #stage{flex:0 1000 43dvh;max-height:43dvh;min-height:calc(88px + env(safe-area-inset-top))}
+@media(max-height:690px){#game:not(.lab) #stage{min-height:calc(66px + env(safe-area-inset-top))}.mnStage{width:min(100%,50dvh)}}

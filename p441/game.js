@@ -42,7 +42,7 @@ function trustBar(){
 }
 async function boot(){
  try{
-  const response=await fetch('scenarios.json?v=216229');if(!response.ok)throw Error();
+  const response=await fetch('scenarios.json?v=217476');if(!response.ok)throw Error();
   DATA=await response.json();
  }catch{
   $('#hub').innerHTML='<p>Не вдалося завантажити сценарії. Перевір з’єднання.</p><button class="cta" id="retry">Спробувати знову</button>';
@@ -262,7 +262,7 @@ function start(s,kind='chapter',only=null,key=s.id){
  $('#game').classList.toggle('inCafe',s.id==='obstr');replaySteps=only;steps=only||Stations.build(s);
  si=0;errs=[];hints=0;streak=0;t0=Date.now();
  $('#game').classList.add('on');$('#end').classList.remove('on');$('#hub').style.display='none';
- $('#gT').textContent=s.id==='obstr'&&kind==='chapter'&&MODE==='story'?storyName(chOf(s.id)):kind==='practice'?quick[key][1]:kind==='review'?'Повторення помилок':s.title;
+ $('#gT').textContent=kind==='chapter'&&MODE==='story'?storyName(chOf(s.id)):kind==='practice'?quick[key][1]:kind==='review'?'Повторення помилок':themeTitles[s.id];
  $('#gX').onclick=()=>{if(kind!=='chapter'||confirm('Вийти на головну? Ця спроба не збережеться.'))quit()};
  history.replaceState(null,'','#'+key);
  try{sessionStorage.setItem('p441.live',kind==='chapter'&&MODE==='story'?key:'')}catch{}
@@ -343,7 +343,10 @@ function answer(i,btn){
   document.querySelectorAll('#ops .op,#hB').forEach(b=>b.disabled=true);
   SND.ok();flash('ok');setPhoto(st.f);
   clearTimeout(idleT);
-  say((wrongHere?pick(DATA.max.comeback)+' ':(st.yay&&session==='chapter'?st.yay+' ':''))+o[2]+(streak===3?' '+pick(DATA.max.streak3):''),streak===3?'streak':'ok');nextButton(o[3]);
+  const lead=wrongHere?pick(DATA.max.comeback)+' ':st.yay&&session==='chapter'?st.yay+' ':'';
+  // після вступної фрази друге «Так.» звучить зайвим
+  const line=lead?o[2].replace(/^(?:Так|Правильно|Добре)[.,]\s*/,'').replace(/^./,c=>c.toUpperCase()):o[2];
+  $('#ops').classList.add('answered');say(lead+line+(streak===3?' '+pick(DATA.max.streak3):''),streak===3?'streak':'ok');nextButton(o[3]);
  }else{
   streak=0;wrongHere++;btn.classList.add('x');SND.bad();buzz(50);flash('bad');
   errs.push({index:si,q:g(st.q),wrong:g(o[0]),why:g(o[3]),right:g(st.o.find(x=>x[1])[0]),ref:st.ref});
@@ -563,6 +566,11 @@ function rhythm(st){
 }
 
 
+// Помилки одного кроку показуємо разом: питання й правильна дія один раз.
+function mistakes(){
+ const groups=[];errs.forEach(x=>{let k=groups.find(y=>y.index===x.index);if(!k)groups.push(k={index:x.index,q:x.q,ref:x.ref,list:[]});if(!k.list.some(y=>y.wrong===x.wrong))k.list.push(x)});
+ return groups.map(k=>{const same=k.list.every(x=>x.right===k.list[0].right),right=x=>`<div class="rt">✓ ${esc(g(x.right))}</div>`;
+  return `<div class="mis"><b>${esc(g(k.q))}</b>${same?right(k.list[0]):''}${k.list.map(x=>`<div class="wr">✗ ${esc(g(x.wrong))}</div><small>${esc(g(x.why))}</small>${same?'':right(x)}`).join('')}<small class="misRef">${esc(k.ref)}</small></div>`}).join('')}
 function finish(){
  $('#game').classList.remove('on');
  const e=errs.length,s=Math.min(Practice.points(e,hints),errs.some(x=>x.must)?1:3),graded=session==='chapter',story=graded&&MODE==='story';
@@ -576,7 +584,7 @@ function finish(){
  const saved=player?(stored?'Прогрес збережено в цьому браузері.':'Пам’ять браузера недоступна. Прогрес діє до оновлення сторінки.'):'Прогрес гостя зберігається в цьому браузері до зміни учасника.';
  $('#endW').classList.toggle('cafeEnd',S.id==='obstr');
  $('#endW').innerHTML=`<button class="back" id="eOk">← На головну</button>
- <div style="display:flex;gap:14px;align-items:center"><div class="mxf" style="background-position:${s>=2?'100% 100%':'0 100%'}"></div><div><span class="micro">${graded?'РОЗБІР':'БЕЗ ОЦІНКИ'}</span><h2>${esc(session==='practice'?steps[0].q:S.title)}</h2></div></div>
+ <div style="display:flex;gap:14px;align-items:center"><div class="mxf" style="background-position:${s>=2?'100% 100%':'0 100%'}"></div><div><span class="micro">${graded?'РОЗБІР':'БЕЗ ОЦІНКИ'}</span><h2>${esc(session==='practice'?steps[0].q:story?storyName(chapter):S.title)}</h2>${story?`<span class="micro">${esc(S.title)}</span>`:''}</div></div>
  ${graded?`<div class="big">${stars(s)}</div><b>${String(s).replace('.',',')} з 3 · ${s>=2?'Зараховано':'Варто повторити'}</b>`:''}
  <p class="micro">Помилок ${e} · підказок ${hints} · ${seconds} с</p>
  ${graded?`<p class="micro">${saved} <span id="sent">Викладачу не надсилали.</span></p>`:'<p class="micro">Окрема практика не змінює рахунок. Викладачу нічого не надсилається.</p>'}
@@ -586,11 +594,11 @@ function finish(){
  <div>Поштовхи в живіт <b>${cafeAttempt.abdomen}</b></div>
  ${cafeAttempt.fell?`<div>Чи вдалося підхопити чоловіка? <b>${cafeAttempt.caught?'Так':'Ні'}</b></div>`:''}
  <p>${missedAction&&graded?'Без жодного поштовху за цей розділ можна отримати щонайбільше одну зірку. ':''}Гра рахує рухи на екрані. Силу й техніку перевіряй з інструктором на манекені.</p></section>`:''}
- ${missed.length?`<button class="cta" id="review">Повторити складні кроки · ${missed.length}</button>`:''}
- <div class="row2"><button class="ghost" id="eRe">Ще раз</button>${story&&next?'<button class="cta" id="eNx">Далі за сюжетом</button>':'<button class="cta" id="eHub">До списку</button>'}</div>
+ ${missed.length?`<button class="${s>=2&&story&&next?'ghost':'cta'}" id="review">Повторити складні кроки · ${missed.length}</button>`:''}
+ <div class="row2"><button class="ghost" id="eRe">Ще раз</button>${story&&next?`<button class="${s>=2?'cta':'ghost'}" id="eNx">Далі за сюжетом</button>`:'<button class="cta" id="eHub">До списку</button>'}</div>
  ${session==='practice'&&S.id==='krov'?'<button class="ghost" id="two">Випадок із двома турнікетами</button>':''}
  <button class="ghost" id="switch">Передати телефон іншому</button>
- ${e?'<h3>Що варто повторити</h3>'+errs.map(x=>`<div class="mis"><b>${esc(g(x.q))}</b><div class="wr">✗ ${esc(g(x.wrong))}</div><div class="rt">✓ ${esc(g(x.right))}</div><small>${esc(g(x.why))} · ${esc(x.ref)}</small></div>`).join(''):'<div class="mis"><b>Жодної помилки.</b></div>'}
+ ${e?'<h3>Що варто повторити</h3>'+mistakes():'<div class="mis"><b>Жодної помилки.</b></div>'}
  ${story?`<h3>Що було далі</h3><p class="story">${esc(g(chapter.after))}</p>${trustBar()}${!next?`<div class="bub ok">${esc(g(DATA.story.finale))}</div>`:''}`:''}`;
  $('#end').classList.add('on');$('#end').scrollTop=0;
  $('#eOk').onclick=quit;

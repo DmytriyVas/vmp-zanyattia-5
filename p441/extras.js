@@ -105,7 +105,7 @@ show=function(){
  clearInterval(blitz.timer);
  const st=steps[si];if(st)S=byId(st._s);
  _show();if(!st)return;
- $('#gT').textContent=S.title;
+ $('#gT').textContent=themeTitles[S.id];
  $('#gK').textContent=`Бліц · ${si+1} з ${steps.length} · ${blitz.score} очок`;
  $('#hB')?.remove();
  $('#sheet .k').insertAdjacentHTML('beforeend','<div class="blt" id="blt"><i></i><b>15</b></div>');

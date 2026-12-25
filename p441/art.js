@@ -31,12 +31,6 @@
    const bgI=s.querySelector(':scope > image');if(bgI)bgI.style.filter='brightness(.62) saturate(.8)';
    s.querySelector('defs').insertAdjacentHTML('beforeend','<linearGradient id="foil" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a6a1a"/><stop offset=".2" stop-color="#ffe9a0"/><stop offset=".38" stop-color="#b8902e"/><stop offset=".55" stop-color="#fff1c0"/><stop offset=".72" stop-color="#a07a22"/><stop offset="1" stop-color="#f3d98a"/></linearGradient>');
    const bp=s.querySelector('#mhBlP');if(bp){bp.setAttribute('fill','url(#foil)');bp.setAttribute('stroke','#7a5a14');bp.setAttribute('opacity','.96');bp.setAttribute('filter','url(#aSh)')}}},
-  mnSvg:{need:['monitor-bg','monitor-fig'],go(s){const [w,h]=vb(s);
-   hide(s,':scope > rect');bg(s,'monitor-bg');
-   const B=s.querySelector('#mnBody');[...B.children].forEach(e=>{if(e.id==='mnChest')e.style.opacity=0;else e.style.display='none'});
-   const f=img('monitor-fig',0,0,w,h);B.prepend(f);
-   // дихання: легке «підняття» фігури разом з анімацією грудей
-   const ch=s.querySelector('#mnChest');if(ch&&ch.animate){const a=ch.animate.bind(ch);ch.animate=(k,o)=>{try{f.animate([{transform:'scale(1,1)'},{transform:'scale(1.006,1.018)'},{transform:'scale(1,1)'}],{duration:o&&o.duration||1000,easing:'ease-in-out'});f.style.transformOrigin='200px 176px'}catch(e){}return a(k,o)}}}},
   spSvg:{need:['splint-bg','splint-fig'],go(s){const [w,h]=vb(s);
    hide(s,':scope > rect:nth-of-type(-n+2)');s.querySelectorAll(':scope > path').forEach((p,i)=>{if(i<2)p.style.display='none'});fx(s);
    const defs=s.querySelector('defs');defs.insertAdjacentHTML('beforeend','<linearGradient id="spLegG" gradientUnits="userSpaceOnUse" x1="250" y1="0" x2="266" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="spThigh" maskUnits="userSpaceOnUse" x="0" y="0" width="360" height="230"><rect x="0" y="0" width="360" height="143" fill="url(#spLegG)"/></mask><linearGradient id="spFootG" gradientUnits="userSpaceOnUse" x1="256" y1="0" x2="272" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="spFootC" maskUnits="userSpaceOnUse" x="0" y="0" width="360" height="230"><rect x="0" y="0" width="360" height="230" fill="url(#spFootG)"/></mask>');
