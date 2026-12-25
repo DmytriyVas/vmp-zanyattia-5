@@ -6,29 +6,29 @@ const aed=require('../p441/aed.js');
 function ready(variant){
  const m=aed.create(variant);
  m.input('power');
- m.input('place',115,74);
- m.input('place',218,130);
+ m.input('place',119,38);
+ m.input('place',268,107);
  assert.equal(m.state.phase,'clear');
  return m;
 }
 
 test('AED pads use patient orientation, reject overlap and can be placed in either order',()=>{
- assert.equal(aed.locate(115,74),0);
- assert.equal(aed.locate(218,130),1);
- assert.equal(aed.locate(154,107),-1);
- assert.equal(aed.locate(218,70),-1);
- assert.equal(aed.locate(105,130),-1);
+ assert.equal(aed.locate(119,38),0);
+ assert.equal(aed.locate(268,107),1);
+ assert.equal(aed.locate(172,76),-1);
+ assert.equal(aed.locate(230,40),-1);
+ assert.equal(aed.locate(105,110),-1);
  for(const first of [0,1]){
   const {state:s,input}=aed.create('shock');
-  input('place',115,74);assert.equal(s.phase,'off');
+  input('place',119,38);assert.equal(s.phase,'off');
   input('power');input('choose',first);
-  assert.equal(input('place',154,107),'position');
+  assert.equal(input('place',172,76),'position');
   assert.deepEqual(s.pads,[null,null]);
-  input('place',218,130);
+  input('place',268,107);
   assert.equal(s.pads[first],1);
-  assert.equal(input('place',218,130),'overlap');
+  assert.equal(input('place',268,107),'overlap');
   assert.equal(s.phase,'pads');
-  input('place',115,74);
+  input('place',119,38);
   assert.equal(s.pads[1-first],0);
   assert.equal(s.phase,'clear');
  }
@@ -44,9 +44,9 @@ test('no shock or analysis until people are clear, no shock before recheck',()=>
  assert.equal(s.phase,'inspect');
  input('inspect');input('shock');
  assert.equal(s.phase,'resume');
- assert.equal(input('touch',218,130),'sternum');
+ assert.equal(input('touch',268,107),'sternum');
  assert.equal(s.phase,'resume');
- input('touch',154,107);
+ input('touch',172,76);
  assert.equal(s.phase,'done');
  input('power');input('shock');
  assert.equal(s.phase,'done');
@@ -70,7 +70,7 @@ test('non-shockable rhythm prompts immediate CPR, with the pads still attached',
  assert.equal(s.phase,'resume');
  input('inspect');input('shock');
  assert.equal(s.phase,'resume');
- input('touch',150,106);
+ input('touch',168,78);
  assert.equal(s.phase,'done');
  assert.deepEqual(s.pads,[0,1]);
 });
@@ -107,11 +107,11 @@ test('AED interaction handles dragging, tap, backgrounding, analysis and cleanup
   const pt=(target,x,y)=>({isPrimary:true,button:0,pointerId:1,target,clientX:x,clientY:y});
   nodes.aedPower.onclick();
   scene.onpointerdown(pt(nodes.aedPad0,33,88));
-  scene.onpointermove(pt(scene,115,74));scene.onpointerup(pt(scene,115,74));
-  scene.onpointerdown(pt(scene,218,130));scene.onpointerup(pt(scene,218,130));
+  scene.onpointermove(pt(scene,119,38));scene.onpointerup(pt(scene,119,38));
+  scene.onpointerdown(pt(scene,268,107));scene.onpointerup(pt(scene,268,107));
   assert.equal(nodes.aedLab.dataset.phase,'clear');
   nodes.aedCommand.onclick();assert.equal(timers.size,1);
-  scene.onpointerdown(pt(scene,154,107));
+  scene.onpointerdown(pt(scene,172,76));
   assert.equal(timers.size,0);assert.equal(errors.length,1);
   nodes.aedCommand.onclick();
   env.document.hidden=true;listeners.visibilitychange();

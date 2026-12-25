@@ -8,7 +8,7 @@
  * Coordinates and scan duration describe this training prop, not a real AED.
  */
 const AedTrainer=(()=>{
- const zones=[{x:115,y:74,rx:26,ry:23},{x:218,y:130,rx:23,ry:27}];
+ const zones=[{x:119,y:38,rx:29,ry:21},{x:268,y:107,rx:24,ry:31}];
  const within=(x,y,p)=>((x-p.x)/p.rx)**2+((y-p.y)/p.ry)**2<=1;
  const locate=(x,y)=>zones.findIndex(z=>within(x,y,z));
  function create(variant){
@@ -33,7 +33,7 @@ const AedTrainer=(()=>{
    else if(action==='touch'&&['scan','inspect','armed'].includes(p)){
     s.phase='clear';return 'contact';
    }else if(action==='touch'&&p==='resume'){
-    if(!within(x,y,{x:154,y:107,rx:31,ry:30}))return 'sternum';
+    if(!within(x,y,{x:172,y:76,rx:31,ry:28}))return 'sternum';
     s.phase='done';
    }
   }
@@ -43,73 +43,40 @@ const AedTrainer=(()=>{
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=AedTrainer;
 
-// Front view, patient's left arm abducted. The shaded flank shows the lateral pad site.
+// Фото Івана Петровича з розділу: ті самі груди, лише без електродів. Лівий бік людини праворуч на екрані.
 function aedManikin(){
- return `<svg viewBox="0 0 336 200" role="img" aria-label="Манекен дорослого обличчям догори. Його права сторона зліва на екрані.">
- <defs>
-  <linearGradient id="aedShell" x1="0" y1="0" x2=".85" y2="1">
-   <stop stop-color="#f2ddd0"/><stop offset=".32" stop-color="#d8b49a"/><stop offset=".73" stop-color="#bf8e72"/><stop offset="1" stop-color="#694237"/>
-  </linearGradient>
-  <radialGradient id="aedChest" cx=".43" cy=".32" r=".74">
-   <stop stop-color="#f1d4bc"/><stop offset=".55" stop-color="#d7a788"/><stop offset=".88" stop-color="#a86e58"/><stop offset="1" stop-color="#6b493d"/>
-  </radialGradient>
-  <linearGradient id="aedGlove" x1=".25" y1="0" x2=".7" y2="1">
-   <stop stop-color="#9dddf2"/><stop offset=".4" stop-color="#5b98c3"/><stop offset="1" stop-color="#245276"/>
-  </linearGradient>
-  <pattern id="aedGrid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#aecbe6" stroke-opacity=".09"/></pattern>
- </defs>
- <rect width="336" height="200" fill="url(#aedGrid)"/>
- <path d="M102 38Q67 35 63 65L52 210H82L94 100M200 42Q230 25 252 21L340 -5V22Q272 66 242 75L219 92" fill="url(#aedShell)" stroke="#805647"/>
- <path d="M92 45Q70 46 67 81L58 197M223 41L334 1" fill="none" stroke="#ffddbc" stroke-opacity=".36" stroke-width="5"/>
- <path d="M82 61Q78 75 82 89L90 114Q101 145 93 205H218Q207 179 226 127L229 81Q227 47 202 39L180 32L174 5H135L129 32L101 40Q85 44 82 61Z" fill="url(#aedChest)" stroke="#865e49"/>
- <path d="M222 62Q201 97 205 140L205 180L218 201Q209 179 226 127L229 81Z" fill="#6d443d" opacity=".35"/>
- <path d="M112 174Q136 164 153 154Q179 164 200 173M152 56L154 122M143 127Q153 131 164 127M211 75Q208 101 199 115Q177 123 161 112M90 76Q92 97 103 114Q126 123 146 112" fill="none" stroke="#734536" stroke-width="1.5" opacity=".32"/>
- <path d="M96 53C115 46 127 55 147 54Q154 64 162 54C179 54 192 42 212 49" fill="none" stroke="#865b49" stroke-width="3" stroke-linecap="round" opacity=".5"/>
- <path d="M96 50C115 43 127 52 147 51Q154 61 162 51C179 51 192 39 212 46" fill="none" stroke="#ffebd8" stroke-width="3" stroke-linecap="round" opacity=".8"/>
- <path d="M127 33 Q154 47 181 33" stroke="#834f3e" opacity=".7" fill="none"/>
- <path d="M104 128 Q95 127 95 111 L89 83 M206 122 Q212 119 214 103 L216 83 M144 133 Q154 139 164 133" fill="none" stroke="#ffe1bf" stroke-opacity=".32" stroke-width="2"/>
- <path d="M125 0 Q123 14 131 21 L145 36 H164 L181 16 L184 0" fill="#623831" opacity=".25"/>
- <path d="M124 -2Q124 15 138 26Q154 37 170 26Q185 15 184 -2" fill="url(#aedShell)" stroke="#865e49"/>
- <path d="M143 7Q154 4 165 7M148 11Q154 13 160 11" fill="none" stroke="#865e49" stroke-linecap="round"/>
- <path d="M89 87Q83 83 78 76M220 81Q225 74 238 70" fill="none" stroke="#735043" stroke-width="3" stroke-linecap="round"/>
- <path d="M101 184H209" stroke="#6b4132" stroke-opacity=".42"/>
- <g id="aedLeads" fill="none" stroke-linecap="round" stroke-width="3"><path id="aedLead0" stroke="#f9e8af"/><path id="aedLead1" stroke="#c0e2f8"/></g>
- <g id="aedHands" stroke="#17486b" stroke-width="1">
-  <ellipse cx="156" cy="109" rx="27" ry="12" fill="#6a352b" opacity=".36" stroke="none"/>
-  <path d="M127 104Q130 111 140 112L162 114Q179 115 186 106Q190 101 183 98L152 94L133 95Q124 95 127 104" fill="#245276"/>
-  <path d="M121 108L139 98L150 88Q155 84 160 88L173 94Q181 93 181 99L179 108Q176 112 164 113L150 110L132 126Z" fill="url(#aedGlove)"/>
-  <path d="M190 132L169 115L148 111Q140 110 138 104L133 94Q133 89 138 90Q135 84 141 84L156 88Q161 84 168 90L185 104L201 111Z" fill="url(#aedGlove)"/>
-  <path d="M143 86L153 90M157 91L165 98M169 93L177 102M137 91L144 94M184 109L196 114" fill="none" stroke="#a2d5dc" stroke-width="2" stroke-linecap="round"/>
-  <path d="M138 90L151 95M135 95L149 101M139 102L151 106M156 88L168 99M186 104L174 119" fill="none"/>
- </g>
- <g id="aedHints" fill="#76ebc829" stroke="#76ebc8" stroke-width="2.5" stroke-dasharray="5 3"></g>
- <g id="aedGhost" visibility="hidden"><rect x="-16" y="-23" width="32" height="46" rx="6" fill="#e6f7fa" stroke="#316082" stroke-width="2"/><rect x="-11" y="-18" width="22" height="36" rx="4" fill="#9dc1ca"/><circle r="3" fill="#254e67"/></g>
+ return `<svg viewBox="0 0 336 200" role="img" aria-label="Чоловік лежить на спині, груди оголені. Його права сторона зліва на екрані.">
+ <image href="../field/p441/slr/08-grudy.webp" width="336" height="200" preserveAspectRatio="xMidYMid slice"/>
+ <g id="aedLeads" fill="none" stroke-linecap="round" stroke-width="3" stroke="#f4f6f8"><path id="aedLead0"/><path id="aedLead1"/></g>
+ <g id="aedHands"><ellipse cx="170" cy="80" rx="27" ry="20" fill="#4a2417" opacity=".5" style="filter:blur(4px)"/><image href="../field/p441/slr/08-ruky.webp" width="1054" height="547" transform="translate(172 76) rotate(30) scale(.38) translate(-586 -87)"/></g>
+ <g id="aedHints" fill="#76ebc83d" stroke="#76ebc8" stroke-width="2.5" stroke-dasharray="5 3"></g>
+ <g id="aedGhost" visibility="hidden"><rect x="-24" y="-16" width="48" height="32" rx="7" fill="#fff" stroke="#9fb0bc" stroke-width="1.5"/><circle r="6" fill="#31536c"/></g>
  </svg>`;
 }
 
 function aed(st){
  const model=AedTrainer.create(st.variant),s=model.state;
- const docks=[{x:33,y:88},{x:302,y:131}],zones=AedTrainer.zones;
+ const docks=[{x:32,y:172},{x:304,y:172}],zones=AedTrainer.zones;
  const statuses={
-  off:['Увімкни АЗД','Дорослий без ознак життя. 103 викликали, напарник проводить СЛР. Натисни ⏻ на напівавтоматичному АЗД.'],
-  pads:['Приклей електроди','Груди оголені й сухі. Перетягни електрод або торкнись місця. Один під праву ключицю, другий на лівий бік під пахвою.'],
-  clear:['Потрібен аналіз','Скомандуй усім відійти. Прибери руки й переконайся, що ніхто не торкається людини.'],
-  scan:['Аналіз ритму…','Не торкайся манекена. Дочекайся команди АЗД.'],
-  inspect:['Потрібен розряд','Оглянь манекен. Перед розрядом ще раз переконайся, що ніхто не торкається постраждалого.'],
-  armed:['Натисни ⚡','Усі відійшли. Натисни кнопку розряду на приладі.'],
-  resume:[model.shock?'Розряд виконано':'Розряд не потрібен','Ознак життя немає. Негайно віднови СЛР. Натисни посередині грудної клітки.'],
-  done:['СЛР триває','Ось так! Залиш електроди на місці й продовжуй СЛР за вказівками приладу.']
+  off:['Увімкни АЗД','103 уже викликали, напарник робить СЛР. Увімкни АЗД зеленою кнопкою.'],
+  pads:['Приклей електроди','Груди сухі. Один електрод клей під праву ключицю, другий на лівий бік під пахвою.'],
+  clear:['Усім відійти','Скажи всім відійти й прибери руки. Під час аналізу ніхто не торкається людини.'],
+  scan:['Аналіз ритму…','Не торкайся його. Чекай, що скаже прилад.'],
+  inspect:['Потрібен розряд','Прилад радить розряд. Подивися ще раз, чи ніхто не торкається чоловіка.'],
+  armed:['Натисни розряд','Усі відійшли. Натисни помаранчеву кнопку з блискавкою.'],
+  resume:[model.shock?'Розряд виконано':'Розряд не потрібен','Ознак життя немає. Одразу продовжуй СЛР: натисни посередині грудей.'],
+  done:['СЛР триває','Ось так! Електроди не знімай і продовжуй СЛР. Прилад підкаже, коли зупинитися.']
  };
  const errors={
-  position:['Електрод поза робочою ділянкою','Орієнтуйся за тілом постраждалого. Верхній електрод під його правою ключицею. Другий на лівому боці по середній пахвовій лінії.','Під правою ключицею і на лівому боці під пахвою'],
-  overlap:['Обидва електроди на одній ділянці','Електроди не мають торкатися один одного. Приклей другий у вільній зоні.','Два окремі електроди за схемою АЗД'],
-  contact:['Дотик під час аналізу або підготовки розряду','Контакт заважає аналізу й небезпечний під час розряду. Прибери руки, відведи інших і виконуй команди АЗД.','Відійти й не торкатися до дозволу АЗД'],
-  sternum:['Натискання поза центром грудей','Для поновлення СЛР натисни посередині грудної клітки на нижню половину грудини.','Поновити натискання в центрі грудної клітки']
+  position:['Електрод не на своєму місці','Один електрод клеять під правою ключицею, другий на лівому боці під пахвою. Права й ліва тут його, а не твоя.','Під правою ключицею і на лівому боці під пахвою'],
+  overlap:['Обидва електроди в одному місці','Електроди не мають торкатися один одного. Другий клей на вільне місце.','Два різні місця, як на схемі АЗД'],
+  contact:['Дотик під час аналізу або перед розрядом','Дотик заважає аналізу, а під час розряду це небезпечно. Прибери руки й скажи всім відійти.','Відійти й не торкатися, поки АЗД не дозволить'],
+  sternum:['Натискання не посередині грудей','Натискай посередині грудей, на нижню половину грудини.','Продовжити натискання посередині грудної клітки']
  };
  exerciseTop(st,'АЗД · дорослий',`<div id="aedLab">
   <div id="aedScene">
    ${aedManikin()}
-   <span class="aedSide aedRight">Права</span><span class="aedSide aedLeft">Ліва</span>
+   <span class="aedSide aedRight">Його права</span><span class="aedSide aedLeft">Його ліва</span>
    <div id="aedContact">СЛР триває</div>
    ${[0,1].map(i=>`<button class="aedPad" id="aedPad${i}" aria-label="Взяти електрод ${i+1}"><span>${i+1}</span></button>`).join('')}
    <button id="aedResume" aria-label="Відновити натискання на грудну клітку" hidden></button>
@@ -132,7 +99,7 @@ function aed(st){
  let timer,drag=null,hints=false,disposed=false;
  const setPos=(el,z)=>{el.style.left=z.x/336*100+'%';el.style.top=z.y/200*100+'%'};
  function guide(){
-  find('Hints').innerHTML=hints?zones.map((z,i)=>s.pads.includes(i)?'':`<rect x="${z.x-18}" y="${z.y-22}" width="36" height="44" rx="6"/>`).join(''):'';
+  find('Hints').innerHTML=hints?zones.map((z,i)=>s.pads.includes(i)?'':`<rect x="${z.x-(i?12:25)}" y="${z.y-(i?25:17)}" width="${i?24:50}" height="${i?50:34}" rx="6"/>`).join(''):'';
   map.textContent=hints?'Сховати схему':'Показати схему електродів';
   map.setAttribute('aria-pressed',String(hints));
  }
@@ -147,7 +114,7 @@ function aed(st){
    pad.setAttribute('aria-label',fixed?'Електрод '+(i+1)+' наклеєно':'Взяти електрод '+(i+1));
    setPos(pad,z);
    const anchor=i===0?135:201;
-   find('Lead'+i).setAttribute('d',`M${anchor} 200 C${anchor} 162 ${z.x} ${z.y+80} ${z.x} ${z.y+10}`);
+   find('Lead'+i).setAttribute('d',`M${anchor} 200 C${anchor} ${z.y>150?186:150} ${z.x} ${Math.min(198,z.y+80)} ${z.x} ${z.y+10}`);
   });
   guide();
  }
@@ -163,7 +130,7 @@ function aed(st){
   find('Contact').textContent=contact?(p==='clear'?'Руки на грудях':'СЛР триває'):p==='resume'?'Почни СЛР':'Руки прибрано';
   map.hidden=keyboard.hidden=p!=='pads';
   command.hidden=!['clear','inspect'].includes(p);
-  command.textContent=p==='clear'?'«Усі відійшли! Не торкатися!»':'Перевірено · усі відійшли';
+  command.textContent=p==='clear'?'«Усі відійдіть! Не торкайтеся!»':'Перевірено, усі відійшли';
   resume.hidden=p!=='resume';
   setPads();
   if(reason)drillError(st,...errors[reason]);
@@ -171,7 +138,7 @@ function aed(st){
   if(p==='scan')timer=setTimeout(()=>run('scanFinished'),2300);
   if(p==='done'){
    stepOkDone=true;
-   nextButton((model.shock?'Розряд виконано без контакту.':'АЗД не рекомендував розряд. Це не означає, що кровообіг відновився.')+' За відсутності ознак життя негайно віднови СЛР, починаючи з натискань. На реальному АЗД дотримуйся його схеми й голосових команд.');
+   nextButton((model.shock?'Розряд зроблено, і ніхто не торкався чоловіка.':'Прилад не радить розряд. Це не означає, що кровообіг відновився.')+' Ознак життя немає, тому одразу продовжуй натискання. Справжній АЗД говорить голосом, виконуй його вказівки.');
   }
  }
  function run(action,x,y){
@@ -186,7 +153,7 @@ function aed(st){
  find('Shock').onclick=()=>run('shock');
  command.onclick=()=>run(s.phase==='clear'?'clear':'inspect');
  map.onclick=()=>{hints=!hints;guide()};
- resume.onclick=e=>{if(e.detail===0)run('touch',154,107)};
+ resume.onclick=e=>{if(e.detail===0)run('touch',172,76)};
  Array.from(keyboard.children).forEach((b,i)=>b.onclick=()=>run('place',zones[i].x,zones[i].y));
  pads.forEach((el,i)=>el.onclick=e=>{if(e.detail===0)run('choose',i)});
  function point(e){
