@@ -1,0 +1,64 @@
+#game:has(.pumpLab),#game:has(.pumpLab) #sheet,#game:has(.pumpLab) .max{background:#0d1e2e}
+#game:has(.pumpLab) .max{padding:7px 13px;min-height:72px}
+#game:has(.pumpLab) #sheet>.k,#game:has(.pumpLab) #sheet>.q{max-width:480px;margin-inline:auto}
+#game:has(.pumpLab) #sheet>.q{margin-block:3px 9px}
+.pumpLab{max-width:480px;margin:auto;--gold:#ffd170;--mint:#83e4b5}
+.pumpLab .rlStage{width:min(100%,43dvh,385px);max-width:none;max-height:none;background:#193447;outline:1px solid #425663}
+.pumpLab .rlLoad{padding:15px;text-align:center}
+.pumpLab .rlLoad button{margin-top:12px;min-height:44px}
+.pumpLab .rlHud{top:7px;left:7px;right:7px}
+.pumpLab .rlHud span{font-size:13px;background:#071828ed;line-height:1.2}
+.pumpLab .c3G{top:45px;bottom:15px}
+.pumpLab .c3G em{background:#0a1c2bdc;padding:2px 5px;border-radius:5px}
+.pumpLab .c3G em:not(.z){display:none}
+.pumpLab .c3G.hit b{background:#5bffb0}
+.pumpLab .c3G.deep b{background:#ff826a}
+#c3Feedback{display:flex;justify-content:space-between;align-items:center;padding:7px 12px;background:#1e3648;border-radius:12px;font-size:15px;font-weight:700;color:var(--gold);margin-top:10px;min-height:38px}
+#c3Chip.ok{color:var(--mint)}
+#c3Chip.bad{color:#ffac95}
+#c3Depth{font-variant-numeric:tabular-nums;color:white}
+.pumpLab[data-mode=place] #c3Feedback,.pumpLab[data-mode=result] #c3Feedback,.pumpLab[data-mode=result] .rlStage,.pumpLab[data-mode=place] .rlHud{display:none}
+.pumpLab .rlTask span{font-size:15px;line-height:1.28}
+#c3Met{display:flex;align-items:center;justify-content:center;gap:9px;background:#183447;min-height:46px;border:1px solid #41617a;font-weight:750;border-radius:14px;font-size:15px}
+#c3Met i{display:block;width:11px;height:11px;border-radius:50%;background:#9badbb}
+#c3Met[aria-pressed=true]{background:#154639;border-color:#56cf9a}
+#c3Met[aria-pressed=true] i{background:var(--mint)}
+.pumpLab:has(.beat) #c3Met i{background:#fff2bf;box-shadow:0 0 0 6px #ffd17055}
+.pumpLab .cta{min-height:47px;font-size:16px;color:#241502;background:linear-gradient(#ffda83,#ffae4e)}
+.pumpLab .slideHint{position:absolute;left:65%;top:36%;pointer-events:none;z-index:3;display:none}
+.pumpLab[data-mode=pump]:not(.pressing,.started) .slideHint{display:block}
+.slideHint i{position:absolute;top:0;left:-2px;width:5px;height:var(--travel);background:repeating-linear-gradient(#fff4ce 0 6px,transparent 6px 10px);filter:drop-shadow(0 1px 3px #100)}
+.slideHint i:before,.slideHint i:after{content:'';position:absolute;left:50%;transform:translate(-50%,-50%);height:40px;width:40px;background:#ffcb5f55;border:3px solid #ffcd65;border-radius:50%;box-shadow:0 0 0 2px #182230}
+.slideHint i:after{top:100%;background:#63e89c88;border-color:#7affba;height:14px;width:48px;border-radius:5px}
+.slideHint b{position:absolute;width:32px;height:41px;left:-10px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 64'%3E%3Cpath d='M12 38V7a5 5 0 0 1 10 0v18a5 5 0 0 1 9-1a5 5 0 0 1 9 2a5 5 0 0 1 9 4v13q0 17-12 18H25q-7 0-12-7L2 40q-2-9 6-6Z' stroke='%23392416' stroke-width='2.6' fill='%23ffe0bc'/%3E%3C/svg%3E");animation:pumpSlide 1.65s infinite}
+.deskMax.pump .fingerMax{animation:pumpSlide 1.65s infinite;left:calc(50% - 14px)!important;z-index:2}
+.deskMax.pump .padMax{z-index:1}
+.pumpTarget{width:42%;height:var(--zone);position:absolute;left:29%;top:calc(37px + var(--travel));transform:translateY(-50%);background:#60dfa677;border:2px solid #72e7b0;border-radius:20px}
+.deskMax.pump.hit .padMax,.deskMax.pump.hit .padMax span{background:#71edb3}
+@keyframes pumpSlide{0%{opacity:0;transform:translateY(0)}15%{opacity:1;transform:translateY(0)}68%,82%{opacity:1;transform:translateY(var(--travel))}96%,100%{opacity:0;transform:translateY(var(--travel))}}
+@media(prefers-reduced-motion:reduce){.slideHint b,.deskMax.pump .fingerMax{animation:none}}
+@media(max-height:765px){
+ #game:has(.pumpLab) .max{padding:5px 10px;min-height:54px}
+ #game:has(.pumpLab) .max .mxf{width:44px;height:44px}
+ #game:has(.pumpLab) .bub{font-size:13px;line-height:1.25;padding:7px 10px}
+ #game:has(.pumpLab) #sheet{padding:4px 10px 10px}
+ #game:has(.pumpLab) #sheet>.k{display:none}
+ #game:has(.pumpLab) #sheet>.q{font-size:16px;margin-block:3px 6px}
+ .pumpLab .rlStage{width:min(100%,37dvh)}
+ .pumpLab .rlHud span{font-size:11px;padding:4px 7px}
+ .pumpLab .rlTask{margin:7px 0}
+ .pumpLab .rlTask b{font-size:15px}
+ .pumpLab .rlTask span{font-size:13px}
+ .pumpLab .c3G{top:37px}
+ .pumpLab .c3G em{font-size:11px}
+ #c3Feedback{min-height:32px;font-size:13px;padding:6px 10px;margin-top:7px}
+ #c3Met{min-height:44px;font-size:14px}
+}
+@media(max-height:500px) and (min-width:570px){
+ #game:has(.pumpLab) .max{position:absolute;left:44%;right:4px;top:2px;z-index:5;border-radius:12px}
+ #game:has(.pumpLab) .hud .t{max-width:32vw}
+ #game:has(.pumpLab) #sheet>.q{max-width:none}
+ .pumpLab:not([data-mode=result]){display:grid;max-width:none;grid-template-columns:43% 1fr;align-content:start;gap:6px 10px}
+ .pumpLab .rlStage{grid-area:1/1/6/2;width:min(100%,60dvh)}
+ .pumpLab .rlTask,.pumpLab .rlAct,#c3Feedback{grid-column:2;margin:0}
+}

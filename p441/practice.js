@@ -13,7 +13,7 @@ const Practice = (() => {
    }
    steps.push(st);
    if((s.id==='slr'&&st.f==='06-kompresiia' || s.id==='slrdity'&&st.f==='06-kompresii') && !steps.some(x=>x.drill==='beat')){
-    steps.push({drill:'beat',rhythm:s.id==='slr'?30:15,q:'Темп натискань',f:st.f,ref:st.ref});
+    steps.push({drill:'beat',rhythm:s.id==='slr'?30:15,q:'Темп натискань',f:st.f,b:'01-zagalnyi',ref:st.ref});
    }
   }
   return steps;

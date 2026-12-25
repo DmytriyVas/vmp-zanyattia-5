@@ -18,3 +18,7 @@
 @keyframes objab{50%{transform:translate(-6px,-8px)}}
 .obTip{font-size:14.5px;line-height:1.4;color:#dfe7ee;margin:9px 2px}
 .obAct{display:grid;gap:7px}.obAct button{min-height:48px;font-size:14.5px;padding:8px 10px;line-height:1.25}
+
+@media(max-height:700px){#obSvg{height:28dvh}.obAct{gap:5px}.obAct button{min-height:44px}.obTip{margin:6px 2px;font-size:14px}}
+@media(min-height:701px) and (max-height:790px){#obSvg{height:32dvh}}
+@media(max-height:600px){#obSvg{height:21dvh}.obAct button{min-height:40px;padding:5px 8px}}

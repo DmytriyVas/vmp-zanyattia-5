@@ -1,0 +1,49 @@
+/* Коротка розминка доступна з переліку вправ для перевірки. */
+.coachMode{margin:12px 0;padding:8px 12px;border:1px solid #476378;border-radius:18px;display:flex;gap:6px;flex-wrap:wrap}
+.coachMode legend{padding-inline:6px;font-weight:800}
+.coachMode label{flex:1;position:relative;display:grid;place-items:center;cursor:pointer;text-align:center;padding:6px;min-height:48px;border-radius:12px;background:#21394b;font-size:14px;font-weight:750}
+.coachMode input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.coachMode label:has(:checked){background:#ffcd70;color:#241709}
+.coachMode label:focus-within{outline:2px solid white}
+.coachMode p{width:100%;margin:3px 0;font-size:14px;color:#c1d5df}
+.coach{width:min(94vw,480px);background:#112a3c;border:1px solid #41586b;border-radius:24px;max-height:96dvh;padding:16px;color:#fff;overscroll-behavior:contain}
+.coach::backdrop{background:#031322dc}
+.coachRow{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.coachRow small{font-size:13px;color:#ffcd6a}.coachRow b{display:block;font-size:19px}
+.coachRow button{font-size:14px;color:#d1e7f2;min-height:44px;font-weight:750}
+.coachMax{display:flex;align-items:center;gap:10px;margin:12px 0}
+.coachMax i{width:52px;aspect-ratio:1;flex:none;background:url(../field/max-season.webp) 0 0/200% 200%;border-radius:50%}
+.coachMax p{margin:0;background:#fff3db;color:#241805;border-radius:15px 15px 15px 3px;font-weight:650;font-size:15px;line-height:1.3;padding:10px}
+.deskMax{position:relative;isolation:isolate;height:clamp(165px,30dvh,225px);border:1px solid #3f5a6d;border-radius:16px;background:radial-gradient(circle,#58728477 1px,transparent 1.4px) center/19px 19px,#061a29;display:grid;place-items:center;touch-action:none;user-select:none;overflow:hidden}
+.padMax,.goalMax{width:58px;height:58px;position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;border-radius:50%;font-size:18px;font-weight:800}
+.padMax{background:conic-gradient(#55ebb0 var(--arc,0deg),#ffcd61 0);color:#231702;box-shadow:0 4px 0 #805423;cursor:grab}
+.padMax span{display:grid;place-items:center;background:#ffd077;border-radius:50%;width:44px;height:44px}
+.goalMax{border:3px dashed white}
+.guideLine{position:absolute;left:50%;top:50%;width:56%;border-bottom:3px dotted #ebc46d;text-align:center;line-height:0;transform:translate(-50%,-50%);font-size:30px}
+.guideLine.vert{border-bottom:none;width:34px}
+.fingerMax{width:48px;height:60px;position:absolute;transform:translate(-30%,0);pointer-events:none;animation:followMax 2s ease-in-out infinite;filter:drop-shadow(0 3px 3px #0008)}
+@keyframes followMax{0%,12%{opacity:0}22%{opacity:1}70%,85%{left:var(--endX);top:var(--endY);opacity:1}100%{left:var(--endX);top:var(--endY);opacity:0}}
+.moving .fingerMax,.success .fingerMax,.coach [hidden]{display:none}
+.success .padMax,.success .padMax span{background:#68dfab;box-shadow:none}
+.coachStatus{font-size:14px;color:#c9dce9;margin:10px 0}
+.coach .sunBtn{margin:8px 0;min-height:47px;font-size:16px}
+.deskMax .ghost{background:#214158;width:90%}
+.deskMax form{display:grid;justify-items:center;gap:10px}
+.deskMax input{padding:10px;font:inherit;width:85%;background:#1d3545;color:#fff;border:1px solid #a5c4d9;border-radius:10px}
+@media(prefers-reduced-motion:reduce){.fingerMax{animation:none}}
+/* Керування на ігровій сцені */
+.inCafe .obStage{container-type:inline-size}
+.inCafe #obSvg{max-height:83.33cqw}
+.inCafe .obHand{animation:moveOnBody 2.15s ease-in-out infinite;pointer-events:none}
+.inCafe .dragging .obHand{display:none}
+@keyframes moveOnBody{0%{opacity:0}12%{opacity:1}75%{transform:var(--mxMove);opacity:1}89%,100%{opacity:0;transform:var(--mxMove)}}
+@media(prefers-reduced-motion:reduce){.inCafe .obHand{animation:none;display:none}}
+.inCafe .learning .obBar{visibility:hidden}
+.inCafe .learning #obTime{color:#8be1bd}
+#hub .mast>[data-m]{min-height:44px;background:#1c354a;padding:4px 10px;font-size:14px;font-weight:750;border-radius:12px}
+@media(max-width:440px){#hub .mast>[data-m]{order:5;flex-basis:100%}}
+@media(min-width:760px){.folio .beginMax{padding-bottom:22px}}
+.tryMax{display:flex;align-items:center;justify-content:flex-start;gap:8px;width:100%;min-height:46px;margin:8px 0 10px;padding:6px 10px;border-radius:14px;font-size:14px;font-weight:750;color:#fff3da;background:#213e53;border:1px solid #46647a}
+.tryMax i{width:32px;height:32px;flex:none;border-radius:50%;background:url(../field/max-season.webp) 0 0/200% 200%}
+.tryMax small{margin-left:auto;color:#bad3e1;font-weight:500;font-size:12px}
+@media(max-width:360px){.tryMax small{display:none}.tryMax{margin:5px auto 7px;padding:5px 8px}}

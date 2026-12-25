@@ -48,8 +48,10 @@ const ACH=[
  ['stars14','Без жодного «але»','Усі 14 розділів на 3 зірки','#ff683e'],
  ['comeback','Друга спроба','Пройди без помилок розділ, у якому раніше помилявся','#86e0cc'],
  ['allach','Колекціонер','Збери всі інші значки','#c9a0f0']];
-const achGot=()=>LS.get('p441_ach',[]);
-const achLog=()=>LS.get('p441_achlog',{nohint:{},practice:[]});
+// значки й рекорд — окремо для кожного учасника; гість має свої
+const own=k=>player?k+'.'+Practice.profileKey(player,'story'):k;
+const achGot=()=>LS.get(own('p441_ach'),[]);
+const achLog=()=>LS.get(own('p441_achlog'),{nohint:{},practice:[]});
 function achCheck(ev={}){
  const got=new Set(achGot()),R=results('story'),log=achLog(),fresh=[];
  const add=k=>{if(!got.has(k)){got.add(k);fresh.push(k)}};
@@ -63,7 +65,7 @@ function achCheck(ev={}){
  if(ev.session==='chapter'&&MODE==='story'){const h=new Date().getHours();if(h>=22||h<5)add('night');if(ev.errors===0&&log.failed&&log.failed[ev.id])add('comeback');if(ev.errors>0){log.failed=log.failed||{};log.failed[ev.id]=1}}
  {const three=CHS().filter(c=>(R[c.id]||0)>=3).length;if(three>=5)add('stars3');if(three>=CHS().length)add('stars14')}
  if(ACH.filter(a=>a[0]!=='allach').every(a=>got.has(a[0])))add('allach');
- LS.set('p441_achlog',log);LS.set('p441_ach',[...got]);
+ LS.set(own('p441_achlog'),log);LS.set(own('p441_ach'),[...got]);
  fresh.forEach((k,i)=>setTimeout(()=>achToast(k),600+i*2600));
  return fresh;
 }
@@ -83,14 +85,14 @@ function voiceBtn(){const on=LS.get('p441_voice',false);return `<button class="v
 /* ---------- вбудовування в головну ---------- */
 const _hub=hub;
 hub=function(keep){_hub(keep);
- const best=LS.get('p441_blitz',0);
- const seg=$('#hub .seg')||$('#hub .hero');
- if(seg)seg.insertAdjacentHTML('afterend',`<button class="blitzC" id="blitzB"><span class="bz">⚡</span><span><b>Бліц: 10 ситуацій по 15 секунд</b><em>Усі теми впереміш · найкраще: ${best} очок</em></span><span class="bgo">Старт</span></button>`);
- const tr=$('#hub .track')||$('#hub .sectionTitle');if(tr)tr.insertAdjacentHTML('afterend',achStrip());
+ const best=LS.get(own('p441_blitz'),0);
+ const seg=$('#moreModes');
+ if(seg)seg.insertAdjacentHTML('afterend',`<button class="blitzC" id="blitzB"><span class="bz">⚡</span><span><b>Бліц · 10 ситуацій по 15 секунд</b><em>Усі теми впереміш · найкраще: ${best} очок</em></span><span class="bgo">Старт</span></button>`);
+ const tr=$('#moreModes');if(tr)tr.insertAdjacentHTML('afterend',achStrip());
  const prof=$('#profile');if(prof)prof.insertAdjacentHTML('beforebegin',voiceBtn());
  const bzb=$('#blitzB');if(bzb)bzb.onclick=startBlitz;
- document.querySelectorAll('[data-ach]').forEach(b=>b.onclick=()=>{const a=ACH.find(x=>x[0]===b.dataset.ach),on=achGot().includes(a[0]);$('#achD').innerHTML=`<b>${esc(a[1])}</b> — ${esc(a[2])}${on?' · <span class="ok">отримано ✓</span>':''}`});
- const vb=$('#vbtn');if(vb)vb.onclick=()=>{const on=!LS.get('p441_voice',false);LS.set('p441_voice',on);if(on&&!ukVoice()){alert('На цьому пристрої немає українського голосу. Макс говоритиме тим, що є, або встанови український голос у налаштуваннях телефона.')}hub();if(on)speak(g('Привіт! Тепер я говорю. Не кажи, що не попереджав.'))};
+ document.querySelectorAll('[data-ach]').forEach(b=>b.onclick=()=>{const a=ACH.find(x=>x[0]===b.dataset.ach),on=achGot().includes(a[0]);$('#achD').innerHTML=`<b>${esc(a[1])}</b> · ${esc(a[2])}${on?' · <span class="ok">отримано ✓</span>':''}`});
+ const vb=$('#vbtn');if(vb)vb.onclick=()=>{const on=!LS.get('p441_voice',false);LS.set('p441_voice',on);if(on&&!ukVoice()){alert('На цьому пристрої немає українського голосу. Макс говоритиме тим, що є, або встанови український голос у налаштуваннях телефона.')}hub(true);if(on)speak(g('Привіт! Тепер я говорю. Не кажи, що не попереджав.'))};
 };
 /* ---------- вбудовування в гру ---------- */
 const _setPhoto=setPhoto;
@@ -128,7 +130,7 @@ finish=function(){
  clearInterval(blitz.timer);
  if(session!=='blitz'){const ev={session,id:S.id,errors:errs.length,hints,key:session==='practice'?steps[0]?.id:null};_finish();achCheck(ev);return}
  $('#game').classList.remove('on');
- const best=LS.get('p441_blitz',0),rec=blitz.score>best;if(rec)LS.set('p441_blitz',blitz.score);
+ const best=LS.get(own('p441_blitz'),0),rec=blitz.score>best;if(rec)LS.set(own('p441_blitz'),blitz.score);
  const r=blitz.right,line=pick((r>=9?BL().end9:r>=6?BL().end6:BL().end0)||['Бліц завершено.']);
  $('#endW').innerHTML=`<button class="back" id="eOk">← На головну</button>
  <div style="display:flex;gap:14px;align-items:center"><div class="mxf" style="background-position:${r>=6?'100% 100%':'0 100%'}"></div><div><span class="micro">БЛІЦ</span><h2>${r} з ${steps.length} правильно</h2></div></div>

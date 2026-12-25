@@ -1,0 +1,89 @@
+/* Усі правила обмежені сценою з турнікетом. */
+#game:has(.tqLab),#game:has(.tqLab) #sheet,#game:has(.tqLab) .max{background:#0c1e2c}
+#game:has(.tqLab) #sheet{padding-top:5px}
+#game:has(.tqLab) .max{padding:8px 14px}
+#game:has(.tqLab) .max .bub{font-size:14px;line-height:1.28;padding:9px 12px}
+#game:has(.tqLab) #sheet>.k,#game:has(.tqLab) #sheet>.q,#game:has(.tqLab) #fb{max-width:500px;margin-inline:auto}
+#game:has(.tqLab) #sheet>.k{color:#bdcedd;min-height:19px}
+#game:has(.tqLab) #sheet>.k span:last-child{color:#ffce71}
+#game:has(.tqLab) #sheet>.q{font-size:19px;margin-block:4px 9px}
+.rl.tqLab{max-width:500px;--scene:clamp(224px,45dvh,415px);--amber:#ffcf71}
+.tqLab .rlStage{width:min(100%,var(--scene));max-width:none;max-height:none;box-shadow:0 0 0 1px #436074}
+.tqLab .rlStage:has(.rlLoad){min-height:180px;background:#162d41}
+.tqLab .rlStage:has(.rlLoad) .rlHud{display:none}
+.tqLab .rlChip:empty{display:none}
+.tqLab .rlLoad{padding:14px;text-align:center}
+.tqLab .rlHud{inset:7px 7px auto;gap:3px}
+.tqLab .rlHud span{font-size:12px;padding:4px 8px;line-height:1.3;background:#081824df}
+.tqLab .rlChip{font-size:14px;line-height:1.2;padding:6px 11px;top:auto;bottom:8px;max-width:96%;white-space:normal;text-align:center;width:max-content}
+.tqLab .rlTask{margin:10px 0 9px}
+.tqLab .rlTask b{font-size:17px;line-height:1.25}
+.tqLab .rlTask span{color:#c5d6e4;line-height:1.32}
+.tqLab .rlTray{gap:7px}
+.tqLab .rlTool{border:1px solid #456377;background:#183446;font-weight:700;font-size:14px;line-height:1.1;min-height:86px;padding:7px 3px;justify-content:center;gap:6px}
+.tqLab .rlTool img{width:auto;height:clamp(34px,5.6dvh,52px)}
+.tqLab .rlTool:active{background:#32516c;border-color:var(--amber)}
+.tqLab .rlTool.used{opacity:.68}
+.tqLab input.fld{min-width:0}
+.tqLab .rlAct .ghost{border:1px solid #405970;background:#193447;border-radius:14px;line-height:1.24;font-size:15px;min-height:46px;padding:8px 10px}
+.tqLab .cta,#game:has(.tqLab) #nx{background:linear-gradient(#ffd378,#ffaf47);color:#211407;box-shadow:0 3px #a45529;min-height:47px;font-size:16px}
+.tqStatus{margin:9px 0 0;min-height:39px;display:flex;align-items:center;justify-content:center;gap:8px;padding:7px 9px;color:var(--amber);font-size:15px;font-weight:750;background:#2d3437;text-align:center;border-radius:12px;line-height:1.23}
+.tqStatus:empty{display:none}
+.tqStatus.ready{color:#0d392e;background:#81e5b5}
+.tqStatus.ready:before{content:'✓'}
+.tqGuide{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+.tqGuide .tqPulse{animation:tqFlash 1.15s ease-in-out infinite}
+.tqGuide .tqFinger{animation:tqDrag 1.95s ease-in-out infinite}
+.tqGuide .tqSpin{animation:tqSpin 2s linear infinite}
+.tqGuide .tqCounter{animation:tqSpin 2s linear reverse infinite}
+.tqGuide[data-active=true] .tqSpin{display:none}
+.tqGuide[data-ready=true] .tqStroke{stroke:#70ffbd}
+.tqGuide .tqStroke{filter:drop-shadow(0 0 5px #061420)}
+@keyframes tqFlash{50%{stroke-opacity:.55}}
+@keyframes tqSpin{to{transform:rotate(360deg)}}
+@keyframes tqDrag{0%,98%,100%{opacity:0}15%{opacity:1;transform:translate(0,0)}72%,85%{opacity:1;transform:translate(var(--dx),var(--dy))}97%{transform:translate(var(--dx),var(--dy))}}
+@media(max-height:790px){
+ .rl.tqLab{--scene:clamp(197px,39dvh,320px)}
+ #game:has(.tqLab) .max{padding:6px 10px}
+ #game:has(.tqLab) .max .mxf{width:44px;height:44px}
+ #game:has(.tqLab) .max .bub{font-size:13px;padding:7px 10px}
+ .tqLab .rlTask{margin:8px 0 7px}
+ .tqLab .rlTask b{font-size:16px}
+ .tqLab .rlTask span{font-size:14px}
+ .tqLab .rlTool{font-size:13px;min-height:78px}
+}
+@media(max-height:680px){
+ #game:has(.tqLab) #sheet{padding:4px 10px max(10px,env(safe-area-inset-bottom))}
+ #game:has(.tqLab) #sheet>.k{display:none}
+ #game:has(.tqLab) #sheet>.q{font-size:16px;margin-block:3px 7px}
+ .rl.tqLab{--scene:36dvh}
+ .tqLab .rlTask b{font-size:15px}
+ .tqLab .rlTask span{font-size:13px;margin-top:3px}
+ .tqLab .rlTool{padding:4px 2px;min-height:68px}
+ .tqLab .rlTool img{height:30px}
+ .tqLab .rlHud span{font-size:10.5px;padding:3px 5px}
+ .tqLab .rlChip{font-size:12px;padding:4px 7px}
+ .tqStatus{font-size:13px;min-height:32px}
+ .tqLab[data-phase=second] .rlStage,.tqLab[data-phase=time] .rlStage{width:min(100%,30dvh)}
+ .tqLab .rlAct .ghost{min-height:44px;font-size:14px;padding:5px 8px}
+ .tqLab .rlDim{padding:10px;gap:7px;font-size:14px}
+ .tqLab .rlDim b{font-size:15px}.tqLab .rlDim span{font-size:13px}
+}
+@media(max-height:500px) and (min-width:610px){
+ #game:has(.tqLab) .max{position:absolute;left:45%;top:3px;right:4px;background:#0c1e2c;padding:4px;z-index:4;border-radius:12px}
+ #game:has(.tqLab) .hud .t{max-width:33vw}
+ #game:has(.tqLab) #sheet>.q{max-width:none}
+ .rl.tqLab{display:grid;max-width:none;grid-template-columns:43% 1fr;grid-template-rows:auto auto auto auto;align-content:start;gap:5px 11px;--scene:clamp(175px,65dvh,280px)}
+ .rl.tqLab .rlStage{grid-column:1;grid-row:1/5;width:min(100%,var(--scene))}
+ .tqLab .rlTask,.tqLab .rlAct,.tqLab .rlTray,.tqLab .tqStatus{grid-column:2;align-self:start;margin:0}
+}
+@media(prefers-reduced-motion:reduce){.tqGuide *{animation:none!important}}
+.deskMax.turn{cursor:grab;min-height:186px}
+.turn .coachDial{position:relative;width:126px;height:126px;border-radius:50%;background:conic-gradient(#6eebae var(--arc,0deg),#ffcc64 0)}
+.turn .coachDial:before{content:'';position:absolute;inset:18px;border-radius:50%;background:#0f2738}
+.turn .padMax,.turn .padMax span{background:transparent;box-shadow:none;color:white;font-size:23px;pointer-events:none}
+.turn.moving .padMax span{font-size:16px}
+.turn.success .padMax span{color:#6eebae}
+.turn .fingerMax{width:33px;height:41px;transform:translate(-32%,-5px) translateY(-54px);animation:coachRotate 2.6s linear infinite}
+@keyframes coachRotate{from{transform:translate(-32%,-5px) rotate(0) translateY(-54px) rotate(0)}to{transform:translate(-32%,-5px) rotate(360deg) translateY(-54px) rotate(-360deg)}}
+@media(prefers-reduced-motion:reduce){.turn .fingerMax{animation:none}}

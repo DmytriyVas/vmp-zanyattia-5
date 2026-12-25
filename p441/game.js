@@ -12,6 +12,8 @@ const phCss=p=>p[1]===1?`background-image:url(${p[0]});background-size:cover;bac
 
 let idleT=0,wrongHere=0,S=null,steps=[],si=0,errs=[],hints=0,streak=0,t0=0,stepOkDone=false,cleanup=()=>{},photoVersion=0,screen=0;
 const guestLoad=()=>({story:LS.get('p441.guest.story',{}),free:LS.get('p441.guest.free',{})});
+// новий гість починає з чистого аркуша; іменні профілі не чіпаємо
+const guestReset=()=>{for(const [k,v] of [['p441.guest.story',{}],['p441.guest.free',{}],['p441_ach',[]],['p441_achlog',{nohint:{},practice:[]}],['p441_blitz',0]])LS.set(k,v)};
 const lastP=LS.get('p441.last',null);
 let MODE='story',session='chapter',replaySteps=null,player=lastP&&lastP.n?{n:lastP.n,gr:lastP.gr,memory:{story:{},free:{}}}:null,guest=guestLoad(),report=false;
 const byId=id=>DATA.scenarios.find(x=>x.id===id);
@@ -40,7 +42,7 @@ function trustBar(){
 }
 async function boot(){
  try{
-  const response=await fetch('scenarios.json?v=190861');if(!response.ok)throw Error();
+  const response=await fetch('scenarios.json?v=204800');if(!response.ok)throw Error();
   DATA=await response.json();
  }catch{
   $('#hub').innerHTML='<p>Не вдалося завантажити сценарії. Перевір з’єднання.</p><button class="cta" id="retry">Спробувати знову</button>';
@@ -48,7 +50,7 @@ async function boot(){
  }
  const i=new Image();i.onload=()=>{SEASON_OK.ok=1;document.querySelectorAll('.sm').forEach(e=>e.style.backgroundImage='url(../field/max-season.webp)')};i.src='../field/max-season.webp';
  hub();openLink();
- if(!location.hash)World.title({sfx:()=>{beep(523,.09);setTimeout(()=>beep(659,.09),90);setTimeout(()=>beep(784,.16),180)}});
+ if(!location.hash)Atlas.title({sfx:()=>{beep(523,.09);setTimeout(()=>beep(659,.09),90);setTimeout(()=>beep(784,.16),180)}});
 }
 
 
@@ -70,9 +72,12 @@ function shareLink(id,b){
 }
 function openLink(){
  const id=location.hash.slice(1);
+ if(id==='practice'){MODE='free';return hub(true)}
  if(Object.hasOwn(quick,id)){MODE='free';hub(true);return workshop(id)}
  const s=byId(id);
- if(s){MODE='free';hub(true);pre(s)}
+ if(s){let live='';try{live=sessionStorage.getItem('p441.live')}catch{}
+  // після оновлення сторінки посеред сюжету лишаємось у сюжеті; чуже посилання — вільна практика
+  MODE=live===id?'story':'free';hub(true);pre(s)}
 }
 function workshop(key,forced){
  const st=Stations.unit(key,forced?{variant:forced}:{});
@@ -80,28 +85,19 @@ function workshop(key,forced){
 }
 function hub(keep){if(keep!==true)MODE='story';
  const story=MODE==='story',R=results(),all=CHS(),next=all.find(c=>R[c.id]==null);
- const current=next||all.at(-1),[season,pose]=SEAS[current.season];
- const num=all.indexOf(current)+1,completed=all.filter(c=>R[c.id]!=null).length;
+ const current=next||all.at(-1);
+ const completed=all.filter(c=>R[c.id]!=null).length;
  const person=player?esc(player.n):'Гість';
  const meter=all.map(c=>`<i class="${R[c.id]!=null?'lit':c===current?'active':''}"></i>`).join('');
- const head=`<header class="mast"><div class="brand">${icon}<div>КЗ «ООБМФК»<small>Автор: Паламарчук Д. В.</small></div></div>
- <button class="profile" id="profile" aria-label="Змінити учасника · ${person}"><i></i><span>${person}</span>⌄</button></header>
- <section class="hero" style="--pose:${pose}"><div class="portrait" aria-hidden="true"></div>
- <div class="heroBody"><div class="eyebrow">Симулятор домедичної допомоги</div>
- <h1>Безпека <span>з Максом</span></h1>
- <p>${story?(next?'Пройди 14 викликів разом із Максом. Помилки можна виправити.':'Усі виклики пройдено. Переграй складні ситуації.'):'Вибери одну навичку й повторюй у своєму темпі. Без оцінки.'}</p>
- <button class="cta" id="resume">${story?(next?(num===1?'Перший виклик':'Продовжити'):'Повторити фінал'):'Спробуй турнікет'} ${arrow}</button></div></section>
-`;
- let h=head;
- if(story){
-  h+=`<div class="track"><div><strong>${esc(rank(trust()))}</strong><span>Довіра ${trust()}%</span></div><div class="ticks">${meter}</div><small>Пройдено ${completed} із ${totalCh()}</small></div>`;
- }else{
-  h+=`<div class="sectionTitle"><h2>Відпрацюй дію</h2><small>${linkIcon} Копіювати посилання</small></div>
+ let h=Atlas.header(story,person,completed,all.length);
+ if(!story){
+  h+=`<div class="training"><h1>Вільна практика</h1><p>Вибери навичку або повний сценарій. Результати практики зберігаються окремо від сюжету.</p></div>`;
+  h+=`${Coach.setup()}<div class="sectionTitle"><h2>Відпрацюй дію</h2><small>${linkIcon} Копіювати посилання</small></div>
   <div class="skillGrid">${mainSkills.map(key=>{const [id,title,,,,why]=quick[key];return `<article class="skill">
    <button class="launch" data-qk="${key}"><span class="thumb" style="${phCss(PH[id])}"></span><span><b>${title}</b><em>${esc(why)}</em></span></button>
    <button class="linkbtn" aria-label="Копіювати посилання · ${esc(title)}" data-copy="${key}">${linkIcon}</button></article>`}).join('')}</div><h2 class="allEvents">Повні сценарії</h2>`;
  }
- if(story)h+=`<div class="world" id="world"></div><div class="worldbar"><p class="micro">Тисни на зупинку — Макс піде туди. Сірі острови відкриються пізніше.</p><button class="listbtn" id="listT" aria-expanded="false">Список</button></div><div id="chList" hidden>`;
+ if(story)h+=`<div id="world"></div><div class="worldbar"><button class="listbtn" id="listT" aria-controls="chList" aria-expanded="false">Усі розділи</button><button class="listbtn" id="mapTips" aria-controls="maxTips" aria-expanded="false">Як грати?</button></div><div id="maxTips" hidden></div><div id="chList" hidden>`;
  let last='';
  all.forEach((c,idx)=>{
   const ok=unlocked(idx),r=R[c.id],active=story&&next===c;
@@ -116,28 +112,31 @@ function hub(keep){if(keep!==true)MODE='story';
   ${story?'':`<button class="linkbtn" aria-label="Копіювати посилання · ${themeTitles[c.id]}" data-copy="${c.id}">${linkIcon}</button>`}</div>`;
  });
  if(story)h+='</div>';
- h+=`<footer class="foot"><details><summary>Як грати й оцінювати результат</summary>
+ if(story)h+=`<div class="track"><div><strong>${esc(rank(trust()))}</strong><span>Довіра ${trust()}%</span></div><div class="ticks">${meter}</div><small>Пройдено ${completed} із ${all.length}</small></div>`;
+ h+=`<div id="moreModes"></div><footer class="foot"><details><summary>Як грати й оцінювати результат</summary>
  <p>Обирай дії за станом постраждалого. Макс пояснює наслідки. У сюжеті пройди розділ до розбору, щоб відкрити наступний. Не поспішай заради часу.</p>
- <p>За спробу без помилок отримаєш 3 зірки, за 1–2 помилки — 2, за 3–4 — 1. Від 5 помилок — 0. Кожна запитана підказка коштує пів зірки. Довіра — частка найкращих результатів із 42 зірок. Зірки показують проходження симуляції.</p>
+ <p>Без помилок можна отримати 3 зірки. Одна або дві помилки залишають 2 зірки, три або чотири залишають 1. Після п’яти помилок зірок немає. Кожна підказка коштує пів зірки. Якщо пропустиш обов’язкову дію у вправі в кав’ярні, отримаєш щонайбільше одну зірку. Довіра залежить від найкращих результатів у всіх розділах.</p>
  <details><summary>На чому ґрунтується гра</summary>
  <p>Навчальна симуляція окремих алгоритмів. Силу натискань, глибину компресій і техніку маніпуляцій перевіряй з інструктором на манекені. За реальної небезпеки звертайся до 103 або 112.</p>
  <a href="https://moz.gov.ua/uk/decrees/nakaz-moz-ukraini-vid-09032022--441-pro-zatverdzhennja-porjadkiv-nadannja-domedichnoi-dopomogi-osobam-pri-nevidkladnih-stanah" target="_blank" rel="noopener">Наказ МОЗ України № 441 від 09.03.2022 ↗</a>
- <p>MARCH — мнемоніка для запам’ятовування пріоритетів. START — окрема модель сортування дорослих при масовій події для підготовленої команди. До наказу № 441 не входить.</p>
+ <p>MARCH допомагає запам’ятати пріоритети. Для сортування дорослих під час масової події підготовлена команда може застосувати модель START. Ця модель не входить до наказу № 441.</p>
  <a href="https://chemm.hhs.gov/incident-primer/triage/start-triage" target="_blank" rel="noopener">Алгоритм START · CHEMM ↗</a></details>
- <div class="credits"><b>Над проєктом працювали</b><span>Паламарчук Дмитро Васильович — автор, голова ЦК хірургічних дисциплін</span><span>Ящук Оксана Володимирівна</span><span>Варгаракі Стела Валеріївна</span><span>Пєнов Вадим Васильович</span><span>Грицик Михайло Юрійович</span><span>Анісімов Олександр Олександрович</span><span>Мисова Вікторія Миколаївна</span><small>КЗ «Одеський обласний базовий медичний фаховий коледж» · 2026</small></div></footer>`;
+ <div class="credits"><b>Над проєктом працювали</b><span>Паламарчук Дмитро Васильович, автор, голова ЦК хірургічних дисциплін</span><span>Ящук Оксана Володимирівна</span><span>Варгаракі Стела Валеріївна</span><span>Пєнов Вадим Васильович</span><span>Грицик Михайло Юрійович</span><span>Анісімов Олександр Олександрович</span><span>Мисова Вікторія Миколаївна</span><small>КЗ «Одеський обласний базовий медичний фаховий коледж» · 2026</small></div></footer>`;
  $('#hub').innerHTML=h;
  $('#profile').onclick=()=>pre(null);
- $('#resume').onclick=()=>story?pre(byId(current.id)):workshop('tourniquet');
- document.querySelectorAll('[data-qk]').forEach(b=>b.onclick=()=>workshop(b.dataset.qk));
+ if(!story){
+  const mode=$('.coachMode');
+  const update=()=>{mode.querySelector('p').textContent=mode.querySelector('input:checked').value==='on'?'Спершу спробуй керування без таймера й оцінки.':'Натисни на картку, щоб почати без розминки.'};
+  mode.onchange=update;update();
+ }
+ $('#homeMax').onclick=()=>Atlas.title({force:true});
+ document.querySelectorAll('[data-qk]').forEach(b=>b.onclick=()=>Coach.open(b.dataset.qk,()=>workshop(b.dataset.qk)));
  document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>shareLink(b.dataset.copy,b));
- document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{MODE=b.dataset.m;hub(true)});
+ document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{history.replaceState(null,'',location.pathname+location.search);MODE=b.dataset.m;hub(true);window.scrollTo(0,0)});
  document.querySelectorAll('.goChapter:not(:disabled)').forEach(b=>b.onclick=()=>pre(byId(b.dataset.id)));
  if(story){
-  $('#listT').onclick=()=>{const l=$('#chList'),o=l.hidden;l.hidden=!o;$('#listT').setAttribute('aria-expanded',o);$('#listT').textContent=o?'Карта':'Список';if(o)l.scrollIntoView({behavior:'smooth',block:'start'})};
-  const M=DATA.max.map||{};
-  World.render($('#world'),{chs:all,results:R,unlocked,current:current.id,onOpen:c=>pre(byId(c.id)),
-   seasonPose:se=>SEAS[se][1],lines:{locked:(M.locked||['Ще рано. Спершу попередні виклики.']).map(g),greet:Object.fromEntries(Object.entries(M.greet||{}).map(([k,v])=>[k,v.map(g)])),next:g(pick(M.next||['Наступний виклик тут. Тисни на мене, коли будеш {готовий|готова}.'])),unlockSeason:Object.fromEntries(Object.entries(M.unlock||{}).map(([k,v])=>[k,g(v)]))},
-   mapSeen:()=>LS.get('p441_mapseen',[]),setMapSeen:v=>LS.set('p441_mapseen',v),sfx:k=>k==='step'?beep(330+Math.random()*80,.05,'triangle',.05):null});
+  $('#listT').onclick=()=>{const l=$('#chList'),o=l.hidden;l.hidden=!o;$('#listT').setAttribute('aria-expanded',o);$('#listT').textContent=o?'Згорнути список':'Усі розділи';if(o)$('#listT').scrollIntoView({block:'start'})};
+  Atlas.render($('#world'),{chs:all,results:R,unlocked,current:current.id,onOpen:c=>pre(byId(c.id))});
  }
 }
 
@@ -146,16 +145,17 @@ function closePre(){
  history.replaceState(null,'',location.pathname+location.search);
 }
 function pre(s){
+ $('#preW').classList.toggle('cafeBrief',s?.id==='obstr'&&MODE==='story');
  screen++;const current=s&&player?player:null;
  $('#hub').inert=true;$('#pre').classList.add('on');
  let sex=SEX;
  const story=s&&MODE==='story',c=story&&chOf(s.id);
  const mx=story?SEAS[c.season][1]:'0 0';
  $('#preW').innerHTML=`<button class="back" id="preX">← На головну</button>
- ${s?`<div class="cov brief" style="${phCss(PH[s.id])}"><span>${story?esc(c.date):esc(s.por)}</span></div><h2>${esc(story?storyName(c):s.title)}</h2>${story?`<p class="story">${esc(g(c.before))}</p><div class="mxrow"><div class="mxf" style="background-image:url(../field/max-season.webp);background-position:${mx}"></div><div class="bub">${esc(g(c.max))}</div></div>${c.choice?`<div class="flavor"><b>${esc(g(c.choice[0]))}</b>${c.choice[1].map((o,i)=>`<button class="op" data-fl="${i}"><span>${esc(g(o[0]))}</span></button>`).join('')}<div id="flr"></div></div>`:''}`:`<p class="micro">${esc(g(s.intro))}</p>`}`:'<h2>Змінити учасника</h2><p class="micro">На спільному телефоні введи свої дані. Щоб повернутися до свого прогресу, повтори ім’я та групу. Гостьові спроби зникнуть після зміни учасника або оновлення сторінки.</p>'}
- ${s&&!current?'<button class="cta" id="guest">Почати як гість →</button>':''}
+ ${s?`<div class="cov brief" style="${phCss(PH[s.id])}"><span>${story?esc(c.date):esc(s.por)}</span></div><h2>${esc(story?storyName(c):s.title)}</h2>${story?`<p class="story">${esc(g(c.before))}</p><div class="mxrow"><div class="mxf" style="background-image:url(../field/max-season.webp);background-position:${mx}"></div><div class="bub">${esc(g(c.max))}</div></div>${c.choice?`<div class="flavor"><b>${esc(g(c.choice[0]))}</b>${c.choice[1].map((o,i)=>`<button class="op" data-fl="${i}"><span>${esc(g(o[0]))}</span></button>`).join('')}<div id="flr"></div></div>`:''}`:`<p class="micro">${esc(g(s.intro))}</p>`}`:'<h2>Змінити учасника</h2><p class="micro">На спільному телефоні введи свої дані. Щоб повернутися до свого прогресу, повтори ім’я та групу. Результати гостя зберігаються в цьому браузері до зміни учасника.</p>'}
+ ${s&&!current?'<button class="cta" id="guest">Почати як гість</button>':''}
  <p class="micro" style="margin:12px 2px 6px">Як до тебе звертатися?</p><div class="row2 names"><button class="ghost${sex==='m'?' sel':''}" data-s="m">Він</button><button class="ghost${sex==='f'?' sel':''}" data-s="f">Вона</button></div>
- <details id="who" ${current||!s?'open':''}><summary>Увійти з іменем та групою</summary>
+ <details id="who" ${current||!s?'open':''}><summary>Вказати ім’я та групу</summary>
  <label>Прізвище та ім’я<input id="nN" class="fld" maxlength="90" autocomplete="off" value="${esc(current?.n||'')}"></label>
  <label>Група<input id="nG" class="fld" maxlength="32" autocomplete="off" value="${esc(current?.gr||'')}"></label>
  <p class="micro">Ім’я, група і прогрес зберігаються у цьому браузері. Це локальний профіль без пароля.</p>
@@ -164,10 +164,40 @@ function pre(s){
  <button class="cta" id="student">${s?'Почати виклик':'Вибрати профіль'}</button></details>
  ${current||!s?`<button class="ghost" id="guest">${s?'Почати як гість':'Новий гість'}</button>`:''}
  <p class="micro">Гість тренується без надсилання результатів.</p>`;
+ if(story){
+   const box=$('#preW'),fl=box.querySelector('.flavor');
+   $('#preX').textContent='← До карти';
+   if(fl){
+    const note=document.createElement('small');note.className='introNote';note.textContent='На оцінку не впливає';fl.prepend(note);
+    $('#flr').setAttribute('aria-live','polite');
+   }
+   if(s.id==='obstr'){
+    const head=document.createElement('div');head.className='cafeHead';
+    head.append($('#preX'));head.insertAdjacentHTML('beforeend','<span>Осінь · Розділ 1 з '+CHS().length+'</span>');box.prepend(head);
+    const cover=box.querySelector('.cov');cover.append(box.querySelector('h2'));
+    const options=document.createElement('details');options.className='cafeSetup';
+    options.innerHTML='<summary>Як до тебе звертатися?</summary>';
+    const names=box.querySelector('.names');names.previousElementSibling.replaceWith(options);options.append(names);
+    if(!current)box.insertBefore(options,$('#who'));
+   }
+   const key=Object.keys(quick).find(k=>quick[k][0]===s.id);
+   if(key){
+    const coach=document.createElement('button');coach.className='tryMax';coach.type='button';
+    coach.innerHTML='<i aria-hidden="true"></i><span>Максе, покажи рух</span><small>Без оцінки</small>';
+    (current?$('#who'):$('#guest')).before(coach);
+    coach.onclick=()=>Coach.open(key,()=>coach.focus({preventScroll:true}),true);
+   }
+ }
  $('#preW').scrollTop=0;
  $('#preX').onclick=closePre;
  if(story){const u=`../field/p441/story/${s.id}.webp`,cv=$('#preW .cov');if(!MISSING.has(u)){const im=new Image();im.onload=()=>{if(cv.isConnected){cv.style.backgroundImage=`url(${u})`;cv.style.backgroundSize='cover';cv.style.backgroundPosition='center'}};im.onerror=()=>MISSING.add(u);im.src=u}}
  document.querySelectorAll('[data-fl]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-fl]').forEach(x=>{x.disabled=true;x.classList.toggle('ok',x===b);x.style.opacity=x===b?1:.45});SND.tap();
+  if(s.id==='obstr'){
+   const box=$('#preW');box.querySelector('.mxrow')?.remove();
+   box.querySelector('.flavor').classList.add('answered');
+   const reply=box.querySelector('#flr');reply.parentElement.querySelector('b').textContent=b.textContent;
+   requestAnimationFrame(()=>{if(reply.isConnected)(current?$('#who'):$('#guest'))?.scrollIntoView({block:'nearest'})});
+  }
   $('#flr').innerHTML=`<div class="mxrow"><div class="mxf" style="background-image:url(../field/max-season.webp);background-position:${mx}"></div><div class="bub ok">${esc(g(c.choice[1][+b.dataset.fl][1]))}</div></div>`});
  document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{
   sex=b.dataset.s;document.querySelectorAll('[data-s]').forEach(a=>a.classList.toggle('sel',a===b));
@@ -182,10 +212,10 @@ function pre(s){
    if(!player||Practice.profileKey(player,MODE)!==Practice.profileKey(next,MODE))player=next;
    LS.set('p441.last',{n,gr});
   }
-  if(!asStudent){player=null}
+  if(!asStudent){player=null;if(!s)guestReset()}
   if(!s||asStudent)guest=guestLoad();
   report=!!(asStudent&&s&&$('#send').checked);
-  SEX=sex;hub(MODE==="free"&&!!s);
+  SEX=sex;hub(true);
   if(!s){closePre();window.scrollTo(0,0);return}
   if(MODE==='story'){
    if(!unlocked(CHS().findIndex(c=>c.id===s.id))){closePre();window.scrollTo(0,0);return}
@@ -200,7 +230,7 @@ const storyName=c=>({obstr:'Кава з присмаком паніки',bokove:
 /* ---------- Макс ---------- */
 const SPR={ok:['../field/max.webp','100% 100%'],think:['../field/max.webp','100% 0'],point:['../field/max.webp','0 100%'],calm:['../field/max.webp','0 0']};
 const YELL=['0 0','100% 0','0 100%','100% 100%'];
-const FUN={};['max-fun-1','max-fun-2','max-fun-3'].forEach(k=>{const i=new Image();i.onload=()=>{FUN[k]=1};i.src='../field/'+k+'.webp'});
+const FUN={};
 function face(kind){const f=$('#mxF');let u,p;
  if(kind==='bad'){u='../field/max-yell.webp';p=pick(YELL);if(FUN['max-fun-1']&&Math.random()<.35){u='../field/max-fun-1.webp';p=pick(['100% 0','0 100%'])}if(FUN['max-fun-3']&&Math.random()<.3){u='../field/max-fun-3.webp';p=pick(['0 0','100% 0'])}}
  else if(kind==='ok'){[u,p]=SPR.ok;if(FUN['max-fun-1']&&Math.random()<.4){u='../field/max-fun-1.webp';p='0 0'}}
@@ -221,22 +251,34 @@ const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 
 
 function clearStep(){
+ $('#cutsc')?.remove();
  cleanup();cleanup=()=>{};photoVersion++;clearTimeout(mxT);clearTimeout(idleT);wrongHere=0;
  $('#mx').classList.add('hide');
  try{speechSynthesis.cancel()}catch{}
 }
+let cafeAttempt=null;
 function start(s,kind='chapter',only=null,key=s.id){
- clearStep();S=s;session=kind;replaySteps=only;steps=only||Stations.build(s);
+ clearStep();cafeAttempt=null;S=s;session=kind;
+ $('#game').classList.toggle('inCafe',s.id==='obstr');replaySteps=only;steps=only||Stations.build(s);
  si=0;errs=[];hints=0;streak=0;t0=Date.now();
  $('#game').classList.add('on');$('#end').classList.remove('on');$('#hub').style.display='none';
- $('#gT').textContent=kind==='practice'?quick[key][1]:kind==='review'?'Повторення помилок':s.title;
+ $('#gT').textContent=s.id==='obstr'&&kind==='chapter'&&MODE==='story'?storyName(chOf(s.id)):kind==='practice'?quick[key][1]:kind==='review'?'Повторення помилок':s.title;
  $('#gX').onclick=()=>{if(kind!=='chapter'||confirm('Вийти на головну? Ця спроба не збережеться.'))quit()};
  history.replaceState(null,'','#'+key);
+ try{sessionStorage.setItem('p441.live',kind==='chapter'&&MODE==='story'?key:'')}catch{}
  show();
 }
+addEventListener('hashchange',()=>{
+ if(!DATA||$('#game').classList.contains('on')||$('#end').classList.contains('on')||$('#pre').classList.contains('on'))return;
+ if(location.hash==='#practice'||!location.hash){
+  $('#coverMax')?.remove();document.body.classList.remove('titled');$('#hub').inert=false;
+  MODE=location.hash?'free':'story';hub(true);window.scrollTo(0,0)
+ }
+});
 function quit(){
  clearStep();closePre();$('#game').classList.remove('on');$('#end').classList.remove('on');
- $('#hub').style.display='';hub();window.scrollTo(0,0);
+ $('#hub').style.display='';hub(true);window.scrollTo(0,0);
+ if(MODE==='free')history.replaceState(null,'',location.pathname+location.search+'#practice');
 }
 const MISSING=new Set();
 function setPhoto(fr,red=false){
@@ -269,9 +311,9 @@ function show(){
  clearStep();stepOkDone=false;
  const st=steps[si];
  if(!st){finish();return}
- pills();setPhoto(st.f);
+ pills();setPhoto(st.b||st.f); // b — кадр ДО відповіді, f — після правильної
  $('#game').classList.toggle('lab',!!st.drill);$('#game').classList.remove('cut');
- if(st.drill&&st.f){const u=`../field/p441/${S.id}/${st.f}.webp`;if(!MISSING.has(u)){const im=new Image();const t0=performance.now();im.onload=()=>{if(steps[si]!==st||performance.now()-t0>900)return;cutscene(u,st)};im.src=u}}
+ if(st.drill&&st.f&&S.id!=='obstr'){const currentScreen=screen;const u=`../field/p441/${S.id}/${st.b||st.f}.webp`;if(!MISSING.has(u)){const im=new Image();const t0=performance.now();im.onload=()=>{if(screen!==currentScreen||!$('#game').classList.contains('on')||steps[si]!==st||performance.now()-t0>900)return;cutscene(u,st)};im.src=u}}
  if(st.drill==='beat')return rhythm(st);
  if(st.drill==='band')return band(st,st.variant);
  if(st.drill==='aed')return aed(st);
@@ -309,9 +351,9 @@ function answer(i,btn){
   const feedback=document.createElement('div');feedback.className='why bad';feedback.setAttribute('role','status');
   feedback.innerHTML=`${esc(g(o[3]))}<small>Спробуй іншу дію.</small>`;
   $('#ops .why')?.remove();btn.after(feedback);feedback.scrollIntoView({block:'nearest'});
-  setPhoto(o[4]||st.f,true);
+  setPhoto(o[4]||st.b||st.f,true);
   const token=photoVersion;
-  setTimeout(()=>{if(token===photoVersion)setPhoto(st.f)},2500);
+  setTimeout(()=>{if(token===photoVersion)setPhoto(st.b||st.f)},2500);
  }
 }
 function flash(k){const f=$('#flash');f.className=k;setTimeout(()=>f.className='',350)}
@@ -523,25 +565,32 @@ function rhythm(st){
 
 function finish(){
  $('#game').classList.remove('on');
- const e=errs.length,s=Practice.points(e,hints),graded=session==='chapter',story=graded&&MODE==='story';
+ const e=errs.length,s=Math.min(Practice.points(e,hints),errs.some(x=>x.must)?1:3),graded=session==='chapter',story=graded&&MODE==='story';
  const stored=graded&&savePoints(s);
- const line=!graded?(e?'Помилки виправлено. Спробуй ще раз без підказок.':'Точно! Повтори навичку на манекені з інструктором.'):pick(DATA.max['end'+Math.floor(s)]);
+ const missedAction=errs.some(x=>x.must);
+ const line=missedAction?'Ти пропусти{в|ла} важливу дію. Спробуй ще раз і стеж за стрілкою на спині.':cafeAttempt&&e?'Повтори вправу. Почни з того місця, де виникла помилка.':cafeAttempt&&!hints?'Без помилок і підказок. А тепер глянь, які рухи зарахувала гра.':!graded?(e?'Помилки виправлено. Спробуй ще раз без підказок.':'Точно! Повтори навичку на манекені з інструктором.'):pick(DATA.max['end'+Math.floor(s)]);
  const mins=Math.max(1,Math.round((Date.now()-t0)/60000)),seconds=Math.round((Date.now()-t0)/1000);
  const missed=[...new Set(errs.map(x=>x.index))].map(i=>steps[i]);
  const idx=CHS().findIndex(c=>c.id===S.id),next=CHS()[idx+1];
  const chapter=chOf(S.id);
- const saved=player?(stored?'Прогрес збережено в цьому браузері.':'Пам’ять браузера недоступна. Прогрес діє до оновлення сторінки.'):'Гостьова спроба діє до зміни учасника або оновлення сторінки.';
+ const saved=player?(stored?'Прогрес збережено в цьому браузері.':'Пам’ять браузера недоступна. Прогрес діє до оновлення сторінки.'):'Прогрес гостя зберігається в цьому браузері до зміни учасника.';
+ $('#endW').classList.toggle('cafeEnd',S.id==='obstr');
  $('#endW').innerHTML=`<button class="back" id="eOk">← На головну</button>
  <div style="display:flex;gap:14px;align-items:center"><div class="mxf" style="background-position:${s>=2?'100% 100%':'0 100%'}"></div><div><span class="micro">${graded?'РОЗБІР':'БЕЗ ОЦІНКИ'}</span><h2>${esc(session==='practice'?steps[0].q:S.title)}</h2></div></div>
  ${graded?`<div class="big">${stars(s)}</div><b>${String(s).replace('.',',')} з 3 · ${s>=2?'Зараховано':'Варто повторити'}</b>`:''}
  <p class="micro">Помилок ${e} · підказок ${hints} · ${seconds} с</p>
  ${graded?`<p class="micro">${saved} <span id="sent">Викладачу не надсилали.</span></p>`:'<p class="micro">Окрема практика не змінює рахунок. Викладачу нічого не надсилається.</p>'}
- <div class="bub ok">${esc(g(line))}</div>
+ <div class="bub ${missedAction?'bad':e?'':'ok'}">${esc(g(line))}</div>
+ ${cafeAttempt?`<section class="cafeResult"><h3>Твої дії у вправі</h3>
+ <div>Удари між лопатками <b>${cafeAttempt.back}</b></div>
+ <div>Поштовхи в живіт <b>${cafeAttempt.abdomen}</b></div>
+ ${cafeAttempt.fell?`<div>Чи вдалося підхопити чоловіка? <b>${cafeAttempt.caught?'Так':'Ні'}</b></div>`:''}
+ <p>${missedAction&&graded?'Без жодного удару чи поштовху за цей розділ можна отримати щонайбільше одну зірку. ':''}Гра рахує рухи на екрані. Силу й техніку перевіряй з інструктором на манекені.</p></section>`:''}
  ${missed.length?`<button class="cta" id="review">Повторити складні кроки · ${missed.length}</button>`:''}
  <div class="row2"><button class="ghost" id="eRe">Ще раз</button>${story&&next?'<button class="cta" id="eNx">Далі за сюжетом</button>':'<button class="cta" id="eHub">До списку</button>'}</div>
  ${session==='practice'&&S.id==='krov'?'<button class="ghost" id="two">Випадок із двома турнікетами</button>':''}
  <button class="ghost" id="switch">Передати телефон іншому</button>
- ${e?'<h3>Що варто повторити</h3>'+errs.map(x=>`<div class="mis"><b>${esc(x.q)}</b><div class="wr">✗ ${esc(x.wrong)}</div><div class="rt">✓ ${esc(x.right)}</div><small>${esc(x.why)} · ${esc(x.ref)}</small></div>`).join(''):'<div class="mis"><b>Жодної помилки.</b></div>'}
+ ${e?'<h3>Що варто повторити</h3>'+errs.map(x=>`<div class="mis"><b>${esc(g(x.q))}</b><div class="wr">✗ ${esc(g(x.wrong))}</div><div class="rt">✓ ${esc(g(x.right))}</div><small>${esc(g(x.why))} · ${esc(x.ref)}</small></div>`).join(''):'<div class="mis"><b>Жодної помилки.</b></div>'}
  ${story?`<h3>Що було далі</h3><p class="story">${esc(g(chapter.after))}</p>${trustBar()}${!next?`<div class="bub ok">${esc(g(DATA.story.finale))}</div>`:''}`:''}`;
  $('#end').classList.add('on');$('#end').scrollTop=0;
  $('#eOk').onclick=quit;
@@ -554,7 +603,7 @@ function finish(){
  if($('#eNx'))$('#eNx').onclick=()=>{quit();pre(byId(next.id))};
  if($('#two'))$('#two').onclick=()=>workshop('tourniquet','double');
  if($('#review'))$('#review').onclick=()=>start(S,'review',missed);
- $('#switch').onclick=()=>{player=null;report=false;LS.set('p441.last',null);guest=guestLoad();SEX='m';quit();pre(null)};
+ $('#switch').onclick=()=>{guestReset();player=null;report=false;LS.set('p441.last',null);guest=guestLoad();SEX='m';quit();pre(null)};
  SND.ok();
  if(graded&&report&&player)sendReport(s,e,mins);
 }

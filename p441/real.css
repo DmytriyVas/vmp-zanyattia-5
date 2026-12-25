@@ -33,3 +33,9 @@
 .m3Pick button{aspect-ratio:3/4.4;border-radius:14px;border:1px solid #41576a;background:#22303c;color:#fff;font-family:inherit;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}.m3Pick button b{font-size:32px}.m3Pick button span{font-size:10.5px;line-height:1.1;color:#b9f5d6}.m3Pick button:disabled{background:#1d5b40;opacity:.85}.m3Pick button.x{background:#7a2a20}
 .rlTray.nudge{animation:rlN .5s}@keyframes rlN{30%{transform:translateY(-6px)}60%{transform:translateY(3px)}}
 #sheet:has(.m3Bar) .k{display:none}#sheet:has(.m3Bar) .rlStage{max-height:min(43dvh,480px);max-width:min(43dvh,480px)}#sheet:has(.m3Bar) .m3Bar{margin-bottom:8px}
+@media(max-height:700px){.rlStage,#sheet:has(.m3Bar) .rlStage{max-height:36dvh;max-width:36dvh}.rlTask{margin:7px 2px 6px}.rlTask b{font-size:16.5px}.rlTask span{font-size:14px}.rlTool{min-height:70px}.rlTool img{height:32px}.rlHud{left:5px;right:5px;top:5px;gap:4px}.rlHud span{font-size:11px;padding:4px 7px;white-space:nowrap}}
+@media(min-height:701px) and (max-height:790px){.rlStage{max-height:38dvh;max-width:38dvh}.rlTool{min-height:80px}.rlTool img{height:42px}}
+@media(max-height:600px){.rlStage,#sheet:has(.m3Bar) .rlStage{max-height:29dvh;max-width:29dvh}.rlTool{min-height:60px}.rlTool img{height:24px}}
+@media(max-height:600px){#game #stage,#game.lab #stage{flex:0 0 calc(56px + env(safe-area-inset-top))}.hud{padding-top:max(5px,env(safe-area-inset-top))}#game.lab .q{margin:3px 0 6px}.console{padding:9px 11px}.readout{margin:5px 0;font-size:14px}.meter{padding:4px 10px}.meter b{font-size:24px}.tools{gap:5px;margin:7px 0}.tools button{min-height:42px;padding:6px}}
+@media(max-height:700px){#clSvg{max-height:26dvh;width:100%}}
+@media(max-height:600px){.rlHud span{font-size:9.5px;padding:3px 5px}}

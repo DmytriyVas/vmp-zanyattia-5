@@ -17,7 +17,7 @@ function splintGame(st){
    <defs><linearGradient id="spSk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efc6a5"/><stop offset="1" stop-color="#c98f6e"/></linearGradient></defs>
    <rect width="360" height="230" fill="#1d252d"/><rect y="168" width="360" height="62" fill="#151b21"/>
    <path d="M0 96 L120 92 Q138 88 150 96 L266 106 Q276 102 278 92 L281 66 Q284 54 296 56 Q306 60 304 72 L302 118 Q302 144 286 146 Q270 146 262 136 L150 132 Q136 140 120 134 L0 138Z" fill="url(#spSk)" stroke="#8b5a43" stroke-width="2"/><path d="M286 60 q3-3 6-1 M292 57 q3-2 6 0" stroke="#a8735a" stroke-width="1.5" fill="none"/>
-   <text x="134" y="84" text-anchor="middle" class="tqLbl">коліно</text><text x="236" y="96" text-anchor="middle" class="tqLbl">гомілковостоп</text>
+   <text x="134" y="84" text-anchor="middle" class="tqLbl">коліно</text><text x="218" y="96" text-anchor="middle" class="tqLbl">гомілковостоп</text>
    <rect x="196" y="104" width="30" height="30" rx="5" fill="#f4f1ea" stroke="#c9c2b6"/><path d="M200 112 l22 14" stroke="#c96b6b" stroke-width="2" opacity=".6"/>
    <g id="spSplint" style="cursor:grab"><rect x="0" y="0" width="210" height="16" rx="7" fill="#ff8a3d" stroke="#2a1a12" stroke-width="2.5"/><path d="M10 8h190" stroke="#ffb27a" stroke-width="2" stroke-dasharray="6 6"/></g>
    <g id="spTies"></g>
@@ -72,7 +72,7 @@ function splintGame(st){
 
 function coolGame(st){
  const L=k=>L2('cool',k);
- const area=st.embedded?4:pick([4,9,15,20,25,32]);const big=area>20;
+ const area=st.embedded?4:pick([2,4,25,32]);const big=area>20;
  let phase='jewel',dead=false,raf=0,mins=0,inWater=false,water=null,removed=new Set(),last=performance.now(),talk=0;
  exerciseTop(st,'Опік окропом · дорослий',`<div class="mnC">
   <div class="mnTop"><span>Площа опіку: <b id="clArea">${area}%</b></span><span id="clTimer">⏱ 00:00</span></div>

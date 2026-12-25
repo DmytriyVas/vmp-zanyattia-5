@@ -57,11 +57,11 @@
   c.raf=requestAnimationFrame(frame)}
  window.Hint={show,clear:stop};
  // Автопідказка для кнопкових вправ: якщо явної підказки немає — показати першу «службову» дію
- // (розкрити пункт, вписати число, головна кнопка). Варіанти відповіді не підсвічуються, щоб не підказувати рішення.
- const AUTO=[['#sheet [data-ct]','Відкрий кожен пункт'],['#sheet input.fld','Порахуй і впиши число',e=>!e.value],['#sheet #tr-act','Натисни'],['#sheet #nx','Далі'],['#sheet .cta','Натисни']];
+ // (розкрити пункт). Кнопки «Далі», поле часу й головні дії зрозумілі без руки, плашка лише закривала б текст. Варіанти відповіді не підсвічуються, щоб не підказувати рішення.
+ const AUTO=[['#sheet [data-ct]','']];
  let autoT=0;
  function auto(){clearTimeout(autoT);autoT=setTimeout(()=>{if(cur&&!cur.auto)return;const sheet=document.getElementById('sheet');if(!sheet||!sheet.offsetParent){if(cur&&cur.auto)stop();return}
-   for(const [sel,label,ok] of AUTO){const el=document.querySelector(sel);if(el&&el.offsetParent&&!el.disabled&&(!ok||ok(el))){if(cur&&cur.auto&&cur.spec.a===el)return;show(sheet,{g:'tap',a:el,label,delay:sel.includes('nx')?1500:900,wait:6000});cur.auto=true;return}}
+   for(const [sel,label,ok] of AUTO){const el=document.querySelector(sel);if(el&&el.offsetParent&&!el.disabled&&(!ok||ok(el))){if(cur&&cur.auto&&cur.spec.a===el)return;show(sheet,{g:'tap',a:el,label,delay:900,wait:6000});cur.auto=true;return}}
    if(cur&&cur.auto)stop()},350)}
  addEventListener('load',()=>{const sh=document.getElementById('sheet');if(sh)new MutationObserver(auto).observe(sh,{childList:true,subtree:true})});
  // прибирати підказку при переході між кроками / виході

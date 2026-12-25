@@ -9,7 +9,7 @@ const Stations=(()=>{
   adult:['slr','СЛР дорослого','beat','06-kompresiia',r(1),'Утримай рівний темп 30 натискань.'],
   child:['slrdity','СЛР дитини','beat','06-kompresii',r(2),'Утримай темп серії з 15 натискань.'],
   start:['sort','Сортування START','triage','02-ity','START · поза наказом № 441','Розподіли постраждалих за пріоритетом у навчальній моделі масової події.'],
-  airway:['obstr','Перешкода диханню','cough','02-horlo',r(3),'Оціни кашель та змінюй дії за станом людини.'],
+  airway:['obstr','Перешкода диханню','cough','01-kashel',r(3),'Оціни кашель та змінюй дії за станом людини.'],
   call:['insult','Час появи ознак','dispatch','05-chas',r(5),'Передай диспетчеру тільки підтверджені дані.'],
   monitor:['bokove','Контроль дихання','watch','07-holova',r(1),'Відстежуй дихання після втрати свідомості.'],
   limb:['perelom','Контроль іммобілізації','splint','04-puls',r(13),'Звір кровообіг перед і після накладання шини.'],
@@ -20,9 +20,11 @@ const Stations=(()=>{
   shock:['shok','Зміна стану','observe','04-teplo',r(16),'Стеж за диханням і передай погіршення стану.'],
   heart:['infarkt','Передача бригаді','cardiac','06-kontrol',r(6),'Збери факти й передай час початку болю.']
  };
+ // Кадр перед вправою: не показує правильну дію наперед.
+ const BEFORE={adult:'01-zagalnyi',child:'01-zagalnyi',aed:'01-zagalnyi',cool:'01-zagalnyi',chest:'02-rana'};
  const unit=(id,patch={})=>{
-  const [scene,q,drill,f,ref,objective]=catalog[id];
-  return {id,scene,q,drill,f,ref,objective,...(drill==='beat'?{rhythm:id==='adult'?30:15}:{}),...patch};
+  const [scene,q,drill,f,ref,objective]=catalog[id],b=BEFORE[id];
+  return {id,scene,q,drill,f,...(b?{b}:{}),ref,objective,...(drill==='beat'?{rhythm:id==='adult'?30:15}:{}),...patch};
  };
  // A practical step replaces the corresponding choice sequence, or follows it as a separate event.
  function build(s){

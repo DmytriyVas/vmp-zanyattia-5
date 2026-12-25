@@ -36,7 +36,7 @@ function contact(st){
  };
  const model=ContactPractice.report(st.drill);
  const seen=new Set();
- const cues=['Де ми зараз?','Коли я це помітив?',st.drill==='dispatch'?'Спитати людину поруч':'Спитати, коли заболіло'];
+ const cues=['Де ми зараз?','О котрій це помітили?',st.drill==='dispatch'?'Спитати людину поруч':'Спитати, коли заболіло'];
  const fields=`<div class="ct-times"><label>Коли помітили<input id="ct-found" inputmode="numeric" maxlength="5" placeholder="ГГХХ" autocomplete="off"></label><label>Коли почалося<input id="ct-onset" inputmode="numeric" maxlength="5" placeholder="ГГХХ" autocomplete="off"></label></div><label class="ct-unknown"><input id="ct-unknown" type="checkbox">Ніхто не знає, коли почалося</label><button class="cta" id="ct-send">Розповісти бригаді</button>`;
  function draw(){
   const rows=model.evidence.map(([title,info],i)=>seen.has(i)?`<div class="ct-note"><small>${title}</small>${info}</div>`:`<button class="ct-response" data-ct="${i}">${cues[i]} <span>＋</span></button>`).join('');
