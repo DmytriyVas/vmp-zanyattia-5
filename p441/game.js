@@ -40,7 +40,7 @@ function trustBar(){
 }
 async function boot(){
  try{
-  const response=await fetch('scenarios.json?v=159535');if(!response.ok)throw Error();
+  const response=await fetch('scenarios.json?v=184179');if(!response.ok)throw Error();
   DATA=await response.json();
  }catch{
   $('#hub').innerHTML='<p>Не вдалося завантажити сценарії. Перевір з’єднання.</p><button class="cta" id="retry">Спробувати знову</button>';
@@ -154,7 +154,7 @@ function pre(s){
  $('#preW').innerHTML=`<button class="back" id="preX">← На головну</button>
  ${s?`<div class="cov brief" style="${phCss(PH[s.id])}"><span>${story?esc(c.date):esc(s.por)}</span></div><h2>${esc(story?storyName(c):s.title)}</h2>${story?`<p class="story">${esc(g(c.before))}</p><div class="mxrow"><div class="mxf" style="background-image:url(../field/max-season.webp);background-position:${mx}"></div><div class="bub">${esc(g(c.max))}</div></div>${c.choice?`<div class="flavor"><b>${esc(g(c.choice[0]))}</b>${c.choice[1].map((o,i)=>`<button class="op" data-fl="${i}"><span>${esc(g(o[0]))}</span></button>`).join('')}<div id="flr"></div></div>`:''}`:`<p class="micro">${esc(g(s.intro))}</p>`}`:'<h2>Змінити учасника</h2><p class="micro">На спільному телефоні введи свої дані. Щоб повернутися до свого прогресу, повтори ім’я та групу. Гостьові спроби зникнуть після зміни учасника або оновлення сторінки.</p>'}
  ${s&&!current?'<button class="cta" id="guest">Почати як гість →</button>':''}
- <div class="row2 names"><button class="ghost${sex==='m'?' sel':''}" data-s="m">До мене «він»</button><button class="ghost${sex==='f'?' sel':''}" data-s="f">До мене «вона»</button></div>
+ <p class="micro" style="margin:12px 2px 6px">Як до тебе звертатися?</p><div class="row2 names"><button class="ghost${sex==='m'?' sel':''}" data-s="m">Він</button><button class="ghost${sex==='f'?' sel':''}" data-s="f">Вона</button></div>
  <details id="who" ${current||!s?'open':''}><summary>Увійти з іменем та групою</summary>
  <label>Прізвище та ім’я<input id="nN" class="fld" maxlength="90" autocomplete="off" value="${esc(current?.n||'')}"></label>
  <label>Група<input id="nG" class="fld" maxlength="32" autocomplete="off" value="${esc(current?.gr||'')}"></label>

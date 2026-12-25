@@ -53,7 +53,7 @@
     const q=t<.15?0:t<.75?ease((t-.15)/.6):1;press=t<.12?t/.12:t<.8?1:Math.max(0,1-(t-.8)/.1);{const seg=[];let tot=0;for(let i=1;i<P.length;i++){const l=Math.hypot(P[i].x-P[i-1].x,P[i].y-P[i-1].y);seg.push(l);tot+=l}let d=q*tot,i=0;while(i<seg.length-1&&d>seg[i]){d-=seg[i];i++}const f=seg[i]?d/seg[i]:0;hx=P[i].x+(P[i+1].x-P[i].x)*f;hy=P[i].y+(P[i+1].y-P[i].y)*f}if(t>.88){G.setAttribute('opacity',fade*(1-(t-.88)/.12))}}
    else if(g==='circle'){const rr=Math.max(26,rad);tr.setAttribute('d',`M${A.x+rr} ${A.y}a${rr} ${rr} 0 1 1 -${2*rr} 0a${rr} ${rr} 0 1 1 ${2*rr} 0`);const an=t*Math.PI*2-Math.PI/2;press=1;hx=A.x+Math.cos(an)*rr;hy=A.y+Math.sin(an)*rr}
    const sc=.95-press*.12;$('hnHand').setAttribute('transform',`translate(${hx} ${hy+(1-press)*10}) scale(${sc}) rotate(-12)`);
-   const cy=Math.max(8,R.top+8);$('hnChip').setAttribute('transform',`translate(${R.left+R.width/2} ${cy})`);$('hnChip').setAttribute('opacity',spec.label?1:0)};
+   const low=root.classList&&root.classList.contains('rlStage'),cy=low?Math.min(innerHeight-40,R.bottom-42):Math.max(8,R.top+8);$('hnChip').setAttribute('transform',`translate(${R.left+R.width/2} ${cy})`);$('hnChip').setAttribute('opacity',spec.label?1:0)};
   c.raf=requestAnimationFrame(frame)}
  window.Hint={show,clear:stop};
  // Автопідказка для кнопкових вправ: якщо явної підказки немає — показати першу «службову» дію

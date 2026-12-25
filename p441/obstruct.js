@@ -9,10 +9,10 @@ function obstructionGame(st){
  const S={phase:'partial',o2:97,push:0,series:0,kind:'back',lean:0,fist:null,bolus:0,total:0,t0:performance.now(),last:performance.now(),coughs:0,gone:false,caught:false,stopWarn:0};
  const Lx=(DATA.max.drills&&DATA.max.drills.obstr)||{};
  const L=k=>g(pick(Lx[k]||['…']));
- exerciseTop(st,'Шматок у горлі · дорослий',`<div class="obC">
-  <div class="obTop"><div class="obO2"><span>Кисень</span><div class="obBar"><i id="obO2b"></i></div><b id="obO2v">97%</b></div><div class="obCnt" id="obCnt"></div></div>
+ exerciseTop(st,'Дорослий подавився їжею',`<div class="obC">
+  <div class="obTop"><div class="obO2"><span>Сатурація (SpO₂)</span><div class="obBar"><i id="obO2b"></i></div><b id="obO2v">97%</b></div><div class="obCnt" id="obCnt"></div></div>
   <div class="obStage" id="obStage">
-   <svg id="obSvg" viewBox="0 0 360 300" aria-label="Чоловік, що вдавився">
+   <svg id="obSvg" viewBox="0 0 360 300" aria-label="Чоловік подавився їжею">
     <defs><linearGradient id="obSkin" x1="0" x2="1"><stop offset="0" stop-color="#f1c6a6"/><stop offset="1" stop-color="#d9a283"/></linearGradient>
     <radialGradient id="obHit"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
     <ellipse cx="175" cy="288" rx="90" ry="9" fill="#0005"/>
@@ -73,19 +73,19 @@ function obstructionGame(st){
  raf=requestAnimationFrame(frame);
  // ---------- фази ----------
  function partial(){
-  S.phase='partial';tip('<b>Кашляє, червоний, хрипить:</b> «Щось… застрягло!» Говорить і кашляє.');
+  S.phase='partial';tip('Чоловік почервонів і сильно кашляє. Говорити йому важко, але він дихає. <b>Що робитимеш?</b>');
   say(L('partial'),'point');
-  acts(shuf([['«Кашляйте сильніше! Я поруч»',()=>{SND.tap();say(L('encourageOk'),'ok');tip('Кашляє… але дедалі тихіше. Стеж за ним.');acts([]);setTimeout(()=>!dead&&full(),2600)}],
-   ['Поплескати по спині',()=>err('Удари при ефективному кашлі',L('partialBlow'),'Заохочувати кашель')],
-   ['Дати ковток води',()=>err('Вода при обструкції',L('partialWater'),'Лише заохочувати кашель')]]));
+  acts(shuf([['Попрошу його кашляти далі',()=>{SND.tap();say(L('encourageOk'),'ok');tip('Кашель слабшає. Дивись на нього.');acts([]);setTimeout(()=>!dead&&full(),2600)}],
+   ['Вдарю кілька разів між лопатками',()=>err('Удари при ефективному кашлі',L('partialBlow'),'Заохочувати кашель')],
+   ['Запропоную випити води',()=>err('Вода при обструкції',L('partialWater'),'Лише заохочувати кашель')]]));
  }
  function full(){
   S.phase='full';beep(240,.3,'sawtooth',.06);buzz([200]);
-  tip('<b>Кашель зник.</b> Хапається за горло, звуку немає, губи синіють. Кисень падає <b>щосекунди</b>.');
+  tip('<b>Кашель зник.</b> Чоловік схопився за горло. Він не може ні говорити, ні вдихнути, губи синіють. <b>Що робитимеш?</b>');
   say(L('full'),'bad');
-  acts(shuf([['«Я допоможу!» — і нахилити вперед',()=>{SND.tap();lean()},'cta'],
-   ['Одразу поштовхи в живіт',()=>err('Пропуск ударів по спині',L('skipBack'),'Спершу до 5 ударів по спині')],
-   ['Дзвонити 103 і чекати',()=>err('Очікування при повній обструкції',L('wait'),'Негайно допомагати')]]));
+  acts(shuf([['Скажу, що допоможу, і нахилю вперед',()=>{SND.tap();lean()},'cta'],
+   ['Стану ззаду й тиснутиму на живіт',()=>err('Пропуск ударів по спині',L('skipBack'),'Спершу до 5 ударів по спині')],
+   ['Подзвоню 103 і чекатиму бригаду',()=>err('Очікування при повній обструкції',L('wait'),'Негайно допомагати')]]));
  }
  function lean(){
   S.phase='lean';acts([]);
@@ -108,7 +108,7 @@ function obstructionGame(st){
    swipeBack();
   }else{
    $o('ZoneBack').setAttribute('opacity',0);S.fist=null;
-   Hint.show(svg,{g:'drag',a:[268,238],b:()=>rot(202,166,S.lean),label:'Тягни кулак над пупок'});tip('<b>Стань позаду.</b> Перетягни <b>кулак</b> туди, де треба: <b>над пупком, нижче грудини</b>. Потім різкий ривок <b>усередину й угору</b> — свайп угору.');
+   Hint.show(svg,{g:'drag',a:[268,238],b:()=>rot(202,166,S.lean),label:'Постав кулак',delay:7000});tip('<b>Стань позаду.</b> Постав <b>кулак</b> туди, де він має бути. Потім різко проведи пальцем угору.');
    placeFist();
   }
  }
