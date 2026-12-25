@@ -42,7 +42,7 @@ function trustBar(){
 }
 async function boot(){
  try{
-  const response=await fetch('scenarios.json?v=220988');if(!response.ok)throw Error();
+  const response=await fetch('scenarios.json?v=221830');if(!response.ok)throw Error();
   DATA=await response.json();
  }catch{
   $('#hub').innerHTML='<p>Не вдалося завантажити сценарії. Перевір з’єднання.</p><button class="cta" id="retry">Спробувати знову</button>';
@@ -281,7 +281,7 @@ function quit(){
  if(MODE==='free')history.replaceState(null,'',location.pathname+location.search+'#practice');
 }
 const MISSING=new Set();
-const REDRAWN={'slr/05-ruky':2,'slr/06-kompresiia':2}; // виправлені руки: телефон не повинен узяти старе фото з кешу
+const REDRAWN={'slr/05-ruky':3,'slr/06-kompresiia':3,'obstr/08-bez-svidomosti':2}; // виправлені руки: телефон не повинен узяти старе фото з кешу
 const photoUrl=(id,fr)=>`../field/p441/${id}/${fr}.webp${REDRAWN[id+'/'+fr]?'?v='+REDRAWN[id+'/'+fr]:''}`;
 // На картці розділу показуємо те, про що йдеться в тексті, а не усміхненого героя до пригоди
 const BRIEF={bokove:'01-zagalnyi',insult:'01-zagalnyi',infarkt:'01-zagalnyi',slr:'01-zagalnyi',shok:'01-zagalnyi',krov:'a01-zagalnyi',stz:'01-zagalnyi',hrudy:'02-rana',slrdity:'01-zagalnyi',sort:'01-zagalnyi'};
