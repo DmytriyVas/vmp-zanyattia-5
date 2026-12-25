@@ -40,7 +40,7 @@ function trustBar(){
 }
 async function boot(){
  try{
-  const response=await fetch('scenarios.json?v=158906');if(!response.ok)throw Error();
+  const response=await fetch('scenarios.json?v=159026');if(!response.ok)throw Error();
   DATA=await response.json();
  }catch{
   $('#hub').innerHTML='<p>Не вдалося завантажити сценарії. Перевір з’єднання.</p><button class="cta" id="retry">Спробувати знову</button>';
@@ -84,10 +84,10 @@ function hub(){
  const num=all.indexOf(current)+1,completed=all.filter(c=>R[c.id]!=null).length;
  const person=player?esc(player.n):'Гість';
  const meter=all.map(c=>`<i class="${R[c.id]!=null?'lit':c===current?'active':''}"></i>`).join('');
- const head=`<header class="mast"><div class="brand">${icon}<div>ВМП та МНС<small>by DVas</small></div></div>
+ const head=`<header class="mast"><div class="brand">${icon}<div>КЗ «ООБМФК»<small>Автор: Паламарчук Д. В.</small></div></div>
  <button class="profile" id="profile" aria-label="Змінити учасника · ${person}"><i></i><span>${person}</span>⌄</button></header>
  <section class="hero" style="--pose:${pose}"><div class="portrait" aria-hidden="true"></div>
- <div class="heroBody"><div class="eyebrow">Симулятор допомоги · автор Паламарчук Д. В.</div>
+ <div class="heroBody"><div class="eyebrow">Симулятор домедичної допомоги</div>
  <h1>Безпека <span>з Максом</span></h1>
  <p>${story?(next?'Пройди 14 викликів разом із Максом. Помилки можна виправити.':'Усі виклики пройдено. Переграй складні ситуації.'):'Вибери одну навичку й повторюй у своєму темпі. Без оцінки.'}</p>
  <button class="cta" id="resume">${story?(next?(num===1?'Перший виклик':'Продовжити'):'Повторити фінал'):'Спробуй турнікет'} ${arrow}</button></div></section>
