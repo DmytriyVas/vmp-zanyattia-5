@@ -10,7 +10,7 @@ function obstructionGame(st){
  const Lx=(DATA.max.drills&&DATA.max.drills.obstr)||{};
  const L=k=>g(pick(Lx[k]||['…']));
  exerciseTop(st,'Дорослий подавився їжею',`<div class="obC">
-  <div class="obTop"><div class="obO2"><span>Сатурація (SpO₂)</span><div class="obBar"><i id="obO2b"></i></div><b id="obO2v">97%</b></div><div class="obCnt" id="obCnt"></div></div>
+  <div class="obTop"><div class="obO2"><span>Час на допомогу</span><div class="obBar"><i id="obO2b"></i></div><b id="obO2v" hidden></b></div><div class="obCnt" id="obCnt"></div></div>
   <div class="obStage" id="obStage">
    <svg id="obSvg" viewBox="0 0 360 300" aria-label="Чоловік подавився їжею">
     <defs><linearGradient id="obSkin" x1="0" x2="1"><stop offset="0" stop-color="#f1c6a6"/><stop offset="1" stop-color="#d9a283"/></linearGradient>
@@ -80,12 +80,12 @@ function obstructionGame(st){
    ['Запропоную випити води',()=>err('Вода при обструкції',L('partialWater'),'Лише заохочувати кашель')]]));
  }
  function full(){
-  S.phase='full';beep(240,.3,'sawtooth',.06);buzz([200]);
-  tip('<b>Кашель зник.</b> Чоловік схопився за горло. Він не може ні говорити, ні вдихнути, губи синіють. <b>Що робитимеш?</b>');
+  S.phase='full';{const q=document.querySelector('#sheet .q');if(q)q.textContent='Повна непрохідність дихальних шляхів'}beep(240,.3,'sawtooth',.06);buzz([200]);
+  tip('Чоловік перестав кашляти. Він хапається за горло, не може говорити й дихати. Губи починають синіти. <b>Що робитимеш?</b>');
   say(L('full'),'bad');
-  acts(shuf([['Скажу, що допоможу, і нахилю вперед',()=>{SND.tap();lean()},'cta'],
-   ['Стану ззаду й тиснутиму на живіт',()=>err('Пропуск ударів по спині',L('skipBack'),'Спершу до 5 ударів по спині')],
-   ['Подзвоню 103 і чекатиму бригаду',()=>err('Очікування при повній обструкції',L('wait'),'Негайно допомагати')]]));
+  acts(shuf([['Скажу, що допоможу, і нахилю його вперед',()=>{SND.tap();lean()},'cta'],
+   ['Одразу почну робити поштовхи в живіт',()=>err('Пропуск ударів по спині',L('skipBack'),'Спершу до 5 ударів по спині')],
+   ['Викличу 103 і чекатиму на бригаду',()=>err('Очікування при повній обструкції',L('wait'),'Негайно допомагати')]]));
  }
  function lean(){
   S.phase='lean';acts([]);
