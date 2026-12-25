@@ -33,9 +33,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}a{colo
 /* ---------- гра ---------- */
 #game{position:fixed;inset:0;display:none;flex-direction:column;background:#000;z-index:5}
 #game.on{display:flex}
-#stage{position:relative;flex:1;min-height:0;overflow:hidden;background:#05080b}
-#ph{position:absolute;inset:-4%;background:#111 center/cover;will-change:transform;transition:filter .4s}
-#ph.kb{animation:kb 16s ease-out forwards}@keyframes kb{from{transform:scale(1)}to{transform:scale(1.12) translate(-1.5%,-1%)}}
+#stage{position:relative;flex:1;min-height:0;overflow:hidden;background:#05080b;container-type:size}
+#ph{position:absolute;inset:0 -4% -4%;transform-origin:50% 0;top:clamp(0px,100cqh - 130px,46px);-webkit-mask:linear-gradient(#0000,#000 26px);mask:linear-gradient(#0000,#000 26px);background:#111 center/cover;will-change:transform;transition:filter .4s}
+#ph.kb{animation:kb 16s ease-out forwards}@keyframes kb{from{transform:scale(1)}to{transform:scale(1.08) translateX(-1.2%)}}
 #ph.red{filter:saturate(.6) sepia(.5) hue-rotate(-30deg) brightness(.7)}
 #tint{position:absolute;inset:0;pointer-events:none;background:radial-gradient(transparent 40%,#000a);}
 #flash{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s}
@@ -231,28 +231,28 @@ button,a{touch-action:manipulation}
 #lab-num.bad{outline:2px solid #ff6b5a;background:#3a1717}#lab-num.ok{outline:2px solid #5fd39a}#lab-num.shake{animation:shk .35s}@keyframes shk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .hnLayer{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:80;overflow:visible}
 </style>
-<link rel="stylesheet" href="aed.css?v=211792">
-<link rel="stylesheet" href="triage.css?v=211792">
-<link rel="stylesheet" href="contact.css?v=211792">
-<link rel="stylesheet" href="breath.css?v=211792">
-<link rel="stylesheet" href="world.css?v=211792">
-<link rel="stylesheet" href="extras.css?v=211792">
-<link rel="stylesheet" href="obstruct.css?v=211792">
-<link rel="stylesheet" href="cpr.css?v=211792">
-<link rel="stylesheet" href="tq.css?v=211792">
-<link rel="stylesheet" href="real.css?v=211792">
-<link rel="stylesheet" href="seal.css?v=211792">
-<link rel="stylesheet" href="march.css?v=211792">
-<link rel="stylesheet" href="monitor.css?v=211792">
-<link rel="stylesheet" href="finale.css?v=211792">
-<link rel="stylesheet" href="atlas.css?v=211792">
-<link rel="stylesheet" href="cafe.css?v=211792">
-<link rel="stylesheet" href="coach.css?v=211792">
-<link rel="stylesheet" href="tqGuide.css?v=211792">
-<link rel="stylesheet" href="pump.css?v=211792">
+<link rel="stylesheet" href="aed.css?v=216229">
+<link rel="stylesheet" href="triage.css?v=216229">
+<link rel="stylesheet" href="contact.css?v=216229">
+<link rel="stylesheet" href="breath.css?v=216229">
+<link rel="stylesheet" href="world.css?v=216229">
+<link rel="stylesheet" href="extras.css?v=216229">
+<link rel="stylesheet" href="obstruct.css?v=216229">
+<link rel="stylesheet" href="cpr.css?v=216229">
+<link rel="stylesheet" href="tq.css?v=216229">
+<link rel="stylesheet" href="real.css?v=216229">
+<link rel="stylesheet" href="seal.css?v=216229">
+<link rel="stylesheet" href="march.css?v=216229">
+<link rel="stylesheet" href="monitor.css?v=216229">
+<link rel="stylesheet" href="finale.css?v=216229">
+<link rel="stylesheet" href="atlas.css?v=216229">
+<link rel="stylesheet" href="cafe.css?v=216229">
+<link rel="stylesheet" href="coach.css?v=216229">
+<link rel="stylesheet" href="tqGuide.css?v=216229">
+<link rel="stylesheet" href="pump.css?v=216229">
 </head>
 <body>
-<script>/* автооновлення: якщо браузер показав стару копію сторінки — перезавантажити свіжу */const BUILD="1798211792";fetch("version.json?"+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{if(j.v!==BUILD&&!sessionStorage.getItem("upd"+j.v)){sessionStorage.setItem("upd"+j.v,1);location.replace(location.pathname+"?u="+j.v+location.hash)}}).catch(()=>{})</script>
+<script>/* автооновлення: якщо браузер показав стару копію сторінки — перезавантажити свіжу */const BUILD="1798216229";fetch("version.json?"+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{if(j.v!==BUILD&&!sessionStorage.getItem("upd"+j.v)){sessionStorage.setItem("upd"+j.v,1);location.replace(location.pathname+"?u="+j.v+location.hash)}}).catch(()=>{})</script>
 <div id="hub"></div>
 
 <div id="game">
@@ -268,34 +268,35 @@ button,a{touch-action:manipulation}
 <div id="end"><div class="w" id="endW"></div></div>
 <div id="pre"><div class="pw" id="preW" role="dialog" aria-modal="true" aria-label="Учасник та заняття"></div></div>
 
-<script src="practice.js?v=211792"></script>
-<script src="catalog.js?v=211792"></script>
-<script src="labs.js?v=211792"></script>
-<script src="aed.js?v=211792"></script>
-<script src="triage.js?v=211792"></script>
-<script src="contact.js?v=211792"></script>
-<script src="breath.js?v=211792"></script>
-<script src="obstruct.js?v=211792"></script>
-<script src="seal.js?v=211792"></script>
-<script src="seal3.js?v=211792"></script>
-<script src="atlas.js?v=211792"></script>
-<script src="coach.js?v=211792"></script>
-<script src="game.js?v=211792"></script>
-<script src="real.js?v=211792"></script>
-<script src="cpr.js?v=211792"></script>
-<script src="cpr3.js?v=211792"></script>
-<script src="tq.js?v=211792"></script>
-<script src="tqGuide.js?v=211792"></script>
-<script src="tq3.js?v=211792"></script>
-<script src="march.js?v=211792"></script>
-<script src="mh3.js?v=211792"></script>
-<script src="monitor.js?v=211792"></script>
-<script src="labs2.js?v=211792"></script>
-<script src="hint.js?v=211792"></script>
-<script src="art.js?v=211792"></script>
-<script src="lens.js?v=211792"></script>
-<script src="finale.js?v=211792"></script>
-<script src="voice.js?v=211792"></script>
-<script src="extras.js?v=211792"></script>
+<script src="focus.js?v=216229"></script>
+<script src="practice.js?v=216229"></script>
+<script src="catalog.js?v=216229"></script>
+<script src="labs.js?v=216229"></script>
+<script src="aed.js?v=216229"></script>
+<script src="triage.js?v=216229"></script>
+<script src="contact.js?v=216229"></script>
+<script src="breath.js?v=216229"></script>
+<script src="obstruct.js?v=216229"></script>
+<script src="seal.js?v=216229"></script>
+<script src="seal3.js?v=216229"></script>
+<script src="atlas.js?v=216229"></script>
+<script src="coach.js?v=216229"></script>
+<script src="game.js?v=216229"></script>
+<script src="real.js?v=216229"></script>
+<script src="cpr.js?v=216229"></script>
+<script src="cpr3.js?v=216229"></script>
+<script src="tq.js?v=216229"></script>
+<script src="tqGuide.js?v=216229"></script>
+<script src="tq3.js?v=216229"></script>
+<script src="march.js?v=216229"></script>
+<script src="mh3.js?v=216229"></script>
+<script src="monitor.js?v=216229"></script>
+<script src="labs2.js?v=216229"></script>
+<script src="hint.js?v=216229"></script>
+<script src="art.js?v=216229"></script>
+<script src="lens.js?v=216229"></script>
+<script src="finale.js?v=216229"></script>
+<script src="voice.js?v=216229"></script>
+<script src="extras.js?v=216229"></script>
 </body>
 </html>

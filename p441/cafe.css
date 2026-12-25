@@ -1,4 +1,4 @@
-/* Кав'ярня. Зберігаємо координати ілюстрації 360 x 300. */
+/* Кав'ярня. Зберігаємо координати ілюстрації 360 x 240. */
 #pre:has(.cafeBrief){align-items:center;background:#061421db}
 #pre .cafeBrief,#game.inCafe,#end:has(.cafeEnd){background:#0c1e2c;color:#f7f6f0}
 #pre .cafeBrief{max-width:590px;border-radius:24px;padding:8px 20px max(15px,env(safe-area-inset-bottom));box-shadow:0 24px 76px #0006;overscroll-behavior:contain}
@@ -35,8 +35,11 @@
 .inCafe .obAct .ghost{counter-increment:choice}
 .inCafe .obAct .ghost:before{content:counter(choice);display:grid;place-items:center;font-size:13px;font-weight:850;border-radius:50%;background:#31536a;color:#fff2d4;width:26px;height:26px;flex:none}
 .inCafe .obStage{background:#0b1925;border:1px solid #3f596c;position:relative;isolation:isolate}
-.inCafe .obStage #obSvg{height:clamp(175px,35dvh,380px);background:linear-gradient(90deg,#142b3b,#0a1a26 25% 75%,#142b3b)}
-.inCafe .obC[data-mode=gesture] #obSvg,.inCafe .obC[data-mode=catch] #obSvg{height:clamp(218px,50dvh,444px);cursor:grab}
+.inCafe .obC{--obH:38dvh}
+.inCafe .obStage{width:min(100%,calc(var(--obH)*1.5));margin-inline:auto}
+.inCafe .obStage #obSvg{height:auto;max-height:none;aspect-ratio:3/2}
+.inCafe .obC[data-mode=gesture],.inCafe .obC[data-mode=catch]{--obH:50dvh}
+.inCafe .obC[data-mode=gesture] #obSvg{cursor:grab}
 .inCafe .obC.dragging #obSvg{cursor:grabbing}
 .inCafe .obTop{gap:10px;margin-bottom:8px}
 .inCafe .obO2{font-size:12px;white-space:nowrap;color:#c4d8e8}
@@ -64,8 +67,8 @@
 .cafeResult>div{padding:7px 0;font-size:15px;border-top:1px solid #ffffff1a}
 .cafeResult b{color:#ffcd75}.cafeResult p{color:#c0d1dd;font-size:13px;line-height:1.4;margin:6px 0 0}
 @media(max-height:790px){
- .inCafe .obStage #obSvg{height:29dvh}
- .inCafe .obC[data-mode=gesture] #obSvg,.inCafe .obC[data-mode=catch] #obSvg{height:43dvh}
+ .inCafe .obC{--obH:33dvh}
+ .inCafe .obC[data-mode=gesture],.inCafe .obC[data-mode=catch]{--obH:45dvh}
  .inCafe .obTip{margin:8px 0;font-size:15px}
  .inCafe .obAct button{min-height:44px;font-size:14.5px}
  .inCafe .max .mxf{width:44px;height:44px}
@@ -84,8 +87,8 @@
  .inCafe #sheet:has(.obC){padding:4px 10px 7px}
  .inCafe #sheet:has(.obC)>.k{display:none}
  #game.inCafe #sheet .q{margin:3px auto 6px;font-size:16px}
- .inCafe .obStage #obSvg{height:clamp(123px,25dvh,165px)}
- .inCafe .obC[data-mode=gesture] #obSvg,.inCafe .obC[data-mode=catch] #obSvg{height:41dvh}
+ .inCafe .obC{--obH:30dvh}
+ .inCafe .obC[data-mode=gesture],.inCafe .obC[data-mode=catch]{--obH:41dvh}
  .inCafe .obTip{font-size:14px;margin:6px 0}
  .inCafe .obAct{gap:5px}.inCafe .obAct .ghost{padding:6px 9px;font-size:14px;gap:7px}
  .inCafe .obAct .ghost:before{height:22px;width:22px;font-size:12px}
@@ -111,7 +114,7 @@
  .inCafe .obC{display:grid;grid-template-columns:46% 1fr;gap:5px 10px}
  .inCafe .obTop{grid-column:1/-1}
  .inCafe .obStage{grid-column:1;grid-row:2/5}
- .inCafe .obC .obStage #obSvg{height:clamp(160px,56dvh,245px)}
+ .inCafe .obC,.inCafe .obC[data-mode]{--obH:56dvh}
  .inCafe .obTip,.inCafe .obAct{grid-column:2;margin:0}
  .inCafe .obAct .ghost:before{display:none}
  .inCafe #sheet:has(.obC)>.q,.inCafe #sheet:has(.obC) .obC{max-width:none}

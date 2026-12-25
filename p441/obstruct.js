@@ -1,8 +1,14 @@
 'use strict';
 /* Обструкція дихальних шляхів у дорослого — жива сцена. Порядок № 3 наказу МОЗ № 441.
-   Кисень падає в реальному часі. Нахил — перетягуванням. Поштовх по спині — різким
+   Кисень падає в реальному часі. Кадри з field/p441/obstr, керування поверх них. Нахил — перетягуванням. Поштовх по спині — різким
    ковзним свайпом між лопатками. Поштовх у живіт — кулак у правильну зону й ривок
    усередину-вгору. Після кожного поштовху видно, чи зрушив шматок. Макс коментує кожну дію. */
+// Кадри автора: файл, центр кадрування в координатах 360 x 240 і наближення.
+const OB_SHOTS={cough:['01-kashel',175,95,1.5],throat:['02-horlo',178,75,1.5],belly:['02-horlo',178,80,2.2],lean:['03-nakhyl',180,120,1],
+ back:['04-udar',180,120,1],grip:['05-pozytsiia',180,120,1],thrust:['06-poshtovkh',180,120,1],out:['07-vyletilo',185,90,1.4],down:['08a-neprytomnyi',180,120,1]};
+const obCrop=([,x,y,z])=>{const c=(v,w)=>Math.min(0,Math.max(w-w*z,w/2-v*z));return `translate(${c(x,360)} ${c(y,240)}) scale(${z})`};
+// Точки на кадрах: лопатки й поперек на «back», живіт на «belly», руки в замку на «grip».
+const OB_AT={lean:[178,92],back:[172,82],backZone:[168,92],low:[262,92],chest:[186,106],belly:[186,144],pelvis:[186,190],start:[312,200],grip:[206,118],mouth:[188,75]};
 function obstructionGame(st){
  const collapseCase=st.embedded||st.variant==='collapse'||(!st.variant&&Math.random()<.3);
  const need=collapseCase?99:1.6+Math.random()*2.6;      // «опір» шматка: скільки якісних поштовхів умовно треба
@@ -13,34 +19,19 @@ function obstructionGame(st){
  exerciseTop(st,'Чоловік сильно кашляє',`<div class="obC">
   <div class="obTop"><div class="obO2"><span id="obTime">Час у грі</span><div class="obBar"><i id="obO2b"></i></div><b id="obO2v" hidden></b></div><div class="obCnt" id="obCnt"></div></div>
   <div class="obStage" id="obStage">
-   <svg id="obSvg" viewBox="0 0 360 300" aria-label="Чоловік подавився їжею">
-    <defs><linearGradient id="obSkin" x1="0" x2="1"><stop offset="0" stop-color="#f1c6a6"/><stop offset="1" stop-color="#d9a283"/></linearGradient>
-    <radialGradient id="obHit"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
-    <ellipse cx="175" cy="288" rx="90" ry="9" fill="#0005"/>
-    <g id="obLegs"><rect x="150" y="186" width="20" height="100" rx="9" fill="#2b3346"/><rect x="172" y="186" width="20" height="100" rx="9" fill="#323b50"/><path d="M146 282h28v8h-30zM170 282h30v8h-30z" fill="#1a1a1a"/></g>
-    <g id="obBody" style="transform-origin:170px 192px">
-     <path d="M140 196 Q132 140 146 104 Q160 88 188 92 Q206 100 204 140 L200 196 Z" fill="#2b3346" stroke="#1b2130" stroke-width="2"/>
-     <path d="M178 94 L190 128 L182 132 Z" fill="#f4f1ea"/><path d="M184 98 l4 20 -3 4 -3-4z" fill="#9b2c2c"/>
-     <rect id="obZoneBack" x="138" y="104" width="28" height="40" rx="10" fill="#7fe3c4" opacity="0"/>
-     <rect id="obZoneLow" x="134" y="150" width="26" height="40" rx="10" fill="#ff6b5a" opacity="0"/>
-     <g id="obHead" style="transform-origin:186px 92px"><rect x="178" y="74" width="14" height="22" rx="6" fill="url(#obSkin)"/>
-      <circle id="obFace" cx="188" cy="62" r="25" fill="url(#obSkin)" stroke="#a87458" stroke-width="1.5"/>
-      <path d="M166 54 Q170 34 192 36 Q210 38 212 56 Q200 46 182 48 Z" fill="#3b2a1e"/>
-      <circle cx="200" cy="58" r="2.6" fill="#2a1a12"/><path id="obBrow" d="M195 51l10-2" stroke="#2a1a12" stroke-width="2.2" stroke-linecap="round"/>
-      <ellipse id="obMouth" cx="208" cy="72" rx="3.5" ry="4" fill="#5a1a1a"/><path id="obLip" d="M203 70q5-4 9 0" stroke="#c96b6b" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>
-     <g id="obArm"><path d="M190 108 Q214 118 210 92" stroke="#2b3346" stroke-width="15" fill="none" stroke-linecap="round"/><circle cx="208" cy="90" r="8" fill="url(#obSkin)"/></g>
-     <g id="obNavel"><circle cx="198" cy="170" r="2" fill="#1b2130" opacity=".0"/></g>
-    </g>
+   <svg id="obSvg" viewBox="0 0 360 240" aria-label="Чоловік подавився їжею">
+    <defs><radialGradient id="obHit"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+    <g id="obBody">${Object.entries(OB_SHOTS).map(([k,v])=>`<image data-shot="${k}" href="../field/p441/obstr/${v[0]}.webp" width="360" height="240" transform="${obCrop(v)}" opacity="0"/>`).join('')}</g>
+    <ellipse id="obZoneBack" cx="168" cy="92" rx="26" ry="20" fill="#7fe3c4" opacity="0"/>
     <circle id="obHandle" cx="146" cy="108" r="15" fill="#ff975e" stroke="#2a1a12" stroke-width="3" opacity="0"/>
-    <g id="obPalm" opacity="0"><ellipse rx="17" ry="12" fill="#e9b996" stroke="#2a1a12" stroke-width="2.5"/><path d="M-12 -6q-6-10 2-12M-4-10q-2-10 6-10M5-10q2-9 9-6" stroke="#2a1a12" stroke-width="2.2" fill="#e9b996"/></g>
     <g id="obFist" opacity="0" style="cursor:grab"><circle r="15" fill="#e9b996" stroke="#2a1a12" stroke-width="3"/><path d="M-9-3h18M-9 4h18" stroke="#2a1a12" stroke-width="1.8"/></g>
     <g id="obTarget" opacity="0"><circle cx="0" cy="0" r="13" fill="none" stroke="#7fe3c4" stroke-width="3" stroke-dasharray="4 4"/></g>
     <circle id="obBoom" r="0" fill="url(#obHit)"/>
     <g id="obBolus" opacity="0"><ellipse rx="7" ry="5" fill="#d9a35a" stroke="#2a1a12" stroke-width="2"/></g>
-    <g id="obAir" transform="translate(40 30)"><rect x="-26" y="-14" width="52" height="132" rx="14" fill="#0e1822" stroke="#3b4f60"/>
+    <g id="obAir" transform="translate(27 20) scale(.72)"><rect x="-26" y="-14" width="52" height="132" rx="14" fill="#0e1822" stroke="#3b4f60"/>
      <text y="2" text-anchor="middle" class="obAirT">ГОРЛО</text><path d="M0 14 V108" stroke="#d98a7a" stroke-width="16" stroke-linecap="round" opacity=".55"/><path d="M0 14 V108" stroke="#5b1f1f" stroke-width="7" stroke-linecap="round"/>
      <ellipse id="obPlug" cx="0" cy="92" rx="9" ry="7" fill="#d9a35a" stroke="#2a1a12" stroke-width="2"/></g>
-    <text id="obPop" x="250" y="40" class="obPop"></text>
+    <text id="obPop" x="346" y="40" text-anchor="end" class="obPop"></text>
     <g id="obRoute" pointer-events="none" visibility="hidden">
      <path class="obShadow"/><path class="obDash"/><path class="obArrow"/>
      <circle class="obFrom" r="19"/><circle class="obEnd" r="7"/>
@@ -91,8 +82,8 @@ function obstructionGame(st){
  };
  cleanup=()=>{dead=true;cancelAnimationFrame(raf);resetGesture();svg.onlostpointercapture=svg.onpointercancel=null};
  const pt=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())};
- const VIS=.66;// нахил малюємо м'якше: тулуб не «ламається» горбом
- const rot=(x,y,deg)=>{const a=deg*VIS*Math.PI/180,cx=170,cy=192,dx=x-cx,dy=y-cy;return[cx+dx*Math.cos(a)-dy*Math.sin(a),cy+dx*Math.sin(a)+dy*Math.cos(a)]};
+ let shot='';
+ function scene(k,ms=250){if(shot===k)return;shot=k;svg.querySelectorAll('[data-shot]').forEach(i=>{i.style.transition='opacity '+ms+'ms';i.setAttribute('opacity',i.dataset.shot===k?1:0);i.style.opacity=i.dataset.shot===k?1:0});wrap.dataset.shot=k}
  function tip(t){$o('Tip').innerHTML=t}
  function acts(list){const a=$o('Act');a.innerHTML='';list.forEach(([t,fn,cls])=>{const b=document.createElement('button');b.className=list.length>1?'ghost':(cls||'ghost');b.textContent=t;b.onclick=()=>{if(!stepOkDone)fn(b)};a.append(b)})}
  function pop(t,c){const p=$o('Pop');p.textContent=t;p.setAttribute('fill',c||'#ffd25e');p.classList.remove('go');void p.getBoundingClientRect();p.classList.add('go')}
@@ -102,15 +93,13 @@ function obstructionGame(st){
  function frame(now){if(dead)return;const dt=Math.min(.1,(now-S.last)/1000);S.last=now;
   const learning=session==='practice'&&(S.phase==='lean'||(S.phase==='push'&&S.series===0&&!waiting));
   if(wrap.classList.toggle('learning',learning)!==($o('Time').textContent==='Без таймера'))$o('Time').textContent=learning?'Без таймера':'Час у грі';
-  if(!learning&&['full','push','lean'].includes(S.phase)){S.o2=Math.max(48,S.o2-dt*(collapseCase?1.7:S.phase==='full'?.8:.95))}
+  if(!learning&&['full','push','lean'].includes(S.phase)){S.o2=Math.max(48,S.o2-dt*(collapseCase?1.2:S.phase==='full'?.8:.95))}
   if(S.phase==='clear'||S.phase==='done')S.o2=Math.min(97,S.o2+dt*4);
   const v=S.o2,limit=collapseCase?62:52;$o('O2b').style.width=(Math.max(0,v-limit)/(97-limit)*100)+'%';$o('O2b').style.background=v>88?'var(--ok)':v>72?'var(--gold)':'var(--bad)';$o('O2v').textContent=Math.round(v)+'%';
-  // колір обличчя: від рожевого до синюшного
-  const k=Math.max(0,Math.min(1,(92-v)/34));const c=`rgb(${Math.round(241-80*k)},${Math.round(198-70*k)},${Math.round(166+30*k)})`;$o('Face').setAttribute('fill',k>.05?c:'url(#obSkin)');$o('Lip').setAttribute('stroke',k>.3?'#6a6ab8':'#c96b6b');
-  // кашель / паніка
-  const body=$o('Body');const shake=S.phase==='partial'?Math.sin(now/70)*1.6:['full','lean','push'].includes(S.phase)?Math.sin(now/45)*(0.6+k*1.4):0;
-  if(S.phase!=='collapse'&&S.phase!=='down')body.style.transform=`rotate(${(S.lean+shake)*VIS}deg)`;
-  $o('Mouth').setAttribute('ry',S.phase==='partial'?4+Math.abs(Math.sin(now/120))*4:S.phase==='clear'?3+Math.abs(Math.sin(now/200))*3:5);
+  // кашель і паніка: кадр ледь рухається, 1.04 ховає краї
+  const k=Math.max(0,Math.min(1,(92-v)/34)),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const shake=calm?0:S.phase==='partial'?Math.max(0,Math.sin(now/110))*3*(Math.sin(now/900)>-.2?1:0):['full','lean','push'].includes(S.phase)?Math.sin(now/60)*(.3+k*.7):0;
+  if(S.phase!=='collapse'&&S.phase!=='down')$o('Body').style.transform=`translate(${(-7.2+shake*.3).toFixed(2)}px,${(-4.8+shake).toFixed(2)}px) scale(1.04)`;
   // шматок у горлі
   $o('Plug').setAttribute('cy',92-Math.min(1,S.bolus)*70);$o('Plug').setAttribute('opacity',S.gone?0:1);
   if(['push','lean','full'].includes(S.phase)&&S.o2<=(collapseCase?62:52)&&!S.coll){S.coll=true;startCollapse()}
@@ -118,14 +107,14 @@ function obstructionGame(st){
  raf=requestAnimationFrame(frame);
  // ---------- фази ----------
  function partial(){
-  S.phase='partial';setPhase('choose','Чоловік сильно кашляє');tip('Він почервонів. Говорити важко, але він дихає. <b>Що робитимеш?</b>');
+  S.phase='partial';scene('cough',0);setPhase('choose','Чоловік сильно кашляє');tip('Він почервонів. Говорити важко, але він дихає. <b>Що робитимеш?</b>');
   say(L('partial'),'point');
-  acts(shuf([['Попрошу його кашляти далі',()=>{SND.tap();say(L('encourageOk'),'ok');tip('Чоловік кашляє дедалі слабше.');acts([]);setTimeout(()=>!dead&&full(),2600)}],
+  acts(shuf([['Попрошу його кашляти далі',()=>{SND.tap();say(L('encourageOk'),'ok');setPhase('choose','Кашель слабшає');tip('Чоловік кашляє дедалі тихіше.');acts([]);setTimeout(()=>!dead&&full(),2600)}],
    ['Зроблю кілька поштовхів між лопатками',()=>err('Поштовхи при ефективному кашлі',L('partialBlow'),'Заохочувати кашель')],
    ['Запропоную випити води',()=>err('Вода при обструкції',L('partialWater'),'Лише заохочувати кашель')]]));
  }
  function full(){
-  S.phase='full';setPhase('choose','Кашель припинився');wrap.classList.add('timed');beep(240,.3,'sawtooth',.06);buzz([200]);
+  S.phase='full';scene('throat');setPhase('choose','Кашель припинився');wrap.classList.add('timed');beep(240,.3,'sawtooth',.06);buzz([200]);
   tip('Він хапається за горло. Не може говорити й дихати. Губи синіють. <b>Що робитимеш?</b>');
   say(L('full'),'point');
   acts(shuf([['Скажу, що допоможу, і нахилю його вперед',()=>{SND.tap();lean()},'cta'],
@@ -138,18 +127,18 @@ function obstructionGame(st){
   tip('<b>Потягни коло вниз</b> уздовж стрілки. Коли воно стане зеленим, відпусти.');
   say(L('lean'),'point');
   const h=$o('Handle');h.setAttribute('opacity',1);h.classList.add('obPulse');
+  const leaned=svg.querySelector('[data-shot=lean]');leaned.style.transition='none';
   function setLean(n){
-   S.lean=n;
-   const a=rot(146,108,n);
-   h.setAttribute('cx',a[0]);h.setAttribute('cy',a[1]);h.setAttribute('fill',n>=30?'#64efae':'#ff975e');
-   const end=rot(146,108,0);
-   if(n>=30)hideLine();else line(a,[end[0]+38,end[1]+86]);
+   S.lean=n;leaned.style.opacity=Math.min(1,n/30);
+   const x=OB_AT.lean[0]+n*.55,y=OB_AT.lean[1]+n*1.5;
+   h.setAttribute('cx',x);h.setAttribute('cy',y);h.setAttribute('fill',n>=30?'#64efae':'#ff975e');
+   if(n>=30)hideLine();else line([x,y],[OB_AT.lean[0]+22,OB_AT.lean[1]+76]);
    $o('Cnt').innerHTML=n>=30?'<b>Відпусти</b>':'';
   }
   let drag=null;setLean(0);
   bindDrag(e=>{
-   const p=pt(e),[hx,hy]=rot(146,108,S.lean);
-   if(Math.hypot(p.x-hx,p.y-hy)>40){say('Торкнися кола на спині й потягни вниз.','point');return false}
+   const p=pt(e),[hx,hy]=[+h.getAttribute('cx'),+h.getAttribute('cy')];
+   if(Math.hypot(p.x-hx,p.y-hy)>40){say('Торкнися кола й потягни вниз.','point');return false}
    drag={p,l:S.lean};h.classList.remove('obPulse');
   },e=>update(pt(e)),e=>{
    update(pt(e));drag=null;
@@ -158,7 +147,7 @@ function obstructionGame(st){
    h.setAttribute('opacity',0);SND.ok();say(L('leanOk'),'point');pushPhase('back')
   },()=>{drag=null;setLean(0)});
   function update(p){
-   const next=Math.max(0,Math.min(70,drag.l+(p.y-drag.p.y)*.55+Math.max(0,p.x-drag.p.x)*.35));
+   const next=Math.max(0,Math.min(70,drag.l+(p.y-drag.p.y)*.65));
    if(next>=30&&S.lean<30)buzz(20);
    setLean(next);
   }
@@ -167,13 +156,12 @@ function obstructionGame(st){
   resetGesture();waiting=false;S.phase='push';S.kind=kind;S.series=0;count();
   if(kind==='back'){
    setPhase('gesture','Поштовхи між лопатками');
-   const a=rot(152,121,S.lean);
-   line(a,[a[0]+20,a[1]+65]);
+   scene('back');line(OB_AT.back,[OB_AT.back[0]-20,OB_AT.back[1]+56]);
    tip('<b>Проведи пальцем від кола вниз</b> за стрілкою. Після кожного руху стеж, чи відновилося дихання.');
-   $o('ZoneBack').setAttribute('opacity',.35);$o('ZoneLow').setAttribute('opacity',0);$o('Fist').setAttribute('opacity',0);$o('Target').setAttribute('opacity',0);
+   $o('ZoneBack').setAttribute('opacity',.28);$o('Fist').setAttribute('opacity',0);$o('Target').setAttribute('opacity',0);
    swipeBack();
   }else{
-   $o('ZoneBack').setAttribute('opacity',0);S.fist=null;
+   scene('belly');$o('ZoneBack').setAttribute('opacity',0);S.fist=null;
    setPhase('gesture','Поштовхи в живіт');
    tip('<b>Перетягни кулак</b> з правого нижнього кута на живіт чоловіка.');
    placeFist();
@@ -184,23 +172,22 @@ function obstructionGame(st){
   bindDrag(e=>{s0={p:pt(e),t:performance.now()};buzz(6)},()=>{},e=>{
    const p=pt(e),dt=performance.now()-s0.t,dx=p.x-s0.p.x,dy=p.y-s0.p.y,d=Math.hypot(dx,dy);const start=s0.p;s0=null;
    // зона між лопатками (з урахуванням нахилу)
-   const [bx,by]=rot(152,124,S.lean),[lx,ly]=rot(147,170,S.lean);
+   const [bx,by]=OB_AT.backZone,[lx,ly]=OB_AT.low;
    const dB=Math.hypot(start.x-bx,start.y-by),dL=Math.hypot(start.x-lx,start.y-ly);
-   palm(start,p);
    if(d<22){buzz(8);say(L('tap'),'bad');pop('↓','#ffd25e');return}
-   if(dL<dB&&dL<40)return err('Поштовх по попереку',L('lowBack'),'Між лопатками');
+   if(dL<dB&&dL<52)return err('Поштовх по попереку',L('lowBack'),'Між лопатками');
    if(dB>48)return err('Повз лопатки',L('miss'),'Між лопатками, основою долоні');
    const speed=d/Math.max(60,dt);       // px за мс
    if(dy<-8)return err('Поштовх угору',L('up'),'Ковзний рух униз і вперед');
    if(dy<16||dy<Math.abs(dx)*.65){say('Рух убік не зараховано. Проведи від кола вниз.','point');return}
-   const q=Math.max(.35,Math.min(1,speed/1.1));
+   const q=Math.max(.35,Math.min(1,speed/.9));
    blow('back',q);
   },()=>{s0=null});
  }
  function placeFist(){
   const f=$o('Fist'),T=$o('Target');let drag=false;
-  const [fx,fy]=[268,238];f.setAttribute('transform',`translate(${fx} ${fy})`);f.setAttribute('opacity',1);f.classList.add('obPulse');
-  const [nx,ny]=rot(202,166,S.lean),[cx,cy]=rot(204,124,S.lean),[ux,uy]=rot(200,188,S.lean);
+  const [fx,fy]=OB_AT.start;f.setAttribute('transform',`translate(${fx} ${fy})`);f.setAttribute('opacity',1);f.classList.add('obPulse');
+  const [nx,ny]=OB_AT.belly,[cx,cy]=OB_AT.chest,[ux,uy]=OB_AT.pelvis;
   const showTarget=()=>{if(!dead&&S.phase==='push'&&S.kind==='abdomen'&&!S.fist&&!waiting)line([fx,fy],[nx,ny])};
   const timer=setTimeout(showTarget,3000);
   function resetFist(){
@@ -217,26 +204,25 @@ function obstructionGame(st){
    if(drag){drag=false;
     const dN=Math.hypot(p.x-nx,p.y-ny),dC=Math.hypot(p.x-cx,p.y-cy),dU=Math.hypot(p.x-ux,p.y-uy);
     if(dC<dN&&dC<30){resetFist();return err('Кулак на грудині',L('fistChest'),'Над пупком, нижче грудини')}
-    if(dU<dN&&dU<26){resetFist();return err('Кулак нижче пупка',L('fistLow'),'Над пупком, нижче грудини')}
-    if(dN>36){resetFist();say(L('fistMiss'),'point');return}
-    S.fist=[nx,ny];buzz([18,40,18]);f.setAttribute('transform',`translate(${nx} ${ny})`);T.setAttribute('transform',`translate(${nx} ${ny})`);T.setAttribute('opacity',1);
-    clearTimeout(timer);line([nx,ny],[nx-6,ny-62]);SND.tap();say(L('fistOk'),'point');
+    if(dU<dN&&dU<30){resetFist();return err('Кулак нижче пупка',L('fistLow'),'Над пупком, нижче грудини')}
+    if(dN>30){resetFist();say(L('fistMiss'),'point');return}
+    S.fist=OB_AT.grip;buzz([18,40,18]);f.setAttribute('opacity',0);scene('grip');
+    clearTimeout(timer);line(S.fist,[S.fist[0]-6,S.fist[1]-62]);SND.tap();say(L('fistOk'),'point');
     tip('<b>Проведи пальцем угору від кулака.</b> Після кожного руху перевіряй, чи чоловік дихає.');return}
    if(S.sw&&S.fist){const s0=S.sw;S.sw=null;const dx=p.x-s0.p.x,dy=p.y-s0.p.y,d=Math.hypot(dx,dy),dt=performance.now()-s0.t;
     if(Math.hypot(s0.p.x-S.fist[0],s0.p.y-S.fist[1])>58){say(L('fistAway'),'point');return}
     if(d<20){say(L('press'),'bad');pop('↑','#ffd25e');return}
     if(dy>14)return err('Поштовх униз',L('down'),'Усередину й угору');
     if(dy>-16||-dy<Math.abs(dx)*.65){say('Проведи пальцем угору від кулака.','point');return}
-    const q=Math.max(.35,Math.min(1,(d/Math.max(60,dt))/1.0));
+    const q=Math.max(.35,Math.min(1,(d/Math.max(60,dt))/.8));
     thrust(q)}},resetFist);
  }
- function palm(a,b){const P=$o('Palm');P.setAttribute('opacity',1);const t0=performance.now();const an=n=>{const k=Math.min(1,(n-t0)/180);P.setAttribute('transform',`translate(${a.x+(b.x-a.x)*k} ${a.y+(b.y-a.y)*k}) rotate(-25)`);if(k<1)requestAnimationFrame(an);else setTimeout(()=>P.setAttribute('opacity',0),160)};requestAnimationFrame(an)}
  function boom(x,y){const B=$o('Boom');B.setAttribute('cx',x);B.setAttribute('cy',y);const t0=performance.now();const an=n=>{const k=Math.min(1,(n-t0)/260);B.setAttribute('r',8+30*k);B.setAttribute('opacity',1-k);if(k<1)requestAnimationFrame(an)};requestAnimationFrame(an)}
- function thrust(q){const f=$o('Fist');f.classList.remove('obJab');void f.getBoundingClientRect();f.classList.add('obJab');blow('abdomen',q)}
+ function thrust(q){scene('thrust',60);setTimeout(()=>{if(!dead&&shot==='thrust')scene('grip',160)},260);blow('abdomen',q)}
  function blow(kind,q){
   if(S.phase!=='push'||waiting||S.series>=5||S.kind!==kind)return;
   record[kind]++;S.series++;S.total++;count();if(S.series===5)say('П’ять. Перевіряємо, чи він дихає.','point');buzz(q>.7?[55]:q>.5?[38]:[20]);beep(140+q*80,.09,'square',.12);
-  const [hx,hy]=kind==='back'?rot(152,124,S.lean):S.fist;boom(hx,hy);
+  const [hx,hy]=kind==='back'?OB_AT.backZone:S.fist;boom(hx,hy);
   const body=$o('Body');body.classList.remove('obKick');void body.getBoundingClientRect();body.classList.add('obKick');
   S.bolus+=(collapseCase?.12:.18+.32*q)/need*1.6;
   const n=S.series;
@@ -249,22 +235,22 @@ function obstructionGame(st){
   waiting=true;resetGesture();tip('<b>П’ять рухів.</b> Дихання не відновилося.');
   // серія з 5 не допомогла
   setTimeout(()=>{if(dead||S.phase!=='push')return;
-   if(kind==='back'){say(L('switchBelly'),'point');pushPhase('abdomen')}else{say(L('switchBack'),'point');pushPhase('back')}},650);
+   if(kind==='back'){say(L('switchBelly'),'point');pushPhase('abdomen')}else if(collapseCase){S.coll=true;startCollapse()}else{say(L('switchBack'),'point');pushPhase('back')}},650);
  }
  function expel(){
   resetGesture();setPhase('choose','Чоловік знову дихає');wrap.classList.remove('timed');
-  S.phase='clear';S.gone=true;acts([]);count();
-  const B=$o('Bolus');B.setAttribute('opacity',1);const [mx,my]=rot(210,72,S.lean);const t0=performance.now();
+  S.phase='clear';S.gone=true;scene('out');acts([]);count();
+  const B=$o('Bolus');B.setAttribute('opacity',1);const [mx,my]=OB_AT.mouth;const t0=performance.now();
   const an=n=>{const k=Math.min(1,(n-t0)/700);B.setAttribute('transform',`translate(${mx+90*k} ${my-60*k+120*k*k}) rotate(${k*540})`);if(k<1)requestAnimationFrame(an)};requestAnimationFrame(an);
   buzz([40,60,40,60,140]);beep(523,.1);setTimeout(()=>beep(659,.1),100);setTimeout(()=>beep(880,.18),200);
   S.lean=0;$o('ZoneBack').setAttribute('opacity',0);$o('Fist').setAttribute('opacity',0);$o('Target').setAttribute('opacity',0);
   pop('Вилетів!','#5fd39a');tip('<b>Шматок їжі вилетів.</b> Чоловік уже може говорити. Що далі?');
   say(L('out'),'ok');
   // Після відновлення дихання оцінюємо лише вибрану дію.
-  acts(shuf([['Оглянути й викликати 103',()=>finishOk(L('afterOk')),'cta'],['Відпустити чоловіка на роботу',()=>err('Відпустити без огляду',L('letGo'),'Огляд і виклик 103')],['Ще пару поштовхів «для певності»',()=>err('Зайві поштовхи',L('stop'),'Зупинитися, оглянути, 103')]]));
+  acts(shuf([['Оглянути й викликати 103',()=>finishOk(L(record.abdomen?'afterOk':'afterOkBack')),'cta'],['Відпустити чоловіка на роботу',()=>err('Відпустити без огляду',L(record.abdomen?'letGo':'letGoBack'),'Огляд і виклик 103')],['Ще пару поштовхів «для певності»',()=>err('Зайві поштовхи',L('stop'),'Зупинитися, оглянути, 103')]]));
  }
  function startCollapse(){
-  record.fell=true;resetGesture();S.phase='collapse';count();
+  record.fell=true;resetGesture();S.phase='collapse';scene('lean');count();
   setPhase('catch','Чоловік втрачає свідомість');wrap.classList.remove('timed');
   $o('Handle').classList.remove('obPulse');$o('Handle').setAttribute('opacity',0);
   $o('ZoneBack').setAttribute('opacity',0);$o('Fist').setAttribute('opacity',0);$o('Target').setAttribute('opacity',0);
@@ -274,16 +260,11 @@ function obstructionGame(st){
   if(!S.total){drillError(st,'Жодного поштовху до втрати свідомості','Гра не зафіксувала жодного руху між лопатками. Спробуй ще раз від позначеного кола.','До 5 поштовхів між лопатками, потім до 5 у живіт');errs.at(-1).must=true}
   acts([['Підхопити й обережно покласти',()=>{caught=true;S.caught=true;record.caught=true;down(true)},'cta']]);
   reveal('#obAct button');
-  const sag=n=>{if(dead||caught)return;const k=Math.min(1,(n-t0)/2600);body.style.transform=`rotate(${S.lean*VIS+k*18}deg) translateY(${k*22}px)`;if(k<1)requestAnimationFrame(sag);else{err('Не підхопив',L('fell'),'Підхопити й покласти горизонтально');down(false)}};requestAnimationFrame(sag);
+  const sag=n=>{if(dead||caught)return;const k=Math.min(1,(n-t0)/2600);body.style.transform=`translate(${-7.2-k*26}px,${-4.8+k*34}px) scale(${1.04+k*.14}) rotate(${k*7}deg)`;body.style.opacity=1-k*.35;if(k<1)requestAnimationFrame(sag);else{err('Не підхопив',L('fell'),'Підхопити й покласти горизонтально');down(false)}};requestAnimationFrame(sag);
  }
  function down(ok){
-  S.phase='down';acts([]);setPhase('down','Чоловік знепритомнів');const body=$o('Body'),legs=$o('Legs');
-  if(svg.dataset.art==='on'){const NS='http://www.w3.org/2000/svg',wr=document.createElementNS(NS,'g');legs.before(wr);wr.append(legs,body);
-   wr.style.transformOrigin='196px 288px';wr.style.transition='transform 1s cubic-bezier(.5,0,.6,1)';body.style.transition='transform 1s ease-in-out';
-   requestAnimationFrame(()=>requestAnimationFrame(()=>{body.style.transform='rotate(0deg)';wr.style.transform='translate(112px,-42px) rotate(-86deg) scale(.92)'}))}else{
-  body.style.transition='transform .9s ease-in-out';legs.style.transition='transform .9s ease-in-out';
-  body.style.transformOrigin='170px 286px';legs.style.transformOrigin='170px 286px';
-  body.style.transform='rotate(-88deg) translate(-40px,0)';legs.style.transform='rotate(-88deg) translate(-40px,0)';}
+  S.phase='down';acts([]);setPhase('down','Чоловік знепритомнів');const body=$o('Body');
+  scene('down',500);body.style.transition='transform .5s ease-out,opacity .5s';body.style.transform='translate(-7.2px,-4.8px) scale(1.04)';body.style.opacity=1;
   tip('Він лежить на спині й не реагує.');
   setTimeout(()=>{if(dead)return;
    if(st.embedded){finishOk(!ok?'Він упав. Тепер зосередься на тому, що робити далі.':S.total?L('downEmbedded'):'Вдалося підхопити чоловіка. Але до цього гра не зафіксувала жодного поштовху.',ok&&S.total>0);return}

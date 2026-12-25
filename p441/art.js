@@ -12,12 +12,6 @@
  const FX='<filter id="aSoft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="0.6"/></filter><filter id="aBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4"/></filter><filter id="aSh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="1.5" stdDeviation="1.4" flood-color="#000" flood-opacity=".45"/></filter><radialGradient id="aWound"><stop offset="0" stop-color="#2a0303"/><stop offset=".45" stop-color="#6e0b0b"/><stop offset=".8" stop-color="#9b1d1d" stop-opacity=".85"/><stop offset="1" stop-color="#b83a3a" stop-opacity="0"/></radialGradient><radialGradient id="aPool"><stop offset="0" stop-color="#4a0606" stop-opacity=".95"/><stop offset=".7" stop-color="#6d0d0d" stop-opacity=".85"/><stop offset="1" stop-color="#6d0d0d" stop-opacity="0"/></radialGradient>';
  const fx=s=>{const d=s.querySelector('defs')||s.insertBefore(document.createElementNS(NS,'defs'),s.firstChild);if(!d.querySelector('#aSoft'))d.insertAdjacentHTML('beforeend',FX)};
  const CFG={
-  obSvg:{need:['obstr-bg','obstr-legs','obstr-body','obstr-body-blue'],go(s){const [w,h]=vb(s);
-   hide(s,':scope > ellipse');bg(s,'obstr-bg');
-   const L=s.querySelector('#obLegs');hide(L,'*');L.prepend(img('obstr-legs',0,0,w,h));
-   const B=s.querySelector('#obBody');hide(B,':scope > path, #obHead, #obArm');
-   const blue=img('obstr-body-blue',0,0,w,h);blue.style.opacity=0;B.prepend(img('obstr-body',0,0,w,h));B.children[0].after(blue);
-   const iv=setInterval(()=>{if(!s.isConnected)return clearInterval(iv);const t=document.getElementById('obO2v');const v=t?parseFloat(t.textContent):97;blue.style.opacity=Math.max(0,Math.min(1,(90-v)/28)).toFixed(2)},200)}},
   cpSvg:{need:['cpr-bg','cpr-fig','cpr-hands'],skip:s=>!!s.querySelector('ellipse[cy="96"]'),go(s){const [w,h]=vb(s);
    hide(s,':scope > rect, :scope > path:not(#cpEcg)');bg(s,'cpr-bg');
    const B=s.querySelector('#cpBody');hide(B,':scope > *:not(#cpGlow)');B.prepend(img('cpr-fig',0,0,w,h));

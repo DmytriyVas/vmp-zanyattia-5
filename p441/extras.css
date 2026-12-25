@@ -20,3 +20,5 @@
 @keyframes achIn{from{transform:translate(-50%,-30px) scale(.8);opacity:0}}
 /* голос */
 .vbtn{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;background:#202730;color:var(--mut);margin-left:auto}.vbtn.on{background:#ff975e;color:#2a1a12}
+
+.achT.inRes{position:static;transform:none;animation:achRes .35s ease-out;width:auto;max-width:380px;margin:14px 0 4px;cursor:default;touch-action:auto;box-shadow:0 4px 0 #2a1a12}.achT.inRes::after{display:none}@keyframes achRes{from{opacity:0;transform:translateY(8px)}}

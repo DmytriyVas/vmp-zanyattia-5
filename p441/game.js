@@ -42,7 +42,7 @@ function trustBar(){
 }
 async function boot(){
  try{
-  const response=await fetch('scenarios.json?v=211792');if(!response.ok)throw Error();
+  const response=await fetch('scenarios.json?v=216229');if(!response.ok)throw Error();
   DATA=await response.json();
  }catch{
   $('#hub').innerHTML='<p>Не вдалося завантажити сценарії. Перевір з’єднання.</p><button class="cta" id="retry">Спробувати знову</button>';
@@ -282,14 +282,14 @@ function quit(){
 }
 const MISSING=new Set();
 function setPhoto(fr,red=false){
- const token=++photoVersion;
+ const token=++photoVersion,id=S.id;
  const el=$('#ph');
  const url=`../field/p441/${S.id}/${fr}.webp`;
  el.className=red?'red kb':'kb';
  el.setAttribute('style',phCss(PH[S.id]));
  if(MISSING.has(url))return;
  const i=new Image();
- i.onload=()=>{if(token===photoVersion){el.style.backgroundImage=`url(${url})`;el.style.backgroundSize='cover';el.style.backgroundPosition='center'}};
+ i.onload=()=>{if(token===photoVersion){el.style.backgroundImage=`url(${url})`;el.style.backgroundSize='cover';el.style.backgroundPosition='center '+(FOCUS[id]?.[fr]??50)+'%'}};
  i.onerror=()=>MISSING.add(url);
  i.src=url;
 }

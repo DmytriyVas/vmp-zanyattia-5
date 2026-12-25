@@ -33,7 +33,6 @@
 @media(prefers-reduced-motion:reduce){.fingerMax{animation:none}}
 /* Керування на ігровій сцені */
 .inCafe .obStage{container-type:inline-size}
-.inCafe #obSvg{max-height:83.33cqw}
 .inCafe .obHand{animation:moveOnBody 2.15s ease-in-out infinite;pointer-events:none}
 .inCafe .dragging .obHand{display:none}
 @keyframes moveOnBody{0%{opacity:0}12%{opacity:1}75%{transform:var(--mxMove);opacity:1}89%,100%{opacity:0;transform:var(--mxMove)}}
