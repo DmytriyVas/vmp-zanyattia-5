@@ -39,19 +39,19 @@ function monitorGame(st){
   if(holding){breaths++;buzz(alarm?[45,30,20]:22);const pf=$n('Puff');pf.animate([{opacity:0},{opacity:alarm?.5:.9},{opacity:0}],{duration:800});if(alarm){pop('хрип…','#ff9b8c')}}}
  raf=requestAnimationFrame(frame);
  function check(){phase='check';held=0;breaths=0;$n('Ring').style.strokeDashoffset=100;$n('Spot').setAttribute('opacity',1);acts([]);
-  tip(`<b>Перевір дихання${round>1?' ще раз':''}:</b> притисни палець біля рота й тримай — <b>відчуєш кожен видих</b>, дивись, як рухаються груди. До 10 секунд.`);
+  tip(`<b>Перевір дихання${round>1?' ще раз':''}:</b> притисни палець біля рота й тримай, <b>відчуєш кожен видих</b>, дивись, як рухаються груди. До 10 секунд.`);
   Hint.show(svg,{g:'hold',a:[70,166],label:'Тримай палець біля рота'});say(round>1?L('recheck'):L('check'),'point');
   svg.onpointerdown=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());if(Math.hypot(q.x-70,q.y-166)<40){holding=true;svg.setPointerCapture(e.pointerId);buzz(6)}else say(L('where'),'point')};
   svg.onpointerup=svg.onpointercancel=()=>{if(holding&&held<6){holding=false;say(L('tooShort'),'point');held=0;$n('Ring').style.strokeDashoffset=100;$n('Sec').textContent=''}}}
  function assessed(){svg.onpointerdown=null;$n('Spot').setAttribute('opacity',0);$n('Sec').textContent='';buzz([20,40,20]);
-  const f=(n,a,b,c)=>n%10===1&&n%100!==11?a:n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?b:c;tip(`За 10 секунд — <b>${breaths} ${alarm?f(breaths,'рідкий хрипкий вдих','рідкі хрипкі вдихи','рідких хрипких вдихів'):f(breaths,'рівний вдих','рівні вдихи','рівних вдихів')}</b>. Що це означає?`);say(L('decide'),'point');
-  acts(shuf([['Дихає нормально — наглядати далі',()=>choose(false)],['Не дихає нормально — на спину, 103, СЛР',()=>choose(true)]]))}
+  const f=(n,a,b,c)=>n%10===1&&n%100!==11?a:n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?b:c;tip(`За 10 секунд <b>${breaths} ${alarm?f(breaths,'рідкий хрипкий вдих','рідкі хрипкі вдихи','рідких хрипких вдихів'):f(breaths,'рівний вдих','рівні вдихи','рівних вдихів')}</b>. Що це означає?`);say(L('decide'),'point');
+  acts(shuf([['Дихає нормально, наглядати далі',()=>choose(false)],['Не дихає нормально: на спину, 103, СЛР',()=>choose(true)]]))}
  function choose(cpr){
   if(cpr!==alarm)return err(cpr?'СЛР при нормальному диханні':'Пропущене ненормальне дихання',alarm?L('missedAgonal'):L('falseCpr'),alarm?'Розпочати СЛР':'Постійний нагляд');
   if(!alarm){
    if(round===1&&alarmLater&&!st.embedded){say(L('wait'),'ok');acts([]);tip('<b>Нагляд.</b> Перевіряємо кожні 3–5 хвилин.');ff(()=>{alarm=true;round=2;check()});return}
-   return done(L('okWatch'),'Постійно наглядай. Перевіряй дихання кожні 3–5 хвилин і негайно — за зміни стану.')}
-  phase='cpr';done(L('okCpr'),'Поодинокі судомні вдихи — не нормальне дихання. Поверни на спину, повторно повідом 103 і негайно розпочни СЛР.')}
+   return done(L('okWatch'),'Постійно наглядай. Перевіряй дихання кожні 3–5 хвилин і одразу, якщо стан змінився.')}
+  phase='cpr';done(L('okCpr'),'Поодинокі судомні вдихи не є нормальним диханням. Поверни на спину, повторно повідом 103 і негайно розпочни СЛР.')}
  function ff(cb){let m=0;const iv=setInterval(()=>{if(dead)return clearInterval(iv);m++;$n('Clock').textContent='⏱ '+m+' хв';beep(600,.03,'sine',.04);if(m>=4){clearInterval(iv);$n('State').textContent='Минуло 4 хв · повторна перевірка';cb()}},450)}
  function done(line,take){stepOkDone=true;acts([]);SND.ok();flash('ok');buzz([40,60,40]);say(line,'ok');nextButton(take)}
  check();

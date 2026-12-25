@@ -61,18 +61,18 @@ function marchGame(st){
  svg.onpointerdown=e=>{const p=pt(e);const f=$m('Finger');f.setAttribute('cx',p.x);f.setAttribute('cy',p.y);f.setAttribute('r',16);setTimeout(()=>f.setAttribute('r',0),250);buzz(6);tap[S.i]&&tap[S.i](p,zoneOf(p))};
  const tap=[];
  // ---------- M ----------
- function M(){letter();tools([]);tip('<b>M — масивна кровотеча.</b> Торкнись місця, де кров і турнікет.');say(L('m'),'point');
+ function M(){letter();tools([]);tip('<b>M, масивна кровотеча.</b> Торкнись місця, де кров і турнікет.');say(L('m'),'point');
   Hint.show(svg,{g:'tap',a:[150,300],label:'Торкнись кровотечі'});
   tap[0]=(p,z)=>{
    if(z==='head')return err('Дихальні шляхи раніше кровотечі',L('earlyA'),'Спершу масивна кровотеча');
    if(near(p,150,300,48)){if(S.tq)return;S.tq=true;pop('турнікет тримає','#5fd39a');buzz([20,30,20]);say(L('tqOk'),'ok');Hint.clear();
     tip('<b>Турнікет тримає, час записано.</b> Що далі?');
-    choose([['Шукаю інші масивні кровотечі — немає. Далі A',()=>{acts([]);next(L('mOk'))}],
+    choose([['Шукаю інші масивні кровотечі, їх немає. Далі A',()=>{acts([]);next(L('mOk'))}],
      ['Послаблюю турнікет, щоб перевірити, чи ще кровить',()=>err('Послаблення турнікета','Турнікет не послаблюють і не знімають до передачі бригаді.','Залишити турнікет')],
-     ['Знімаю турнікет — ми вже в укритті',()=>err('Зняття турнікета','Укриття не робить кровотечу безпечною. Турнікет лишається.','Залишити турнікет')]]);return}
+     ['Знімаю турнікет, ми вже в укритті',()=>err('Зняття турнікета','Укриття не робить кровотечу безпечною. Турнікет лишається.','Залишити турнікет')]]);return}
    pop('тут крові немає','#cfe3f5')}}
  // ---------- A ----------
- function A(){tip('<b>A — дихальні шляхи.</b> Торкнись голови: «Ви мене чуєте?»');say(L('a'),'point');
+ function A(){tip('<b>A, дихальні шляхи.</b> Торкнись голови: «Ви мене чуєте?»');say(L('a'),'point');
   Hint.show(svg,{g:'tap',a:[180,62],label:'Торкнись голови'});
   tap[1]=(p,z)=>{if(z==='chest')return err('Дихання раніше дихальних шляхів',L('earlyR2'),'Спершу дихальні шляхи');if(z!=='head')return;
    tap[1]=null;Hint.clear();
@@ -80,38 +80,38 @@ function marchGame(st){
    pop('мовчить','#ff9b8c');say(L('aSilent'),'bad');tip('<b>Не відповідає.</b> Як відкриєш дихальні шляхи?');
    choose([['Закидаю голову й піднімаю підборіддя',()=>{acts([]);$m('Head').style.transformOrigin='180px 90px';$m('Head').style.transform='translateY(-4px)';pop('шляхи відкрито','#5fd39a');say(L('aTilt'),'ok');setTimeout(()=>!dead&&next(),700)}],
     ['Повертаю на живіт, щоб язик не западав',()=>err('Поворот на живіт','Так не оцінити дихання й не допомогти. Спершу відкрий дихальні шляхи.','Закинути голову, підняти підборіддя')],
-    ['Даю ковток води, щоб прийшов до тями',()=>err('Вода непритомному','Непритомному нічого не дають у рот — захлинеться.','Відкрити дихальні шляхи')]])}}
+    ['Даю ковток води, щоб прийшов до тями',()=>err('Вода непритомному','Непритомному нічого не дають у рот, бо захлинеться.','Відкрити дихальні шляхи')]])}}
  // ---------- R ----------
- function R(){tip('<b>R — дихання й груди.</b> Торкнись грудей — подивись, як дихає.');say(L('r'),'point');
+ function R(){tip('<b>R, дихання й груди.</b> Торкнись грудей і подивись, як дихає.');say(L('r'),'point');
   const breathe=n=>{if(dead||S.i!==2)return;const k=(Math.sin(n/350)+1)/2;$m('Torso').style.transform=`scale(${1+k*.03})`;$m('Torso').style.transformOrigin='180px 190px';raf=requestAnimationFrame(breathe)};raf=requestAnimationFrame(breathe);
   Hint.show(svg,{g:'tap',a:[180,150],label:'Торкнись грудей'});
   tap[2]=(p,z)=>{
    if(!S.woundC){if(z!=='chest')return;S.woundC=true;$m('WoundC').setAttribute('opacity',1);buzz([60]);pop('рана!','#ff6b5a');say(L('rFound'),'bad');
     tip('<b>Дихає часто, на грудях проникна рана.</b> Обери засіб і торкнись рани.');tools(['band','seal','blanket']);
-    Hint.show(svg,{g:'tap',a:()=>sel==='seal'?[208,146]:toolEl('seal'),label:'Візьми засіб — торкнись рани'});return}
+    Hint.show(svg,{g:'tap',a:()=>sel==='seal'?[208,146]:toolEl('seal'),label:'Візьми засіб і торкнись рани'});return}
    if(!sel)return pop('спершу візьми засіб','#ffd25e');
    if(!near(p,208,146,36))return say(L('missSeal'),'point');
    if(sel==='band')return err('Бинт на рану грудей','Звичайний бинт пропускає повітря. Потрібна герметична (оклюзійна) пов’язка.','Оклюзійна наліпка');
    if(sel==='blanket')return err('Термоковдра раніше часу',L('earlyH'),'Спершу закрити рану грудей');
    S.sealed=true;$m('Seal').setAttribute('opacity',1);buzz([30,40,30]);Hint.clear();tools([]);next(L('rOk'))}}
  // ---------- C ----------
- function C(){tip('<b>C — повторний огляд.</b> Торкайся по черзі: голова, руки, тулуб, ноги. Шукай пропущене.');say(L('c'),'point');
+ function C(){tip('<b>C, повторний огляд.</b> Торкайся по черзі: голова, руки, тулуб, ноги. Шукай пропущене.');say(L('c'),'point');
   S.swept=new Set();
   Hint.show(svg,{g:'tap',a:()=>{const ord=[['head',[180,62]],['armL',[110,190]],['chest',[180,150]],['armR',[250,190]],['legL',[155,320]],['legR',[205,320]]];const n=ord.find(([k])=>!S.swept.has(k));return S.minor?null:(n?n[1]:[250,190])},label:'Торкайся частин тіла по черзі'});
   tap[3]=(p,z)=>{
-   if(S.minor){if(!sel)return pop('візьми бинт','#ffd25e');if(!near(p,273,203,36))return say(L('missBand'),'point');if(sel!=='band')return err('Не той засіб','Невелика рана передпліччя — звичайна пов’язка.','Бинт');
+   if(S.minor){if(!sel)return pop('візьми бинт','#ffd25e');if(!near(p,273,203,36))return say(L('missBand'),'point');if(sel!=='band')return err('Не той засіб','Для невеликої рани передпліччя досить звичайної пов’язки.','Бинт');
     $m('Band').setAttribute('opacity',1);buzz([30,40,30]);S.dressed=true;Hint.clear();tools([]);tip('<b>Рану перев’язано.</b> Інших кровотеч немає.');tap[3]=null;setTimeout(()=>{if(!dead)next(L('cOk'))},700);return}
    if(z){if(!S.swept.has(z)){S.swept.add(z);pop({head:'голова ✓',chest:'груди ✓',belly:'живіт ✓',armL:'ліва рука ✓',armR:'права рука ✓',legL:'ліва нога ✓',legR:'права нога ✓'}[z],'#cfe3f5')}}
-   if(z==='armR'||near(p,273,203,30)){S.minor=true;$m('Minor').setAttribute('opacity',1);buzz([50]);pop('ще рана','#ff9b8c');say(L('cFound'),'point');tip('<b>Пропущена рана на передпліччі</b> — кровить, але не масивно. Візьми бинт і торкнись рани.');tools(['seal','band']);
-    Hint.show(svg,{g:'tap',a:()=>sel==='band'?[273,203]:toolEl('band'),label:'Візьми бинт — торкнись рани'})}
+   if(z==='armR'||near(p,273,203,30)){S.minor=true;$m('Minor').setAttribute('opacity',1);buzz([50]);pop('ще рана','#ff9b8c');say(L('cFound'),'point');tip('<b>Пропущена рана на передпліччі</b> кровить, але не масивно. Візьми бинт і торкнись рани.');tools(['seal','band']);
+    Hint.show(svg,{g:'tap',a:()=>sel==='band'?[273,203]:toolEl('band'),label:'Візьми бинт і торкнись рани'})}
    else if(S.swept.size>=4)say(L('cHint'),'point')}}
  // ---------- H ----------
- function H(){tip('<b>H — тепло.</b> Навіть улітку поранений швидко мерзне. Візьми термоковдру й торкнись тіла.');say(L('h'),'point');tools(['blanket']);
-  Hint.show(svg,{g:'tap',a:()=>sel==='blanket'?[180,250]:toolEl('blanket'),label:'Візьми ковдру — торкнись тіла'});
+ function H(){tip('<b>H, тепло.</b> Навіть улітку поранений швидко мерзне. Візьми термоковдру й торкнись тіла.');say(L('h'),'point');tools(['blanket']);
+  Hint.show(svg,{g:'tap',a:()=>sel==='blanket'?[180,250]:toolEl('blanket'),label:'Візьми ковдру й торкнись тіла'});
   tap[4]=(p,z)=>{if(sel!=='blanket')return pop('візьми ковдру','#ffd25e');if(!z)return;tap[4]=null;Hint.clear();tools([]);
    $m('Blanket').setAttribute('opacity',1);const t0=performance.now();const an=n=>{const k=Math.min(1,(n-t0)/700);$m('BlP').setAttribute('d',`M100 420 L260 420 L262 ${420-k*320} Q180 ${410-k*330} 98 ${420-k*320}Z`);if(k<1)requestAnimationFrame(an);else next(L('hOk'))};requestAnimationFrame(an)}}
  function fin(){tip('<b>Огляд завершено.</b> Андрій укритий, турнікет тримає, рана грудей закрита. Передай усе бригаді.');stepOkDone=true;tap.length=0;Hint.clear();SND.ok();flash('ok');say(L('done'),'ok');
-  nextButton('MARCH допомагає запам’ятати пріоритети: кровотеча → дихальні шляхи → дихання й груди → повторний огляд → тепло. Передай бригаді час турнікета й зміни стану. Якщо загроза знову пряма — переоціни безпеку.')}
+  nextButton('MARCH допомагає запам’ятати порядок: кровотеча, дихальні шляхи, дихання й груди, повторний огляд, тепло. Передай бригаді час турнікета й зміни стану. Якщо загроза знову пряма, переоціни безпеку.')}
  letter();M();
 }
 {const _st=station;station=function(st){return st.drill==='march'?marchGame(st):_st(st)}}

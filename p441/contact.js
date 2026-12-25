@@ -56,7 +56,7 @@ function contact(st){
    const issue=model.verify(found.value,start.value,unknown.checked);
    if(issue){drillError(st,...issue);return}
    exerciseTop(st,'Бригада все знає',`<div class="ct-root"><div class="ct-line">${model.place}. ${model.signs}. Виявлено о ${model.seen}. ${model.onset?'Початок о '+model.onset+' ('+model.source+').':'Точний час початку невідомий.'}</div></div>`);
-   done('Коротко і зрозуміло. Їм цього досить.','Коли помітили і коли почалося — це різний час, бригаді потрібні обидва. Чого не знаєш, не вигадуй. Стане гірше — знову дзвони 103.');
+   done('Коротко і зрозуміло. Їм цього досить.','Коли помітили і коли почалося, це різний час, бригаді потрібні обидва. Чого не знаєш, не вигадуй. Якщо стане гірше, знову дзвони 103.');
   };
  }
  draw();

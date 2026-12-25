@@ -45,7 +45,7 @@ function tqGame(st,forced){
  const dist=()=>s.pos===s.wound?'на рані':Math.abs(s.pos-s.wound)+' см '+(s.pos<s.wound?'нижче':'вище')+' рани';
  function setBand(){band.setAttribute('transform',`translate(${X(s.pos)} 0)`);$t('Ring').setAttribute('cx',X(s.pos));
   const onJ=Math.abs(s.pos-s.elbow)<=2;$t('Joint').querySelector('rect').setAttribute('opacity',onJ&&s.phase==='place'?.45:0);
-  $t('Dist').textContent=s.phase==='place'?(s.number===1?dist():(s.pos>=s.first+4?'вище першого — добре':'занадто близько до першого')):'';
+  $t('Dist').textContent=s.phase==='place'?(s.number===1?dist():(s.pos>=s.first+4?'вище першого, добре':'занадто близько до першого')):'';
   const tight=s.phase==='place'?0:Math.max(s.belt*.4,.4+s.turn*.6);$t('Strap').setAttribute('width',22-tight*6);$t('Strap').setAttribute('x',-11+tight*3);
   $t('Rod').style.transform=`rotate(${s.turn*540}deg)`}
  // ---------- кров ----------
@@ -63,7 +63,7 @@ function tqGame(st,forced){
  function tgt(){const b=s.number===1?s.wound:s.first;for(let c=b+6;c<=Math.min(34,b+12);c++)if(Math.abs(c-s.elbow)>2)return c;return Math.min(34,b+6)}
  function place(){
   setBand();$t('Clip').setAttribute('opacity',0);$t('Ring').setAttribute('opacity',0);
-  Hint.show(svg,{g:()=>s.pos===tgt()?'tap':'drag',a:()=>s.pos===tgt()?document.querySelector('#tqAct .cta'):[X(s.pos),122],b:()=>s.pos===tgt()?null:[X(tgt()),122],label:'Тягни турнікет — і «Накласти»'});tip(s.number===1?'<b>Рана видима.</b> Прямий тиск і тиснуча пов’язка не допомогли, 103 викликано. <b>Веди турнікет пальцем уздовж руки</b> туди, де треба, і натисни «Накласти».':'<b>Перший турнікет лишається.</b> Веди другий <b>вище першого</b>, у бік плеча.');
+  Hint.show(svg,{g:()=>s.pos===tgt()?'tap':'drag',a:()=>s.pos===tgt()?document.querySelector('#tqAct .cta'):[X(s.pos),122],b:()=>s.pos===tgt()?null:[X(tgt()),122],label:'Тягни турнікет і тисни «Накласти»'});tip(s.number===1?'<b>Рана видима.</b> Прямий тиск і тиснуча пов’язка не допомогли, 103 викликано. <b>Веди турнікет пальцем уздовж руки</b> туди, де треба, і натисни «Накласти».':'<b>Перший турнікет лишається.</b> Веди другий <b>вище першого</b>, у бік плеча.');
   say(s.number===1?L('place'):L('placeSecond'),'point');
   let drag=null;
   svg.onpointerdown=e=>{const p=pt(e);if(p.y<70||p.y>180)return;if(Math.abs(p.x-X(s.pos))>=34){const cm=Math.max(0,Math.min(34,Math.round((p.x-30)/9.2)));if(cm!==s.pos){s.pos=cm;setBand();buzz(Math.abs(cm-s.elbow)<=2?[12,30,12]:10)}}drag=true;svg.setPointerCapture(e.pointerId);band.classList.add('tqLift')};
@@ -79,7 +79,7 @@ function tqGame(st,forced){
   svg.onpointerdown=e=>{const p=pt(e);if(Math.abs(p.x-(X(s.pos)+24))<40&&Math.abs(p.y-137)<40){d0=p;svg.setPointerCapture(e.pointerId)}};
   svg.onpointermove=e=>{if(!d0)return;const p=pt(e),dx=p.x-d0.x;if(dx>3){d0=p;const before=s.phase;model.move(dx/160);buzz(5);setBand();if(s.phase!==before){buzz([30,40,30]);pop('щільно ✓','#5fd39a');say(L('beltOk'),'ok');d0=null;turn()}}};
   svg.onpointerup=()=>{d0=null};
-  acts([]);holdBtn('Тримай — затягнути стрічку',()=>{const before=s.phase;model.move(.035);buzz(6);setBand();if(s.phase!==before){buzz([30,40,30]);pop('щільно ✓','#5fd39a');say(L('beltOk'),'ok');turn();return true}});
+  acts([]);holdBtn('Тримай, щоб затягнути стрічку',()=>{const before=s.phase;model.move(.035);buzz(6);setBand();if(s.phase!==before){buzz([30,40,30]);pop('щільно ✓','#5fd39a');say(L('beltOk'),'ok');turn();return true}});
  }
  function turn(){setBand();const ring=$t('Ring');ring.setAttribute('opacity',1);ring.classList.add('obPulse');
   Hint.show(svg,{g:'circle',a:()=>[X(s.pos),116],r:24,label:'Крути по колу або тримай кнопку'});tip('<b>Крути вороток:</b> веди пальцем <b>по колу</b> навколо стержня. Дивись на рану, а не на кількість обертів.');say(L('turn'),'point');
@@ -93,13 +93,13 @@ function tqGame(st,forced){
    else if(performance.now()-talk>2600){talk=performance.now();say(s.turn<s.effort*.5?L('turnMore'):L('turnAlmost'),'point')}};
   svg.onpointerup=()=>{piv=null};
   acts([['Зафіксувати вороток',()=>{const issue=model.lock();if(issue)return err(issue,'Завчасна фіксація','Дотягнути й перевірити кровотечу');locked()}],['Перевірити рану',()=>{const issue=model.check();if(issue){setBand();return err(issue,'Перевірка без фіксації','Зафіксувати вороток, оцінити кровотечу')}}]]);
-  holdBtn('Тримай — крутити вороток',()=>{if(s.phase!=='turn'||s.turn>=1||!s.bleeding)return true;const was=s.bleeding;model.move(.012);setBand();const h=Math.floor(s.turn*3);if(h!==halfTurns){halfTurns=h;buzz(22);beep(300+h*40,.04,'square',.06)}
+  holdBtn('Тримай, щоб крутити вороток',()=>{if(s.phase!=='turn'||s.turn>=1||!s.bleeding)return true;const was=s.bleeding;model.move(.012);setBand();const h=Math.floor(s.turn*3);if(h!==halfTurns){halfTurns=h;buzz(22);beep(300+h*40,.04,'square',.06)}
    if(was&&!s.bleeding){buzz([40,50,60]);pop('кров зупинилась','#5fd39a');say(L('stopped'),'ok');lockPrompt();return true}
    if(s.turn>=1){buzz([60]);say(L('maxTurn'),'point');lockPrompt();return true}});
  }
  function holdBtn(label,step){const a=$t('Act');const b=document.createElement('button');b.className='holdbtn';b.innerHTML=`<i></i><span>${label}</span>`;a.prepend(b);let iv=0;const stop=()=>{clearInterval(iv);iv=0;b.classList.remove('on')};
   b.onpointerdown=e=>{e.preventDefault();if(stepOkDone||iv)return;b.classList.add('on');iv=setInterval(()=>{if(!b.isConnected)return stop();if(step()){stop();b.remove()}},70)};['pointerup','pointerleave','pointercancel'].forEach(t=>b.addEventListener(t,stop))}
- function lockPrompt(){$t('Clip').setAttribute('opacity',1);$t('Clip').classList.add('obPulse');Hint.show(svg,{g:'tap',a:()=>$t('Clip'),label:'Торкнись тримача'});tip('<b>Заведи вороток у тримач</b> — торкнись синього тримача, інакше він розкрутиться.')}
+ function lockPrompt(){$t('Clip').setAttribute('opacity',1);$t('Clip').classList.add('obPulse');Hint.show(svg,{g:'tap',a:()=>$t('Clip'),label:'Торкнись тримача'});tip('<b>Заведи вороток у тримач</b>. Торкнись синього тримача, інакше він розкрутиться.')}
  function locked(){$t('Clip').classList.remove('obPulse');$t('Ring').setAttribute('opacity',0);buzz([20,40,20]);SND.tap();pop('зафіксовано','#7fb3e6');svg.onpointerdown=svg.onpointermove=svg.onpointerup=null;
   Hint.show(svg,{g:'tap',a:()=>[X(s.wound),118],label:'Торкнись рани'});tip('<b>Перевір рану:</b> торкнись її. Чи справді кров не йде?');say(L('locked'),'point');
   svg.onpointerdown=e=>{const p=pt(e);if(Math.hypot(p.x-X(s.wound),p.y-118)<30)check()};
@@ -115,7 +115,7 @@ function tqGame(st,forced){
  function drawFirst(){const f=$t('First');f.innerHTML=`<rect x="${X(s.first)-8}" y="90" width="16" height="58" rx="4" fill="#16191d" stroke="#5a5f66" stroke-width="2"/><text x="${X(s.first)}" y="168" text-anchor="middle" class="tqTagT">1</text>`;f.setAttribute('opacity',1);s.turn=0;halfTurns=0}
  function record(){svg.onpointerdown=null;buzz([40,60,40]);
   const times=s.number===2?[first,secondTime]:[first];
-  tip('<b>Кровотечу зупинено.</b> Запиши час накладання на турнікеті — маркером, чотирма цифрами.');say(L('record'),'ok');
+  tip('<b>Кровотечу зупинено.</b> Запиши час накладання на турнікеті маркером, чотирма цифрами.');say(L('record'),'ok');
   $t('Act').innerHTML=times.map((v,i)=>`<label class="timeEntry tqTime">Турнікет № ${i+1} · накладено о ${v}<input class="fld" id="time${i}" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="ГГ:ХХ"></label>`).join('')+'<button class="cta" id="tqSave">Записати час</button>';
   $t('Save').onclick=()=>{for(const [i,v] of times.entries()){const inp=document.getElementById('time'+i);if(inp.value.trim().replace(':','')!==v.replace(':','')){say(L('timeWrong'),'point');buzz([15,40,15]);inp.focus();return}}
    $t('Tag').textContent='T '+times.at(-1);stepOkDone=true;SND.ok();flash('ok');pop('час записано','#5fd39a');

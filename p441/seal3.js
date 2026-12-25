@@ -68,7 +68,7 @@ function sealReal(st,onDone){
    b.onpointercancel=()=>{if(fly){fly.remove();fly=null;b.classList.remove('out');chip('')}};
    b.onpointerup=e=>{if(!fly)return;if(Math.hypot(e.clientX-sx,e.clientY-sy)<12){fly.remove();fly=null;b.classList.remove('out');pop('Перетягни наліпку на рану');return}const p=pos(e);fly.remove();fly=null;b.classList.remove('out');chip('');
     const d=Math.hypot(p.x-W[0],p.y-W[1]);if(d>330)return;            // передумав — наліпка лишилась у комплекті
-    if(d>105)return waste('Наліпка мимо рани',L('missWound'),'Центр наліпки — точно на рану');
+    if(d>105)return waste('Наліпка мимо рани',L('missWound'),'Центр наліпки точно на рану');
     if(s.wiped<1)return waste('Наліпка на мокру шкіру','Шкіра мокра від крові, і наліпка не приклеїлась. Спершу витри.','Спершу витерти шкіру насухо');
     if(s.ph==='in')return waste('Наліпка на вдиху',L('onInhale'),'Клеїти в кінці видиху');
     if(s.ph==='out'&&s.b>.12)return waste('Видих ще тривав',L('early'),'Дочекатися кінця видиху');

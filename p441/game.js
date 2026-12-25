@@ -42,7 +42,7 @@ function trustBar(){
 }
 async function boot(){
  try{
-  const response=await fetch('scenarios.json?v=207633');if(!response.ok)throw Error();
+  const response=await fetch('scenarios.json?v=211792');if(!response.ok)throw Error();
   DATA=await response.json();
  }catch{
   $('#hub').innerHTML='<p>Не вдалося завантажити сценарії. Перевір з’єднання.</p><button class="cta" id="retry">Спробувати знову</button>';
@@ -499,7 +499,7 @@ function band(st,forced){
     }
     stepOkDone=true;$('#saveTime').disabled=true;document.querySelectorAll('.timeEntry input').forEach(b=>b.disabled=true);
     SND.ok();flash('ok');
-    say(second?'Два ремені, одна мета. Перевірка показала, що першого було замало.':'Одного вистачило. Перевірка важливіша за число обертів.','ok');
+    say(second?'Першого турнікета було замало, другий допоміг.':'Одного вистачило. Дивися на рану, а не на число обертів.','ok');
     nextButton('Час зафіксовано. Не послаблюй турнікет. Перевіряй, чи не відновилась кровотеча, до передачі бригаді. Якщо другого немає або він не допоміг, застосуй прямий тиск або тампонування рани.');
    };
   }
@@ -554,7 +554,7 @@ function rhythm(st){
   }
   const why=bpm<100?'Збільш темп. Спробуй з метрономом.':bpm>120?'Сповільнись. Спробуй з метрономом.':'Середній темп у межах цілі, але інтервали нерівні. Спробуй з метрономом.';
   drillError(st,summary,why,'100–120 натискань за хвилину, рівномірно');
-  $('#fb').innerHTML=`<div class="why bad">${esc(summary)}<small>Умова гри — середній темп у межах цілі, щонайменше 60% інтервалів у цьому темпі та жодної паузи від 1 с.</small></div><button class="cta" id="rRe">Повторити серію</button>`;
+  $('#fb').innerHTML=`<div class="why bad">${esc(summary)}<small>За умовою гри потрібен середній темп у межах цілі, щонайменше 60% інтервалів у цьому темпі та жодної паузи від 1 с.</small></div><button class="cta" id="rRe">Повторити серію</button>`;
   $('#rRe').onclick=()=>rhythm(st);reveal('#rRe');
  };
  b.onpointerdown=e=>{if(e.isPrimary&&e.button===0)hit()};

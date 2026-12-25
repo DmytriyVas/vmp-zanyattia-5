@@ -21,11 +21,11 @@ function sealGame(st){
   raf=requestAnimationFrame(loop)}
  raf=requestAnimationFrame(loop);
  function ask(){tip('<b>Місце безпечне, 103 викликано.</b> Людина при свідомості. Груди піднімаються часто й нерівно, з рани виходять бульбашки.');say(L('intro'),'point');
-  acts(shuf([['«Зробіть повний видих — і затримайте»',()=>{ready=true;t0=performance.now();phase='drag';buzz(15);say(L('askOk'),'ok');drag()},'cta'],
+  acts(shuf([['«Видихніть повністю й затримайте»',()=>{ready=true;t0=performance.now();phase='drag';buzz(15);say(L('askOk'),'ok');drag()},'cta'],
    ['Заткнути рану бинтом',()=>{drillError(st,'Тампонування рани грудей',L('pack'),'Герметична (оклюзійна) пов’язка');buzz([25,60,25])}],
    ['Клеїти одразу, не чекаючи',()=>{drillError(st,'Наліпка без видиху',L('noExhale'),'Попросити максимально видихнути');buzz([25,60,25])}]]))}
  function drag(){acts([]);patch.classList.add('on');
-  Hint.show(stage,{g:'drag',a:()=>patch,b:wound,label:'Наприкінці видиху — тягни на рану'});tip('<b>Дивись на груди.</b> Коли видих завершиться — <b>перетягни наліпку пальцем на рану</b>.');
+  Hint.show(stage,{g:'drag',a:()=>patch,b:wound,label:'Наприкінці видиху тягни на рану'});tip('<b>Дивись на груди.</b> Коли видих завершиться, <b>перетягни наліпку пальцем на рану</b>.');
   let d=null;
   patch.onpointerdown=e=>{if(phase!=='drag')return;d={x:e.clientX,y:e.clientY};patch.setPointerCapture(e.pointerId);patch.classList.add('lift');buzz(8)};
   patch.onpointermove=e=>{if(!d)return;patch.style.transform=`translate(${e.clientX-d.x}px,${e.clientY-d.y}px)`;const w=wound();const near=Math.hypot(e.clientX-w.x,e.clientY-w.y)<40;if(near&&performance.now()-lastBz>150){lastBz=performance.now();buzz(6)}};

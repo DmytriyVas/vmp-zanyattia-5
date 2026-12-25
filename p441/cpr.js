@@ -78,11 +78,11 @@ function cprGame(st){
   const tick=()=>{beep(880,.05,'sine',.1);$c('Met').classList.add('on');setTimeout(()=>$c('Met').classList.remove('on'),120)};tick();metro=setInterval(tick,60000/110);$c('Met').textContent='Вимкнути · 110/хв'};
  function finishSet(){done=true;clearInterval(metro);
   const {bpm,even,ok}=Practice.cadence(times);
-  const summary=`Середній темп ${bpm.toFixed(0)}/хв · у межах 100–120 — ${Math.round(even*100)}% інтервалів · тиск у серці ${cpp>=18?'достатній':'низький'}.`;
+  const summary=`Середній темп ${bpm.toFixed(0)}/хв · у межах 100–120: ${Math.round(even*100)}% інтервалів · тиск у серці ${cpp>=18?'достатній':'низький'}.`;
   if(ok){stepOkDone=true;SND.ok();flash('ok');buzz([40,60,40]);pop(N+'!','#5fd39a');say(L('setOk')+(kid?' '+L('kidBreaths'):' '+L('adultBreaths')),'ok');nextButton(summary);return}
   const why=bpm<100?L('resSlow'):bpm>120?L('resFast'):L('resUneven');
   drillError(st,summary,why,'100–120 натискань за хвилину, рівномірно, з повним розправленням');
-  $('#fb').innerHTML=`<div class="why bad">${esc(summary)}<small>Глибину (${kid?'⅓ грудної клітки':'5–6 см'}) і силу тренуй на манекені з інструктором — телефон міряє лише ритм.</small></div><button class="cta" id="rRe">Ще серія</button>`;
+  $('#fb').innerHTML=`<div class="why bad">${esc(summary)}<small>Глибину (${kid?'⅓ грудної клітки':'5–6 см'}) і силу тренуй на манекені з інструктором, телефон міряє лише ритм.</small></div><button class="cta" id="rRe">Ще серія</button>`;
   $('#rRe').onclick=()=>cprGame(st);reveal('#rRe')}
  say(kid?L('introKid'):L('introAdult'),'point');
 }

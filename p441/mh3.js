@@ -16,9 +16,9 @@ function marchReal(st){
  const fail=box=>{const l=box.querySelector('.rlLoad');if(l)l.innerHTML='Не вдалося завантажити сцену. <button class="ghost" onclick="show()">Ще раз</button>'};
  // ---------- вибір наступної літери ----------
  function choose(line){try{cleanup()}catch(_){ }dead=false;own();const done=i;
-  exerciseTop(st,'Огляд MARCH',`<div class="m3Pick"><p>${done?`<b>${LT[done-1][0]} — готово.</b> Яка літера далі?`:'<b>Ви в укритті, Андрій лежить на спині.</b> З якої літери почнеш?'}</p><div>${LT.map((l,k)=>`<button type="button" data-k="${k}" ${k<done?'disabled':''}><b>${l[0]}</b><span>${k<done?l[1]:''}</span></button>`).join('')}</div></div>`);
+  exerciseTop(st,'Огляд MARCH',`<div class="m3Pick"><p>${done?`<b>${LT[done-1][0]} готово.</b> Яка літера далі?`:'<b>Ви в укритті, Андрій лежить на спині.</b> З якої літери почнеш?'}</p><div>${LT.map((l,k)=>`<button type="button" data-k="${k}" ${k<done?'disabled':''}><b>${l[0]}</b><span>${k<done?l[1]:''}</span></button>`).join('')}</div></div>`);
   say(line||'П’ять літер. Пам’ятаєш, що за чим?','point');
-  document.querySelectorAll('.m3Pick button').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(k!==i){err(`${LT[k][0]} замість ${LT[i][0]}`,LT[i][2],`Далі ${LT[i][0]} — ${LT[i][1]}`);b.classList.add('x');setTimeout(()=>b.classList.remove('x'),500);return}buzz(20);SND.tap();[M,A,R,C,H][i]()})}
+  document.querySelectorAll('.m3Pick button').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(k!==i){err(`${LT[k][0]} замість ${LT[i][0]}`,LT[i][2],`Далі ${LT[i][0]}: ${LT[i][1]}`);b.classList.add('x');setTimeout(()=>b.classList.remove('x'),500);return}buzz(20);SND.tap();[M,A,R,C,H][i]()})}
  const next=line=>{i++;buzz([30,50,30]);SND.ok();setTimeout(()=>{if(!dead)choose(line)},1300)};
  // ---------- M ----------
  function M(){const box=shell('M · масивна кровотеча');
@@ -41,9 +41,9 @@ function marchReal(st){
      if(ask&&silent&&!ok){if(t>.82){hold+=dt;chip('Слухай дихання… '+Math.max(1,Math.ceil(4-hold)));if(hold>4){ok=true;box.onpointerdown=box.onpointermove=box.onpointerup=null;pop('Дихає');buzz([40,40,40]);$m('Hud').textContent='дихає';$m('Hud').className='dry';say(L('aTilt'),'ok');task('Він дихає й розплющує очі','Язик більше не закриває горло, Андрій потроху приходить до тями.');next()}}else{if(hold>0)chip('');hold=0}}};raf=requestAnimationFrame(fr);
    $m('Hud').textContent='очі '+(silent?'заплющені':'розплющені');task('Чи він тебе чує?','Торкнись обличчя й озвись: «Андрію, чуєш мене?»');say(L('a'),'point');Hint.show(box,{g:'tap',a:()=>R.scr(...at('brow0')),label:'Озвись до нього'});
    box.onpointerdown=()=>{Hint.clear();ask=true;buzz(15);
-     if(!silent){box.onpointerdown=null;pop('«Ммм… чую…»');say(L('aTalk'),'ok');task('Відповідає — шляхи прохідні','Говорить, отже повітря проходить.');return next()}
+     if(!silent){box.onpointerdown=null;pop('«Ммм… чую…»');say(L('aTalk'),'ok');task('Відповідає, отже, шляхи прохідні','Говорить, отже повітря проходить.');return next()}
      pop('Мовчить','bad');say(L('aSilent'),'bad');task('Підніми підборіддя й тримай','Веди підборіддя вгору й назад. Тримай, поки слухаєш дихання.');$m('Hud').textContent='хропе';$m('Hud').className='leak';
-     const c=()=>at('chin0');Hint.show(box,{g:'drag',a:()=>R.scr(...c()),b:()=>{const q=c();return R.scr(q[0]+60,q[1]-210)},label:'Підборіддя вгору — і тримай',wait:2500});let d=null;
+     const c=()=>at('chin0');Hint.show(box,{g:'drag',a:()=>R.scr(...c()),b:()=>{const q=c();return R.scr(q[0]+60,q[1]-210)},label:'Підборіддя вгору й тримай',wait:2500});let d=null;
      box.onpointerdown=e=>{const p=R.pt(e);e.preventDefault();try{box.setPointerCapture(e.pointerId)}catch(_){ }if(Math.hypot(p.x-c()[0],p.y-c()[1])>330)return pop('Бери за підборіддя','bad');d=p;Hint.clear()};
      box.onpointermove=e=>{if(!d)return;const p=R.pt(e),v=((d.y-p.y)+.5*(p.x-d.x))/230;tg=Math.max(0,Math.min(1,v));};
      box.onpointerup=box.onpointercancel=()=>{if(d&&hold>.4&&!ok){pop('Не відпускай: язик знову западає','bad');buzz([20,40,20])}d=null;tg=0}}
@@ -62,7 +62,7 @@ function marchReal(st){
    box.onpointerup=box.onpointercancel=()=>{if(d&&!ok&&tg>.1)say(L('hMore'),'point');d=null}
   }).catch(()=>fail(box))}
  function fin(){stepOkDone=true;SND.ok();flash('ok');task('Огляд завершено','Передай бригаді: час турнікета, рана грудей закрита, рана руки перев’язана.');say(L('done'),'ok');
-  nextButton('M — кровотеча, A — дихальні шляхи, R — дихання, C — повторний огляд, H — тепло. Передай бригаді час турнікета і як змінювався стан. Якщо знову стане небезпечно, спершу сховайтеся.')}
+  nextButton('Порядок такий: M (кровотеча), A (дихальні шляхи), R (дихання), C (повторний огляд), H (тепло). Передай бригаді час турнікета і як змінювався стан. Якщо знову стане небезпечно, спершу сховайтеся.')}
  choose();window.__m3={get i(){return i},loose,silent};
 }
 if(typeof marchGame==='function'){marchGame=marchReal}
