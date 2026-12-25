@@ -14,3 +14,7 @@ for(const key of ['dispatch','cardiac']){
   assert.equal(known.verify(known.seen.replace(':',''),known.onset.replace(':',''),false),null);
  });
 }
+test('час приймається в будь-якому записі',()=>{
+ for(const key of ['dispatch','cardiac']){const m=report(key,()=>.25);for(const sep of ['',':','-','.',' '])
+  assert.equal(m.verify(m.seen.replace(':',sep),m.onset.replace(':',sep),false),null,key+' '+sep)}
+});

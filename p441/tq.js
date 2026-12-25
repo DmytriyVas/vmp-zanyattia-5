@@ -116,7 +116,7 @@ function tqGame(st,forced){
  function record(){svg.onpointerdown=null;buzz([40,60,40]);
   const times=s.number===2?[first,secondTime]:[first];
   tip('<b>Кровотечу зупинено.</b> Запиши час накладання на турнікеті маркером, чотирма цифрами.');say(L('record'),'ok');
-  $t('Act').innerHTML=times.map((v,i)=>`<label class="timeEntry tqTime">Турнікет № ${i+1} · накладено о ${v}<input class="fld" id="time${i}" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="ГГ:ХХ"></label>`).join('')+'<button class="cta" id="tqSave">Записати час</button>';
+  $t('Act').innerHTML=times.map((v,i)=>`<label class="timeEntry tqTime">Турнікет № ${i+1} · накладено о ${v}<input class="fld" id="time${i}" inputmode="numeric" maxlength="5" data-time autocomplete="off" placeholder="ГГ:ХХ"></label>`).join('')+'<button class="cta" id="tqSave">Записати час</button>';
   $t('Save').onclick=()=>{for(const [i,v] of times.entries()){const inp=document.getElementById('time'+i);if(inp.value.trim().replace(':','')!==v.replace(':','')){say(L('timeWrong'),'point');buzz([15,40,15]);inp.focus();return}}
    $t('Tag').textContent='T '+times.at(-1);stepOkDone=true;SND.ok();flash('ok');pop('час записано','#5fd39a');
    say(s.number===2?L('doneTwo'):L('doneOne'),'ok');

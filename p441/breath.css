@@ -1,4 +1,4 @@
-.brCard{max-width:436px;padding:10px;margin:auto;border:1px solid #415465;border-radius:18px;background:linear-gradient(145deg,#213141,#121d29);color:#f7f9fb;font-size:14px}
+.brCard{max-width:436px;padding:10px;margin:auto;border:1px solid #415465;border-radius:18px;background:linear-gradient(145deg,#1d3b50,#122a3b);color:#f7f9fb;font-size:14px}
 .brCard [hidden]{display:none!important}
 .brBar,.brPair,.brSeal{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .brBar{min-height:34px;line-height:1.2;padding:1px 3px 6px}

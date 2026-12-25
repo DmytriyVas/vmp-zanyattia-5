@@ -225,11 +225,11 @@ function tqReal(st,forced,onDone,quiet){
      acts(shuf([['Другий турнікет вище першого',()=>{acts();s.num=2;s.first=true;s.tq=null;place()}],['Зняти й накласти цей самий заново',()=>err('Знято перший турнікет','Перший не знімають і не послаблюють: він стримує частину крові.','Другий вище першого')],['Чекати на бригаду, вони вже їдуть',()=>err('Очікування при кровотечі',L('waitBleed'),'Другий турнікет вище першого')]]));return}
     s.want=0;s.cover=null;buzz([30,40,30]);pop('Сухо');record()}}
   function record(){s.phase='time';phase('time');const d=new Date(),hh=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
-   task('Запиши час накладання','На годиннику '+hh+'. Введи чотири цифри.');say(L('record'),'ok');
-   $r('Act').innerHTML=`<label class="rlTime"><span>Час</span><input class="fld" id="rlT" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="${hh.replace(/\d/g,'0')}"></label><button class="cta" id="rlSave">Записати на турнікеті</button>`;
+   task('Запиши час накладання','На годиннику '+hh+'. Впиши цей час.');say(L('record'),'ok');
+   $r('Act').innerHTML=`<label class="rlTime"><span>Час</span><input class="fld" id="rlT" inputmode="numeric" maxlength="5" data-time autocomplete="off" placeholder="${hh.replace(/\d/g,'0')}"></label><button class="cta" id="rlSave">Записати на турнікеті</button>`;
    $r('T').onkeydown=e=>{if(e.key==='Enter')$r('Save').click()};
    $r('Save').onclick=()=>{const v=$r('T').value.replace(/\D/g,'');if(v!==hh.replace(':','')){say(L('timeWrong'),'point');buzz([15,40,15]);$r('T').focus();return}
-    acts();s.tq=nm('time',pos);SND.tap();buzz(30);pop('Т '+hh);done(s.num===2?'Двома турнікетами':'Турнікет тут рятує життя',leg?'Рани не видно, тому турнікет наклали якомога вище, поверх одягу. Не послаблюй його до передачі бригаді.':'Серветка промокла наскрізь, тож знадобився турнікет. Не послаблюй його до передачі бригаді й стеж, чи не відновилась кровотеча.')}}
+    acts();s.tq=nm('time',pos);SND.tap();buzz(30);pop('Т '+hh);done(s.num===2?'Двома турнікетами':'Кров зупинено',leg?'Рани не видно, тому турнікет наклали якомога вище, поверх одягу. Не послаблюй його до передачі бригаді.':'Серветка промокла наскрізь, тож знадобився турнікет. Не послаблюй його до передачі бригаді й стеж, чи не відновилась кровотеча.')}}
   function done(t,why){s.over=true;release();phase('done');tray();acts();SND.ok();flash('ok');task(t,why);if(onDone)return onDone();const lastC=ci+1>=cases.length;
    if(lastC){stepOkDone=true;say(s.num===2?L('doneTwo'):small?'Пальці теплі й рухаються. Добре, що ти це перевіри{в|ла}.':L('doneOne'),'ok');
     nextButton('Спершу прямий тиск. Якщо він допоміг, наклади тиснучу пов’язку. Якщо вона промокає наскрізь, наклади турнікет на 5–7 см вище видимої рани, поза суглобом. Якщо рани не видно, наклади його якомога вище. Якщо кровотеча триває, наклади другий турнікет вище першого. Запиши час і не послаблюй турнікет.')}

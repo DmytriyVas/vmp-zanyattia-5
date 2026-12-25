@@ -42,7 +42,7 @@ function trustBar(){
 }
 async function boot(){
  try{
-  const response=await fetch('scenarios.json?v=218255');if(!response.ok)throw Error();
+  const response=await fetch('scenarios.json?v=219668');if(!response.ok)throw Error();
   DATA=await response.json();
  }catch{
   $('#hub').innerHTML='<p>Не вдалося завантажити сценарії. Перевір з’єднання.</p><button class="cta" id="retry">Спробувати знову</button>';
@@ -418,7 +418,7 @@ function band(st,forced){
    turn?`${action('hold','Утримуй, щоб крутити',true)}<div class="row2">${action('lock','Зафіксувати')}${action('check','Перевірити')}</div>`:
    s.phase==='locked'?action('check','Перевірити кровотечу',true):
    s.phase==='next'?`${action('add','Додати другий турнікет',true)}${action('remove','Перенести перший')}`:
-   `<p class="micro">Час накладання за годинником · уведи чотири цифри для кожного турнікета</p>${(second?[first,secondTime]:[first]).map((v,i)=>`<label class="timeEntry">№ ${i+1} · ${v}<input class="fld" id="time${i}" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="ГГХХ"></label>`).join('')}${action("saveTime","Записати час",true)}`;
+   `<p class="micro">Час накладання за годинником · уведи чотири цифри для кожного турнікета</p>${(second?[first,secondTime]:[first]).map((v,i)=>`<label class="timeEntry">№ ${i+1} · ${v}<input class="fld" id="time${i}" inputmode="numeric" maxlength="5" data-time autocomplete="off" placeholder="ГГ:ХХ"></label>`).join('')}${action("saveTime","Записати час",true)}`;
   exerciseTop(st,tasks[s.phase],`<div class="panelLab">
    <div class="labStatus"><b>Турнікет ${s.number}</b><strong id="flow"></strong></div>
    <div class="scaleCap"><span>Кисть</span><span>До тулуба →</span></div>
@@ -571,6 +571,10 @@ function mistakes(){
  const groups=[];errs.forEach(x=>{let k=groups.find(y=>y.index===x.index);if(!k)groups.push(k={index:x.index,q:x.q,ref:x.ref,list:[]});if(!k.list.some(y=>y.wrong===x.wrong))k.list.push(x)});
  return groups.map(k=>{const same=k.list.every(x=>x.right===k.list[0].right),right=x=>`<div class="rt">✓ ${esc(g(x.right))}</div>`;
   return `<div class="mis"><b>${esc(g(k.q))}</b>${same?right(k.list[0]):''}${k.list.map(x=>`<div class="wr">✗ ${esc(g(x.wrong))}</div><small>${esc(g(x.why))}</small>${same?'':right(x)}`).join('')}<small class="misRef">${esc(k.ref)}</small></div>`}).join('')}
+// Поля часу: гравець пише як зручно (1740, 17-40, 17.40), у полі завжди 17:40.
+document.addEventListener('input',e=>{const i=e.target;if(!i.matches?.('input[data-time]'))return;
+ const del=(e.inputType||'').startsWith('delete'),d=i.value.replace(/^\s*(\d)\D(?=\d|$)/,'0$1').replace(/\D/g,'').slice(0,4);
+ i.value=d.length>2||(d.length===2&&!del)?d.slice(0,2)+':'+d.slice(2):d;i.classList.remove('bad')});
 // Утримання пальця у вправах: телефон не має відкривати меню «Завантажити зображення».
 document.addEventListener('contextmenu',e=>{if(e.target.closest?.('#game')&&!e.target.closest('input,textarea'))e.preventDefault()});
 document.addEventListener('dragstart',e=>{if(e.target.closest?.('#game'))e.preventDefault()});

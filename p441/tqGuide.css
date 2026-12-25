@@ -27,7 +27,7 @@
 .tqLab input.fld{min-width:0}
 .tqLab .rlAct .ghost{border:1px solid #405970;background:#193447;border-radius:14px;line-height:1.24;font-size:15px;min-height:46px;padding:8px 10px}
 .tqLab .cta,#game:has(.tqLab) #nx{background:linear-gradient(#ffd378,#ffaf47);color:#211407;box-shadow:0 3px #a45529;min-height:47px;font-size:16px}
-.tqStatus{margin:9px 0 0;min-height:39px;display:flex;align-items:center;justify-content:center;gap:8px;padding:7px 9px;color:var(--amber);font-size:15px;font-weight:750;background:#2d3437;text-align:center;border-radius:12px;line-height:1.23}
+.tqStatus{margin:9px 0 0;min-height:39px;display:flex;align-items:center;justify-content:center;gap:8px;padding:7px 9px;color:var(--amber);font-size:15px;font-weight:750;background:#193447;text-align:center;border-radius:12px;line-height:1.23}
 .tqStatus:empty{display:none}
 .tqStatus.ready{color:#0d392e;background:#81e5b5}
 .tqStatus.ready:before{content:'✓'}
