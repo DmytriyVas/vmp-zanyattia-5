@@ -18,7 +18,7 @@ function cprReal(st){
  const fr=d=>'d_'+(d%1?d:d.toFixed(0));const NAMES=Array.from({length:14},(_,i)=>fr(i/2));
  {const z=$c('G').querySelector('u');z.style.top=LO/HARD*100+'%';z.style.height=(HI-LO)/HARD*100+'%';$c('G').querySelector('.z').style.top=(LO+HI)/2/HARD*100+'%'}
  Real.stage(box,set).then(async R=>{if(dead)return;await R.load(['base',...NAMES]);if(dead)return;box.querySelector('.rlLoad').remove();run(R)})
-  .catch(()=>{const l=box.querySelector('.rlLoad');if(l)l.innerHTML='Не вдалося завантажити сцену. <button class="ghost" onclick="show()">Ще раз</button>'});
+  .catch(()=>{if(!dead){dead=true;cprGame(st)}});
  function run(R){
   const I=R.M.info,P=k=>I[k].map(v=>v*1000);let hands=false,d=0,tgt=0,held=false,y0=0,peak=0,rising=false,low=0,times=[],deps=[],badRec=0,done=false,lastTalk=0,shown=0,beat0=performance.now(),last=performance.now();
   $c('N').textContent='0 / '+N;$c('T').textContent='темп —';$c('Act').innerHTML='';$c('Q').innerHTML='';clearInterval(metro);metro=0;const oldFb=$('#fb');if(oldFb)oldFb.innerHTML='';
@@ -44,7 +44,7 @@ function cprReal(st){
    vis=()=>{if(document.hidden&&!done){times=[];deps=[];badRec=0;$c('N').textContent='0 / '+N;say(L('pause'),'point')}};document.addEventListener('visibilitychange',vis);
    const commit=now=>{if(peak<1.5){peak=0;return}
      if(times.length&&now-times.at(-1)<140){peak=0;return}
-     times.push(now);deps.push(peak);const n=times.length,pk=peak;peak=0;$c('N').textContent=n+' / '+N;buzz(pk>=LO-.25&&pk<=HI+.25?26:[10,20,10]);if(!metro)beep(150,.05,'triangle',.08);
+     times.push(now);deps.push(peak);if(times.length===1)Hint.clear();const n=times.length,pk=peak;peak=0;$c('N').textContent=n+' / '+N;buzz(pk>=LO-.25&&pk<=HI+.25?26:[10,20,10]);if(!metro)beep(150,.05,'triangle',.08);
      let b=0;if(n>2){const a=times.slice(-5);b=60000/((a.at(-1)-a[0])/(a.length-1));$c('T').textContent='темп '+Math.round(b);$c('T').className=b<100||b>120?'hot':'dry'}
      if(pk<LO-.25)pop('Мілко: '+pk.toFixed(1)+' см','bad');else if(pk>HI+.25)pop('Заглибоко','bad');else if(b&&b<100)pop('Глибина є. Швидше');else if(b>120)pop('Глибина є. Повільніше');else pop('Добре','ok');
      if(now-lastTalk>3000&&n>4&&n<N){lastTalk=now;const sh=deps.slice(-4).filter(x=>x<LO-.25).length;say(sh>2?`Мілко. Веди палець нижче, до зеленого: ${LO}–${HI} сантиметрів.`:b<100?L('slow'):b>120?L('fast'):L('good'),sh>2||b<100||b>120?'point':'ok')}
@@ -53,7 +53,7 @@ function cprReal(st){
    box.onpointermove=e=>{if(!held||done)return;if(e.clientY<y0)y0=e.clientY;const v=Math.min(HARD,(e.clientY-y0)/PX());tgt=v;
      if(!rising){if(v>peak){peak=v}else if(peak-v>.9){rising=true;low=v;commit(performance.now())}}
      else{if(v<low)low=v;else if(v-low>.9){if(low>1.1){badRec++;if(performance.now()-lastTalk>2600){lastTalk=performance.now();say(L('recoil'),'point');pop('Відпускай до кінця','bad')}}rising=false;peak=v}}};
-   box.onpointerup=box.onpointercancel=()=>{if(!held)return;held=false;if(!rising&&!done)commit(performance.now());tgt=0;peak=0;rising=false}}
+   box.onpointerup=box.onpointercancel=()=>{if(!held)return;held=false;if(!done&&!rising&&peak<1.5){pop('Веди палець униз, до зеленого','',1500);buzz(8)}if(!rising&&!done)commit(performance.now());tgt=0;peak=0;rising=false}}
   function finish(){done=true;held=false;tgt=0;clearInterval(metro);metro=0;box.onpointerdown=box.onpointermove=box.onpointerup=null;Hint.clear();$c('Act').innerHTML='';
    const {bpm,even,ok}=Practice.cadence(times),dp=deps.filter(x=>x>=LO-.3&&x<=HI+.3).length/deps.length,rc=1-badRec/deps.length;
    const row=(n,v,o)=>`<div class="${o?'y':'n'}"><span>${n}</span><b>${v}</b></div>`;
