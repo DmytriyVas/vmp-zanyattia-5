@@ -24,11 +24,11 @@ function cprReal(st){
  const info=(t,c='')=>{const a=$c('Chip');if(a.textContent!==t)a.textContent=t;a.className=c};
  const pop=(t,c,ms)=>{clearTimeout(popT);info(t,c);popT=setTimeout(()=>{if(!dead)info(lab.dataset.mode==='place'?'Торкнися малюнка':'Веди пальцем униз')},ms||1250)};
  const fr=d=>'d_'+(d%1?d:d.toFixed(0));const NAMES=Array.from({length:14},(_,i)=>fr(i/2));
- {const z=$c('G').querySelector('u');z.style.top=LO/HARD*100+'%';z.style.height=(HI-LO)/HARD*100+'%';$c('G').querySelector('.z').style.top=(LO+HI)/2/HARD*100+'%'}
+ {const z=$c('G').querySelector('u');z.style.top=Practice.PRESS.from+'%';z.style.height=(Practice.PRESS.to-Practice.PRESS.from)+'%';$c('G').querySelector('.z').style.top=MID+'%'}
  Real.stage(box,set).then(async R=>{if(dead)return;await R.load(['base',...NAMES]);if(dead)return;box.querySelector('.rlLoad').remove();run(R)})
   .catch(()=>{if(dead)return;const l=box.querySelector('.rlLoad');if(l){l.innerHTML='Не вдалося завантажити сцену.<button class="ghost">Ще раз</button>';l.querySelector('button').onclick=()=>{cleanup();cprReal(st)}}});
  function run(R,auto=false){
-  resetListeners();lab.dataset.mode='place';$('#sheet').scrollTop=0;
+  resetListeners();lab.classList.remove('started','pressing','metro');lab.dataset.mode='place';$('#sheet').scrollTop=0;
   $c('T').className='';info('Торкнися малюнка');let owner=null,again=0;
   const I=R.M.info,P=k=>I[k].map(v=>v*1000);let hands=false,d=0,tgt=0,held=false,y0=0,peak=0,peakAt=0,rising=false,low=0,times=[],deps=[],badRec=0,done=false,lastTalk=0,shown=0,beat0=performance.now(),last=performance.now();
   $c('N').textContent='0 / '+N;$c('T').textContent='Темп';$c('Act').innerHTML='';$c('Q').innerHTML='';clearInterval(metro);metro=0;const oldFb=$('#fb');if(oldFb)oldFb.innerHTML='';
@@ -38,11 +38,11 @@ function cprReal(st){
    if(!hands)R.put('base');else{const q=Math.max(0,Math.min(13,d*2)),i=Math.min(12,Math.floor(q)),f=q-i;R.put(NAMES[i]);if(f>.04)R.put(NAMES[i+1],f)}
    const val=d<.05?'0 см':d.toFixed(1).replace('.',',')+' см';
    if($c('Depth').textContent!==val)$c('Depth').textContent=val;
-   const G=$c('G');G.querySelector('i').style.height=d/HARD*100+'%';G.querySelector('b').style.top=d/HARD*100+'%';G.className='c3G'+(hands?' on':'')+(d>HI+.25?' deep':d>=LO-.25?' hit':'');
+   const G=$c('G');const gp=Math.min(100,Practice.pressTravel(d,LO,HI))+'%';G.querySelector('i').style.height=gp;G.querySelector('b').style.top=gp;G.className='c3G'+(hands?' on':'')+(d>HI+.25?' deep':d>=LO-.25?' hit':'');
    if(hands&&!done&&times.length&&now-times.at(-1)>2200&&now-lastTalk>4500){lastTalk=now;say(L('stopped'),'bad');pop('Продовжуй серію')}}
   cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
   // ---------- 1. місце ----------
-  task(kid?'Куди поставиш руку?':'Куди поставиш руки?','Вибери місце на грудях.');say(kid?'Дитина не реагує й не дихає. Починаємо.':'Не реагує й не дихає. Починаємо.','point');
+  task(kid?'Куди поставиш руку?':'Куди поставиш руки?','Торкнися цього місця на грудях.');say(kid?'Дитина не реагує й не дихає. Починаємо.':'Не реагує й не дихає. Починаємо.','point');
   box.onpointerdown=e=>{if(e.button!==0||!e.isPrimary)return;const p=R.pt(e),k=['c','up','low','side'].map(n=>[n,Math.hypot(p.x-P(n)[0],p.y-P(n)[1])]).sort((a,b)=>a[1]-b[1])[0];
    if(k[1]>210)return pop('Торкнися грудей','bad');
    if(k[0]==='c'){hands=true;buzz([20,40,20]);SND.tap();Hint.clear();return pump()}
@@ -52,21 +52,21 @@ function cprReal(st){
   function pump(){
    lab.dataset.mode='pump';clearTimeout(popT);info('Почни з жовтого кола');
    task('Короткий рух униз і відпусти',`До зеленої смуги, ${N} разів. Темп 100–120 за хвилину, це майже двічі на секунду.`);
-   say(kid?'У грі ти керуєш однією рукою. Спробуй перший рух.':auto?'Метроном увімкнено. Натискай у такт.':'Щоб тримати ритм, увімкни метроном.','point');
+   say(kid?'У грі ти керуєш однією рукою. Спробуй перший рух.':auto?'Рука на екрані показує такт. Натискай разом із нею.':'Щоб тримати ритм, увімкни метроном.','point');
    const hand=box.querySelector('.slideHint');
    hand.innerHTML='<i></i><b></b>';
    const position=()=>hand.style.setProperty('--travel',MID+'px');
    position();window.addEventListener('resize',position);
-   $c('Act').innerHTML='<button class="ghost" id="c3Met" aria-pressed="false"><i></i>Метроном · 110/хв</button>';
+   $c('Act').innerHTML='<button class="ghost" id="c3Met" role="switch" aria-checked="false"><span>Метроном · 110/хв</span><em>вимкнено</em><i></i></button>';
    const btn=$c('Met');
    function silence(){
     clearInterval(metro);metro=0;clearTimeout(beatT);box.classList.remove('beat');
-    btn.setAttribute('aria-pressed','false');btn.lastChild.nodeValue='Метроном · 110/хв'
+    btn.setAttribute('aria-checked','false');btn.querySelector('em').textContent='вимкнено';lab.classList.remove('metro')
    }
    btn.onclick=()=>{
     if(metro)return silence();
     const beat=()=>{beep(880,.05,'sine',.12);box.classList.add('beat');beatT=setTimeout(()=>box.classList.remove('beat'),120)};
-    beat();metro=setInterval(beat,60000/110);btn.setAttribute('aria-pressed','true');btn.lastChild.nodeValue='Вимкнути метроном'
+    beat();metro=setInterval(beat,60000/110);btn.setAttribute('aria-checked','true');btn.querySelector('em').textContent='увімкнено';lab.classList.add('metro')
    };
    if(auto)btn.click();
    function release(){
@@ -131,7 +131,8 @@ function cprReal(st){
    if(ok&&dp>=.6&&rc>=.7){stepOkDone=true;SND.ok();flash('ok');buzz([40,60,40]);task('Серію зараховано','');say(L('setOk')+' '+L(kid?'kidBreaths':'adultBreaths'),'ok');nextButton(`Темп ${Math.round(bpm)}/хв, потрібна глибина в ${Math.round(dp*100)}% натискань. Екран відстежує лише рух пальця. Силу натискання відпрацюй на манекені.`);return}
    const why=dp<.6?`Глибина була в межах лише в ${Math.round(dp*100)}% натискань. Веди палець до зеленої зони, ${LO}–${HI} см.`:rc<.7?L('recoil'):bpm<100?L('resSlow'):bpm>120?L('resFast'):L('resUneven');
    drillError(st,`СЛР: темп ${Math.round(bpm)}/хв, глибина ${Math.round(dp*100)}%`,why,`100–120 за хвилину, ${LO}–${HI} см, повне розправлення`);task('Ще одна серія','Подивись, що саме не вийшло.');
-   $c('Act').innerHTML='<button class="cta">Повторити серію</button>';$c('Act').firstChild.onclick=()=>run(R,!ok)}
+   $c('Act').innerHTML=ok?'<button class="cta">Повторити серію</button>':'<button class="cta">Повторити з метрономом</button><button class="ghost">Повторити без метронома</button>';
+   $c('Act').children[0].onclick=()=>run(R,!ok);if(!ok)$c('Act').children[1].onclick=()=>run(R)}
   
  }
 }

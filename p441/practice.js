@@ -80,6 +80,14 @@ const Practice = (() => {
   if(px<=PRESS.to)return a+(px-PRESS.from)/(PRESS.to-PRESS.from)*(b-a);
   return b+(px-PRESS.to)/20;
  }
- return {points,profileKey,list,cadence,tourniquet,PRESS,pressDepth};
+ // Inverse of pressDepth: the on-screen scale is drawn in finger travel, so the green band is as wide as it feels.
+ function pressTravel(d,lo,hi){
+  const a=lo-PRESS.tol,b=hi+PRESS.tol;
+  if(d<=0)return 0;
+  if(d<=a)return d/a*PRESS.from;
+  if(d<=b)return PRESS.from+(d-a)/(b-a)*(PRESS.to-PRESS.from);
+  return PRESS.to+(d-b)*20;
+ }
+ return {points,profileKey,list,cadence,tourniquet,PRESS,pressDepth,pressTravel};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=Practice;

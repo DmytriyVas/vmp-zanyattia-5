@@ -8,7 +8,7 @@
 .pumpLab .rlLoad button{margin-top:12px;min-height:44px}
 .pumpLab .rlHud{top:7px;left:7px;right:7px}
 .pumpLab .rlHud span{font-size:13px;background:#071828ed;line-height:1.2}
-.pumpLab .c3G{top:45px;bottom:15px}
+.pumpLab .c3G{top:45px;bottom:15px;width:22px}.pumpLab .c3G em{left:32px}
 .pumpLab .c3G em{background:#0a1c2bdc;padding:2px 5px;border-radius:5px}
 .pumpLab .c3G em:not(.z){display:none}
 .pumpLab .c3G.hit b{background:#5bffb0}
@@ -20,16 +20,24 @@
 .pumpLab[data-mode=place] #c3Feedback,.pumpLab[data-mode=result] #c3Feedback,.pumpLab[data-mode=result] .rlStage,.pumpLab[data-mode=place] .rlHud{display:none}
 .pumpLab .rlTask span{font-size:15px;line-height:1.28}
 #c3Met{display:flex;align-items:center;justify-content:center;gap:9px;background:#183447;min-height:46px;border:1px solid #41617a;font-weight:750;border-radius:14px;font-size:15px}
-#c3Met i{display:block;width:11px;height:11px;border-radius:50%;background:#9badbb}
-#c3Met[aria-pressed=true]{background:#154639;border-color:#56cf9a}
-#c3Met[aria-pressed=true] i{background:var(--mint)}
-.pumpLab:has(.beat) #c3Met i{background:#fff2bf;box-shadow:0 0 0 6px #ffd17055}
+#c3Met span{flex:1;text-align:left}#c3Met em{font-style:normal;font-weight:500;color:#bad3e1}
+#c3Met i{position:relative;width:44px;height:26px;flex:none;border-radius:13px;background:#50687a;transition:background .15s}
+#c3Met i:after{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}
+#c3Met[aria-checked=true]{border-color:#56cf9a}#c3Met[aria-checked=true] em{color:var(--mint)}
+#c3Met[aria-checked=true] i{background:#35a874}#c3Met[aria-checked=true] i:after{transform:translateX(18px)}
+.pumpLab .rlAct .ghost{width:100%}.pumpLab .rlAct .cta+.ghost{margin-top:9px}
+/* такт видно й без звуку: рука натискає 110 разів на хвилину, смуга й рамка спалахують */
+.pumpLab.metro[data-mode=pump] .slideHint{display:block!important}
+.pumpLab.metro .slideHint b{animation:pumpBeat .54545s infinite linear}
+.pumpLab.metro.started .slideHint,.pumpLab.metro.pressing .slideHint{opacity:.55}
+.pumpLab.metro .beat .c3G u{background:#c4ffde;box-shadow:0 0 0 4px #83e4b577}
+@keyframes pumpBeat{0%,18%{transform:translateY(var(--travel))}55%,62%{transform:translateY(0)}100%{transform:translateY(var(--travel))}}
 .pumpLab .cta{min-height:47px;font-size:16px;color:#241502;background:linear-gradient(#ffda83,#ffae4e)}
 .pumpLab .slideHint{position:absolute;left:65%;top:36%;pointer-events:none;z-index:3;display:none}
 .pumpLab[data-mode=pump]:not(.pressing,.started) .slideHint{display:block}
 .slideHint i{position:absolute;top:0;left:-2px;width:5px;height:var(--travel);background:repeating-linear-gradient(#fff4ce 0 6px,transparent 6px 10px);filter:drop-shadow(0 1px 3px #100)}
 .slideHint i:before,.slideHint i:after{content:'';position:absolute;left:50%;transform:translate(-50%,-50%);height:40px;width:40px;background:#ffcb5f55;border:3px solid #ffcd65;border-radius:50%;box-shadow:0 0 0 2px #182230}
-.slideHint i:after{top:100%;background:#63e89c88;border-color:#7affba;height:14px;width:48px;border-radius:5px}
+.slideHint i:after{top:100%;background:#63e89c66;border-color:#7affba;height:44px;width:58px;border-radius:12px}
 .slideHint b{position:absolute;width:32px;height:41px;left:-10px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 64'%3E%3Cpath d='M12 38V7a5 5 0 0 1 10 0v18a5 5 0 0 1 9-1a5 5 0 0 1 9 2a5 5 0 0 1 9 4v13q0 17-12 18H25q-7 0-12-7L2 40q-2-9 6-6Z' stroke='%23392416' stroke-width='2.6' fill='%23ffe0bc'/%3E%3C/svg%3E");animation:pumpSlide 1.65s infinite}
 .deskMax.pump .fingerMax{animation:pumpSlide 1.65s infinite;left:calc(50% - 14px)!important;z-index:2}
 .deskMax.pump .padMax{z-index:1}
@@ -62,3 +70,6 @@
  .pumpLab .rlStage{grid-area:1/1/6/2;width:min(100%,60dvh)}
  .pumpLab .rlTask,.pumpLab .rlAct,#c3Feedback{grid-column:2;margin:0}
 }
+
+#c3Met{padding-inline:14px 10px}
+@media(min-height:670px) and (max-height:765px){.pumpLab .rlStage{width:min(100%,43dvh)}}
