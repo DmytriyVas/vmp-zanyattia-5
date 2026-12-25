@@ -33,7 +33,7 @@ function monitorGame(st){
   if(holding){breaths++;buzz(alarm?[45,30,20]:22);const pf=$n('Puff');pf.animate([{opacity:0},{opacity:alarm?.5:.9},{opacity:0}],{duration:800});if(alarm){pop('хрип…','#ff9b8c')}}}
  raf=requestAnimationFrame(frame);
  function check(){phase='check';held=0;breaths=0;$n('Ring').style.strokeDashoffset=100;$n('Spot').setAttribute('opacity',1);acts([]);
-  tip(`<b>Перевір дихання${round>1?' ще раз':''}:</b> притисни палець біля рота й тримай, <b>відчуєш кожен видих</b>, дивись, як рухаються груди. До 10 секунд.`);
+  tip(`<b>Перевір дихання${round>1?' ще раз':''}:</b> притисни палець біля рота й тримай, <b>відчуєш кожен видих</b>, дивись, як рухаються груди. Кільце має замкнутися.`);
   Hint.show(svg,{g:'hold',a:[300,146],label:'Тримай палець біля рота'});say(round>1?L('recheck'):L('check'),'point');
   svg.onpointerdown=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());if(Math.hypot(q.x-300,q.y-146)<40){holding=true;breaths=0;if(tooShort){tooShort=false;say(L('check'),'point')}nextBreath=performance.now()+(alarm?1300:900);svg.setPointerCapture(e.pointerId);buzz(6)}else say(L('where'),'point')};
   svg.onpointerup=svg.onpointercancel=()=>{if(holding&&held<6){holding=false;tooShort=true;say(L('tooShort'),'point');held=0;$n('Ring').style.strokeDashoffset=100;$n('Sec').textContent=''}}}

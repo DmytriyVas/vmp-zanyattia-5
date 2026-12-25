@@ -42,7 +42,7 @@ function trustBar(){
 }
 async function boot(){
  try{
-  const response=await fetch('scenarios.json?v=217476');if(!response.ok)throw Error();
+  const response=await fetch('scenarios.json?v=218255');if(!response.ok)throw Error();
   DATA=await response.json();
  }catch{
   $('#hub').innerHTML='<p>Не вдалося завантажити сценарії. Перевір з’єднання.</p><button class="cta" id="retry">Спробувати знову</button>';
@@ -571,6 +571,10 @@ function mistakes(){
  const groups=[];errs.forEach(x=>{let k=groups.find(y=>y.index===x.index);if(!k)groups.push(k={index:x.index,q:x.q,ref:x.ref,list:[]});if(!k.list.some(y=>y.wrong===x.wrong))k.list.push(x)});
  return groups.map(k=>{const same=k.list.every(x=>x.right===k.list[0].right),right=x=>`<div class="rt">✓ ${esc(g(x.right))}</div>`;
   return `<div class="mis"><b>${esc(g(k.q))}</b>${same?right(k.list[0]):''}${k.list.map(x=>`<div class="wr">✗ ${esc(g(x.wrong))}</div><small>${esc(g(x.why))}</small>${same?'':right(x)}`).join('')}<small class="misRef">${esc(k.ref)}</small></div>`}).join('')}
+// Утримання пальця у вправах: телефон не має відкривати меню «Завантажити зображення».
+document.addEventListener('contextmenu',e=>{if(e.target.closest?.('#game')&&!e.target.closest('input,textarea'))e.preventDefault()});
+document.addEventListener('dragstart',e=>{if(e.target.closest?.('#game'))e.preventDefault()});
+document.addEventListener('touchstart',e=>{if(e.target.closest?.('#mnSvg,#obSvg'))e.preventDefault()},{passive:false});
 function finish(){
  $('#game').classList.remove('on');
  const e=errs.length,s=Math.min(Practice.points(e,hints),errs.some(x=>x.must)?1:3),graded=session==='chapter',story=graded&&MODE==='story';

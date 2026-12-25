@@ -20,3 +20,7 @@
 /* місця мало: спершу зменшуємо фото, а відповіді й кнопка лишаються на екрані */
 #game:not(.lab) #stage{flex:0 1000 43dvh;max-height:43dvh;min-height:calc(88px + env(safe-area-inset-top))}
 @media(max-height:690px){#game:not(.lab) #stage{min-height:calc(66px + env(safe-area-inset-top))}.mnStage{width:min(100%,50dvh)}}
+/* довге натискання на сцені не відкриває меню фото й не виділяє текст */
+#game{-webkit-touch-callout:none}
+#game image,#game img{pointer-events:none;-webkit-user-drag:none}
+#game #sheet svg,#game #sheet canvas,#game .max{-webkit-user-select:none;user-select:none}
