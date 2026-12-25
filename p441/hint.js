@@ -13,12 +13,12 @@
  function ensure(){if(layer&&layer.isConnected)return layer;
   layer=document.createElementNS(NS,'svg');layer.setAttribute('class','hnLayer');
   layer.innerHTML=`<defs><filter id="hnSh" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity=".45"/></filter></defs>
-  <g id="hnG" opacity="0"><path id="hnTrail" fill="none" stroke="#ff8a3d" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 11"/>
-  <circle id="hnRB" r="20" fill="rgba(255,138,61,.12)" stroke="#ff8a3d" stroke-width="3" stroke-dasharray="6 5"/>
-  <circle id="hnRA" r="20" fill="rgba(255,138,61,.18)" stroke="#ff8a3d" stroke-width="3.5"/><circle id="hnWave" r="20" fill="none" stroke="#ffb27a" stroke-width="3"/>
+  <g id="hnG" opacity="0"><path id="hnTrail" fill="none" stroke="#ffcd61" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 11"/>
+  <circle id="hnRB" r="20" fill="rgba(255,205,97,.12)" stroke="#ffcd61" stroke-width="3" stroke-dasharray="6 5"/>
+  <circle id="hnRA" r="20" fill="rgba(255,205,97,.18)" stroke="#ffcd61" stroke-width="3.5"/><circle id="hnWave" r="20" fill="none" stroke="#ffe3a6" stroke-width="3"/>
   <circle id="hnProg" r="30" fill="none" stroke="#ffd25e" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/>
   <g id="hnHand" filter="url(#hnSh)">${HAND}</g>
-  <g id="hnChip"><rect id="hnChipR" rx="15" height="30" fill="#ff8a3d" stroke="#2a1a12" stroke-width="2.5"/><image id="hnChipI" width="40" height="40" y="-6"/><text id="hnChipT" y="20.5" text-anchor="middle" fill="#1b0f08" font-weight="800" font-size="15"></text></g></g>`;
+  <g id="hnChip"><rect id="hnChipR" rx="15" height="30" fill="#ffcd61" stroke="#2a1a12" stroke-width="2.5"/><image id="hnChipI" width="40" height="40" y="-6"/><text id="hnChipT" y="20.5" text-anchor="middle" fill="#1b0f08" font-weight="800" font-size="15"></text></g></g>`;
   document.body.append(layer);return layer}
  const $=id=>document.getElementById(id);
  function toScreen(root,v){v=typeof v==='function'?v():v;if(!v)return null;
@@ -53,7 +53,7 @@
     const q=t<.15?0:t<.75?ease((t-.15)/.6):1;press=t<.12?t/.12:t<.8?1:Math.max(0,1-(t-.8)/.1);{const seg=[];let tot=0;for(let i=1;i<P.length;i++){const l=Math.hypot(P[i].x-P[i-1].x,P[i].y-P[i-1].y);seg.push(l);tot+=l}let d=q*tot,i=0;while(i<seg.length-1&&d>seg[i]){d-=seg[i];i++}const f=seg[i]?d/seg[i]:0;hx=P[i].x+(P[i+1].x-P[i].x)*f;hy=P[i].y+(P[i+1].y-P[i].y)*f}if(t>.88){G.setAttribute('opacity',fade*(1-(t-.88)/.12))}}
    else if(g==='circle'){const rr=Math.max(26,rad);tr.setAttribute('d',`M${A.x+rr} ${A.y}a${rr} ${rr} 0 1 1 -${2*rr} 0a${rr} ${rr} 0 1 1 ${2*rr} 0`);const an=t*Math.PI*2-Math.PI/2;press=1;hx=A.x+Math.cos(an)*rr;hy=A.y+Math.sin(an)*rr}
    const sc=.95-press*.12;$('hnHand').setAttribute('transform',`translate(${hx} ${hy+(1-press)*10}) scale(${sc}) rotate(-12)`);
-   const low=root.classList&&root.classList.contains('rlStage'),cy=low?Math.min(innerHeight-40,R.bottom-42):Math.max(8,R.top+8);$('hnChip').setAttribute('transform',`translate(${R.left+R.width/2} ${cy})`);$('hnChip').setAttribute('opacity',spec.label?1:0)};
+   const low=root.classList&&root.classList.contains('rlStage'),cy=low?Math.min(innerHeight-40,R.bottom-42):Math.max(8,R.top+8);$('hnChip').setAttribute('transform',`translate(${R.left+R.width/2} ${cy})`);$('hnChip').setAttribute('opacity',0)};
   c.raf=requestAnimationFrame(frame)}
  window.Hint={show,clear:stop};
  // Автопідказка для кнопкових вправ: якщо явної підказки немає — показати першу «службову» дію

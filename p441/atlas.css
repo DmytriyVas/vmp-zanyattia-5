@@ -18,7 +18,8 @@
 .sunBtn,#drillMax{display:flex;gap:8px;align-items:center;justify-content:center;width:100%;min-height:56px;font-size:18px;font-weight:850;border-radius:18px;color:#27160e;background:linear-gradient(#ffce69,#ffad47);box-shadow:inset 0 2px #ffe6a9,0 4px #ae512b,0 8px 12px #050e1555;transition:filter .18s,transform .18s}
 #drillMax{color:var(--cream);background:#112c3e;border:1px solid #49667b;box-shadow:0 3px #06141e;min-height:54px}
 .sunBtn:active,#drillMax:active{transform:translateY(3px)}
-#hub button:focus-visible,#coverMax button:focus-visible{outline:3px solid white;outline-offset:3px}
+#hub button:focus,#coverMax button:focus{outline:none}
+.byKeys #hub button:focus-visible,.byKeys #coverMax button:focus-visible{outline:3px solid white;outline-offset:3px}
 @media(max-width:750px) and (orientation:portrait), (max-width:570px){
  .folio{grid-template-columns:100%;grid-template-rows:auto auto auto auto auto;gap:10px;align-content:space-evenly;padding:max(12px,env(safe-area-inset-top)) 0 max(12px,env(safe-area-inset-bottom))}
  .sealMax,.creditMax,.coverArt{grid-column:1;grid-row:auto}
@@ -117,3 +118,17 @@ body:has(#hub:not([style*="display: none"])){background:radial-gradient(ellipse 
  .fourMax .islandMax{height:clamp(236px,74vw,390px)}
 }
 @media(prefers-reduced-motion:reduce){#coverMax *,#world *{animation:none;transition:none}}
+
+/* Макс на карті */
+.maxTok{position:absolute;width:15%;aspect-ratio:1;padding:0;transform:translate(-50%,-50%);z-index:3;filter:drop-shadow(0 4px 3px #23150688)}
+.maxTok i{position:absolute;inset:0;border-radius:50%;background:#1d2f3b url(../field/max-season.webp) 0 0/200% 200%;box-shadow:0 0 0 3px #ffcd61;animation:maxIdle 3.4s ease-in-out infinite}
+.maxTok.walk{transition:left 1.2s ease-in-out,top 1.2s ease-in-out}
+.maxTok.walk i{animation:maxStep .3s ease-in-out infinite alternate}
+@keyframes maxIdle{50%{transform:translateY(-4%) rotate(2deg)}}
+@keyframes maxStep{to{transform:translateY(-12%) rotate(-5deg)}}
+.maxSay{position:absolute;left:10px;right:10px;bottom:10px;width:fit-content;max-width:min(330px,calc(100% - 20px));z-index:4;padding:10px 13px;border-radius:14px;background:#fff6e4;color:#23150c;font-size:14.5px;line-height:1.35;font-weight:650;box-shadow:0 6px 18px #0007;pointer-events:none}
+.maxSay.up{bottom:auto;top:10px}
+.maxSay[hidden]{display:none}
+.guideMax ol{margin:6px 0 8px;padding-left:20px;display:grid;gap:7px}.guideMax li b{color:inherit}
+.pin[data-shut]{cursor:default}
+@media(min-width:760px){.maxSay{bottom:auto;top:10px}}

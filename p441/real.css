@@ -39,3 +39,6 @@
 @media(max-height:600px){#game #stage,#game.lab #stage{flex:0 0 calc(56px + env(safe-area-inset-top))}.hud{padding-top:max(5px,env(safe-area-inset-top))}#game.lab .q{margin:3px 0 6px}.console{padding:9px 11px}.readout{margin:5px 0;font-size:14px}.meter{padding:4px 10px}.meter b{font-size:24px}.tools{gap:5px;margin:7px 0}.tools button{min-height:42px;padding:6px}}
 @media(max-height:700px){#clSvg{max-height:26dvh;width:100%}}
 @media(max-height:600px){.rlHud span{font-size:9.5px;padding:3px 5px}}
+.rlWait{background:#0d1c2ae0;text-align:center;padding:14px}
+/* Ноутбуки: видима висота браузера часто лише 620–700 px */
+@media(min-width:760px) and (max-height:800px){#clSvg{height:32dvh;width:100%}}

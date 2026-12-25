@@ -38,19 +38,31 @@ function tqReal(st,forced,onDone,quiet){
  function acts(list){const a=$r('Act');a.innerHTML='';(list||[]).forEach(([t,fn])=>{const b=document.createElement('button');b.className='ghost';b.textContent=t;b.onclick=()=>{if(!stepOkDone)fn()};a.append(b)})}
  const K=k=>(k/18).toFixed(4);
 
+ // Частини сцени. need() пускає далі, коли кадри вже є; якщо ні — зупиняє час і показує очікування.
+ let fetchPart=null,hold=false;const parts={},ready=new Set();
+ const job=p=>parts[p]||(parts[p]=fetchPart(p).then(()=>{ready.add(p)},e=>{delete parts[p];throw e}));
+ function need(p,next){
+  if(ready.has(p)){next();return}
+  hold=true;let l=box.querySelector('.rlLoad');if(!l){l=document.createElement('div');l.className='rlLoad rlWait';box.append(l)}
+  l.textContent='Ще мить…';
+  job(p).then(()=>{if(dead)return;l.remove();hold=false;next()}).catch(()=>{if(dead)return;
+   l.innerHTML='Немає зв’язку.<button class="ghost">Спробувати ще раз</button>';l.querySelector('button').onclick=()=>need(p,next)})
+ }
+
  const needLeg=cases.includes('leg'),needArm=cases.some(c=>c!=='leg');
  Promise.all([needArm?Real.stage(box,'arm'):null,needLeg?Real.stage(box,'leg'):null]).then(async([R,RL])=>{
   if(dead)return;ST.arm=R;ST.leg=RL;[R,RL].forEach(x=>{if(x)x.cv.style.display='none'});const turnN=(p,i)=>Array.from({length:17},(_,k)=>`${p}turn_${i}_${K(k+1)}`);
-  const jobs=[];
-  if(RL)jobs.push(RL.load(Object.keys(RL.F)));
-  if(R){
-   const names=['base','press_0','s_base','s_flow_.3_0','s_flow_.3_.5','s_press_0','s_press_.4','s_gauze_.4','s_bandage'];
-   if(cases.some(c=>c!=='small'&&c!=='leg'))names.push('flow_1_0','flow_1_.25','flow_1_.5','flow_1_.75','flow_.35','pool_.02','pool_.034','pool_.048','pool_.062','press_1','gauze_1.1','bandage','bandage_1','pos_0','pos_1','pos_2','pos_3','pos_4','pos_5','pos_6','pos_7','belt_3','lock_3','time_3',...turnN('',3));
-   if(cases.includes('double'))names.push('b_base','b_pos_4','b_pos_5','b_pos_7','b_belt_4','b_belt_7','b_lock_4','b_lock_7','b_time_4','b_time_7',...turnN('b_',4),...turnN('b_',7));
-   jobs.push(R.load(names))
-  }
-  await Promise.all(jobs);if(dead)return;box.querySelector('.rlLoad').remove();
+  /* Вантажимо частинами: спершу кадри першого рішення, решту — поки студент думає й тисне на рану. */
+  const FIRST={small:['base','s_base','s_flow_.3_0','s_flow_.3_.5','s_press_0','s_press_.4','s_gauze_.4','s_bandage'],
+   arm:['base','press_0','press_1','flow_1_0','flow_1_.25','flow_1_.5','flow_1_.75','flow_.35','pool_.02','pool_.034','pool_.048','pool_.062','gauze_1.1','bandage','bandage_1']};
+  const BELT=['pos_0','pos_1','pos_2','pos_3','pos_4','pos_5','pos_6','pos_7','belt_3','lock_3','time_3',...turnN('',3)];
+  const SECOND=['b_base','b_pos_4','b_pos_5','b_pos_7','b_belt_4','b_belt_7','b_lock_4','b_lock_7','b_time_4','b_time_7',...turnN('b_',4),...turnN('b_',7)];
+  fetchPart=part=>{const [k,c]=part.split(':');
+   if(c==='leg')return RL.load(Object.keys(RL.F).filter(n=>k==='tq'||/^(base|pool_)/.test(n)));
+   return R.load(k==='look'?FIRST[c==='small'?'small':'arm']:k==='tq'?BELT:SECOND)};
+  await job('look:'+cases[0]);if(dead)return;box.querySelector('.rlLoad').remove();
   run();
+  (async()=>{for(const c of cases){await job('look:'+c);if(c!=='small')await job('tq:'+c);if(c==='double')await job('two:'+c)}})().catch(()=>{});
  }).catch(()=>{const l=box.querySelector('.rlLoad');if(l)l.innerHTML='Не вдалося завантажити сцену. <button class="ghost" onclick="show()">Ще раз</button>'});
 
  function run(){
@@ -67,7 +79,7 @@ function tqReal(st,forced,onDone,quiet){
   $r('Dim').className='rlDim';box.onpointerdown=box.onpointermove=box.onpointerup=box.onpointercancel=null;
   // ---------- малювання ----------
   function frame(now){if(dead)return;raf=requestAnimationFrame(frame);const dt=Math.min(.1,(now-last)/1000);last=now;
-   s.rate+=(s.want-s.rate)*Math.min(1,dt*3.5);if(document.querySelector('#cutsc'))return paint(now);
+   s.rate+=(s.want-s.rate)*Math.min(1,dt*3.5);if(hold||document.querySelector('#cutsc'))return paint(now);
    if(!s.over&&!stepOkDone)s.loss+=dt*s.rate*(small?.8:9);
    if(!small&&!s.over&&s.loss>1500)return dieOut();
    flowT+=dt*1.5;paint(now)}
@@ -144,7 +156,8 @@ function tqReal(st,forced,onDone,quiet){
   const nm=(k,i)=>(s.num===2?'b_':'')+k+'_'+i;
   const PX=i=>px(I.pos[i]);
   let pos=0;
-  function place(){s.phase='place';phase('place');if(!leg&&s.num===1&&!String(s.cover).startsWith('bandage'))s.cover='gauze_1.1';pos=s.num===1?0:4;s.tq=nm('pos',pos);s.want=.8;
+  function place(){release();need((s.num===2?'two:':'tq:')+kind,placeNow)}
+  function placeNow(){s.phase='place';phase('place');if(!leg&&s.num===1&&!String(s.cover).startsWith('bandage'))s.cover='gauze_1.1';pos=s.num===1?0:4;s.tq=nm('pos',pos);s.want=.8;
    task(s.num===1?'Пересунь турнікет уздовж кінцівки':'Розташуй другий турнікет','Вибери місце. Потім потягни червоний кінчик униз і вліво.');say(leg?'Де саме рана, під джинсами не видно.':s.num===1?'Скільки сантиметрів вище, пам’ятаєш?':L('placeSecond'),'point');
    let d=null,pull=0,missed=false;const tail=()=>{const f=(s.num===2?B:I)['pos:'+pos];return f?px(f.tail):PX(pos)};
    const good=()=>s.num===1?pos===TOP:pos!==5;
@@ -220,7 +233,7 @@ function tqReal(st,forced,onDone,quiet){
   function done(t,why){s.over=true;release();phase('done');tray();acts();SND.ok();flash('ok');task(t,why);if(onDone)return onDone();const lastC=ci+1>=cases.length;
    if(lastC){stepOkDone=true;say(s.num===2?L('doneTwo'):small?'Пальці теплі й рухаються. Добре, що ти це перевіри{в|ла}.':L('doneOne'),'ok');
     nextButton('Спершу прямий тиск. Якщо він допоміг, наклади тиснучу пов’язку. Якщо вона промокає наскрізь, наклади турнікет на 5–7 см вище видимої рани, поза суглобом. Якщо рани не видно, наклади його якомога вище. Якщо кровотеча триває, наклади другий турнікет вище першого. Запиши час і не послаблюй турнікет.')}
-   else{say(small?'Тут упоралися. Подивись, що в сусіда.':'Є. А поруч ще один постраждалий.','ok');const a=$r('Act');a.innerHTML='<button class="cta">До другого постраждалого →</button>';a.firstChild.onclick=()=>{ci++;acts();run()}}}
+   else{say(small?'Тут упоралися. Подивись, що в сусіда.':'Є. А поруч ще один постраждалий.','ok');const a=$r('Act');a.innerHTML='<button class="cta">До другого постраждалого →</button>';a.firstChild.onclick=()=>{acts();need('look:'+cases[ci+1],()=>{ci++;run()})}}}
   look();
   window.__tq3={s,R,kind,leg,get pos(){return pos},effort};
  }

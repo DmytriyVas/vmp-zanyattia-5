@@ -4,13 +4,6 @@
 #lens i{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px #2a1a12}
 
 /* як це працює */
-#howto{margin:14px 0 6px;padding:16px 16px 14px;border-radius:20px;background:linear-gradient(160deg,#1f2a35,#151c24);border:1px solid #2f3e4c}
-#howto h2{margin:0 0 6px;font-size:18px}
-#howto .hwLead{margin:0 0 12px;color:#c9d3dc;font-size:14.5px;line-height:1.45}
-#howto ol{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
-#howto li{display:grid;grid-template-columns:1fr;gap:3px;padding:10px 12px;border-radius:14px;background:#0f161d;border:1px solid #26323e}
-#howto li b{white-space:nowrap;font-size:15px}#howto li span{color:#b9c4ce;font-size:14px;line-height:1.35}
-#howto button{width:100%}
 
 /* фінал */
 #finale{position:fixed;inset:0;z-index:120;overflow:hidden;opacity:0;transition:opacity .6s;font-family:inherit}

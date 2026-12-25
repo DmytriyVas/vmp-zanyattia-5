@@ -121,7 +121,7 @@ function obstructionGame(st){
   S.phase='partial';setPhase('choose','Чоловік сильно кашляє');tip('Він почервонів. Говорити важко, але він дихає. <b>Що робитимеш?</b>');
   say(L('partial'),'point');
   acts(shuf([['Попрошу його кашляти далі',()=>{SND.tap();say(L('encourageOk'),'ok');tip('Чоловік кашляє дедалі слабше.');acts([]);setTimeout(()=>!dead&&full(),2600)}],
-   ['Вдарю кілька разів між лопатками',()=>err('Удари при ефективному кашлі',L('partialBlow'),'Заохочувати кашель')],
+   ['Зроблю кілька поштовхів між лопатками',()=>err('Поштовхи при ефективному кашлі',L('partialBlow'),'Заохочувати кашель')],
    ['Запропоную випити води',()=>err('Вода при обструкції',L('partialWater'),'Лише заохочувати кашель')]]));
  }
  function full(){
@@ -129,7 +129,7 @@ function obstructionGame(st){
   tip('Він хапається за горло. Не може говорити й дихати. Губи синіють. <b>Що робитимеш?</b>');
   say(L('full'),'point');
   acts(shuf([['Скажу, що допоможу, і нахилю його вперед',()=>{SND.tap();lean()},'cta'],
-   ['Одразу почну робити поштовхи в живіт',()=>err('Пропуск ударів по спині',L('skipBack'),'Спершу до 5 ударів по спині')],
+   ['Одразу почну робити поштовхи в живіт',()=>err('Пропуск поштовхів по спині',L('skipBack'),'Спершу до 5 поштовхів по спині')],
    ['Викличу 103 і чекатиму на бригаду',()=>err('Очікування при повній обструкції',L('wait'),'Негайно допомагати')]]));
  }
  function lean(){
@@ -166,7 +166,7 @@ function obstructionGame(st){
  function pushPhase(kind){
   resetGesture();waiting=false;S.phase='push';S.kind=kind;S.series=0;count();
   if(kind==='back'){
-   setPhase('gesture','Удари між лопатками');
+   setPhase('gesture','Поштовхи між лопатками');
    const a=rot(152,121,S.lean);
    line(a,[a[0]+20,a[1]+65]);
    tip('<b>Проведи пальцем від кола вниз</b> за стрілкою. Після кожного руху стеж, чи відновилося дихання.');
@@ -188,7 +188,7 @@ function obstructionGame(st){
    const dB=Math.hypot(start.x-bx,start.y-by),dL=Math.hypot(start.x-lx,start.y-ly);
    palm(start,p);
    if(d<22){buzz(8);say(L('tap'),'bad');pop('↓','#ffd25e');return}
-   if(dL<dB&&dL<40)return err('Удар по попереку',L('lowBack'),'Між лопатками');
+   if(dL<dB&&dL<40)return err('Поштовх по попереку',L('lowBack'),'Між лопатками');
    if(dB>48)return err('Повз лопатки',L('miss'),'Між лопатками, основою долоні');
    const speed=d/Math.max(60,dt);       // px за мс
    if(dy<-8)return err('Поштовх угору',L('up'),'Ковзний рух униз і вперед');
@@ -286,7 +286,7 @@ function obstructionGame(st){
   body.style.transform='rotate(-88deg) translate(-40px,0)';legs.style.transform='rotate(-88deg) translate(-40px,0)';}
   tip('Він лежить на спині й не реагує.');
   setTimeout(()=>{if(dead)return;
-   if(st.embedded){finishOk(!ok?'Він упав. Тепер зосередься на тому, що робити далі.':S.total?L('downEmbedded'):'Вдалося підхопити чоловіка. Але до цього гра не зафіксувала жодного удару.',ok&&S.total>0);return}
+   if(st.embedded){finishOk(!ok?'Він упав. Тепер зосередься на тому, що робити далі.':S.total?L('downEmbedded'):'Вдалося підхопити чоловіка. Але до цього гра не зафіксувала жодного поштовху.',ok&&S.total>0);return}
    acts(shuf([['103 · 30 натискань · перед вдихами оглянути рот',()=>finishOk(L('cprOk')),'cta'],['Продовжити поштовхи в живіт лежачи',()=>err('Поштовхи непритомному',L('downThrust'),'Перейти до СЛР')],['Пальцями шукати шматок у горлі',()=>err('Пошук наосліп',L('blind'),'Видаляти лише видимий предмет')]]))},950);
  }
  function finishOk(line,good=true){if(stepOkDone||dead)return;stepOkDone=true;acts([]);resetGesture();

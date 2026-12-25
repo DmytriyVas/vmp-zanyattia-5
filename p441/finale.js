@@ -1,17 +1,8 @@
 'use strict';
-/* 1) «Як це працює» — коротка пам'ятка на головній для того, хто відкрив сайт уперше.
-   2) Фінал: після всіх 14 викликів Макс сідає в човен і відпливає в літній захід сонця. */
+/* Фінал: після всіх 14 викликів Макс сідає в човен і відпливає в літній захід сонця. */
 (function(){
  const LSg=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}};
  const LSs=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
- function howto(){if(LSg('p441_howto',0))return;const hero=document.querySelector('#hub .hero');if(!hero||document.getElementById('howto'))return;
-  const d=document.createElement('section');d.id='howto';d.innerHTML=`<h2>Що це і як грати</h2>
-  <p class="hwLead">Тренажер домедичної допомоги за наказом МОЗ № 441. Рік навчання в коледжі — 14 ситуацій з життя: вдавився в кав'ярні, знепритомніла однокурсниця, кровотеча, опік, обстріл. Ти допомагаєш, Макс підказує — і чесно підколює за помилки.</p>
-  <ol><li><b>📍 Обери зупинку</b><span>на карті — це виклик. Пори року відкриваються по черзі.</span></li>
-  <li><b>🤔 Вирішуй</b><span>що робити першим. Помилка — не кінець: Макс пояснить, чому так не можна.</span></li>
-  <li><b>👆 Роби руками</b><span>тягни турнікет, тисни на груди, тримай палець на пульсі. Рука-підказка покаже, де і як.</span></li></ol>
-  <button class="ghost" id="hwOk">Зрозуміло, поїхали</button>`;
-  hero.after(d);d.querySelector('#hwOk').onclick=()=>{LSs('p441_howto',1);d.remove()}}
  function done(){try{return typeof results==='function'&&typeof CHS==='function'&&CHS().every(c=>results('story')[c.id]!=null)}catch(e){return false}}
  function finale(){if(document.getElementById('finale'))return;
   let tp=0;try{tp=trust()}catch(e){}
@@ -27,7 +18,7 @@
   d.querySelector('#fnClose').onclick=()=>{d.classList.remove('on');setTimeout(()=>d.remove(),500)};
   d.querySelector('#fnAgain').onclick=()=>{d.remove();finale()}}
  window.Finale={show:finale};
- function afterHub(){howto();
+ function afterHub(){
   if(done()){const bar=document.querySelector('.worldbar');if(bar&&!document.getElementById('fnBtn')){const b=document.createElement('button');b.id='fnBtn';b.className='listbtn';b.textContent='⛵ Фінал';b.onclick=finale;bar.append(b)}
    if(!LSg('p441_finale',0)){LSs('p441_finale',1);setTimeout(finale,900)}}}
  addEventListener('load',()=>{const h=window.hub;if(typeof h==='function'){window.hub=function(){const r=h.apply(this,arguments);setTimeout(afterHub,60);return r}}setTimeout(afterHub,300)});

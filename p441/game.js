@@ -42,7 +42,7 @@ function trustBar(){
 }
 async function boot(){
  try{
-  const response=await fetch('scenarios.json?v=204800');if(!response.ok)throw Error();
+  const response=await fetch('scenarios.json?v=207633');if(!response.ok)throw Error();
   DATA=await response.json();
  }catch{
   $('#hub').innerHTML='<p>Не вдалося завантажити сценарії. Перевір з’єднання.</p><button class="cta" id="retry">Спробувати знову</button>';
@@ -582,10 +582,10 @@ function finish(){
  ${graded?`<p class="micro">${saved} <span id="sent">Викладачу не надсилали.</span></p>`:'<p class="micro">Окрема практика не змінює рахунок. Викладачу нічого не надсилається.</p>'}
  <div class="bub ${missedAction?'bad':e?'':'ok'}">${esc(g(line))}</div>
  ${cafeAttempt?`<section class="cafeResult"><h3>Твої дії у вправі</h3>
- <div>Удари між лопатками <b>${cafeAttempt.back}</b></div>
+ <div>Поштовхи між лопатками <b>${cafeAttempt.back}</b></div>
  <div>Поштовхи в живіт <b>${cafeAttempt.abdomen}</b></div>
  ${cafeAttempt.fell?`<div>Чи вдалося підхопити чоловіка? <b>${cafeAttempt.caught?'Так':'Ні'}</b></div>`:''}
- <p>${missedAction&&graded?'Без жодного удару чи поштовху за цей розділ можна отримати щонайбільше одну зірку. ':''}Гра рахує рухи на екрані. Силу й техніку перевіряй з інструктором на манекені.</p></section>`:''}
+ <p>${missedAction&&graded?'Без жодного поштовху за цей розділ можна отримати щонайбільше одну зірку. ':''}Гра рахує рухи на екрані. Силу й техніку перевіряй з інструктором на манекені.</p></section>`:''}
  ${missed.length?`<button class="cta" id="review">Повторити складні кроки · ${missed.length}</button>`:''}
  <div class="row2"><button class="ghost" id="eRe">Ще раз</button>${story&&next?'<button class="cta" id="eNx">Далі за сюжетом</button>':'<button class="cta" id="eHub">До списку</button>'}</div>
  ${session==='practice'&&S.id==='krov'?'<button class="ghost" id="two">Випадок із двома турнікетами</button>':''}
