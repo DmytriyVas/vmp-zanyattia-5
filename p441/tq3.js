@@ -17,7 +17,8 @@ function tqReal(st,forced,onDone,quiet){
  let popT=0;const pop=(t,c)=>{chip(t,c||'ok');clearTimeout(popT);popT=setTimeout(()=>chip(''),1700)};
  function err(what,why,right){buzz([25,60,25,60,25]);drillError(st,what,why,right);box.classList.remove('shake');void box.offsetWidth;box.classList.add('shake')}
  const TOOLS={gauze:'Серветка',bandage:'Тиснуча пов’язка',tq:'Турнікет'};
- function tray(cb,off=[]){const t=$r('Tray');t.innerHTML='';if(!cb)return;Object.entries(TOOLS).forEach(([k,n])=>{const b=document.createElement('button');b.type='button';b.className='rlTool'+(off.includes(k)?' used':'');b.dataset.k=k;b.innerHTML=`<img src="${Real.ROOT}tools/${k}.webp" alt=""><span>${n}</span>`;b.onclick=()=>{if(!stepOkDone)cb(k)};t.append(b)})}
+ function tray(cb,off=[]){const t=$r('Tray');t.innerHTML='';if(!cb)return;Object.entries(TOOLS).forEach(([k,n])=>{const b=document.createElement('button');b.type='button';b.className='rlTool'+(off.includes(k)?' used':'');b.dataset.k=k;b.innerHTML=`<img src="${Real.ROOT}tools/${k}.webp" alt=""><span>${n}</span>`;Real.tool(b,box,()=>{if(!stepOkDone)cb(k)});t.append(b)})}
+ const nudge=()=>{const t=$r('Tray');t.classList.remove('nudge');void t.offsetWidth;t.classList.add('nudge')};
  function acts(list){const a=$r('Act');a.innerHTML='';(list||[]).forEach(([t,fn])=>{const b=document.createElement('button');b.className='ghost';b.textContent=t;b.onclick=()=>{if(!stepOkDone)fn()};a.append(b)})}
  const K=k=>(k/18).toFixed(4);
 
@@ -63,23 +64,26 @@ function tqReal(st,forced,onDone,quiet){
   let tries=0;
   function look(){s.phase='look';
    if(leg){task('Штанина в крові, рани не видно','Калюжа росте на очах. Рукавички вдягнено, 103 викликано. Що береш?');say('Кров іде крізь джинси. Де саме рана — не видно, а роздягати нема коли.','point');
+    box.onpointerdown=()=>{buzz(12);pop('Рани не видно, кров усюди','bad');nudge()};
     return tray(k=>{if(k==='gauze')return say('Куди тиснути? Рани не видно, а кров ллється. Поки шукаєш — він її втрачає.','point');if(k==='bandage')return err('Пов’язка, коли рани не видно','Нема на що накладати: рани не видно, а кров ллється крізь штанину.','Турнікет якомога вище на кінцівці');tray();place()})}
-   task('Рука кровить. З чого почнеш?','Рукавички вже на тобі, 103 викликано. Вибери, що взяти.');say(g(cases.length>1&&ci?'Другий постраждалий. Дивись на рану, а не на минулий раз.':'Спершу руки, потім думки. Чим зупиняємо просто зараз?'),'point');
-   tray(k=>{if(k==='gauze'){tray();press()}else{err(TOOLS[k]+' до прямого тиску',k==='tq'?'Поки дістаєш турнікет, кров тече. Притисни рану й заодно побачиш, чи він узагалі потрібен.':'Пов’язку накладають після тиску. Спершу притисни рану серветкою.','Прямий тиск на рану серветкою')}})}
-  function press(){s.phase='press';task('Тисни на рану й не відпускай','Постав палець на рану й тримай. Відпустиш раніше — кров піде знову.');
+   task('Рука кровить. З чого почнеш?','Рукавички вже на тобі, 103 викликано. Дій просто на руці або візьми засіб.');say(g(cases.length>1&&ci?'Другий постраждалий. Дивись на рану, а не на минулий раз.':'Спершу руки, потім думки. Чим зупиняємо просто зараз?'),'point');
+   Hint.show(box,{g:'hold',a:()=>R.scr(...wound),label:'Натисни на рану або візьми засіб',delay:5000});
+   box.onpointerdown=e=>{const p=R.pt(e);if(Math.hypot(p.x-wound[0],p.y-wound[1])<150)press(e);else{pop('Де кров — там і рана','bad')}};
+   tray(k=>{if(k==='gauze'){press()}else{err(TOOLS[k]+' до прямого тиску',k==='tq'?'Поки дістаєш турнікет, кров тече. Притисни рану й заодно побачиш, чи він узагалі потрібен.':'Пов’язку накладають після тиску. Спершу притисни рану серветкою.','Прямий тиск на рану серветкою')}})}
+  function press(ev){tray();s.phase='press';task('Тисни на рану й не відпускай','Постав палець на рану й тримай. Відпустиш раніше — кров піде знову.');
    Hint.show(box,{g:'hold',a:()=>R.scr(...wound),label:'Тримай палець на рані'});
    let t=0,iv=0;const need=4200;const stop=()=>{if(!iv)return;clearInterval(iv);iv=0;s.hand=false;s.want=1;if(t<need){pop(g('Зарано відпусти{в|ла}'),'bad');buzz([20,40,20]);t=0;s.soak=0;say('Не відпускай! Тиск працює, лише поки ти тиснеш.','bad')}else judge()};
    box.onpointerdown=e=>{const p=R.pt(e);if(Math.hypot(p.x-wound[0],p.y-wound[1])>150){pop('Точно на рану','bad');return}e.preventDefault();try{box.setPointerCapture(e.pointerId)}catch(_){ }Hint.clear();buzz(25);s.hand=true;s.want=small?.0:.35;
     iv=setInterval(()=>{t+=100;s.soak=Math.max(0,(t-1200)/2600);chip(t<need?'Тисни… '+Math.ceil((need-t)/1000):'Відпусти й подивись',t<need?'':'ok');if(t%700===0)buzz(8);if(t===need){buzz([40,40,40]);task('Тепер відпусти й подивись на серветку','Саме вона підкаже, що накладати далі.')}},100)};
-   box.onpointerup=box.onpointercancel=()=>{chip('');stop()}}
+   box.onpointerup=box.onpointercancel=()=>{chip('');stop()};if(ev)box.onpointerdown(ev)}
   // ---------- 2. рішення за виглядом серветки ----------
-  function judge(){box.onpointerdown=box.onpointerup=box.onpointercancel=null;s.phase='judge';s.cover=small?'s_gauze_.4':'gauze_1.1';s.want=small?0:.7;s.soak=0;
+  function judge(){box.onpointerup=box.onpointercancel=null;box.onpointerdown=e=>{const p=R.pt(e);if(Math.hypot(p.x-wound[0],p.y-wound[1])<170){buzz(12);pop(small?'Пляма не росте':'Кров проступає далі',small?'ok':'bad')}nudge()};s.phase='judge';s.cover=small?'s_gauze_.4':'gauze_1.1';s.want=small?0:.7;s.soak=0;
    task('Подивись на серветку. Чим закріпиш?',small?'':'');say(small?'Дивись уважно: пляма росте чи стоїть?':'Дивись на серветку. Що вона тобі каже?','point');
    tray(k=>{
     if(k==='gauze'){say('Серветка вже на рані. Закріпи її — руками тримати до бригади не вийде.','point');return}
     if(small){if(k==='tq')return err('Турнікет при слабкій кровотечі','Пляма маленька й не росте: тиск упорався. Турнікет тут зашкодить — він перекриває кров усій руці.','Тиснуча пов’язка');
-     s.cover='s_bandage';s.want=0;tray();buzz([30,40,30]);SND.tap();pop('Пов’язка тримає');checkFingers()}
-    else if(k==='bandage'){s.cover='bandage';s.want=.25;tray();SND.tap();buzz(20);task('Пов’язку накладено. Дивись…','');say('Туго. А тепер дивимось, чи тримає.','point');
+     box.onpointerdown=null;s.cover='s_bandage';s.want=0;tray();buzz([30,40,30]);SND.tap();pop('Пов’язка тримає');checkFingers()}
+    else if(k==='bandage'){box.onpointerdown=nudge;s.cover='bandage';s.want=.25;tray();SND.tap();buzz(20);task('Пов’язку накладено. Дивись…','');say('Туго. А тепер дивимось, чи тримає.','point');
      setTimeout(()=>{if(dead||s.over)return;s.cover='bandage_1';s.want=.6;buzz([80,60,80]);pop('Промокла наскрізь','bad');task('Кров іде крізь пов’язку. Що тепер?','');say('Промокла за секунди. Тиском тут не впоратися.','bad');tray(k2=>{if(k2!=='tq')return err('Ще один шар при масивній кровотечі','Пов’язка вже промокла. Ще один шар лише сховає кров.','Турнікет вище рани');tray();place()},['gauze','bandage'])},2400)}
     else{tray();say('Серветка промокла вмить — тут справді потрібен турнікет.','ok');place()}},['gauze'])}
   function checkFingers(){task('Перевір пальці нижче пов’язки','Торкнись кисті: чи тепла, чи рухаються пальці.');Hint.show(box,{g:'tap',a:()=>R.scr(930,720),label:'Торкнись кисті'});say('Туго — не значить задушити. Перевір кисть.','point');

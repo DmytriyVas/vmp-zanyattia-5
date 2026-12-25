@@ -41,16 +41,16 @@ function sealReal(st,onDone){
   cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
   // ---------- спорядження ----------
   function tray(on=true){const t=$s('Tray');t.innerHTML='';if(!on)return;
-   const mk=(k,src,n,drag)=>{const b=document.createElement('button');b.type='button';b.className='rlTool';b.dataset.k=k;b.innerHTML=`<img src="${src}" alt=""><span>${n}</span>`;if(drag)dragOut(b);else b.onclick=()=>{if(k==='gauze')wipe();else voice()};t.append(b)};
+   const mk=(k,src,n,drag)=>{const b=document.createElement('button');b.type='button';b.className='rlTool';b.dataset.k=k;b.innerHTML=`<img src="${src}" alt=""><span>${n}</span>`;if(drag)dragOut(b);else Real.tool(b,box,()=>wipe());t.append(b)};
    const v=document.createElement('button');v.type='button';v.className='rlTool s3Say'+(s.calm?' used':'');v.dataset.k='voice';v.innerHTML='<em>«Видихніть повністю — і затримайте»</em><span>Сказати</span>';v.onclick=voice;
    mk('gauze',Real.ROOT+'tools/gauze.webp','Витерти шкіру');t.append(v);mk('seal',Real.ROOT+'chest/new.webp','Наліпка · тягни',true)}
   function voice(){if(s.calm)return pop('Уже дихає повільніше');s.calm=true;s.t=0;buzz(15);say(L('askOk'),'ok');tray();next()}
   function next(){if(s.phase!=='work')return;
-   if(s.wiped<1){task('Груди в крові, з рани йдуть бульбашки','До мокрої шкіри наліпка не прилипне. Візьми серветку.');return}
+   if(s.wiped<1){task('Груди в крові, з рани йдуть бульбашки','Потрібна суха шкіра. Витри її пальцем просто на грудях.');return}
    if(!s.calm){task('Дихає часто: кінець видиху майже не зловити','Попроси видихнути повністю й затримати.');return}
    task('Тягни наліпку на рану','Відпускай палець у кінці видиху, коли смужка збоку стане зеленою.');Hint.show(box,{g:'drag',a:()=>document.querySelector('#s3Tray [data-k=seal]'),b:()=>R.scr(...W),label:'Відпусти в кінці видиху',delay:700})}
   // ---------- витерти ----------
-  function wipe(){if(s.wiped>=1)return pop('Шкіра вже суха');task('Витри шкіру навколо рани','Води пальцем, доки кров не зійде.');
+  function wipe(quiet){if(s.wiped>=1)return pop('Шкіра вже суха');if(quiet!==true)task('Витри шкіру навколо рани','Води пальцем, доки кров не зійде.');
    Hint.show(box,{g:'swipe',a:()=>R.scr(W[0]-110,W[1]+60),b:()=>R.scr(W[0]+120,W[1]+110),label:'Три шкіру пальцем'});
    let on=null;const fly=document.createElement('img');fly.src=Real.ROOT+'tools/gauze.webp';fly.className='s3Fly wipe';
    const go=e=>{const p=R.pt(e);mx.globalCompositeOperation='source-over';const x=p.x/4,y=p.y/4,gr=mx.createRadialGradient(x,y,4,x,y,19);gr.addColorStop(0,'rgba(0,0,0,.75)');gr.addColorStop(1,'rgba(0,0,0,0)');mx.fillStyle=gr;mx.fillRect(x-20,y-20,40,40);fly.style.left=e.clientX+'px';fly.style.top=e.clientY+'px';
@@ -60,13 +60,13 @@ function sealReal(st,onDone){
    box.onpointerdown=e=>{e.preventDefault();try{box.setPointerCapture(e.pointerId)}catch(_){ }on={n:0};document.body.append(fly);Hint.clear();go(e)};
    box.onpointermove=e=>{if(on)go(e)};box.onpointerup=box.onpointercancel=()=>{on=null;fly.remove()}}
   // ---------- наліпка ----------
-  function dragOut(b){let fly=null,lz=0;
-   b.onpointerdown=e=>{if(s.phase!=='work'||s.kit<=0||fly||s.state==='bad')return;e.preventDefault();b.setPointerCapture(e.pointerId);Hint.clear();fly=document.createElement('img');fly.src=Real.ROOT+'chest/new.webp';fly.className='s3Fly';fly.style.width=F.new[2]/1000*R.cv.getBoundingClientRect().width+'px';document.body.append(fly);mv(e);buzz(10);b.classList.add('out')};
+  function dragOut(b){let fly=null,lz=0,sx=0,sy=0;
+   b.onpointerdown=e=>{if(s.phase!=='work'||s.kit<=0||fly||s.state==='bad')return;e.preventDefault();sx=e.clientX;sy=e.clientY;b.setPointerCapture(e.pointerId);Hint.clear();fly=document.createElement('img');fly.src=Real.ROOT+'chest/new.webp';fly.className='s3Fly';fly.style.width=F.new[2]/1000*R.cv.getBoundingClientRect().width+'px';document.body.append(fly);mv(e);buzz(10);b.classList.add('out')};
    const up=70;function mv(e){fly.style.left=e.clientX+'px';fly.style.top=(e.clientY-(e.pointerType==='touch'?up:0))+'px'}
    b.onpointermove=e=>{if(!fly)return;mv(e);const p=pos(e);if(Math.hypot(p.x-W[0],p.y-W[1])<90){chip(s.ph==='end'?'Зараз! Відпускай':'Чекай кінця видиху',s.ph==='end'?'ok':'');if(performance.now()-lz>220){lz=performance.now();buzz(s.ph==='end'?20:5)}}else chip('')};
    const pos=e=>R.pt({clientX:e.clientX,clientY:e.clientY-(e.pointerType==='touch'?up:0)});
    b.onpointercancel=()=>{if(fly){fly.remove();fly=null;b.classList.remove('out');chip('')}};
-   b.onpointerup=e=>{if(!fly)return;const p=pos(e);fly.remove();fly=null;b.classList.remove('out');chip('');
+   b.onpointerup=e=>{if(!fly)return;if(Math.hypot(e.clientX-sx,e.clientY-sy)<12){fly.remove();fly=null;b.classList.remove('out');pop('Перетягни наліпку на рану');return}const p=pos(e);fly.remove();fly=null;b.classList.remove('out');chip('');
     const d=Math.hypot(p.x-W[0],p.y-W[1]);if(d>330)return;            // передумав — наліпка лишилась у комплекті
     if(d>105)return waste('Наліпка мимо рани',L('missWound'),'Центр наліпки — точно на рану');
     if(s.wiped<1)return waste('Наліпка на мокру шкіру','Шкіра в крові — клей не взявся, наліпка сповзла. Спершу витри.','Спершу витерти шкіру насухо');
@@ -94,7 +94,7 @@ function sealReal(st,onDone){
   function relief(){s.distress=false;s.calm=true;s.t=0;box.classList.remove('blue');buzz([30,60,30]);chip('');pop('Повітря вийшло');task('Дихає вільніше. Хто має про це знати?','');
    const a=$s('Act');a.innerHTML='<button class="cta">Повторно викликати 103</button>';a.firstChild.onclick=()=>{a.innerHTML='';stepOkDone=true;SND.ok();flash('ok');say(L('done'),'ok');task('103 знає про погіршення','Лишайся поруч, оглянь спину й боки: чи немає інших ран.');
     nextButton('Витри шкіру, попроси повністю видихнути й наклади наліпку в кінці видиху, притисни краї. Оглянь груди й спину: закрий усі такі рани. За різкого погіршення зніми пов’язку й повторно виклич 103.')}}
-  say(L('intro'),'point');tray();next();
+  say(L('intro'),'point');tray();next();wipe(true);
   window.__sl3={s,R,W};
  }
 }

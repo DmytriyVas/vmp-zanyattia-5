@@ -14,6 +14,12 @@ const Real=(()=>{
   return{cv,cx,M,F,I,load,put,pt,scr}
  }
  const preload=set=>{manifest().then(m=>{if(m[set])img(ROOT+set+'/'+(m[set].f.base?'base':'c0')+'.webp')}).catch(()=>{})};
+ /* Засіб: торкнутись або перетягнути на сцену — обидва способи працюють */
+ function tool(b,box,cb){let d=null,fly=null;b.style.touchAction='none';
+  b.onpointerdown=e=>{d={x:e.clientX,y:e.clientY};try{b.setPointerCapture(e.pointerId)}catch(_){ }};
+  b.onpointermove=e=>{if(!d)return;if(!fly&&Math.hypot(e.clientX-d.x,e.clientY-d.y)>14){fly=b.querySelector('img').cloneNode();fly.className='s3Fly';fly.style.width='90px';document.body.append(fly);b.classList.add('out')}if(fly){fly.style.left=e.clientX+'px';fly.style.top=e.clientY-40+'px'}};
+  const end=ok=>e=>{if(!d)return;const f=fly;d=fly=null;b.classList.remove('out');if(!f){if(ok)cb();return}f.remove();const r=box.getBoundingClientRect();if(ok&&e.clientX>r.left&&e.clientX<r.right&&e.clientY-40>r.top&&e.clientY-40<r.bottom)cb()};
+  b.onpointerup=end(true);b.onpointercancel=end(false);b.onclick=e=>{if(e.detail===0)cb()}}
  /* Вороток: палець іде по колу, відпустиш не в тримачі — розкручується. o={box,R,C,eff,k0,chip,pop,set(k,up),lost(k),lock()} */
  function windlass(o){const {box,R,C}=o;let k=o.k0||0,ang=k*30,a0=null,unw=0,on=false,sg=0;
   const hint=d=>Hint.show(box,{g:'circle',a:()=>R.scr(...C),r:46,label:'Крути по колу, не відпускай',delay:d});hint(500);
@@ -24,5 +30,5 @@ const Real=(()=>{
    const slot=Math.round(ang/180)*6;if(slot>0&&Math.abs(ang-slot*30)<=40&&(slot>=o.eff||slot===18)){set(slot);clearInterval(unw);box.onpointerdown=box.onpointermove=box.onpointerup=box.onpointercancel=null;Hint.clear();return o.lock()}
    if(k===0)return;const was=k;buzz([15,30,15,30]);unw=setInterval(()=>{if(on||!box.isConnected)return clearInterval(unw);if(k<=0){clearInterval(unw);return}set(k-1)},45);
    if(was>=2){o.pop('Розкрутився','bad');o.lost(was)}hint(900)}}
- return{stage,preload,windlass,ROOT};
+ return{stage,preload,windlass,tool,ROOT};
 })();
