@@ -42,7 +42,7 @@ function trustBar(){
 }
 async function boot(){
  try{
-  const response=await fetch('scenarios.json?v=219668');if(!response.ok)throw Error();
+  const response=await fetch('scenarios.json?v=220988');if(!response.ok)throw Error();
   DATA=await response.json();
  }catch{
   $('#hub').innerHTML='<p>Не вдалося завантажити сценарії. Перевір з’єднання.</p><button class="cta" id="retry">Спробувати знову</button>';
@@ -183,14 +183,14 @@ function pre(s){
    const key=Object.keys(quick).find(k=>quick[k][0]===s.id);
    if(key){
     const coach=document.createElement('button');coach.className='tryMax';coach.type='button';
-    coach.innerHTML='<i aria-hidden="true"></i><span>Максе, покажи рух</span><small>Без оцінки</small>';
+    coach.innerHTML='<i aria-hidden="true" style="background-position:'+mx+'"></i><span>Максе, покажи рух</span><small>Без оцінки</small>';
     (current?$('#who'):$('#guest')).before(coach);
     coach.onclick=()=>Coach.open(key,()=>coach.focus({preventScroll:true}),true);
    }
  }
  $('#preW').scrollTop=0;
  $('#preX').onclick=closePre;
- if(story){const u=`../field/p441/story/${s.id}.webp`,cv=$('#preW .cov');if(!MISSING.has(u)){const im=new Image();im.onload=()=>{if(cv.isConnected){cv.style.backgroundImage=`url(${u})`;cv.style.backgroundSize='cover';cv.style.backgroundPosition='center'}};im.onerror=()=>MISSING.add(u);im.src=u}}
+ if(story){const b=BRIEF[s.id],u=b?photoUrl(s.id,b):`../field/p441/story/${s.id}.webp`,cv=$('#preW .cov');if(!MISSING.has(u)){const im=new Image();im.onload=()=>{if(cv.isConnected){cv.style.backgroundImage=`url(${u})`;cv.style.backgroundSize='cover';cv.style.backgroundPosition='center '+(b?FOCUS[s.id]?.[b]??50:50)+'%'}};im.onerror=()=>MISSING.add(u);im.src=u}}
  document.querySelectorAll('[data-fl]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-fl]').forEach(x=>{x.disabled=true;x.classList.toggle('ok',x===b);x.style.opacity=x===b?1:.45});SND.tap();
   if(s.id==='obstr'){
    const box=$('#preW');box.querySelector('.mxrow')?.remove();
@@ -281,10 +281,14 @@ function quit(){
  if(MODE==='free')history.replaceState(null,'',location.pathname+location.search+'#practice');
 }
 const MISSING=new Set();
+const REDRAWN={'slr/05-ruky':2,'slr/06-kompresiia':2}; // виправлені руки: телефон не повинен узяти старе фото з кешу
+const photoUrl=(id,fr)=>`../field/p441/${id}/${fr}.webp${REDRAWN[id+'/'+fr]?'?v='+REDRAWN[id+'/'+fr]:''}`;
+// На картці розділу показуємо те, про що йдеться в тексті, а не усміхненого героя до пригоди
+const BRIEF={bokove:'01-zagalnyi',insult:'01-zagalnyi',infarkt:'01-zagalnyi',slr:'01-zagalnyi',shok:'01-zagalnyi',krov:'a01-zagalnyi',stz:'01-zagalnyi',hrudy:'02-rana',slrdity:'01-zagalnyi',sort:'01-zagalnyi'};
 function setPhoto(fr,red=false){
  const token=++photoVersion,id=S.id;
  const el=$('#ph');
- const url=`../field/p441/${S.id}/${fr}.webp`;
+ const url=photoUrl(S.id,fr);
  el.className=red?'red kb':'kb';
  el.setAttribute('style',phCss(PH[S.id]));
  if(MISSING.has(url))return;
@@ -578,7 +582,7 @@ document.addEventListener('input',e=>{const i=e.target;if(!i.matches?.('input[da
 // Утримання пальця у вправах: телефон не має відкривати меню «Завантажити зображення».
 document.addEventListener('contextmenu',e=>{if(e.target.closest?.('#game')&&!e.target.closest('input,textarea'))e.preventDefault()});
 document.addEventListener('dragstart',e=>{if(e.target.closest?.('#game'))e.preventDefault()});
-document.addEventListener('touchstart',e=>{if(e.target.closest?.('#mnSvg,#obSvg'))e.preventDefault()},{passive:false});
+document.addEventListener('touchstart',e=>{if(e.target.closest?.('#mnSvg,#obSvg,.pumpLab[data-mode=pump] .rlStage'))e.preventDefault()},{passive:false});
 function finish(){
  $('#game').classList.remove('on');
  const e=errs.length,s=Math.min(Practice.points(e,hints),errs.some(x=>x.must)?1:3),graded=session==='chapter',story=graded&&MODE==='story';

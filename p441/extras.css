@@ -22,3 +22,8 @@
 .vbtn{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;background:#193447;color:var(--mut);margin-left:auto}.vbtn.on{background:#ff975e;color:#2a1a12}
 
 .achT.inRes{position:static;transform:none;animation:achRes .35s ease-out;width:auto;max-width:380px;margin:14px 0 4px;cursor:default;touch-action:auto;box-shadow:0 4px 0 #2a1a12}.achT.inRes::after{display:none}@keyframes achRes{from{opacity:0;transform:translateY(8px)}}
+
+/* нові значки: під зірками, одним компактним рядком */
+.achNew{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:2px 0 10px;max-width:480px}
+.achNew .achT.inRes{margin:0;padding:7px 10px;gap:9px;background:#183447;border:1px solid #d9a441;box-shadow:none;color:#fff;border-radius:14px;max-width:none}
+.achNew .bdg{width:30px;height:35px}.achNew .achT small{font-size:11.5px;font-weight:600;letter-spacing:0;color:#ffd170}.achNew .achT b{font-size:14px;line-height:1.2}.achNew .achT span{display:none}

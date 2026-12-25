@@ -34,7 +34,7 @@ const ACH=[
  ['first','Перший виклик','Пройди будь-який розділ сюжету','#ff975e'],
  ['clean','Чисті руки','Розділ сюжету без жодної помилки','#5fd39a'],
  ['nohint','Без суфлера','Пройди всю пору року без жодної підказки','#7fb3e6'],
- ['osin','Осінь закрито','Пройди всі розділи осені','#e0582e'],
+ ['osin','Осінь позаду','Пройди всі розділи осені','#e0582e'],
  ['zyma','Зиму пережито','Пройди всі розділи зими','#9fc3ef'],
  ['vesna','Весна без паніки','Пройди всі розділи весни','#ef7fa8'],
  ['lito','Літо врятовано','Пройди всі розділи літа','#f0c45a'],
@@ -71,8 +71,8 @@ function achCheck(ev={}){
 }
 const badge=(a,on)=>`<svg viewBox="0 0 40 46" class="bdg ${on?'on':''}" aria-hidden="true"><path d="M20 2l16 7v13c0 11-7 18-16 22C11 40 4 33 4 22V9z" fill="${on?a[3]:'#2a333d'}" stroke="#2a1a12" stroke-width="2.5"/><path d="M20 12l2.6 5.6 6 .7-4.5 4 1.3 6-5.4-3-5.4 3 1.3-6-4.5-4 6-.7z" fill="${on?'#fff4dc':'#3a434d'}" stroke="#2a1a12" stroke-width="1.5"/></svg>`;
 function achToast(k){const a=ACH.find(x=>x[0]===k);if(!a)return;const d=document.createElement('div');d.className='achT';d.setAttribute('role','status');
- d.innerHTML=`${badge(a,1)}<div><small>НОВИЙ ЗНАЧОК</small><b>${esc(a[1])}</b><span>${esc(a[2])}</span></div>`;const res=$('#end').classList.contains('on')&&$('#endW .big');
- if(res){d.classList.add('inRes');res.parentNode.insertBefore(d,res);SND.ok();try{buzz([30,40,60])}catch(e){}return}
+ d.innerHTML=`${badge(a,1)}<div><small>НОВИЙ ЗНАЧОК</small><b>${esc(a[1])}</b><span>${esc(a[2])}</span></div>`;const res=$('#end').classList.contains('on')&&$('#endW .big');if(res)d.querySelector('small').textContent='Новий значок';
+ if(res){d.classList.add('inRes');let bx=$('#endW .achNew');if(!bx){bx=document.createElement('div');bx.className='achNew';(res.nextElementSibling||res).after(bx)}bx.append(d);SND.ok();try{buzz([30,40,60])}catch(e){}return}
  document.body.appendChild(d);
  beep(784,.08);setTimeout(()=>beep(1047,.14),100);try{buzz([30,40,60])}catch(e){}
  let y0=null;const gone=()=>{d.classList.add('out');setTimeout(()=>d.remove(),500)};d.onpointerdown=e=>{y0=e.clientY;d.setPointerCapture(e.pointerId)};d.onpointermove=e=>{if(y0==null)return;const dy=Math.min(0,e.clientY-y0);d.style.transform=`translate(-50%,${dy}px)`};d.onpointerup=e=>{if(y0==null)return;const dy=e.clientY-y0;y0=null;if(dy<-25||Math.abs(dy)<6)gone();else d.style.transform=''};

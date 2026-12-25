@@ -87,9 +87,9 @@ const Coach=(()=>{
    const point=e=>{const r=box.getBoundingClientRect();return [(e.clientX-r.left)*100/r.width,(e.clientY-r.top)*100/r.height]};
    const near=(a,b,px)=>Math.hypot((a[0]-b[0])*box.clientWidth/100,(a[1]-b[1])*box.clientHeight/100)<px;
    if(type==='pump'){
-    const kid=key==='child',px=Math.max(11,Math.min(15,innerHeight/60)),lo=kid?4:5,hi=lo+1;
+    const kid=key==='child',lo=kid?4:5,hi=lo+1,P=Practice.PRESS;
     const line=document.createElement('div');line.className='pumpTarget';box.prepend(line);
-    box.style.setProperty('--travel',((lo+.5)*px)+'px');box.style.setProperty('--zone',(1.5*px)+'px');
+    box.style.setProperty('--travel',(P.from+P.to)/2+'px');box.style.setProperty('--zone',(P.to-P.from)+'px');
     const hand=$c('.fingerMax');hand.style.top=pad.style.top='37px';pad.querySelector('span').textContent='0/3';
     let start=0,depth=0;
     function clear(why){reset(why);pad.style.top='37px';box.classList.remove('hit');depth=0}
@@ -101,8 +101,8 @@ const Coach=(()=>{
     };
     box.onpointermove=e=>{
      if(done||pid!==e.pointerId)return;
-     const d=Math.max(0,Math.min(6.5,(e.clientY-start)/px));
-     depth=Math.max(depth,d);pad.style.top=(37+d*px)+'px';
+     const y=Math.max(0,Math.min(100,e.clientY-start)),d=Practice.pressDepth(y,lo,hi);
+     depth=Math.max(depth,d);pad.style.top=(37+y)+'px';
      const hit=depth>=lo-.25&&depth<=hi+.25;
      box.classList.toggle('hit',hit);
      msg.textContent=hit?'Відпусти палець.':depth>hi+.25?'Занизько. Відпусти й повтори.':'Веди ще трохи вниз.'

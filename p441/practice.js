@@ -23,7 +23,7 @@ const Practice = (() => {
   if(!gaps.length || gaps.some(d=>!Number.isFinite(d)||d<=0))return {bpm:0,even:0,ok:false};
   const mean=gaps.reduce((a,b)=>a+b,0)/gaps.length;
   const bpm=60000/mean;
-  const even=gaps.filter(d=>d>=500 && d<=600).length/gaps.length;
+  const even=gaps.filter(d=>d>=440 && d<=680).length/gaps.length;
   // Consistency is a game objective, not an additional clinical norm.
   return {bpm,even,ok:bpm>=100 && bpm<=120 && even>=.6 && Math.max(...gaps)<1000};
  }
@@ -70,6 +70,16 @@ const Practice = (() => {
   }
   return {state,place,move,lock,check,add};
  }
- return {points,profileKey,list,cadence,tourniquet};
+ // Finger travel (px) -> depth (cm). The chest gets stiffer, so the wanted depth is a wide band:
+ // at 110/min nobody can stop a finger inside a few pixels.
+ const PRESS={from:40,to:86,tol:.25};
+ function pressDepth(px,lo,hi){
+  const a=lo-PRESS.tol,b=hi+PRESS.tol;
+  if(px<=0)return 0;
+  if(px<=PRESS.from)return px/PRESS.from*a;
+  if(px<=PRESS.to)return a+(px-PRESS.from)/(PRESS.to-PRESS.from)*(b-a);
+  return b+(px-PRESS.to)/20;
+ }
+ return {points,profileKey,list,cadence,tourniquet,PRESS,pressDepth};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=Practice;

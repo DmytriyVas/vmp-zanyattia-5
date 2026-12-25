@@ -3,7 +3,7 @@
    Спершу постав руки на правильне місце. Далі палець = твоя вага: веди вниз — груди прогинаються,
    повертай угору — розправляються. Рахується глибина, повне розправлення й темп 100–120. */
 function cprReal(st){
- const N=st.rhythm,kid=N===15,set=kid?'kid':'cpr',LO=kid?4:5,HI=kid?5:6,HARD=6.5,PX=()=>Math.max(11,Math.min(15,innerHeight/60));
+ const N=st.rhythm,kid=N===15,set=kid?'kid':'cpr',LO=kid?4:5,HI=kid?5:6,HARD=6.5,LEAD=3,MID=(Practice.PRESS.from+Practice.PRESS.to)/2;
  const Lx=(DATA.max.drills&&DATA.max.drills.cpr)||{};const L=k=>g(pick(Lx[k]||['…']));
  let raf=0,dead=false,metro=0,vis=null,popT=0,beatT=0,detach=()=>{};
  exerciseTop(st,`${N} натискань · ${kid?'дитина':'дорослий'}`,`<div class="rl pumpLab" data-mode="place"><div class="rlStage" id="c3Stage"><div class="rlLoad">Готую сцену…</div>
@@ -27,10 +27,10 @@ function cprReal(st){
  {const z=$c('G').querySelector('u');z.style.top=LO/HARD*100+'%';z.style.height=(HI-LO)/HARD*100+'%';$c('G').querySelector('.z').style.top=(LO+HI)/2/HARD*100+'%'}
  Real.stage(box,set).then(async R=>{if(dead)return;await R.load(['base',...NAMES]);if(dead)return;box.querySelector('.rlLoad').remove();run(R)})
   .catch(()=>{if(dead)return;const l=box.querySelector('.rlLoad');if(l){l.innerHTML='Не вдалося завантажити сцену.<button class="ghost">Ще раз</button>';l.querySelector('button').onclick=()=>{cleanup();cprReal(st)}}});
- function run(R){
+ function run(R,auto=false){
   resetListeners();lab.dataset.mode='place';$('#sheet').scrollTop=0;
   $c('T').className='';info('Торкнися малюнка');let owner=null,again=0;
-  const I=R.M.info,P=k=>I[k].map(v=>v*1000);let hands=false,d=0,tgt=0,held=false,y0=0,peak=0,rising=false,low=0,times=[],deps=[],badRec=0,done=false,lastTalk=0,shown=0,beat0=performance.now(),last=performance.now();
+  const I=R.M.info,P=k=>I[k].map(v=>v*1000);let hands=false,d=0,tgt=0,held=false,y0=0,peak=0,peakAt=0,rising=false,low=0,times=[],deps=[],badRec=0,done=false,lastTalk=0,shown=0,beat0=performance.now(),last=performance.now();
   $c('N').textContent='0 / '+N;$c('T').textContent='Темп';$c('Act').innerHTML='';$c('Q').innerHTML='';clearInterval(metro);metro=0;const oldFb=$('#fb');if(oldFb)oldFb.innerHTML='';
   $c('G').classList.remove('on');
   function frame(now){if(dead||done)return;raf=requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;
@@ -51,11 +51,11 @@ function cprReal(st){
   // ---------- 2. натискання ----------
   function pump(){
    lab.dataset.mode='pump';clearTimeout(popT);info('Почни з жовтого кола');
-   task('Проведи вниз і відпусти',`Веди до зеленої смуги. Повтори ${N} разів у темпі 100–120 за хвилину.`);
-   say(kid?'У грі ти керуєш однією рукою. Спробуй перший рух.':'Щоб тримати ритм, увімкни метроном.','point');
+   task('Короткий рух униз і відпусти',`До зеленої смуги, ${N} разів. Темп 100–120 за хвилину, це майже двічі на секунду.`);
+   say(kid?'У грі ти керуєш однією рукою. Спробуй перший рух.':auto?'Метроном увімкнено. Натискай у такт.':'Щоб тримати ритм, увімкни метроном.','point');
    const hand=box.querySelector('.slideHint');
    hand.innerHTML='<i></i><b></b>';
-   const position=()=>hand.style.setProperty('--travel',((LO+.5)*PX())+'px');
+   const position=()=>hand.style.setProperty('--travel',MID+'px');
    position();window.addEventListener('resize',position);
    $c('Act').innerHTML='<button class="ghost" id="c3Met" aria-pressed="false"><i></i>Метроном · 110/хв</button>';
    const btn=$c('Met');
@@ -68,6 +68,7 @@ function cprReal(st){
     const beat=()=>{beep(880,.05,'sine',.12);box.classList.add('beat');beatT=setTimeout(()=>box.classList.remove('beat'),120)};
     beat();metro=setInterval(beat,60000/110);btn.setAttribute('aria-pressed','true');btn.lastChild.nodeValue='Вимкнути метроном'
    };
+   if(auto)btn.click();
    function release(){
     held=false;owner=null;tgt=0;peak=0;rising=false;low=0;
     lab.classList.remove('pressing')
@@ -82,7 +83,7 @@ function cprReal(st){
    document.addEventListener('visibilitychange',vis);
    detach=()=>{window.removeEventListener('resize',position);release();silence()};
 
-   const commit=now=>{if(peak<1.5){peak=0;return}
+   const commit=(now=peakAt||performance.now())=>{peakAt=0;if(peak<1.5){peak=0;return}
      if(times.length&&now-times.at(-1)<140){peak=0;return}
      clearTimeout(popT);times.push(now);deps.push(peak);if(times.length===1)Hint.clear();const n=times.length,pk=peak;peak=0;$c('N').textContent=n+' / '+N;buzz(pk>=LO-.25&&pk<=HI+.25?26:[10,20,10]);if(!metro)beep(150,.05,'triangle',.08);
      let b=0;if(n>2){const a=times.slice(-5);b=60000/((a.at(-1)-a[0])/(a.length-1));$c('T').textContent='темп '+Math.round(b);$c('T').className=b<100||b>120?'hot':'dry'}
@@ -98,12 +99,12 @@ function cprReal(st){
    box.onpointermove=e=>{
     if(!held||done||owner!==e.pointerId)return;
     if(e.clientY<y0)y0=e.clientY;
-    const v=Math.min(HARD,(e.clientY-y0)/PX());tgt=v;
+    const v=Math.min(HARD,Practice.pressDepth(e.clientY-y0,LO,HI));tgt=v;
     if(!rising){
      if(v>peak){
-      peak=v;
+      peak=v;peakAt=performance.now();
       if(v>HI+.25)info('Занизько','bad');else if(v>=LO-.25)info('Відпусти','ok')
-     }else if(peak-v>.9){rising=true;low=v;commit(performance.now())}
+     }else if(peak-v>.9){rising=true;low=v;commit()}
     }else if(v<low)low=v;
     else if(v-low>.9){
      if(low>1.1){badRec++;if(performance.now()-lastTalk>2600){lastTalk=performance.now();say(L('recoil'),'point');pop('Повернись до початку','bad')}}
@@ -113,23 +114,24 @@ function cprReal(st){
    box.onpointerup=e=>{
     if(!held||owner!==e.pointerId||done)return;
     if(!rising&&peak<1.5){pop('Проведи пальцем униз');buzz(8)}
-    if(!rising)commit(performance.now());
+    if(!rising)commit();
     release();if(times.length)lab.classList.add('started')
    };
    box.onpointercancel=box.onlostpointercapture=e=>{
     if(!held||owner!==e.pointerId||done)return;
-    release();pop('Дотик перервався')
+    // телефон забрав дотик собі: зроблене натискання все одно зараховуємо
+    if(!rising)commit();if(done)return;release();if(times.length)lab.classList.add('started')
    }
   }
 
   function finish(){done=true;resetListeners();cancelAnimationFrame(raf);R.put(NAMES[0]);lab.dataset.mode='result';held=false;tgt=0;clearInterval(metro);metro=0;box.onpointerdown=box.onpointermove=box.onpointerup=null;Hint.clear();$c('Act').innerHTML='';
-   const {bpm,even,ok}=Practice.cadence(times),dp=deps.filter(x=>x>=LO-.3&&x<=HI+.3).length/deps.length,rc=1-badRec/deps.length;
+   const {bpm,even,ok}=Practice.cadence(times.slice(LEAD)),dp=deps.filter(x=>x>=LO-.3&&x<=HI+.3).length/deps.length,rc=1-badRec/deps.length;
    const row=(n,v,o)=>`<div class="${o?'y':'n'}"><span>${n}</span><b>${v}</b></div>`;
    $c('Q').innerHTML=row('Темп',Math.round(bpm)+'/хв',ok)+row('Глибина '+LO+'–'+HI+' см',Math.round(dp*100)+' %',dp>=.6)+row('Повне розправлення',Math.round(rc*100)+' %',rc>=.7);
    if(ok&&dp>=.6&&rc>=.7){stepOkDone=true;SND.ok();flash('ok');buzz([40,60,40]);task('Серію зараховано','');say(L('setOk')+' '+L(kid?'kidBreaths':'adultBreaths'),'ok');nextButton(`Темп ${Math.round(bpm)}/хв, потрібна глибина в ${Math.round(dp*100)}% натискань. Екран відстежує лише рух пальця. Силу натискання відпрацюй на манекені.`);return}
    const why=dp<.6?`Глибина була в межах лише в ${Math.round(dp*100)}% натискань. Веди палець до зеленої зони, ${LO}–${HI} см.`:rc<.7?L('recoil'):bpm<100?L('resSlow'):bpm>120?L('resFast'):L('resUneven');
    drillError(st,`СЛР: темп ${Math.round(bpm)}/хв, глибина ${Math.round(dp*100)}%`,why,`100–120 за хвилину, ${LO}–${HI} см, повне розправлення`);task('Ще одна серія','Подивись, що саме не вийшло.');
-   $c('Act').innerHTML='<button class="cta">Повторити серію</button>';$c('Act').firstChild.onclick=()=>run(R)}
+   $c('Act').innerHTML='<button class="cta">Повторити серію</button>';$c('Act').firstChild.onclick=()=>run(R,!ok)}
   
  }
 }

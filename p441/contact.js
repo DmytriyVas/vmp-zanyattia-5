@@ -6,7 +6,7 @@ const ContactPractice=(()=>{
   const known=random()<.5;
   const onset=known?(stroke?['17:38','17:39']:['13:12','13:16'])[Math.floor(random()*2)]:null;
   const seen=stroke?'17:40':'13:20';
-  const place=stroke?'Одеса, вул. Садова, 16 · зупинка біля аптеки':'Одеса, вул. Морська, 21 · поліклініка, вхід Б, І поверх';
+  const place=stroke?'Одеса, вул. Садова, 16 · зупинка біля аптеки':'Одеса, вул. Морська, 21 · поліклініка, вхід Б, 1 поверх';
   const signs=stroke?'Обличчя перекошене, мова нерозбірлива':'Пекучий біль у грудях, блідість і піт';
   const source=stroke?'Чоловік на зупинці':'Іван Петрович';
   const quote=stroke
