@@ -82,7 +82,7 @@ speak=function(t){try{if(!LS.get('p441_voice',false)||!window.speechSynthesis)re
 function voiceBtn(){const on=LS.get('p441_voice',false);return `<button class="vbtn ${on?'on':''}" id="vbtn" aria-pressed="${on}" aria-label="Голос Макса ${on?'увімкнено':'вимкнено'}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/>${on?'<path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>':'<path d="M17 9l5 6M22 9l-5 6"/>'}</svg></button>`}
 /* ---------- вбудовування в головну ---------- */
 const _hub=hub;
-hub=function(){_hub();
+hub=function(keep){_hub(keep);
  const best=LS.get('p441_blitz',0);
  const seg=$('#hub .seg')||$('#hub .hero');
  if(seg)seg.insertAdjacentHTML('afterend',`<button class="blitzC" id="blitzB"><span class="bz">⚡</span><span><b>Бліц: 10 ситуацій по 15 секунд</b><em>Усі теми впереміш · найкраще: ${best} очок</em></span><span class="bgo">Старт</span></button>`);

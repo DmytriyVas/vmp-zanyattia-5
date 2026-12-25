@@ -12,7 +12,7 @@ function sealReal(st,onDone){
  const $s=id=>document.getElementById('s3'+id),box=document.getElementById('slStage3');
  cleanup=()=>{dead=true;cancelAnimationFrame(raf);Hint.clear();document.querySelectorAll('.s3Fly').forEach(x=>x.remove())};
  const task=(n,t)=>{$s('Task').innerHTML=`<b>${n}</b>${t?`<span>${t}</span>`:''}`};
- let popT=0;const chip=(t,c)=>{const e=$s('Chip');e.textContent=t||'';e.className='rlChip'+(t?' on '+(c||''):'')};const pop=(t,c)=>{chip(t,c||'ok');clearTimeout(popT);popT=setTimeout(()=>chip(''),1800)};
+ let popT=0;const chip=(t,c)=>{const e=$s('Chip');if(!e)return;e.textContent=t||'';e.className='rlChip'+(t?' on '+(c||''):'')};const pop=(t,c)=>{chip(t,c||'ok');clearTimeout(popT);popT=setTimeout(()=>chip(''),1800)};
  function err(what,why,right){buzz([25,60,25,60,25]);drillError(st,what,why,right);box.classList.remove('shake');void box.offsetWidth;box.classList.add('shake')}
  Real.stage(box,'chest').then(async R=>{if(dead)return;await R.load(Object.keys(R.F));if(dead)return;box.querySelector('.rlLoad').remove();run(R)})
   .catch(()=>{const l=box.querySelector('.rlLoad');if(l)l.innerHTML='Не вдалося завантажити сцену. <button class="ghost" onclick="show()">Ще раз</button>'});
@@ -30,7 +30,7 @@ function sealReal(st,onDone){
    if(s.t<c[0]){s.ph='in';s.b=e(s.t/c[0])}else if(s.t<c[0]+c[1]){s.ph='out';s.b=1-e((s.t-c[0])/c[1])}else{s.ph='end';s.b=0}
    if(!s.calm)s.b*=.75}
   function layer(p,b,a=1){const q=b*5,i=Math.min(4,Math.floor(q)),f=q-i;R.put(p+i,a);if(f>.02)R.put(p+(i+1),a*f)}
-  function frame(now){if(dead)return;raf=requestAnimationFrame(frame);const dt=Math.min(.1,(now-last)/1000);last=now;cycle(dt);
+  function frame(now){if(dead||!box.isConnected)return;raf=requestAnimationFrame(frame);const dt=Math.min(.1,(now-last)/1000);last=now;cycle(dt);
    R.cx.clearRect(0,0,1000,1000);layer('c',s.b);
    if(s.wiped<1&&(s.state==='open'||s.state==='bad')){const q=s.b*5,i=Math.min(4,Math.floor(q)),f=q-i;tx.globalCompositeOperation='source-over';tx.clearRect(0,0,1000,1000);[[i,1],[i+1,f]].forEach(([n,a])=>{const b=F['o'+n];tx.globalAlpha=a;tx.drawImage(R.I['o'+n],b[0],b[1],b[2],b[3])});tx.globalAlpha=1;tx.globalCompositeOperation='destination-out';tx.drawImage(mask,0,0,1000,1000);R.cx.drawImage(tmp,0,0)}
    if(s.state==='seal')layer('s',s.b);

@@ -40,7 +40,7 @@ function trustBar(){
 }
 async function boot(){
  try{
-  const response=await fetch('scenarios.json?v=188146');if(!response.ok)throw Error();
+  const response=await fetch('scenarios.json?v=190861');if(!response.ok)throw Error();
   DATA=await response.json();
  }catch{
   $('#hub').innerHTML='<p>Не вдалося завантажити сценарії. Перевір з’єднання.</p><button class="cta" id="retry">Спробувати знову</button>';
@@ -70,15 +70,15 @@ function shareLink(id,b){
 }
 function openLink(){
  const id=location.hash.slice(1);
- if(Object.hasOwn(quick,id)){MODE='free';hub();return workshop(id)}
+ if(Object.hasOwn(quick,id)){MODE='free';hub(true);return workshop(id)}
  const s=byId(id);
- if(s){MODE='free';hub();pre(s)}
+ if(s){MODE='free';hub(true);pre(s)}
 }
 function workshop(key,forced){
  const st=Stations.unit(key,forced?{variant:forced}:{});
  start(byId(st.scene),'practice',[st],key);
 }
-function hub(){
+function hub(keep){if(keep!==true)MODE='story';
  const story=MODE==='story',R=results(),all=CHS(),next=all.find(c=>R[c.id]==null);
  const current=next||all.at(-1),[season,pose]=SEAS[current.season];
  const num=all.indexOf(current)+1,completed=all.filter(c=>R[c.id]!=null).length;
@@ -130,7 +130,7 @@ function hub(){
  $('#resume').onclick=()=>story?pre(byId(current.id)):workshop('tourniquet');
  document.querySelectorAll('[data-qk]').forEach(b=>b.onclick=()=>workshop(b.dataset.qk));
  document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>shareLink(b.dataset.copy,b));
- document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{MODE=b.dataset.m;hub()});
+ document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{MODE=b.dataset.m;hub(true)});
  document.querySelectorAll('.goChapter:not(:disabled)').forEach(b=>b.onclick=()=>pre(byId(b.dataset.id)));
  if(story){
   $('#listT').onclick=()=>{const l=$('#chList'),o=l.hidden;l.hidden=!o;$('#listT').setAttribute('aria-expanded',o);$('#listT').textContent=o?'Карта':'Список';if(o)l.scrollIntoView({behavior:'smooth',block:'start'})};
@@ -185,7 +185,7 @@ function pre(s){
   if(!asStudent){player=null}
   if(!s||asStudent)guest=guestLoad();
   report=!!(asStudent&&s&&$('#send').checked);
-  SEX=sex;hub();
+  SEX=sex;hub(MODE==="free"&&!!s);
   if(!s){closePre();window.scrollTo(0,0);return}
   if(MODE==='story'){
    if(!unlocked(CHS().findIndex(c=>c.id===s.id))){closePre();window.scrollTo(0,0);return}

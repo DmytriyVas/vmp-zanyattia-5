@@ -32,3 +32,4 @@
 .m3Pick p{font-size:18px;line-height:1.35;margin:4px 2px 14px;color:#fff}.m3Pick>div{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .m3Pick button{aspect-ratio:3/4.4;border-radius:14px;border:1px solid #41576a;background:#22303c;color:#fff;font-family:inherit;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}.m3Pick button b{font-size:32px}.m3Pick button span{font-size:10.5px;line-height:1.1;color:#b9f5d6}.m3Pick button:disabled{background:#1d5b40;opacity:.85}.m3Pick button.x{background:#7a2a20}
 .rlTray.nudge{animation:rlN .5s}@keyframes rlN{30%{transform:translateY(-6px)}60%{transform:translateY(3px)}}
+#sheet:has(.m3Bar) .k{display:none}#sheet:has(.m3Bar) .rlStage{max-height:min(43dvh,480px);max-width:min(43dvh,480px)}#sheet:has(.m3Bar) .m3Bar{margin-bottom:8px}

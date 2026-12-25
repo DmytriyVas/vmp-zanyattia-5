@@ -5,15 +5,15 @@
    пальцем, не відпускаючи, і заведи в тримач (відпустиш раніше — розкрутиться). Крові обмаль: сплив час — спочатку. */
 function tqReal(st,forced,onDone,quiet){
  const Lx=(DATA.max.drills&&DATA.max.drills.tq)||{};const L=k=>g(pick(Lx[k]||['…']));
- const cases=forced?[forced]:shuf(['small',pick(['big','double'])]);const ST={};
+ const cases=forced?[forced]:shuf(['small',pick(['big','double','leg'])]);const ST={};
  let ci=0,raf=0,dead=false,S0=null;
  exerciseTop(st,'Кровотеча з руки',`<div class="rl" id="rlBox"><div class="rlStage" id="rlStage"><div class="rlLoad">Готую сцену…</div>
    <div class="rlHud"><span id="rlStat"></span><span id="rlLoss"></span></div><div class="rlChip" id="rlChip"></div><div class="rlDim" id="rlDim"></div></div>
   <div class="rlTask" id="rlTask"></div><div class="rlTray" id="rlTray"></div><div class="rlAct" id="rlAct"></div></div>`);
  const $r=id=>document.getElementById('rl'+id),box=$r('Stage');
  cleanup=()=>{dead=true;cancelAnimationFrame(raf);Hint.clear()};
- const task=(n,t)=>{$r('Task').innerHTML=`<b>${n}</b>${t?`<span>${t}</span>`:''}`};
- const chip=(t,c)=>{const e=$r('Chip');e.textContent=t||'';e.className='rlChip'+(t?' on':'')+(c?' '+c:'')};
+ const task=(n,t)=>{if($r('Task'))$r('Task').innerHTML=`<b>${n}</b>${t?`<span>${t}</span>`:''}`};
+ const chip=(t,c)=>{const e=$r('Chip');if(!e)return;e.textContent=t||'';e.className='rlChip'+(t?' on':'')+(c?' '+c:'')};
  let popT=0;const pop=(t,c)=>{chip(t,c||'ok');clearTimeout(popT);popT=setTimeout(()=>chip(''),1700)};
  function err(what,why,right){buzz([25,60,25,60,25]);drillError(st,what,why,right);box.classList.remove('shake');void box.offsetWidth;box.classList.add('shake')}
  const TOOLS={gauze:'Серветка',bandage:'Тиснуча пов’язка',tq:'Турнікет'};
@@ -35,6 +35,7 @@ function tqReal(st,forced,onDone,quiet){
 
  function run(){
   const kind=cases[ci],small=kind==='small',leg=kind==='leg',R=leg?ST.leg:ST.arm,I=R.M.info,B=R.M.binfo,P=small?'s_':'';Object.values(ST).forEach(x=>{if(x)x.cv.style.display=x===R?'':'none'});
+  {const q=document.querySelector('#sheet .q');if(q&&!onDone)q.textContent=leg?'Кровотеча з ноги':'Кровотеча з руки'}
   const TOP=leg?6:3,JOINT=leg?2:5,JN=leg?'на коліні':'на лікті';
   const wound=I.wound.map(v=>v*1000);const px=a=>[a[0]*1000,a[1]*1000];
   const s={loss:small?20:90,rate:1,want:1,cover:null,soak:0,tq:null,first:false,phase:'look',num:1,over:false};
