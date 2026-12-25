@@ -40,7 +40,7 @@ function trustBar(){
 }
 async function boot(){
  try{
-  const response=await fetch('scenarios.json?v=158535');if(!response.ok)throw Error();
+  const response=await fetch('scenarios.json?v=158906');if(!response.ok)throw Error();
   DATA=await response.json();
  }catch{
   $('#hub').innerHTML='<p>Не вдалося завантажити сценарії. Перевір з’єднання.</p><button class="cta" id="retry">Спробувати знову</button>';
@@ -284,6 +284,7 @@ function show(){
  $('#sheet').innerHTML=`<div class="k"><span>Обери дію</span><button class="hintb" id="hB">Підказка Макса${session==='chapter'?' · −½ ★':''}</button></div><div class="q">${esc(g(st.q))}</div>
  <div id="ops">${ops.map((x,k)=>`<button class="op" data-i="${x.i}"><span class="nb">${k+1}</span><span>${esc(g(x.o[0]))}</span></button>`).join('')}</div><div id="fb" aria-live="polite"></div>`;
  if(si===0)say(S.intro+(session==='chapter'?' '+pick(DATA.max.start):''),'calm');
+ else if(st.tease&&session==='chapter')say(st.tease,'calm');
  const idle=()=>{if(!stepOkDone&&$('#ops')){say(pick(DATA.max.idle),'idle');idleT=setTimeout(idle,40000)}};idleT=setTimeout(idle,28000);
  document.querySelectorAll('#ops [data-i]').forEach(b=>b.onclick=()=>answer(+b.dataset.i,b));
  $('#hB').onclick=()=>{
@@ -300,7 +301,7 @@ function answer(i,btn){
   document.querySelectorAll('#ops .op,#hB').forEach(b=>b.disabled=true);
   SND.ok();flash('ok');setPhoto(st.f);
   clearTimeout(idleT);
-  say((wrongHere?pick(DATA.max.comeback)+' ':'')+o[2]+(streak===3?' '+pick(DATA.max.streak3):''),streak===3?'streak':'ok');nextButton(o[3]);
+  say((wrongHere?pick(DATA.max.comeback)+' ':(st.yay&&session==='chapter'?st.yay+' ':''))+o[2]+(streak===3?' '+pick(DATA.max.streak3):''),streak===3?'streak':'ok');nextButton(o[3]);
  }else{
   streak=0;wrongHere++;btn.classList.add('x');SND.bad();buzz(50);flash('bad');
   errs.push({index:si,q:g(st.q),wrong:g(o[0]),why:g(o[3]),right:g(st.o.find(x=>x[1])[0]),ref:st.ref});
