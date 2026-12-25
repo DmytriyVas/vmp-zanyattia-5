@@ -40,7 +40,7 @@ function trustBar(){
 }
 async function boot(){
  try{
-  const response=await fetch('scenarios.json?v=159455');if(!response.ok)throw Error();
+  const response=await fetch('scenarios.json?v=159535');if(!response.ok)throw Error();
   DATA=await response.json();
  }catch{
   $('#hub').innerHTML='<p>Не вдалося завантажити сценарії. Перевір з’єднання.</p><button class="cta" id="retry">Спробувати знову</button>';
@@ -124,7 +124,7 @@ function hub(){
  <a href="https://moz.gov.ua/uk/decrees/nakaz-moz-ukraini-vid-09032022--441-pro-zatverdzhennja-porjadkiv-nadannja-domedichnoi-dopomogi-osobam-pri-nevidkladnih-stanah" target="_blank" rel="noopener">Наказ МОЗ України № 441 від 09.03.2022 ↗</a>
  <p>MARCH — мнемоніка для запам’ятовування пріоритетів. START — окрема модель сортування дорослих при масовій події для підготовленої команди. До наказу № 441 не входить.</p>
  <a href="https://chemm.hhs.gov/incident-primer/triage/start-triage" target="_blank" rel="noopener">Алгоритм START · CHEMM ↗</a></details>
- <div class="credits"><b>Над проєктом працювали</b><span>Паламарчук Дмитро Васильович — автор, голова ЦК хірургічних дисциплін</span><span>Ящук Оксана Володимирівна</span><span>Варгаракі Стела Валеріївна</span><span>Пєнов Вадим Васильович</span><small>КЗ «Одеський обласний базовий медичний фаховий коледж» · 2026</small></div></footer>`;
+ <div class="credits"><b>Над проєктом працювали</b><span>Паламарчук Дмитро Васильович — автор, голова ЦК хірургічних дисциплін</span><span>Ящук Оксана Володимирівна</span><span>Варгаракі Стела Валеріївна</span><span>Пєнов Вадим Васильович</span><span>Грицик Михайло Юрійович</span><span>Анісімов Олександр Олександрович</span><span>Мисова Вікторія Миколаївна</span><small>КЗ «Одеський обласний базовий медичний фаховий коледж» · 2026</small></div></footer>`;
  $('#hub').innerHTML=h;
  $('#profile').onclick=()=>pre(null);
  $('#resume').onclick=()=>story?pre(byId(current.id)):workshop('tourniquet');
