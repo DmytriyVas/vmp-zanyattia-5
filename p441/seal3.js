@@ -42,8 +42,8 @@ function sealReal(st,onDone){
   // ---------- спорядження ----------
   function tray(on=true){const t=$s('Tray');t.innerHTML='';if(!on)return;
    const mk=(k,src,n,drag)=>{const b=document.createElement('button');b.type='button';b.className='rlTool';b.dataset.k=k;b.innerHTML=`<img src="${src}" alt=""><span>${n}</span>`;if(drag)dragOut(b);else Real.tool(b,box,()=>wipe());t.append(b)};
-   const v=document.createElement('button');v.type='button';v.className='rlTool s3Say'+(s.calm?' used':'');v.dataset.k='voice';v.innerHTML='<em>«Видихніть повністю — і затримайте»</em><span>Сказати</span>';v.onclick=voice;
-   mk('gauze',Real.ROOT+'tools/gauze.webp','Витерти шкіру');t.append(v);mk('seal',Real.ROOT+'chest/new.webp','Наліпка · тягни',true)}
+   const v=document.createElement('button');v.type='button';v.className='rlTool s3Say'+(s.calm?' used':'');v.dataset.k='voice';v.innerHTML='<em>«Видихніть повністю й затримайте»</em><span>Сказати</span>';v.onclick=voice;
+   mk('gauze',Real.ROOT+'tools/gauze.webp','Серветка');t.append(v);mk('seal',Real.ROOT+'chest/new.webp','Наліпка',true)}
   function voice(){if(s.calm)return pop('Уже дихає повільніше');s.calm=true;s.t=0;buzz(15);say(L('askOk'),'ok');tray();next()}
   function next(){if(s.phase!=='work')return;
    if(s.wiped<1){task('Груди в крові, з рани йдуть бульбашки','Потрібна суха шкіра. Витри її пальцем просто на грудях.');return}
@@ -56,20 +56,20 @@ function sealReal(st,onDone){
    const go=e=>{const p=R.pt(e);mx.globalCompositeOperation='source-over';const x=p.x/4,y=p.y/4,gr=mx.createRadialGradient(x,y,4,x,y,19);gr.addColorStop(0,'rgba(0,0,0,.75)');gr.addColorStop(1,'rgba(0,0,0,0)');mx.fillStyle=gr;mx.fillRect(x-20,y-20,40,40);fly.style.left=e.clientX+'px';fly.style.top=e.clientY+'px';
      if(!on.n||++on.n%9===0){on.n=on.n||1;buzz(5);measure()}};
    const bx=F.o0;function measure(){const d=mx.getImageData((W[0]-90)/4,(W[1]-85)/4,46,56).data;let c=0,n=0;for(let i=3;i<d.length;i+=16){n++;if(d[i]>110)c++}s.wiped=Math.min(.99,c/n);chip('чисто '+Math.round(s.wiped*100)+' %');
-     if(s.wiped>.86){s.wiped=1;box.onpointerdown=box.onpointermove=box.onpointerup=box.onpointercancel=null;fly.remove();Hint.clear();buzz([30,40,30]);SND.tap();pop('Шкіра суха');say('Суха шкіра — половина успіху. Мокру наліпка не любить.','ok');next()}}
+     if(s.wiped>.86){s.wiped=1;box.onpointerdown=box.onpointermove=box.onpointerup=box.onpointercancel=null;fly.remove();Hint.clear();buzz([30,40,30]);SND.tap();pop('Шкіра суха');say('Добре, тепер приклеїться.','ok');next()}}
    box.onpointerdown=e=>{e.preventDefault();try{box.setPointerCapture(e.pointerId)}catch(_){ }on={n:0};document.body.append(fly);Hint.clear();go(e)};
    box.onpointermove=e=>{if(on)go(e)};box.onpointerup=box.onpointercancel=()=>{on=null;fly.remove()}}
   // ---------- наліпка ----------
   function dragOut(b){let fly=null,lz=0,sx=0,sy=0;
    b.onpointerdown=e=>{if(s.phase!=='work'||s.kit<=0||fly||s.state==='bad')return;e.preventDefault();sx=e.clientX;sy=e.clientY;b.setPointerCapture(e.pointerId);Hint.clear();fly=document.createElement('img');fly.src=Real.ROOT+'chest/new.webp';fly.className='s3Fly';fly.style.width=F.new[2]/1000*R.cv.getBoundingClientRect().width+'px';document.body.append(fly);mv(e);buzz(10);b.classList.add('out')};
    const up=70;function mv(e){fly.style.left=e.clientX+'px';fly.style.top=(e.clientY-(e.pointerType==='touch'?up:0))+'px'}
-   b.onpointermove=e=>{if(!fly)return;mv(e);const p=pos(e);if(Math.hypot(p.x-W[0],p.y-W[1])<90){chip(s.ph==='end'?'Зараз! Відпускай':'Чекай кінця видиху',s.ph==='end'?'ok':'');if(performance.now()-lz>220){lz=performance.now();buzz(s.ph==='end'?20:5)}}else chip('')};
+   b.onpointermove=e=>{if(!fly)return;mv(e);const p=pos(e);if(Math.hypot(p.x-W[0],p.y-W[1])<90){if(s.wiped<1)chip('Шкіра мокра','bad');else chip(s.ph==='end'?'Зараз! Відпускай':'Чекай кінця видиху',s.ph==='end'?'ok':'');if(performance.now()-lz>220){lz=performance.now();buzz(s.ph==='end'?20:5)}}else chip('')};
    const pos=e=>R.pt({clientX:e.clientX,clientY:e.clientY-(e.pointerType==='touch'?up:0)});
    b.onpointercancel=()=>{if(fly){fly.remove();fly=null;b.classList.remove('out');chip('')}};
    b.onpointerup=e=>{if(!fly)return;if(Math.hypot(e.clientX-sx,e.clientY-sy)<12){fly.remove();fly=null;b.classList.remove('out');pop('Перетягни наліпку на рану');return}const p=pos(e);fly.remove();fly=null;b.classList.remove('out');chip('');
     const d=Math.hypot(p.x-W[0],p.y-W[1]);if(d>330)return;            // передумав — наліпка лишилась у комплекті
     if(d>105)return waste('Наліпка мимо рани',L('missWound'),'Центр наліпки — точно на рану');
-    if(s.wiped<1)return waste('Наліпка на мокру шкіру','Шкіра в крові — клей не взявся, наліпка сповзла. Спершу витри.','Спершу витерти шкіру насухо');
+    if(s.wiped<1)return waste('Наліпка на мокру шкіру','Шкіра мокра від крові, і наліпка не приклеїлась. Спершу витри.','Спершу витерти шкіру насухо');
     if(s.ph==='in')return waste('Наліпка на вдиху',L('onInhale'),'Клеїти в кінці видиху');
     if(s.ph==='out'&&s.b>.12)return waste('Видих ще тривав',L('early'),'Дочекатися кінця видиху');
     s.state='seal';s.phase='edges';s.kit--;kit();buzz([30,40,30]);SND.tap();pop('Прилипла');say(L('stuck'),'ok');edges()}}
@@ -85,9 +85,9 @@ function sealReal(st,onDone){
     if(seen.size>=19){box.onpointerdown=box.onpointermove=box.onpointerup=box.onpointercancel=null;buzz([40,60,40]);SND.ok();pop('Герметично');say(L('sealed'),'ok');if(onDone)return onDone();watch()}}}
   // ---------- спостереження ----------
   function watch(){s.phase='watch';task('Стеж за диханням','Рану закрито. Не відходь.');
-   setTimeout(()=>{if(dead)return;s.calm=false;s.distress=true;box.classList.add('blue');buzz([120,80,120]);chip('Задихається!','bad');say('Щойно було краще, а тепер губи синіють. Повітря застрягло всередині. Що робиш із наліпкою?','bad');
-    task('Минуло кілька хвилин: різко гірше','Випусти повітря — червоний язичок наліпки під пальцем.');const tab=()=>[W[0]+F.new[2]*.47,W[1]-2];
-    Hint.show(box,{g:'drag',a:()=>R.scr(...tab()),b:()=>R.scr(tab()[0]+170,tab()[1]-150),label:'Потягни за язичок',delay:3500});
+   setTimeout(()=>{if(dead)return;s.calm=false;s.distress=true;box.classList.add('blue');buzz([120,80,120]);chip('Задихається!','bad');say('Щойно було краще, а тепер він задихається й губи синіють.','bad');
+    task('Минуло кілька хвилин. Йому різко гірше','Що зробиш із наліпкою? Дій просто на ній.');const tab=()=>[W[0]+F.new[2]*.47,W[1]-2];
+    Hint.show(box,{g:'drag',a:()=>R.scr(...tab()),b:()=>R.scr(tab()[0]+170,tab()[1]-150),label:'Потягни за язичок',delay:9000});
     let d=null;box.onpointerdown=e=>{const p=R.pt(e),t=tab();e.preventDefault();if(Math.hypot(p.x-t[0],p.y-t[1])<100){d=p;try{box.setPointerCapture(e.pointerId)}catch(_){ }buzz(12)}else if(Math.hypot(p.x-W[0],p.y-W[1])<120)err('Тиск на наліпку при погіршенні',L('pressMore'),'Зняти наліпку за язичок')};
     box.onpointermove=e=>{if(!d)return;const p=R.pt(e),q=Math.hypot(p.x-d.x,p.y-d.y);if(q>25&&s.state==='seal'){s.state='open';s.wiped=1;SND.tap()}if(s.state==='open'){s.peel=Math.min(1,q/200);s.pdx=p.x-d.x;s.pdy=p.y-d.y}if(q>190){d=null;box.onpointermove=box.onpointerdown=box.onpointerup=null;s.peel=0;s.fall={t:0};relief()}};
     box.onpointerup=box.onpointercancel=()=>{if(d&&s.state==='open'){s.state='seal';s.peel=0}d=null}},3200)}
