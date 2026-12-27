@@ -42,7 +42,7 @@ function trustBar(){
 }
 async function boot(){
  try{
-  const response=await fetch('scenarios.json?v=223085');if(!response.ok)throw Error();
+  const response=await fetch('scenarios.json?v=387829');if(!response.ok)throw Error();
   DATA=await response.json();
  }catch{
   $('#hub').innerHTML='<p>Не вдалося завантажити сценарії. Перевір з’єднання.</p><button class="cta" id="retry">Спробувати знову</button>';
@@ -225,7 +225,7 @@ function pre(s){
  $('#student').onclick=()=>choose(true);$('#guest').onclick=()=>choose(false);
 }
 
-const storyName=c=>({obstr:'Кава з присмаком паніки',bokove:'Залік, після якого стало темно',insult:'Пан Віктор на зупинці',infarkt:'«Піду після зміни»',slr:'Шість хвилин потому',perelom:'Ожеледиця',shok:'«Та все нормально»',krov:'Ніч, коли вибухнуло поруч',stz:'Під завалами',hrudy:'Не тягни!',opik:'Кукурудза на дачі',slrdity:'Тимко не відповідає',march:'Андрій у відпустці',sort:'Шестеро на зупинці'}[c.id]||c.place);
+const storyName=c=>({obstr:'Кава з присмаком паніки',bokove:'Залік, після якого стало темно',insult:'Пан Віктор на зупинці',infarkt:'«Піду після зміни»',slr:'Шість хвилин потому',perelom:'Ожеледиця',shok:'«Та все нормально»',krov:'Ранок після вибуху',stz:'Під завалами',hrudy:'Не тягни!',opik:'Кукурудза на дачі',slrdity:'Тимко не відповідає',march:'Андрій у відпустці',sort:'Шестеро на зупинці'}[c.id]||c.place);
 
 /* ---------- Макс ---------- */
 const SPR={ok:['../field/max.webp','100% 100%'],think:['../field/max.webp','100% 0'],point:['../field/max.webp','0 100%'],calm:['../field/max.webp','0 0']};

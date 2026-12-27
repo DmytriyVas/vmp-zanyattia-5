@@ -72,7 +72,7 @@ function splintGame(st){
 
 function coolGame(st){
  const L=k=>L2('cool',k);
- const area=st.embedded?4:pick([2,4,25,32]);const big=area>20;
+ const area=st.embedded?4:pick([2,4,25,27]);const big=area>20;
  let phase='jewel',dead=false,raf=0,mins=0,inWater=false,water=null,removed=new Set(),last=performance.now(),talk=0;
  exerciseTop(st,'Опік окропом · дорослий',`<div class="mnC">
   <div class="mnTop"><span>Площа опіку: <b id="clArea">${area}%</b></span><span id="clTimer">⏱ 00:00</span></div>

@@ -4,7 +4,7 @@
    C — пропущена рана на руці: тиск і пов'язка; H — натягни термоковдру. Між ними сам вибираєш наступну літеру. */
 function marchReal(st){
  const Lx=(DATA.max.drills&&DATA.max.drills.march)||{};const L=k=>g(pick(Lx[k]||['…']));
- const LT=[['M','кровотеча','Спершу кров. Її він втрачає найшвидше.'],['A','дихальні шляхи','Спершу перевір, чи проходить повітря.'],['R','дихання','Далі дивимося, як він дихає і чи ціла грудна клітка.'],['C','повторний огляд','Ще не весь огляд. Шукаємо, що пропустили.'],['H','тепло','Лишилося зігріти.']];
+ const LT=[['M','кровотеча','Спершу кров. Її він втрачає найшвидше.'],['A','дихальні шляхи','Спершу перевір, чи проходить повітря.'],['R','дихання','Далі дивимося, як він дихає і чи ціла грудна клітка.'],['C','кровообіг','Ще не весь огляд. Шукаємо, що пропустили.'],['H','тепло','Лишилося зігріти.']];
  let i=0,dead=false,raf=0;const loose=Math.random()<.6,silent=Math.random()<.65;
  const bar=()=>`<div class="m3Bar">${LT.map((l,k)=>`<b class="${k<i?'d':k===i?'c':''}">${l[0]}</b>`).join('')}</div>`;
  const putBar=()=>{const q=document.querySelector('#sheet .q');if(q){document.querySelector('#sheet .m3Bar')?.remove();q.insertAdjacentHTML('afterend',bar())}};
@@ -50,7 +50,7 @@ function marchReal(st){
   }).catch(()=>fail(box))}
  // ---------- R, C — ті самі сцени, що й окремі вправи ----------
  function R(){cleanup();dead=false;sealReal(st,()=>{own2();next(L('rOk'))});putBar();document.querySelector('#sheet .q').textContent='R · дихання й груди'}
- function C(){cleanup();dead=false;tqReal(st,'small',()=>{own2();next(L('cOk'))});putBar();document.querySelector('#sheet .q').textContent='C · повторний огляд';say(L('cFound'),'point')}
+ function C(){cleanup();dead=false;tqReal(st,'small',()=>{own2();next(L('cOk'))});putBar();document.querySelector('#sheet .q').textContent='C · кровообіг';say(L('cFound'),'point')}
  function own2(){const c=cleanup;cleanup=()=>{c();dead=true;cancelAnimationFrame(raf);Hint.clear()}}
  // ---------- H ----------
  function H(){const box=shell('H · тепло');
@@ -62,7 +62,7 @@ function marchReal(st){
    box.onpointerup=box.onpointercancel=()=>{if(d&&!ok&&tg>.1)say(L('hMore'),'point');d=null}
   }).catch(()=>fail(box))}
  function fin(){stepOkDone=true;SND.ok();flash('ok');task('Огляд завершено','Передай бригаді: час турнікета, рана грудей закрита, рана руки перев’язана.');say(L('done'),'ok');
-  nextButton('Порядок такий: M (кровотеча), A (дихальні шляхи), R (дихання), C (повторний огляд), H (тепло). Передай бригаді час турнікета і як змінювався стан. Якщо знову стане небезпечно, спершу сховайтеся.')}
+  nextButton('Порядок такий: M (кровотеча), A (дихальні шляхи), R (дихання), C (кровообіг), H (тепло). Передай бригаді час турнікета і як змінювався стан. Якщо знову стане небезпечно, спершу сховайтеся.')}
  choose();window.__m3={get i(){return i},loose,silent};
 }
 if(typeof marchGame==='function'){marchGame=marchReal}

@@ -128,7 +128,7 @@ function cprReal(st){
    const {bpm,even,ok}=Practice.cadence(times.slice(LEAD)),dp=deps.filter(x=>x>=LO-.3&&x<=HI+.3).length/deps.length,rc=1-badRec/deps.length;
    const row=(n,v,o)=>`<div class="${o?'y':'n'}"><span>${n}</span><b>${v}</b></div>`;
    $c('Q').innerHTML=row('Темп',Math.round(bpm)+'/хв',ok)+row('Глибина '+LO+'–'+HI+' см',Math.round(dp*100)+' %',dp>=.6)+row('Повне розправлення',Math.round(rc*100)+' %',rc>=.7);
-   if(ok&&dp>=.6&&rc>=.7){stepOkDone=true;SND.ok();flash('ok');buzz([40,60,40]);task('Серію зараховано','');say(L('setOk')+' '+L(kid?'kidBreaths':'adultBreaths'),'ok');nextButton(`Темп ${Math.round(bpm)}/хв, потрібна глибина в ${Math.round(dp*100)}% натискань. Екран відстежує лише рух пальця. Силу натискання відпрацюй на манекені.`);return}
+   if(ok&&dp>=.6&&rc>=.7){stepOkDone=true;SND.ok();flash('ok');buzz([40,60,40]);task('Серію зараховано','');say(L('setOk')+' '+L(kid?'kidBreaths':'adultBreaths'),'ok');nextButton(`Темп ${Math.round(bpm)}/хв, потрібна глибина в ${Math.round(dp*100)}% натискань. Норма темпу 100–120 за хвилину, а рівність ритму оцінює лише гра. Екран відстежує лише рух пальця. Силу натискання відпрацюй на манекені.`);return}
    const why=dp<.6?`Глибина була в межах лише в ${Math.round(dp*100)}% натискань. Веди палець до зеленої зони, ${LO}–${HI} см.`:rc<.7?L('recoil'):bpm<100?L('resSlow'):bpm>120?L('resFast'):L('resUneven');
    drillError(st,`СЛР: темп ${Math.round(bpm)}/хв, глибина ${Math.round(dp*100)}%`,why,`100–120 за хвилину, ${LO}–${HI} см, повне розправлення`);task('Ще одна серія','Подивись, що саме не вийшло.');
    $c('Act').innerHTML=ok?'<button class="cta">Повторити серію</button>':'<button class="cta">Повторити з метрономом</button><button class="ghost">Повторити без метронома</button>';

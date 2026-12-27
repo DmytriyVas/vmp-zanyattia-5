@@ -2,7 +2,7 @@
 /* MARCH — огляд пораненого руками. Поранений лежить перед тобою (вид згори).
    M: проведи пальцем по тілу, знайди кров і перевір турнікет. A: «Ви мене чуєте?» або підняти підборіддя.
    R: поклади палець на груди — подивись, чи дихає; знайди рану грудей і заклей.
-   C: повторний огляд від голови до ніг — знайди пропущену рану й перев'яжи.
+   C: кровообіг, огляд від голови до ніг — знайди пропущену рану й перев'яжи.
    H: накрий термоковдрою. Порушив порядок — Макс зупиняє. Вібрація на кожну знахідку. */
 function marchGame(st){
  const Lx=(DATA.max.drills&&DATA.max.drills.march)||{};const L=k=>g(pick(Lx[k]||['…']));
@@ -95,7 +95,7 @@ function marchGame(st){
    if(sel==='blanket')return err('Термоковдра раніше часу',L('earlyH'),'Спершу закрити рану грудей');
    S.sealed=true;$m('Seal').setAttribute('opacity',1);buzz([30,40,30]);Hint.clear();tools([]);next(L('rOk'))}}
  // ---------- C ----------
- function C(){tip('<b>C, повторний огляд.</b> Торкайся по черзі: голова, руки, тулуб, ноги. Шукай пропущене.');say(L('c'),'point');
+ function C(){tip('<b>C, кровообіг.</b> Торкайся по черзі: голова, руки, тулуб, ноги. Шукай пропущене.');say(L('c'),'point');
   S.swept=new Set();
   Hint.show(svg,{g:'tap',a:()=>{const ord=[['head',[180,62]],['armL',[110,190]],['chest',[180,150]],['armR',[250,190]],['legL',[155,320]],['legR',[205,320]]];const n=ord.find(([k])=>!S.swept.has(k));return S.minor?null:(n?n[1]:[250,190])},label:'Торкайся частин тіла по черзі'});
   tap[3]=(p,z)=>{
@@ -111,7 +111,7 @@ function marchGame(st){
   tap[4]=(p,z)=>{if(sel!=='blanket')return pop('візьми ковдру','#ffd25e');if(!z)return;tap[4]=null;Hint.clear();tools([]);
    $m('Blanket').setAttribute('opacity',1);const t0=performance.now();const an=n=>{const k=Math.min(1,(n-t0)/700);$m('BlP').setAttribute('d',`M100 420 L260 420 L262 ${420-k*320} Q180 ${410-k*330} 98 ${420-k*320}Z`);if(k<1)requestAnimationFrame(an);else next(L('hOk'))};requestAnimationFrame(an)}}
  function fin(){tip('<b>Огляд завершено.</b> Андрій укритий, турнікет тримає, рана грудей закрита. Передай усе бригаді.');stepOkDone=true;tap.length=0;Hint.clear();SND.ok();flash('ok');say(L('done'),'ok');
-  nextButton('MARCH допомагає запам’ятати порядок: кровотеча, дихальні шляхи, дихання й груди, повторний огляд, тепло. Передай бригаді час турнікета й зміни стану. Якщо загроза знову пряма, переоціни безпеку.')}
+  nextButton('MARCH допомагає запам’ятати порядок: кровотеча, дихальні шляхи, дихання й груди, кровообіг, тепло. Передай бригаді час турнікета й зміни стану. Якщо загроза знову пряма, переоціни безпеку.')}
  letter();M();
 }
 {const _st=station;station=function(st){return st.drill==='march'?marchGame(st):_st(st)}}

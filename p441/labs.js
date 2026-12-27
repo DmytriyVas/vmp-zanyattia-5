@@ -79,12 +79,12 @@ function station(st){
  }
  function crush(){
   const minutes=st.embedded?35:pick([4,7,19,35]);
-  const begin=st.embedded?'02:30':minutes>5?'12:'+fmt(65-minutes):'13:01';
-  scene('Скільки часу притиснуто?','Місце безпечне · 103 викликано',display(begin,'початок')+para('Зараз '+(st.embedded?'03:05':'13:05')+'. Ногу притиснуло, чоловік при свідомості. Терміново евакуювати не треба. '+(st.embedded?'Плиту контролюють рятувальники.':'Звільнити ногу можна безпечно.'))+field('Минуло, хв'),[['Звільнити ногу зараз',()=>decide('free')],['Не чіпати до приїзду рятувальників',()=>decide('wait')]],'Скільки часу минуло? Від цього залежить, що робити.');
+  const begin=st.embedded?'07:30':minutes>5?'12:'+fmt(65-minutes):'13:01';
+  scene('Скільки часу притиснуто?','Місце безпечне · 103 викликано',display(begin,'початок')+para('Зараз '+(st.embedded?'08:05':'13:05')+'. Ногу притиснуло, чоловік при свідомості. Терміново евакуювати не треба. '+(st.embedded?'Плиту контролюють рятувальники.':'Звільнити ногу можна безпечно.'))+field('Минуло, хв'),[['Звільнити ногу зараз',()=>decide('free')],['Не чіпати до приїзду рятувальників',()=>decide('wait')]],'Скільки часу минуло? Від цього залежить, що робити.');
   function decide(action){
    const f=by('num'),v=f.value.trim();
    if(v===''||+v!==minutes){crush.tries=(crush.tries||0)+1;f.classList.remove('bad','shake');void f.offsetWidth;f.classList.add('bad','shake');try{buzz([25,60,25])}catch(e){}
-    const now=st.embedded?'03:05':'13:05';
+    const now=st.embedded?'08:05':'13:05';
     say(v===''?'Спершу порахуй і впиши, скільки хвилин минуло, від цього залежить рішення.':crush.tries>=2?`Не ${v}. Рахуємо разом: від ${begin} до ${now} минуло ${minutes} хв. Впиши ${minutes}.`:`Не ${v}. Від ${begin} до ${now}, порахуй хвилини ще раз.`,'bad');f.focus();return}
    f.classList.remove('bad');f.classList.add('ok');
    if(action!==FieldRules.crush(minutes))return fail(action==='free'?'Самостійне звільнення':'Відкладене звільнення','Межа 10 хвилин. До 10 можна звільнити, після 10 не можна.',minutes<10?'Звільнити, якщо це безпечно':'Не звільняти самостійно');
