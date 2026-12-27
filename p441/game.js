@@ -42,7 +42,7 @@ function trustBar(){
 }
 async function boot(){
  try{
-  const response=await fetch('scenarios.json?v=387829');if(!response.ok)throw Error();
+  const response=await fetch('scenarios.json?v=389140');if(!response.ok)throw Error();
   DATA=await response.json();
  }catch{
   $('#hub').innerHTML='<p>Не вдалося завантажити сценарії. Перевір з’єднання.</p><button class="cta" id="retry">Спробувати знову</button>';
@@ -97,7 +97,7 @@ function hub(keep){if(keep!==true)MODE='story';
    <button class="launch" data-qk="${key}"><span class="thumb" style="${phCss(PH[id])}"></span><span><b>${title}</b><em>${esc(why)}</em></span></button>
    <button class="linkbtn" aria-label="Копіювати посилання · ${esc(title)}" data-copy="${key}">${linkIcon}</button></article>`}).join('')}</div><h2 class="allEvents">Повні сценарії</h2>`;
  }
- if(story)h+=`<div id="world"></div><div class="worldbar"><button class="listbtn" id="listT" aria-controls="chList" aria-expanded="false">Усі розділи</button><button class="listbtn" id="mapTips" aria-controls="maxTips" aria-expanded="false">Як грати?</button></div><div id="maxTips" hidden></div><div id="chList" hidden>`;
+ if(story)h+=`<section id="nextMax"></section><div class="worldbar"><button class="listbtn" id="listT" aria-controls="chList" aria-expanded="false">Усі розділи</button><button class="listbtn" id="mapTips" aria-controls="maxTips" aria-expanded="false">Як грати?</button></div><div id="maxTips" hidden></div><div id="chList" hidden>`;
  let last='';
  all.forEach((c,idx)=>{
   const ok=unlocked(idx),r=R[c.id],active=story&&next===c;
@@ -111,7 +111,7 @@ function hub(keep){if(keep!==true)MODE='story';
    <span class="lead">${r!=null?stars(r):ok?arrow:'<svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-label="Завершити попередню історію"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>'}</span></button>
   ${story?'':`<button class="linkbtn" aria-label="Копіювати посилання · ${themeTitles[c.id]}" data-copy="${c.id}">${linkIcon}</button>`}</div>`;
  });
- if(story)h+='</div>';
+ if(story)h+='</div><div id="world" class="world"></div>';
  if(story)h+=`<div class="track"><div><strong>${esc(rank(trust()))}</strong><span>Довіра ${trust()}%</span></div><div class="ticks">${meter}</div><small>Пройдено ${completed} із ${all.length}</small></div>`;
  h+=`<div id="moreModes"></div><footer class="foot"><details><summary>Як грати й оцінювати результат</summary>
  <p>Обирай дії за станом постраждалого. Макс пояснює наслідки. У сюжеті пройди розділ до розбору, щоб відкрити наступний. Не поспішай заради часу.</p>
@@ -136,7 +136,8 @@ function hub(keep){if(keep!==true)MODE='story';
  document.querySelectorAll('.goChapter:not(:disabled)').forEach(b=>b.onclick=()=>pre(byId(b.dataset.id)));
  if(story){
   $('#listT').onclick=()=>{const l=$('#chList'),o=l.hidden;l.hidden=!o;$('#listT').setAttribute('aria-expanded',o);$('#listT').textContent=o?'Згорнути список':'Усі розділи';if(o)$('#listT').scrollIntoView({block:'start'})};
-  Atlas.render($('#world'),{chs:all,results:R,unlocked,current:current.id,onOpen:c=>pre(byId(c.id))});
+  const map={chs:all,results:R,unlocked,current:current.id,onOpen:c=>pre(byId(c.id)),seek:keep!==true,lines:DATA.max.map||{},seasonPose:s=>SEAS[s][1],mapSeen:()=>LS.get('p441_mapseen',[]),setMapSeen:v=>LS.set('p441_mapseen',v),sfx:()=>beep(320,.04,'sine',.03)};
+  Atlas.top($('#nextMax'),map);World.render($('#world'),map);
  }
 }
 
@@ -277,7 +278,7 @@ addEventListener('hashchange',()=>{
 });
 function quit(){
  clearStep();closePre();$('#game').classList.remove('on');$('#end').classList.remove('on');
- $('#hub').style.display='';hub(true);window.scrollTo(0,0);
+ $('#hub').style.display='';hub(true);window.scrollTo(0,0);if(MODE==='story')setTimeout(()=>World.seek(),200);
  if(MODE==='free')history.replaceState(null,'',location.pathname+location.search+'#practice');
 }
 const MISSING=new Set();
@@ -635,5 +636,6 @@ function sendReport(s,e,mins){
  .then(()=>status.textContent='Запит надіслано. Отримання викладачем не підтверджено.')
  .catch(()=>status.textContent='Не вдалося надіслати. Покажи викладачу цей екран.');
 }
-boot();
+// Чекаємо всі скрипти: extras.js і finale.js доповнюють головний екран.
+if(document.readyState==='loading')addEventListener('DOMContentLoaded',boot);else boot();
 
